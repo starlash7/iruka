@@ -1,5 +1,5 @@
 import { matchRoute, routePages } from './routes';
-import { Page } from './ui';
+import { NotFoundState } from './ui/NotFoundState';
 import {useReader} from './features/discover/ReaderProvider';
 import {ReaderLayout} from './features/discover/ReaderLayout';
 
@@ -17,7 +17,7 @@ export default function App({ authEnabled = false }: { authEnabled?: boolean }) 
     <main id="main" tabIndex={-1}>
       <ReaderLayout active={route ? active : 'none'}><div className="reader-content reader-feature-content">
       {route && RoutePage ? <RoutePage params={route.params} authEnabled={authEnabled} />
-        : <Page title="페이지를 찾을 수 없어요"><a href={href("/")}>홈으로</a></Page>}
+        : <NotFoundState homeHref={href("/")} />}
       </div></ReaderLayout>
     </main>
   </>;

@@ -39,7 +39,7 @@ test('discovery restores one brand footer using only current product destination
 test('legacy mode filters preserve query and tag; removing tag preserves mode and query',()=>{
  globalThis.__discoveryState={data:[],error:null,loading:false};
  const html=renderToStaticMarkup(createElement(modules.SearchPage.SearchResults,{query:'달빛 & 별',tag:'판타지',mode:'character'}));
- const links=[...html.matchAll(/href="([^"]+)"/g)].map(match=>new URL(match[1].replaceAll('&amp;','&'),'https://local'));
+ const links=[...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match=>new URL(match[1].replaceAll('&amp;','&'),'https://local'));
  assert.equal(links.length,5);
  for(const link of links.slice(0,4))assert.equal(link.searchParams.get('q'),'달빛 & 별');
  assert.equal(links[0].searchParams.get('mode'),'character');assert.equal(links[0].searchParams.has('tag'),false);

@@ -63,7 +63,7 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
   const [isTransferBusy, setIsTransferBusy] = useState(false);
   const localTransferLock = useRef(false);
   const transferBusyRef = localTransferLock;
-  const pendingTransferRef = useRef<PendingGiwaTransfer>();
+  const pendingTransferRef = useRef<PendingGiwaTransfer | undefined>(undefined);
   const walletAddressRef = useRef(walletAddress);
   walletAddressRef.current = walletAddress;
   const loadLatestBalance = useMemo(() => createAccountBalanceLoader(), []);

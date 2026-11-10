@@ -25,7 +25,7 @@ export function WalletData({getAccessToken}:{getAccessToken:()=>Promise<string|n
  const [balance,setBalance]=useState<CreditBalanceDto>()
  const [history,setHistory]=useState<CreditHistory>({entries:[],nextCursor:null})
  const [busy,setBusy]=useState(false),[error,setError]=useState<string>()
- const active=useRef<AbortController>()
+ const active=useRef<AbortController|undefined>(undefined)
  async function loadCredits(before?:string) {
   active.current?.abort()
   const controller=new AbortController();active.current=controller

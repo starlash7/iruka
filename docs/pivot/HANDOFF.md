@@ -635,3 +635,26 @@ Zod 4 계열 4.6.7. 최종 audit는 **34→30개(높음 23/중간 7/치명적 0)
 기존 SDK annotation/큰 chunk 경고가 있으며 최대 앱 chunk는 약 2.50MB다. 보안 헤더의 HTTP
 동작은 로컬 서버로 검사했고 별도 화면 스타일 변경은 없다. 실제 Privy 등록·OAuth/메일·운영
 DB/LLM·침투 테스트·비용·백업·모니터링은 미검증/미확정이다. Privy 등록 보류를 유지했다.
+
+## 2026-11-10 Astryx 도입 기반과 레퍼런스 조사
+
+기준 `starlash7/fix-logged-in-pages` f4760dc. 사용자 승인에 따라 React 19.3.1과
+`@astryxdesign/core` 0.7.11을 도입했다. design.md 팔레트를 옮긴 Iruka 테마, 전환 경계
+`IrukaTheme`, 404 화면 전환까지가 범위다. 나머지 화면과 Astryx 전역 reset은 전환하지 않았다.
+순서와 한계는 `plans/astryx-migration.md`, 결정과 미해결 입력은
+`decisions/2026-11-10-astryx-reference-llm.md`에 있다.
+
+React 19 영향은 인자 없는 `useRef` 두 곳의 타입과, 정적 렌더링이 이미지 preload `<link>`를
+함께 내보내 링크 수를 세던 탐색 테스트 한 건이었다. 테스트는 `<a>`만 세도록 고쳤다.
+
+검증: Node 24.14.0. 변경 전 `npm test` 245 passed. 변경 후 `npm test` **248 passed / 0 failed /
+0 skipped**(106.2초), `npm run build` **exit 0**(11.3초), `git diff --check` 통과. 앱 chunk는
+JS 약 2.77MB, CSS 387KB(gzip 65KB)다. 404 화면을 390/768/1440px에서 확인했다. 홈·마이페이지·
+로그인·스튜디오는 변경 전 소스와 같은 의존성으로 나란히 띄워 3개 폭을 픽셀 비교했고 12건 모두
+차이 0이었다. 이 비교는 API 없이 비로그인 상태만 다뤘다. 로그인 후 화면, 대화, 실제 Privy는
+이번에 다시 확인하지 않았다.
+
+Crack·BabeChat·EdenChat의 공개 첫 화면을 Craft Anything clean-room 모드로 기록하고 EdenChat·
+BabeChat 공개 도움말을 Iruka 서버와 대조했다. BubbleChat은 웹 주소를 찾지 못했다. 기록은
+`docs/archive/reference/2026-11-10-character-chat-reference.md`다. 서버 코드는 바꾸지 않았다.
+실제 모델 연결은 제공자·키·안전 정책·크레딧 정책 입력이 필요하며 유료 호출은 하지 않았다.
