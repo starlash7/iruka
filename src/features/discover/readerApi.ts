@@ -1,6 +1,6 @@
 import {createApiClient,type ApiClientOptions} from '../../shared/apiClient.ts';
 import type {ChatDto,ChatEvent,ChatFolderDto,CreditBalanceDto,MessageDto,PersonaDto,PublicWorkDetailDto,PublicWorkDto,TurnRequest} from '../../shared/contracts.ts';
-export interface WorkQuery {query?:string;tag?:string;mode?:string;offset?:number}
+export interface WorkQuery {query?:string;tag?:string;mode?:string;offset?:number;endings?:boolean}
 export interface ChatSummary {chat:ChatDto;title:string;preview:string;coverUrl:string|null;folderId?:string|null;updatedAt?:string}
 export interface ChatQuery {workId?:string;folderId?:string;offset?:number;limit?:number}
 export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string}|null}
@@ -42,7 +42,7 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
  const chatPath=(id:string)=>`/api/chats/${encodeURIComponent(id)}`;
  return {
   loadImage:client.image,
-  listWorks(query={}){const params=new URLSearchParams();if(query.query)params.set('q',query.query);if(query.tag)params.set('tag',query.tag);if(query.mode)params.set('mode',query.mode);if(query.offset)params.set('offset',String(query.offset));return readPublic(`/api/discover/works?${params}`);},
+  listWorks(query={}){const params=new URLSearchParams();if(query.query)params.set('q',query.query);if(query.tag)params.set('tag',query.tag);if(query.mode)params.set('mode',query.mode);if(query.offset)params.set('offset',String(query.offset));if(query.endings)params.set('endings','1');return readPublic(`/api/discover/works?${params}`);},
   getWork:id=>readPublic(`/api/works/${encodeURIComponent(id)}`),getRanking:()=>readPublic('/api/discover/ranking'),
   listChats:(query={})=>read(`/api/chats?${new URLSearchParams(Object.entries(query).filter(([,value])=>value!==undefined).map(([key,value])=>[key,String(value)]))}`),
   listFolders:()=>read('/api/me/chat-folders'),

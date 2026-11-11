@@ -35,6 +35,7 @@
 | src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·결말 있는 이야기·이번 주 대화·신작·태그 줄, 작품 없는 줄 숨김 |
 | server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
 | server/models/stylePresets.ts, styleComparison.ts, scripts/style/compare-styles.ts | 모델별 문체 프리셋과 원본 작품 장면의 모델·문체 비교 보고서(`npm run style:compare`) |
+| src/features/media/storyLine.ts, discover/searchHref.ts | 대사(`@이름@`, `**이름**`)·지문 표기 해석 하나를 작품 상세·대화·검색이 공유 / 검색 주소(검색어·태그·유형·결말 필터) |
 | src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
 | src/shared | DTO, API 클라이언트, SSE parser |
 | server/db, migrations | PostgreSQL 스키마, 파일 로컬 DB와 독립 테스트 DB |

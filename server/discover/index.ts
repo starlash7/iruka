@@ -2,7 +2,9 @@ import type {DiscoveryService, DiscoveryServiceDependencies} from '../core/inter
 import type {PublicWorkDetailDto, PublicWorkDto} from '../../src/shared/contracts.ts';
 import {projectPublicSnapshot} from '../core/publicSnapshot.ts';
 import {endingCountColumn} from '../core/works.ts';
-export interface DiscoverQuery {query?: string; tag?: string; mode?: 'character'|'story'; offset?: number;favoriteUserId?:string}
+export interface DiscoverQuery {query?: string; tag?: string; mode?: 'character'|'story'; offset?: number;favoriteUserId?:string;
+ /** Only works whose published version has at least one ending. */
+ endings?:boolean}
 type Row = {id:string;owner_id:string;creator_name:string|null;mode:'character'|'story';title:string;description:string;cover_url:string|null;tags:string[];created_at:Date;version_id:string;public_snapshot:Record<string,unknown>;ending_count:number};
 const selectPublic = `SELECT w.id,w.owner_id,CASE WHEN w.show_creator THEN p.nickname END AS creator_name,w.mode,w.title,w.description,w.cover_url,w.tags,w.created_at,
  v.id AS version_id,v.public_snapshot,v.ending_count FROM works w LEFT JOIN user_profiles p ON p.user_id=w.owner_id JOIN LATERAL
@@ -13,14 +15,15 @@ function mapPublic(row:Row):PublicWorkDto {
   publishedVersionId:row.version_id,createdAt:new Date(row.created_at).toISOString(),endingCount:Number(row.ending_count)};
 }
 export function createDiscoveryService({db}:DiscoveryServiceDependencies) {
- const searchWorks=async ({query='',tag='',mode,offset=0,favoriteUserId}:DiscoverQuery={})=>{
+ const searchWorks=async ({query='',tag='',mode,offset=0,favoriteUserId,endings=false}:DiscoverQuery={})=>{
   // Literal substring search: user '%' and '_' must not become wildcard operators.
   const needle=query.trim().slice(0,200).replace(/[\\%_]/g,'\\$&');
   const {rows}=await db.query<Row>(`${selectPublic}
    AND ($1='' OR w.title ILIKE $1 ESCAPE '\\' OR w.description ILIKE $1 ESCAPE '\\')
    AND ($2='' OR $2=ANY(w.tags)) AND ($3::text IS NULL OR w.mode=$3)
    AND ($5::uuid IS NULL OR EXISTS(SELECT 1 FROM work_favorites f WHERE f.user_id=$5 AND f.work_id=w.id))
-   ORDER BY w.created_at DESC,w.id LIMIT 60 OFFSET $4`,[needle?`%${needle}%`:'',tag.slice(0,80),mode??null,Math.max(0,Math.min(10000,Math.floor(offset))),favoriteUserId??null]);
+   AND (NOT $6::boolean OR v.ending_count>0)
+   ORDER BY w.created_at DESC,w.id LIMIT 60 OFFSET $4`,[needle?`%${needle}%`:'',tag.slice(0,80),mode??null,Math.max(0,Math.min(10000,Math.floor(offset))),favoriteUserId??null,endings]);
   return rows.map(mapPublic);
  };
  return {listWorks:()=>searchWorks(),searchWorks,async rankWorks():Promise<PublicWorkDto[]>{

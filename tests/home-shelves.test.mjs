@@ -9,6 +9,7 @@ test('shelves follow the A+B order and drop shelves without real works',()=>{
  assert.deepEqual(shelves.map(shelf=>shelf.id),['only','endings','ranking','new','tag:로맨스']);
  assert.deepEqual(shelves.find(shelf=>shelf.id==='endings').works.map(item=>item.id),['n1','n3']);
  assert.equal(shelves.find(shelf=>shelf.id==='tag:로맨스').tag,'로맨스');
+ assert.equal(shelves.find(shelf=>shelf.id==='endings').moreHref,'/search?endings=1');
  assert.ok(!shelves.some(shelf=>shelf.id==='tag:판타지'),'tags need at least three works');
  assert.ok(!shelves.some(shelf=>shelf.id==='tag:Iruka ONLY'),'the official tag is its own shelf');
  assert.deepEqual(buildHomeShelves({works:[],only:[],ranking:[]}),[]);

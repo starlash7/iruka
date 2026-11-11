@@ -39,8 +39,12 @@ function checkRevision(expected:number|undefined,actual:number) {
 }
 /** officialUserIds: accounts allowed to publish under the curated Iruka ONLY tag (platform seed import only). */
 export function createStudioService({db,officialUserIds=[]}:{db:Database;officialUserIds?:readonly string[]}) {
- const requireTagPermission=(userId:string,draft:StudioDraft)=>{
-  if(draft.tags.some(isOfficialTag)&&!officialUserIds.includes(userId))throw new ApiError('INVALID_REQUEST',`${officialTag} 태그는 공식 작품에만 붙일 수 있어요.`);
+ /** Adding the official tag needs an official account. A work already published with it (necessarily through an
+  * official account) keeps it while its owner edits in the normal studio. */
+ const requireTagPermission=async(tx:Database,userId:string,draft:StudioDraft,workId?:string)=>{
+  if(!draft.tags.some(isOfficialTag)||officialUserIds.includes(userId))return;
+  const published=workId?(await tx.query<{tags:string[]}>("SELECT tags FROM works WHERE id=$1 AND visibility='public'",[workId])).rows[0]?.tags??[]:[];
+  if(!published.some(isOfficialTag))throw new ApiError('INVALID_REQUEST',`${officialTag} 태그는 공식 작품에만 붙일 수 있어요.`);
  };
  return {
   getWork(userId:string,id:string){return db.transaction(tx=>getWork(tx,userId,id));},
@@ -52,11 +56,12 @@ export function createStudioService({db,officialUserIds=[]}:{db:Database;officia
    return rows.map(({cover_url,updated_at,...row})=>({...row,coverUrl:cover_url,updatedAt:new Date(updated_at).toISOString()}));
   },
   async saveDraft(userId:string,input:StudioDraft):Promise<StudioWork> {
-   const draft=validateDraft(input);requireId(userId);requireTagPermission(userId,draft);
+   const draft=validateDraft(input);requireId(userId);
    return db.transaction(async tx=>{
     let id=draft.id;
     if(id){await lockWork(tx,userId,id);if(draft.revision!==undefined)checkRevision(draft.revision,(await readDraft(tx,id)).revision);}
     else {id=(await tx.query<{id:string}>('INSERT INTO works(owner_id,mode,title) VALUES($1,$2,$3) RETURNING id',[userId,draft.mode,draft.title])).rows[0].id;}
+    await requireTagPermission(tx,userId,draft,draft.id);
     await checkAssets(tx,userId,id,draft);
     const {revision:_,...body}=draft;body.id=id;
     await tx.query(`INSERT INTO studio_drafts(work_id,body) VALUES($1,$2)
@@ -75,7 +80,7 @@ export function createStudioService({db,officialUserIds=[]}:{db:Database;officia
     // Publishing only increments revision; with no intervening save, reuse that version after reload.
     const unchanged=(await tx.query<{id:string}>("SELECT id FROM work_versions WHERE work_id=$1 AND published_at IS NOT NULL AND private_config->>'studioRevision'=$2",[id,String(row.revision-1)])).rows[0];
     if(unchanged)return (await getCreatorWork(tx,id,userId)).versions.find(v=>v.id===unchanged.id)!;
-    const draft=validateDraft(row.body,true);requireTagPermission(userId,draft);const assets=await checkAssets(tx,userId,id,draft);
+    const draft=validateDraft(row.body,true);await requireTagPermission(tx,userId,draft,id);const assets=await checkAssets(tx,userId,id,draft);
     const version=(await tx.query<{version:number}>('SELECT COALESCE(MAX(version),0)+1 AS version FROM work_versions WHERE work_id=$1',[id])).rows[0].version;
     const created=(await tx.query<{id:string}>(`INSERT INTO work_versions(work_id,version,public_snapshot,private_config,published_at)
      VALUES($1,$2,$3,$4,now()) RETURNING id`,[id,version,JSON.stringify(draft.publicSnapshot),JSON.stringify({...draft.privateConfig,studioRevision:row.revision,assets,workMetadata:{mode:draft.mode,title:draft.title,description:draft.description,coverUrl:draft.coverUrl,tags:draft.tags}})])).rows[0];

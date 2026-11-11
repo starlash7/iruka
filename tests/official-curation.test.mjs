@@ -26,6 +26,13 @@ test('only designated official accounts can tag works Iruka ONLY',async()=>{
   const only=await createDiscoveryService({db}).searchWorks({tag:'Iruka ONLY'});
   assert.deepEqual(only.map(work=>work.id),[id]);
   await publish(studio,creator,draft('일반 작품',['판타지']));
+  // The owner of an already-official work can keep editing it in the normal studio, but cannot spread the tag.
+  const plain=createStudioService({db});const current=await plain.getWork(official,id);
+  const saved=await plain.saveDraft(official,{...current.draft,revision:current.revision,title:'공식 작품 수정'});
+  await plain.publishVersion(official,id,saved.revision);
+  await assert.rejects(plain.saveDraft(official,draft('새 작품',['Iruka ONLY'])),{code:'INVALID_REQUEST'});
+  const other=await plain.saveDraft(creator,draft('나중에 태그',['판타지']));
+  await assert.rejects(plain.saveDraft(creator,{...draft('나중에 태그',['Iruka ONLY']),id:other.work.id,revision:other.revision}),{code:'INVALID_REQUEST'});
  }finally{await db.close();}
 });
 
@@ -38,7 +45,18 @@ test('public lists expose only how many endings a work has, never ending content
   const list=await discovery.listWorks();
   assert.deepEqual(Object.fromEntries(list.map(work=>[work.id,work.endingCount])),{[withEndings]:2,[without]:0});
   const detail=await discovery.getWork(withEndings);assert.equal(detail.endingCount,2);
+  assert.deepEqual((await discovery.searchWorks({endings:true})).map(work=>work.id),[withEndings]);
+  assert.deepEqual((await discovery.searchWorks({endings:false})).map(work=>work.id).sort(),[withEndings,without].sort());
   const exposed=JSON.stringify([list,detail]);
   for(const secret of ['PRIVATE_ENDING_CONDITION','PRIVATE_ENDING_TEXT','비밀 엔딩'])assert.ok(!exposed.includes(secret),secret);
  }finally{await db.close();}
+});
+
+test('search API accepts endings=1 only and passes it to the service',async()=>{
+ const {createDiscoverHandler}=await import('../api/discover/index.ts');
+ const calls=[];const handler=createDiscoverHandler({searchWorks:async query=>{calls.push(query);return [];},rankWorks:async()=>[],getWork:async()=>null,listWorks:async()=>[]});
+ assert.equal((await handler(new Request('http://local/api/works?endings=1'))).status,200);
+ assert.equal((await handler(new Request('http://local/api/works'))).status,200);
+ assert.deepEqual(calls.map(query=>query.endings),[true,false]);
+ for(const value of ['0','true','yes',''])assert.equal((await handler(new Request(`http://local/api/works?endings=${value}`))).status,400,value);
 });

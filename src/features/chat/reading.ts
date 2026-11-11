@@ -1,3 +1,4 @@
+import {parseStoryLine} from '../media/storyLine.ts';
 export const readingKey='iruka:reader:reading-v1';
 export type Reading={fontSize:number;lineHeight:number};
 export const defaultReading:Reading={fontSize:16,lineHeight:1.85};
@@ -7,6 +8,6 @@ export function parseReading(value:unknown):Reading{
 }
 export function readReading(storage:Pick<Storage,'getItem'>):Reading{try{return parseReading(JSON.parse(storage.getItem(readingKey)??'null'));}catch{return {...defaultReading};}}
 export function saveReading(storage:Pick<Storage,'setItem'>,value:Reading){try{storage.setItem(readingKey,JSON.stringify(parseReading(value)));return true;}catch{return false;}}
-export function visibleLine(line:string){const dialogue=/^@([^@\n]{1,50})@\s*(.*)$/.exec(line);return dialogue?`${dialogue[1]} ${dialogue[2]}`:line.startsWith('*')&&line.endsWith('*')?line.slice(1,-1):line;}
+export function visibleLine(line:string){const parsed=parseStoryLine(line);return parsed.kind==='dialogue'?`${parsed.speaker} ${parsed.text}`:parsed.text;}
 export function literalPattern(query:string){return query.trim()?new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu'):null;}
 export function findMessages<T extends {id:string;content:string}>(messages:T[],query:string){const pattern=literalPattern(query);return pattern?messages.filter(message=>pattern.test(message.content.split('\n').map(visibleLine).join('\n'))).map(message=>message.id):[];}

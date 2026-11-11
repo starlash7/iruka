@@ -45,17 +45,21 @@ test('discovery restores one brand footer using only current product destination
  assert.doesNotMatch(html,/href="(?:\/vending|\/marketplace|\/vault)/);
  assert.match(html,/2026 Iruka Labs, Inc. All rights reserved/);
 });
-test('legacy mode filters preserve query and tag; removing tag preserves mode and query',()=>{
+test('search filters preserve query, tag, mode and endings; each link changes only its own filter',()=>{
  globalThis.__discoveryState={data:[],error:null,loading:false};
- const html=renderToStaticMarkup(createElement(modules.SearchPage.SearchResults,{query:'달빛 & 별',tag:'판타지',mode:'character'}));
+ const html=renderToStaticMarkup(createElement(modules.SearchPage.SearchResults,{query:'달빛 & 별',tag:'판타지',mode:'character',endings:true}));
  const links=[...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match=>new URL(match[1].replaceAll('&amp;','&'),'https://local'));
- assert.equal(links.length,5);
- for(const link of links.slice(0,4))assert.equal(link.searchParams.get('q'),'달빛 & 별');
- assert.equal(links[0].searchParams.get('mode'),'character');assert.equal(links[0].searchParams.has('tag'),false);
- assert.deepEqual(links.slice(1,4).map(link=>link.searchParams.get('mode')),['','story','character']);
- assert(links.slice(1,4).every(link=>link.searchParams.get('tag')==='판타지'));
- assert.equal(links[4].pathname,'/search');assert.equal(links[4].search,'');
+ assert.equal(links.length,6);
+ for(const link of links.slice(0,5))assert.equal(link.searchParams.get('q'),'달빛 & 별');
+ assert.equal(links[0].searchParams.has('tag'),false,'tag removal');assert.equal(links[0].searchParams.get('mode'),'character');assert.equal(links[0].searchParams.get('endings'),'1');
+ assert.equal(links[1].searchParams.has('endings'),false,'endings toggle off');assert.equal(links[1].searchParams.get('tag'),'판타지');assert.equal(links[1].searchParams.get('mode'),'character');
+ assert.deepEqual(links.slice(2,5).map(link=>link.searchParams.get('mode')),[null,'story','character']);
+ assert(links.slice(2,5).every(link=>link.searchParams.get('tag')==='판타지'&&link.searchParams.get('endings')==='1'));
+ assert.equal(links[5].pathname,'/search');assert.equal(links[5].search,'');
  assert.match(html,/<details[^>]*open/);assert.match(html,/조건에 맞는 작품이 없어요/);
+ const off=renderToStaticMarkup(createElement(modules.SearchPage.SearchResults,{query:'',tag:'',mode:''}));
+ const toggle=[...off.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([^<]*결말[^<]*)</g)];
+ assert.equal(toggle.length,1);assert.equal(new URL(toggle[0][1].replaceAll('&amp;','&'),'https://local').search,'?endings=1');
 });
 test('unpublished work explains why starting a conversation is unavailable',()=>{
  const html=render('WorkPage',{params:{id:'draft'}},{...work('story','draft'),publishedVersionId:null});
@@ -96,4 +100,8 @@ test('missing or unsafe images have a labelled fallback, arbitrary titles are es
  }
  const html=renderToStaticMarkup(createElement(WorkGrid,{works:[{...work('character','a/b'),title:'<script>긴 제목</script>'}]}));
  assert.match(html,/&lt;script&gt;/);assert.match(html,/\/works\/a%2Fb/);
+});
+test('work detail shows how many endings a story has, and nothing for open-ended works',()=>{
+ const detail=(endingCount)=>render('WorkPage',{params:{workId:'w'}},{...work('story','w'),endingCount});
+ assert.match(detail(4),/엔딩 4개/);assert.doesNotMatch(detail(0),/엔딩 0개|work-endings/);
 });

@@ -5,11 +5,13 @@ import {createStudioService} from '../../server/studio/index.ts';
 import {validateDraft} from '../../server/studio/validate.ts';
 import {ApiError} from '../../server/core/errors.ts';
 export const seedSlugs=['office-romance','2096-deletion'];
+/** Platform account that owns the original seed works; the only official (Iruka ONLY) account today. */
+export const seedAccountDid='did:privy:local-studio-seed';
 /** Called only by the local CLI or isolated tests. No storage/network operations. */
 export async function importSeedWorks(db:Database) {
  return db.transaction(async tx=>{
   await tx.query('SELECT pg_advisory_xact_lock(2026101404)');
-  const user=(await tx.query<{id:string}>("INSERT INTO users(privy_did) VALUES ('did:privy:local-studio-seed') ON CONFLICT(privy_did) DO UPDATE SET privy_did=EXCLUDED.privy_did RETURNING id")).rows[0];
+  const user=(await tx.query<{id:string}>('INSERT INTO users(privy_did) VALUES ($1) ON CONFLICT(privy_did) DO UPDATE SET privy_did=EXCLUDED.privy_did RETURNING id',[seedAccountDid])).rows[0];
   const service=createStudioService({db:tx,officialUserIds:[user.id]});const results=[];
   for(const slug of seedSlugs){
    const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');

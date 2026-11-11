@@ -9,7 +9,7 @@ import './home-shelves.css';
 
 export function HomeShelves({shelves}:{shelves:readonly HomeShelf[]}){
  const {href}=useReader();
- return <IrukaTheme><div className="home-shelves">{shelves.map((shelf,index)=><section key={shelf.id} className="home-shelf" aria-labelledby={`home-shelf-${index}`}>
+ return <IrukaTheme><div className="home-shelves" id="home-works">{shelves.map((shelf,index)=><section key={shelf.id} className="home-shelf" aria-labelledby={`home-shelf-${index}`}>
   <div className="home-shelf-heading"><Heading level={2} id={`home-shelf-${index}`}>{shelf.title}</Heading>{shelf.moreHref&&<Link href={href(shelf.moreHref)}>전체 보기</Link>}</div>
   <Carousel aria-label={shelf.title} gap={3} hasSnap>{shelf.works.map(work=><ShelfCard key={work.id} work={work}/>)}</Carousel>
  </section>)}</div></IrukaTheme>;

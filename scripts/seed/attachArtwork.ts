@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import type {Database} from '../../server/db/index.ts';
 import {createStudioService} from '../../server/studio/index.ts';
+import {seedAccountDid} from './importWorks.ts';
 import {ApiError} from '../../server/core/errors.ts';
 import type {StudioDraft} from '../../src/features/studio/types.ts';
 import type {PublicWorkSnapshot} from '../../src/shared/contracts.ts';
@@ -18,12 +19,13 @@ export function applySeedPresentation(draft:StudioDraft,presentation:Presentatio
 function manuscript(draft:StudioDraft){const {id:_id,revision:_revision,assets,...body}=draft;return {...body,assets:assets?.map(item=>item.code).sort()};}
 /** Deliberate local seed enrichment; refuses edited manuscripts and never rewrites old versions. */
 export async function attachSeedArtwork(db:Database){return db.transaction(async tx=>{
- await tx.query('SELECT pg_advisory_xact_lock(2026101404)');const service=createStudioService({db:tx});const result=[];
+ await tx.query('SELECT pg_advisory_xact_lock(2026101404)');const seedAccount=(await tx.query<{id:string}>('SELECT id FROM users WHERE privy_did=$1',[seedAccountDid])).rows[0];
+ const service=createStudioService({db:tx,officialUserIds:seedAccount?[seedAccount.id]:[]});const result=[];
  for(const slug of seedSlugs){
   const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');
   const row=(await tx.query<{work_id:string;source_hash:string;owner_id:string;privy_did:string}>('SELECT i.work_id,i.source_hash,w.owner_id,u.privy_did FROM studio_seed_imports i JOIN works w ON w.id=i.work_id JOIN users u ON u.id=w.owner_id WHERE i.slug=$1',[slug])).rows[0];
   if(!row)throw new ApiError('NOT_FOUND','먼저 원본 시드 작품을 가져와 주세요.');
-  if(row.privy_did!=='did:privy:local-studio-seed'||row.source_hash!==createHash('sha256').update(source).digest('hex'))throw new ApiError('CONFLICT','시드 출처가 달라 자동 연결하지 않았어요.');
+  if(row.privy_did!==seedAccountDid||row.source_hash!==createHash('sha256').update(source).digest('hex'))throw new ApiError('CONFLICT','시드 출처가 달라 자동 연결하지 않았어요.');
   const presentation=JSON.parse(await readFile(new URL(`../../seed/works/${slug}/presentation.json`,import.meta.url),'utf8')) as Presentation;
   const urls=[presentation.coverUrl,...presentation.characters.flatMap(c=>c.imageUrl?[c.imageUrl]:[]),...presentation.gallery.map(item=>item.imageUrl),...presentation.openings.map(item=>item.imageUrl),...presentation.codeImages.map(item=>item.url)];
   if(urls.some(url=>!isBundledStoryImage(url)))throw new ApiError('INVALID_REQUEST','채택된 번들 이미지만 연결할 수 있어요.');

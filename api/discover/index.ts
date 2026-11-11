@@ -15,7 +15,9 @@ export function createDiscoverHandler(service:ReturnType<typeof createDiscoveryS
     if(mode&&mode!=='character'&&mode!=='story')throw new ApiError('INVALID_REQUEST','작품 유형을 확인해 주세요.');
     const offset=Number(url.searchParams.get('offset')??0);
     if(!Number.isInteger(offset)||offset<0||offset>10000)throw new ApiError('INVALID_REQUEST','페이지를 확인해 주세요.');
-    return jsonResponse(await service.searchWorks({query:url.searchParams.get('q')??'',tag:url.searchParams.get('tag')??'',mode:mode==='character'||mode==='story'?mode:undefined,offset}),requestId);
+    const endings=url.searchParams.get('endings');
+    if(endings!==null&&endings!=='1')throw new ApiError('INVALID_REQUEST','결말 필터를 확인해 주세요.');
+    return jsonResponse(await service.searchWorks({endings:endings==='1',query:url.searchParams.get('q')??'',tag:url.searchParams.get('tag')??'',mode:mode==='character'||mode==='story'?mode:undefined,offset}),requestId);
    }
    const match=/^\/api\/works\/([^/]+)$/.exec(url.pathname);
    if(match){const work=await service.getWork(requireId(match[1]));if(work)return jsonResponse(work,requestId);}

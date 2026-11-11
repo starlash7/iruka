@@ -1,3 +1,4 @@
+import {Flag} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import type {RoutePageProps} from '../../routes/paths';
 import {ReaderLayout} from './ReaderLayout';
@@ -38,6 +39,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
       <h1>{work.title}</h1>
       {work.creatorName&&<p className="work-creator">제작 · {work.creatorName}</p>}
       {work.snapshot?.tagline&&<p className="reader-tagline">{work.snapshot.tagline}</p>}
+      {work.endingCount>0&&<p className="work-endings"><Flag size={15} aria-hidden="true"/>엔딩 {work.endingCount}개</p>}
       <WorkTags tags={work.tags}/>
       <WorkFavorite workId={work.id} authEnabled={authEnabled}/>
       <div className="work-start-action">
