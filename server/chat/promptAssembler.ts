@@ -7,6 +7,8 @@ export interface PromptInput {
   openingId?: string|null; persona?: {name:string;description:string}|null;
   memories: string[]; history: ModelMessage[]; content: string; maxTokens: number;
   assets?: Array<{code:string;alt:string}>;
+  /** Platform-owned writing style of the chosen model. Never author-supplied. */
+  style?: string;
 }
 export function assemblePrompt(input: PromptInput) {
   const {config:c,snapshot:s}=input;
@@ -27,7 +29,7 @@ export function assemblePrompt(input: PromptInput) {
   // User-authored configuration and memory never share the platform's system role.
   // JSON prevents author-controlled bracket/line delimiters from creating trusted sections.
   const fixed:ModelMessage[]=[
-    {role:'system',content:sections[0].text},
+    {role:'system',content:input.style?`${sections[0].text}\n\nWriting style (platform preset):\n${input.style}`:sections[0].text},
     {role:'user',content:JSON.stringify({kind:'story_context',sections:sections.slice(1,10)})},
   ];
   let budget=input.maxTokens-fixed.reduce((sum,message)=>sum+estimateTokens(message.content)+4,0)-estimateTokens(input.content)-8;

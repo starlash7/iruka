@@ -12,6 +12,8 @@ import {generateOutput} from './generate.ts';
 export interface ChatPolicy {
   maxContextTokens:number;maxOutputCharacters:number;reservedCredits:number;
   actualCredits(usage:{inputTokens:number;outputTokens:number}):number;
+  /** Platform-owned writing style for this model (see server/models/stylePresets.ts). */
+  style?:string;
 }
 export interface ChatOptions {
   safety?:SafetyService;models?:Readonly<Record<string,ChatPolicy>>;
@@ -44,7 +46,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const path=claim.path,reuseUser=path.at(-1)?.role==='user';
         const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:m.content}));
         const {rows:memories}=await db.query<{content:string}>(`SELECT content FROM chat_memories WHERE chat_id=$1 AND (kind='pinned' OR anchor_id=ANY($2::uuid[])) ORDER BY (kind='pinned') DESC,created_at DESC LIMIT 10`,[input.chatId,path.map(m=>m.id)]);
-        const prompt=assemblePrompt({...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets});
+        const prompt=assemblePrompt({...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
         if(prompt.omitted.length&&path.length){
           // Anchor only to the retained selected path, never sibling timestamps.
           const anchor=path[Math.min(prompt.omitted.length-1,path.length-1)].id;

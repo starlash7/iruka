@@ -14,7 +14,8 @@
     "test:db": "node --experimental-strip-types --test tests/core-db.test.mjs",
     "typecheck:server": "tsc -p tsconfig.server.json",
     "setup:local": "node scripts/setup-local.mjs",
-    "env:check": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/check-environment.ts"
+    "env:check": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/check-environment.ts",
+    "style:compare": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/style/compare-styles.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.11",

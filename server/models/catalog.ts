@@ -10,7 +10,7 @@ export interface ModelCatalog {
 export function createModelCatalog(entries:Readonly<Record<string,ModelEntry>>,options:{summaryModelId?:string}={}):ModelCatalog {
   const adapters=new Map<string,ModelService>(),models:Record<string,ChatPolicy>={},modelNames:Record<string,string>={};
   for(const [id,entry] of Object.entries(entries??{})){
-    if(!id.trim()||id.length>50||typeof entry?.name!=='string'||!entry.name.trim()||typeof entry.model?.stream!=='function'||!entry.policy)
+    if(!id.trim()||id.length>50||typeof entry?.name!=='string'||!entry.name.trim()||typeof entry.model?.stream!=='function'||!entry.policy||(entry.policy.style!==undefined&&(typeof entry.policy.style!=='string'||entry.policy.style.length>4000)))
       throw new ApiError('SERVICE_UNAVAILABLE','모델 설정을 확인해 주세요.');
     adapters.set(id,entry.model);models[id]=entry.policy;modelNames[id]=entry.name.trim();
   }

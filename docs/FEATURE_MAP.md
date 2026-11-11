@@ -34,6 +34,7 @@
 | server/models/catalog.ts, server/product/modelRuntime.ts | 대화별 모델 선택: 모델 id별 어댑터·정책·표시 이름, 목록 밖 id 거절, 요약 모델 지정 |
 | src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·결말 있는 이야기·이번 주 대화·신작·태그 줄, 작품 없는 줄 숨김 |
 | server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
+| server/models/stylePresets.ts, styleComparison.ts, scripts/style/compare-styles.ts | 모델별 문체 프리셋과 원본 작품 장면의 모델·문체 비교 보고서(`npm run style:compare`) |
 | src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
 | src/shared | DTO, API 클라이언트, SSE parser |
 | server/db, migrations | PostgreSQL 스키마, 파일 로컬 DB와 독립 테스트 DB |

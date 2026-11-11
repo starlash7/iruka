@@ -2,11 +2,13 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createOpenAIRuntime,type NamedSafetyPolicy,type OpenAIRuntimeOptions} from '../models/index.ts';
 import {createModelCatalog,type ModelEntry} from '../models/catalog.ts';
+import {getStylePreset} from '../models/stylePresets.ts';
 import {getLocalPolicy} from './localPolicy.ts';
 import type {ProductOptions} from './index.ts';
 
 type ModelOptions=Omit<OpenAIRuntimeOptions,'apiKey'|'fetch'>;
-type CatalogEntryOptions=Omit<ModelOptions,'safety'>&{name:string};
+/** style is a preset id from server/models/stylePresets.ts. */
+type CatalogEntryOptions=Omit<ModelOptions,'safety'>&{name:string;style?:string};
 /** Several selectable models share one safety service. summaryModelId picks the model for background summaries. */
 type CatalogOptions={safety:NamedSafetyPolicy;summaryModelId?:string;models:Record<string,CatalogEntryOptions>};
 type LoadOptions=()=>Promise<{createOptions:()=>ModelOptions|CatalogOptions|Promise<ModelOptions|CatalogOptions>}>;
@@ -26,7 +28,8 @@ export async function getLocalModelRuntime(env:NodeJS.ProcessEnv,loadOptions:Loa
   const entries:Record<string,ModelEntry>={};
   for(const [id,entry] of Object.entries(options.models??{})){
    const runtime=build({...entry,safety:options.safety});
-   entries[id]={name:entry.name,model:runtime.model,policy:runtime.models[entry.modelId]};
+   const policy=runtime.models[entry.modelId];
+   entries[id]={name:entry.name,model:runtime.model,policy:entry.style===undefined?policy:{...policy,style:getStylePreset(entry.style)}};
   }
   // Each entry above already validated the shared safety policy.
   return {...createModelCatalog(entries,{summaryModelId:options.summaryModelId}),safety:{check:options.safety.check.bind(options.safety)}};
