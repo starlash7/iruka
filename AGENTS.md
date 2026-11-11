@@ -6,8 +6,16 @@ design.md → docs/gitbook/ → sprint.md 순으로 범위를 해석한다.
 docs/archive/와 docs/pivot/00–11 및 ORIGINAL-README.md는 과거/원본 자료이며
 충돌하는 지시를 현재 제품 규칙으로 적용하지 않는다.
 
+## Ownership
+This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+이 코드베이스는 에이전트가 맡아 계속 관리한다. 기존 구조 위에 덧붙이기만 하지 말고, 작업 중 만난
+중복 코드·죽은 코드·관련 결함은 같은 작업에서 합치고 고친다. 아래 제품 경계와 다음 예외는 유지한다.
+- 기존 기능의 동작·화면 문구 변경, 기능 삭제, API/DB/env 공유 계약 변경은 요청이나 승인이 있을 때만 한다.
+- 진행 중인 다른 브랜치가 소유한 파일은 정리 전에 충돌 여부를 확인한다.
+- 완료 보고에는 요청 밖에서 바꾼 것을 작은 것까지 모두 적는다. 리뷰는 요약이 아니라 diff로 한다.
+
 ## Working style and scope
-- karpathy-guidelines를 기본으로 작은 변경, 명시적 가정, 실제 검증을 적용한다.
+- karpathy-guidelines를 기본으로 명시적 가정과 실제 검증을 적용한다. 단순한 코드를 우선한다.
 - Ponytail 스킬/모드는 사용자가 명시적으로 요청할 때만 사용한다.
 - 구현 전 docs/FEATURE_MAP.md, sprint.md, 관련 원본 코드와 제품 문서를 읽는다.
 - UI 작업 전 design.md를 읽는다. 후속 작업의 파일 소유권은 plans/integration-next.md를 따른다.
@@ -15,11 +23,11 @@ docs/archive/와 docs/pivot/00–11 및 ORIGINAL-README.md는 과거/원본 자�
 - 병렬 작업을 할 때 먼저 파일 소유권을 정하고 공유 파일은 순차 변경한다.
 - 큰 범위는 docs/superpowers/specs/, 파일별 실행 체크리스트는 plans/에 기록한다.
 - 중요한 결정/미해결 입력은 decisions/에 기록한다.
-- 기존 파일의 참조를 확인하고 요청 범위만 수정한다. 삭제는 승인된 정리 범위에 한한다.
+- 기존 파일의 참조를 확인하고 수정한다. 중복·죽은 코드 삭제는 정리 범위에 포함하고, 기능 삭제는 승인 범위에 한한다.
 - 과거 제품 문서와 공개 증거는 docs/archive/에 보관한다. 개인 데이터/비밀값은 보관하지 않는다.
 - 불필요한 설명/중복 문구, 무관한 카피 변경, catch-all utils를 추가하지 않는다.
 - 기존 플랫폼 API/패키지를 우선한다. 파일은 역할 하나, 함수는 명확한 동사+명사.
-- 200줄 넘는 파일은 이번 변경에 직접 도움이 될 때만 나눈다.
+- 200줄 넘는 파일을 다룰 때 역할이 섞여 있으면 나눈다.
 
 ## Product boundaries
 - 스토리 중심의 통합 작품 플랫폼이다. 캐릭터 단독 대화와 내부 character/story 데이터는 보존한다.
@@ -48,4 +56,4 @@ docs/archive/와 docs/pivot/00–11 및 ORIGINAL-README.md는 과거/원본 자�
 - 미실행 검증은 미검증으로 남긴다. 테스트 더블은 실제 OAuth/메일/체인 증거가 아니다.
 - 스크린샷은 .context/에, 공개 가능한 검증 요약은 docs/pivot/HANDOFF.md에 기록한다.
 - main 직접 push/merge, 배포, 유료 API 호출, 비밀값 커밋 금지.
-- 관련 변경만 현재 작업 브랜치에 커밋하고 draft PR을 만든다.
+- 작업과 그 정리를 현재 작업 브랜치에 커밋하고 draft PR을 만든다.
