@@ -10,7 +10,7 @@ export async function importSeedWorks(db:Database) {
  return db.transaction(async tx=>{
   await tx.query('SELECT pg_advisory_xact_lock(2026101404)');
   const user=(await tx.query<{id:string}>("INSERT INTO users(privy_did) VALUES ('did:privy:local-studio-seed') ON CONFLICT(privy_did) DO UPDATE SET privy_did=EXCLUDED.privy_did RETURNING id")).rows[0];
-  const service=createStudioService({db:tx});const results=[];
+  const service=createStudioService({db:tx,officialUserIds:[user.id]});const results=[];
   for(const slug of seedSlugs){
    const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');
    const hash=createHash('sha256').update(source).digest('hex');

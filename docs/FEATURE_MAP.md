@@ -32,6 +32,8 @@
 | src/themes/iruka, src/astryx-themes.ts, src/ui/IrukaTheme.tsx | Astryx Iruka 테마(생성 산출물 포함)와 전환 화면 경계. 전환 순서는 plans/astryx-migration.md |
 | src/ui/NotFoundState.tsx | Astryx로 전환한 404 화면 |
 | server/models/catalog.ts, server/product/modelRuntime.ts | 대화별 모델 선택: 모델 id별 어댑터·정책·표시 이름, 목록 밖 id 거절, 요약 모델 지정 |
+| src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·결말 있는 이야기·이번 주 대화·신작·태그 줄, 작품 없는 줄 숨김 |
+| server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
 | src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
 | src/shared | DTO, API 클라이언트, SSE parser |
 | server/db, migrations | PostgreSQL 스키마, 파일 로컬 DB와 독립 테스트 DB |

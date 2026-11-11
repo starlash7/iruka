@@ -15,14 +15,23 @@ test('home keeps both modes discoverable without mode badges or duplicate recomm
  const html=render('HomePage',{},[work('story','story'),work('character','character')]);
  assert.match(html,/\/works\/story/);assert.match(html,/\/works\/character/);
  assert.match(html,/aria-label="작품 탐색"/);assert.doesNotMatch(html,/reader-work-type|태그별 추천|작품 유형/);
- assert.equal((html.match(/class="reader-work"/g)||[]).length,2);
+ assert.match(html,/새로 공개된 이야기/);assert.match(html,/aria-roledescription="carousel"/);
+ const latest=html.slice(html.indexOf('새로 공개된 이야기'));
+ assert.equal((latest.match(/class="shelf-card"/g)||[]).length,2,'each work appears once in the latest shelf');
 });
 test('home uses one header search, branded masthead and public work collection',()=>{
  const html=render('HomePage',{},[work('story','story')]);
  assert.match(html,/home-masthead/);assert.match(html,/illustrations\/story-portal-v1\.jpg/);
  assert.equal((html.match(/role="search"/g)||[]).length,1);
  assert.ok(html.indexOf('role="search"')<html.indexOf('home-masthead'));
- assert.match(html,/home-work-collection/);assert.doesNotMatch(html,/인기 급상승|만 회|맞춤 추천/);
+ assert.match(html,/home-shelves/);assert.doesNotMatch(html,/인기 급상승|만 회|맞춤 추천/);
+});
+test('home shelves show an ending badge only for works with endings and never invent popularity labels',()=>{
+ const html=render('HomePage',{},[{...work('story','ended'),endingCount:3},{...work('character','open'),endingCount:0}]);
+ assert.match(html,/결말이 있는 이야기/);assert.match(html,/엔딩 3/);assert.doesNotMatch(html,/엔딩 0/);
+ const endings=html.slice(html.indexOf('결말이 있는 이야기'),html.indexOf('이번 주 대화가 많았던 이야기'));
+ assert.match(endings,/\/works\/ended/);assert.doesNotMatch(endings,/\/works\/open/);
+ assert.doesNotMatch(html,/인기|급상승|추천/);
 });
 test('masthead only features actual usable covers and never adds unavailable work slides',()=>{
  const html=renderToStaticMarkup(createElement(modules.HomeMasthead.HomeMasthead,{works:[work('story','none'),{...work('story','cover'),coverUrl:'/brand/iruka-logomark.png'},{...work('story','unsafe'),coverUrl:'javascript:alert(1)'}]}));

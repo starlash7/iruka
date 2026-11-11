@@ -30,6 +30,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 - 200줄 넘는 파일을 다룰 때 역할이 섞여 있으면 나눈다.
 
 ## Product boundaries
+- 운영 방향은 "끝이 있는 이야기 + 공식 작품관(Iruka ONLY)"이다. 상세는 CURRENT_SCOPE.
 - 스토리 중심의 통합 작품 플랫폼이다. 캐릭터 단독 대화와 내부 character/story 데이터는 보존한다.
 - 핵심 흐름은 탐색 → 작품 선택/제작 → 대화다. 기본 UI는 한국어·흰색·핑크다.
 - 인증은 Privy Google·이메일과 승인된 선택적 지갑 로그인이다. 계정 식별은 Privy DID다.

@@ -1,3 +1,5 @@
+/** Platform-curated tag. Only designated official accounts may publish with it. */
+export const officialTag='Iruka ONLY';
 /** Wire contracts shared by browser and server. Dates are ISO-8601 strings. */
 export interface UserDto { id: string; privyDid: string; displayName: string | null; createdAt: string }
 export interface ProfileDto { nickname: string; bio: string; avatar: string | null }
@@ -7,6 +9,8 @@ export interface PublicWorkDto {
   id: string; creatorId: string; mode: 'character' | 'story'; title: string;
   description: string; coverUrl: string | null; tags: string[];
   publishedVersionId: string | null; createdAt: string;
+  /** Number of endings in the published version. Ending content stays private. */
+  endingCount: number;
 }
 export interface PublicWorkDetailDto extends PublicWorkDto { snapshot: PublicWorkSnapshot | null }
 /** Only an authenticated creator may receive this DTO. Never spread it into public responses. */

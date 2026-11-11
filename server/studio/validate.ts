@@ -2,6 +2,9 @@ import {ApiError} from '../core/errors.ts';
 import {requireId} from '../core/http.ts';
 import {isBundledStoryImage} from '../media/bundled.ts';
 import type {StudioDraft} from '../../src/features/studio/types.ts';
+import {officialTag} from '../../src/shared/contracts.ts';
+export {officialTag};
+export const isOfficialTag=(tag:string)=>tag.normalize('NFKC').replace(/\s+/g,'').toLowerCase()==='irukaonly';
 const fail=(field:string):never=>{throw new ApiError('INVALID_REQUEST',`${field} 입력을 확인해 주세요.`);};
 function object(value:unknown, keys:string[], field:string):Record<string,unknown> {
  if(!value||typeof value!=='object'||Array.isArray(value))return fail(field);

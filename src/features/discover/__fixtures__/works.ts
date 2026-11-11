@@ -14,7 +14,7 @@ const stories=[
 ];
 export const fixtureWorks:PublicWorkDetailDto[]=stories.map(([title,description,genre,tag,name],index)=>({
  id:`work-${index+1}`,creatorId:'fixture-author',mode:index%3===1?'character':'story',title,description,
- coverUrl:`/src/features/discover/__fixtures__/cover-${index%5}.svg`,tags:[genre,tag],publishedVersionId:`version-${index+1}`,createdAt:'2026-10-14T00:00:00Z',
+ coverUrl:`/src/features/discover/__fixtures__/cover-${index%5}.svg`,tags:[genre,tag],publishedVersionId:`version-${index+1}`,createdAt:'2026-10-14T00:00:00Z',endingCount:index%3,
  snapshot:{tagline:description.split('.')[0],playGuide:'행동이나 대사를 자유롭게 입력해 이야기를 이어가세요.',characters:[{id:`character-${index}`,name,imageUrl:null}],openings:[
  {id:'first',title:'처음 만나는 날',prologue:'문을 열자 낯선 풍경이 펼쳐진다. 누군가 당신을 기다리고 있다.',firstMessage:`@${name}@ 기다리고 있었어요. 오늘은 어떤 이야기를 들려주실 건가요?`,suggestedReplies:['주변을 천천히 둘러본다.','당신은 누구인가요?']},
  {id:'return',title:'다시 찾아온 저녁',prologue:'익숙한 문 앞에 다시 섰다. 그날 미처 하지 못했던 말이 떠오른다.',firstMessage:`@${name}@ 다시 와 주셨네요. 들어오세요.`,suggestedReplies:['잘 지냈나요?']},

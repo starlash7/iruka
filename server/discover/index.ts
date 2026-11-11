@@ -1,15 +1,16 @@
 import type {DiscoveryService, DiscoveryServiceDependencies} from '../core/interfaces.ts';
 import type {PublicWorkDetailDto, PublicWorkDto} from '../../src/shared/contracts.ts';
 import {projectPublicSnapshot} from '../core/publicSnapshot.ts';
+import {endingCountColumn} from '../core/works.ts';
 export interface DiscoverQuery {query?: string; tag?: string; mode?: 'character'|'story'; offset?: number;favoriteUserId?:string}
-type Row = {id:string;owner_id:string;creator_name:string|null;mode:'character'|'story';title:string;description:string;cover_url:string|null;tags:string[];created_at:Date;version_id:string;public_snapshot:Record<string,unknown>};
+type Row = {id:string;owner_id:string;creator_name:string|null;mode:'character'|'story';title:string;description:string;cover_url:string|null;tags:string[];created_at:Date;version_id:string;public_snapshot:Record<string,unknown>;ending_count:number};
 const selectPublic = `SELECT w.id,w.owner_id,CASE WHEN w.show_creator THEN p.nickname END AS creator_name,w.mode,w.title,w.description,w.cover_url,w.tags,w.created_at,
- v.id AS version_id,v.public_snapshot FROM works w LEFT JOIN user_profiles p ON p.user_id=w.owner_id JOIN LATERAL
- (SELECT id,public_snapshot FROM work_versions WHERE work_id=w.id AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1) v ON true
+ v.id AS version_id,v.public_snapshot,v.ending_count FROM works w LEFT JOIN user_profiles p ON p.user_id=w.owner_id JOIN LATERAL
+ (SELECT id,public_snapshot,${endingCountColumn} FROM work_versions WHERE work_id=w.id AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1) v ON true
  WHERE w.visibility='public'`;
 function mapPublic(row:Row):PublicWorkDto {
  return {id:row.id,creatorId:row.owner_id,...(row.creator_name?{creatorName:row.creator_name}:{}),mode:row.mode,title:row.title,description:row.description,coverUrl:row.cover_url,tags:row.tags,
-  publishedVersionId:row.version_id,createdAt:new Date(row.created_at).toISOString()};
+  publishedVersionId:row.version_id,createdAt:new Date(row.created_at).toISOString(),endingCount:Number(row.ending_count)};
 }
 export function createDiscoveryService({db}:DiscoveryServiceDependencies) {
  const searchWorks=async ({query='',tag='',mode,offset=0,favoriteUserId}:DiscoverQuery={})=>{

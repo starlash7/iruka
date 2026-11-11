@@ -4,7 +4,7 @@ import {ApiError} from '../core/errors.ts';
 import {requireId} from '../core/http.ts';
 import {getCreatorWork} from '../core/works.ts';
 import type {StudioDraft,StudioWork,StudioAsset} from '../../src/features/studio/types.ts';
-import {validateDraft} from './validate.ts';
+import {isOfficialTag,officialTag,validateDraft} from './validate.ts';
 import {isBundledStoryImage} from '../media/bundled.ts';
 async function lockWork(db:Database,userId:string,id:string) {
  requireId(id);requireId(userId);
@@ -37,7 +37,11 @@ async function getWork(db:Database,userId:string,id:string):Promise<StudioWork> 
 function checkRevision(expected:number|undefined,actual:number) {
  if(expected!==actual)throw new ApiError('CONFLICT','다른 저장 내용이 있어요. 다시 열어 확인해 주세요.');
 }
-export function createStudioService({db}:{db:Database}) {
+/** officialUserIds: accounts allowed to publish under the curated Iruka ONLY tag (platform seed import only). */
+export function createStudioService({db,officialUserIds=[]}:{db:Database;officialUserIds?:readonly string[]}) {
+ const requireTagPermission=(userId:string,draft:StudioDraft)=>{
+  if(draft.tags.some(isOfficialTag)&&!officialUserIds.includes(userId))throw new ApiError('INVALID_REQUEST',`${officialTag} 태그는 공식 작품에만 붙일 수 있어요.`);
+ };
  return {
   getWork(userId:string,id:string){return db.transaction(tx=>getWork(tx,userId,id));},
   async listWorks(userId:string) {
@@ -48,7 +52,7 @@ export function createStudioService({db}:{db:Database}) {
    return rows.map(({cover_url,updated_at,...row})=>({...row,coverUrl:cover_url,updatedAt:new Date(updated_at).toISOString()}));
   },
   async saveDraft(userId:string,input:StudioDraft):Promise<StudioWork> {
-   const draft=validateDraft(input);requireId(userId);
+   const draft=validateDraft(input);requireId(userId);requireTagPermission(userId,draft);
    return db.transaction(async tx=>{
     let id=draft.id;
     if(id){await lockWork(tx,userId,id);if(draft.revision!==undefined)checkRevision(draft.revision,(await readDraft(tx,id)).revision);}
@@ -71,7 +75,7 @@ export function createStudioService({db}:{db:Database}) {
     // Publishing only increments revision; with no intervening save, reuse that version after reload.
     const unchanged=(await tx.query<{id:string}>("SELECT id FROM work_versions WHERE work_id=$1 AND published_at IS NOT NULL AND private_config->>'studioRevision'=$2",[id,String(row.revision-1)])).rows[0];
     if(unchanged)return (await getCreatorWork(tx,id,userId)).versions.find(v=>v.id===unchanged.id)!;
-    const draft=validateDraft(row.body,true);const assets=await checkAssets(tx,userId,id,draft);
+    const draft=validateDraft(row.body,true);requireTagPermission(userId,draft);const assets=await checkAssets(tx,userId,id,draft);
     const version=(await tx.query<{version:number}>('SELECT COALESCE(MAX(version),0)+1 AS version FROM work_versions WHERE work_id=$1',[id])).rows[0].version;
     const created=(await tx.query<{id:string}>(`INSERT INTO work_versions(work_id,version,public_snapshot,private_config,published_at)
      VALUES($1,$2,$3,$4,now()) RETURNING id`,[id,version,JSON.stringify(draft.publicSnapshot),JSON.stringify({...draft.privateConfig,studioRevision:row.revision,assets,workMetadata:{mode:draft.mode,title:draft.title,description:draft.description,coverUrl:draft.coverUrl,tags:draft.tags}})])).rows[0];
