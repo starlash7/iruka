@@ -32,6 +32,14 @@ export const irukaTheme = defineTheme({
     '--color-icon-secondary': '#716A76',
     '--color-icon-disabled': '#978D99',
 
+    '--color-info': '#684652',
+    '--color-on-info': '#FFFFFF',
+    '--color-info-muted': '#FFF0F5',
+    '--color-on-info-muted': '#684652',
+    '--color-text-info': '#684652',
+    '--color-icon-info': '#684652',
+    '--color-border-info': '#F2B8CE',
+
     '--color-border': '#EEE7EB',
     '--color-success': '#12B76A',
     '--color-warning': '#F79009',

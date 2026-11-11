@@ -35,7 +35,8 @@ export function createUnavailableServices(): ApiServices {
 }
 
 export interface ModelMessage { role: 'system' | 'user' | 'assistant'; content: string }
-export interface ModelStreamInput { messages: readonly ModelMessage[]; signal: AbortSignal }
+/** modelId is the model chosen for this turn. Summary jobs omit it. */
+export interface ModelStreamInput { messages: readonly ModelMessage[]; signal: AbortSignal; modelId?: string }
 export type ModelEvent =
   | { type: 'delta'; text: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number };

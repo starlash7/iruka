@@ -49,6 +49,11 @@ API를 중지한 상태에서 실행한다. 로컬 DB 잠금 파일을 임의로
   `Omit<OpenAIRuntimeOptions, 'apiKey' | 'fetch'>`이다. `server/models/index.ts`의 계약에 따라
   `modelId`, `timeoutMs`, `maxOutputTokens`, `policy`, 이름 있는 `safety`를 지정한다.
   키/transport는 이 모듈에서 받지 않는다. 입력/출력 안전 서비스와 예약/실차감 함수가 없으면 시작이 거부된다.
+- 대화마다 모델을 고르게 하려면 `createOptions()`가 `{safety, summaryModelId?, models}`를 반환한다.
+  `models`의 키가 화면에 보이는 모델 id이고, 각 항목은 `name`(표시 이름)과 위 필드(`safety` 제외)를 가진다.
+  모든 모델이 같은 안전 서비스를 쓴다. 목록에 없는 id 요청은 다른 모델로 대체하지 않고 거절한다.
+  요약 작업은 `summaryModelId`가 있을 때만 그 모델을 쓴다. 현재 어댑터는 OpenAI `gpt-5.4-mini`뿐이라,
+  같은 모델에 다른 출력 한도·크레딧 정책을 둔 항목만 만들 수 있다. 다른 제공자 어댑터는 아직 없다.
 
 실제 안전 정책과 한도/크레딧 정책은 미확정이다. 키·안전 서비스·정책을 준비하기 전에는
 켜지 않는다. 실제 모델 모드에 테스트 크레딧을 자동 지급하지 않으므로 기존 잔액 또는

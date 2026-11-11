@@ -1,3 +1,4 @@
+import {pickModel,readChatModel,saveChatModel} from './chatModel';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {Button} from '../../ui';
 import type {RoutePageProps} from '../../routes/paths';
@@ -19,14 +20,14 @@ import './chat.css';
 export default function ChatPage(props:RoutePageProps){return <ReaderSession enabled={props.authEnabled}>{session=>session.identity?<ChatRoom key={`${session.identity}:${props.params.chatId}`} {...props}/>:<ReaderLayout active="chats" chat><div className="reader-content"><h1>대화</h1><SignInNotice {...session}/></div></ReaderLayout>}</ReaderSession>;}
 export function ChatRoom({params}:RoutePageProps){
  const {api,href,navigate}=useReader();const session=useChatSession(api,params.chatId);const models=useResource(()=>api.getModels(),[api]);const balance=useResource(()=>api.getBalance(),[api]);
- const [model,setModel]=useState('');const [draft,setDraft]=useState('');const [panel,setPanel]=useState(false);const [action,setAction]=useState<{kind:'edit'|'delete';message:MessageDto}|null>(null);const composer=useRef<HTMLTextAreaElement>(null);
+ const [model,setModel]=useState(()=>{try{return readChatModel(window.localStorage,params.chatId);}catch{return '';}});const [draft,setDraft]=useState('');const [panel,setPanel]=useState(false);const [action,setAction]=useState<{kind:'edit'|'delete';message:MessageDto}|null>(null);const composer=useRef<HTMLTextAreaElement>(null);
  const [mutationError,setMutationError]=useState<Error|null>(null);
  const [reading,setReading]=useState(()=>{try{return readReading(window.localStorage);}catch{return {...defaultReading};}});
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState(''),[hit,setHit]=useState(0);const searchButton=useRef<HTMLButtonElement>(null);
  const hits=session.view?findMessages(getMessageBranch(session.view.messages,session.view.chat.activeMessageId),query):[];
  const hitIndex=hits.length?hit%hits.length:0;
  function closeSearch(){setSearchOpen(false);setQuery('');setHit(0);searchButton.current?.focus();}
- const selected=models.data?.find(item=>item.id===(model||models.data?.find(item=>item.available)?.id));
+ const selected=pickModel(models.data,model);
  const insufficient=selected?.credits!==null&&selected?.credits!==undefined&&balance.data!==null&&balance.data.available<selected.credits;
  const pendingId=session.view?.pendingTurn?.id;
  const generationDisabledReason=session.busy?'요청을 처리하고 있어요.':pendingId?'이전 응답을 처리하고 있어요. 상태를 자동으로 확인하고 있어요.':session.locked?'이전 응답을 먼저 확인해 주세요.':models.loading?'모델을 확인하고 있어요.':models.error?'모델을 불러오지 못했어요.':!selected?.available?'지금 사용할 수 있는 모델이 없어요.':balance.loading?'테스트 크레딧을 확인하고 있어요.':balance.error?'테스트 크레딧을 불러오지 못했어요.':insufficient?'테스트 크레딧이 부족해요.':null;
@@ -47,7 +48,7 @@ export function ChatRoom({params}:RoutePageProps){
   {panel&&<aside className="chat-settings"><h2>대화 설정</h2><ReadingSettings value={reading} onChange={setReading}/><MemoPanel key={session.view.chat.id} api={api} view={session.view}/><details><summary>플레이 가이드</summary><p className="reader-prose">{session.view.guide||'등록된 가이드가 없어요.'}</p></details></aside>}
   {searchOpen&&<MessageSearch query={query} onQuery={value=>{setQuery(value);setHit(0);}} index={hitIndex} count={hits.length} onStep={step=>{if(hits.length)setHit((hitIndex+step+hits.length)%hits.length);}} onClose={closeSearch}/>}
   <MessageList characters={session.view.characters} messages={session.view.messages} activeId={session.view.chat.activeMessageId} preview={session.preview} busy={session.busy} actionsDisabled={session.locked} regenerateDisabledReason={generationDisabledReason} onAction={onAction} onSelect={id=>void session.mutate(()=>api.selectBranch(params.chatId,id))} search={searchOpen?query:''} searchId={searchOpen?hits[hitIndex]??null:null}/>
-  <div className="chat-composer"><div className="chat-model-row"><label>모델 <select aria-label="대화 모델" value={selected?.id??''} disabled={session.busy||models.loading||!models.data?.some(item=>item.available)} onChange={event=>setModel(event.target.value)}>{!selected&&<option value="" disabled>{models.loading?'모델 확인 중…':models.error?'모델 조회 실패':'사용 가능한 모델 없음'}</option>}{models.data?.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · ${item.credits}`:''}</option>)}</select></label>{balance.data&&<span className="reader-balance">테스트 크레딧 {balance.data.available.toLocaleString()} 남음</span>}</div>
+  <div className="chat-composer"><div className="chat-model-row"><label>모델 <select aria-label="대화 모델" value={selected?.id??''} disabled={session.busy||models.loading||!models.data?.some(item=>item.available)} onChange={event=>{setModel(event.target.value);try{saveChatModel(window.localStorage,params.chatId,event.target.value);}catch{}}}>{!selected&&<option value="" disabled>{models.loading?'모델 확인 중…':models.error?'모델 조회 실패':'사용 가능한 모델 없음'}</option>}{models.data?.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · ${item.credits}`:''}</option>)}</select></label>{balance.data&&<span className="reader-balance">테스트 크레딧 {balance.data.available.toLocaleString()} 남음</span>}</div>
   {(models.error||balance.error)&&<ResourceState error={models.error||balance.error} retry={()=>{models.reload();balance.reload();}}/>}
   {generationDisabledReason&&<p id="chat-generation-status" role="status">{generationDisabledReason}{insufficient&&<> <a href={href('/credits')}>크레딧 확인</a></>}</p>}
   {(session.error||session.canRetry||session.needsRefresh)&&!session.busy&&<div className="chat-inline-error" role="alert"><p>{session.error?.message??'이전 응답을 먼저 확인해 주세요.'}</p>{session.canRetry&&<Button variant="secondary" disabled={session.busy} onClick={()=>void session.retry().then(done=>{if(done)setDraft('');balance.reload();})}>같은 요청 다시 확인</Button>}<Button variant="ghost" disabled={session.busy} onClick={session.reload}>대화 새로고침</Button></div>}

@@ -13,7 +13,8 @@
   `[data-astryx-theme]` 범위에만 적용되고 `astryx.css`는 class 기반이라 미전환 화면은 변하지 않는다.
 - `src/styles.css`의 전역 element 규칙(a, button, h1–h3, p, dl/dt/dd, role=alert)은
   `:where(:not([data-astryx-theme] *))`로 경계 안에서만 제외한다. 특이도와 순서는 그대로다.
-- Astryx 전역 `reset.css`는 미전환 화면의 margin/border/heading 기본값을 바꾸므로 전체 전환 전에는 넣지 않는다.
+- Astryx `reset.css`는 미전환 화면의 기본값을 바꾸므로 전체 전환 전까지 `vite.config.ts`에서 `@scope ([data-astryx-theme])`로 감싸 전환 화면에만 적용한다.
+- `IrukaTheme`은 한국어 Astryx 문구를 제공하고, 이미 경계 안이면 다시 감싸지 않는다.
 - 첫 전환은 404 화면이다. 문구는 유지하고 Astryx `EmptyState`와 `Button`을 사용한다.
 - 기존 `src/ui` 컴포넌트와 화면별 CSS는 해당 화면을 전환할 때 함께 교체한다. 한 번에 바꾸지 않는다.
 - 새 화면 카피, API, DB, 환경변수는 추가하지 않는다. 경쟁 서비스 자산은 사용하지 않는다.

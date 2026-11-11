@@ -1,3 +1,4 @@
+import {pickModel,saveChatModel} from './chatModel';
 import {useState} from 'react';
 import {Button,Modal} from '../../ui';
 import type {PublicWorkDetailDto} from '../../shared/contracts';
@@ -14,9 +15,9 @@ export function StartChatSheet({open,onClose,work,authEnabled=false}:{open:boole
 function StartChatForm({work}:{work:PublicWorkDetailDto}){
  const {api,navigate}=useReader();const options=useResource(async()=>{const [personas,models,balance]=await Promise.all([api.listPersonas(),api.getModels(),api.getBalance()]);return {personas,models,balance};},[api]);
  const [opening,setOpening]=useState(()=>{const requested=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('opening');return work.snapshot?.openings.find(item=>item.id===requested)?.id??work.snapshot?.openings[0]?.id??'';});const [persona,setPersona]=useState('');const [model,setModel]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState<Error|null>(null);
- const models=options.data?.models.filter(item=>item.available)??[];const selected=models.find(item=>item.id===(model||models[0]?.id));
+ const models=options.data?.models.filter(item=>item.available)??[];const selected=pickModel(models,model);
  const insufficient=!!selected&&selected.credits!==null&&!!options.data&&options.data.balance.available<selected.credits;
- async function start(){if(!selected||busy)return;setBusy(true);setError(null);try{const chat=await api.startChat({workId:work.id,openingId:opening,personaId:persona||null,model:selected.id});navigate(`/chat/${encodeURIComponent(chat.id)}`);}catch(error){setError(error instanceof Error?error:new Error('대화를 시작하지 못했어요.'));setBusy(false);}}
+ async function start(){if(!selected||busy)return;setBusy(true);setError(null);try{const chat=await api.startChat({workId:work.id,openingId:opening,personaId:persona||null,model:selected.id});try{saveChatModel(window.localStorage,chat.id,selected.id);}catch{}navigate(`/chat/${encodeURIComponent(chat.id)}`);}catch(error){setError(error instanceof Error?error:new Error('대화를 시작하지 못했어요.'));setBusy(false);}}
  const chosen=work.snapshot?.openings.find(item=>item.id===opening);
  return <div className="reader reader-start"><p>{work.title}</p><fieldset disabled={busy}><legend>시작 상황</legend>{work.snapshot?.openings.map(item=><label className="reader-opening" key={item.id}><input type="radio" name="opening" value={item.id} checked={opening===item.id} onChange={()=>setOpening(item.id)}/><span><strong>{item.title}</strong><small>{plainStoryText(item.prologue).slice(0,120)}</small></span></label>)}</fieldset>
  {chosen&&<details className="reader-opening-preview"><summary>첫 장면 미리보기</summary>{chosen.imageUrl&&!hasInlineStoryImage(chosen.prologue,chosen.imageUrl,work.snapshot?.images)&&<StoryImage url={chosen.imageUrl} alt={`${chosen.title} 장면`}/>}<StoryText text={chosen.prologue} images={work.snapshot?.images}/></details>}

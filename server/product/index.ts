@@ -20,6 +20,8 @@ import {createLibraryHandler} from '../library/http.ts';
 
 export interface ProductOptions extends ChatOptions {
  db:Database;verifyToken:TokenVerifier;model?:ModelService;
+ /** Display names by model id. Ids without a name are listed by id. */
+ modelNames?:Readonly<Record<string,string>>;
  imageStorage?:ImageStorage;
  /** Summary model calls need separate operator approval; lease recovery is always enabled. */
  runSummaries?:boolean;
@@ -43,7 +45,7 @@ export function createProduct(options:ProductOptions) {
  return {db,credits,async handler(request:Request):Promise<Response>{
   const path=new URL(request.url).pathname.replace(/\/$/,'');
   try{
-   if(path==='/api/models'&&request.method==='GET')return jsonResponse(Object.entries(options.models??{}).map(([id,policy])=>({id,name:id==='test'?'테스트 모델':id,credits:policy.reservedCredits,available:!!options.model&&!!options.safety})),randomUUID());
+   if(path==='/api/models'&&request.method==='GET')return jsonResponse(Object.entries(options.models??{}).map(([id,policy])=>({id,name:options.modelNames?.[id]??(id==='test'?'테스트 모델':id),credits:policy.reservedCredits,available:!!options.model&&!!options.safety})),randomUUID());
    // Local integration grants are idempotent, independent of repeated balance reads.
    if(options.testGrant&&request.headers.has('authorization')){
     const identity=await authenticateRequest(request,options.verifyToken);

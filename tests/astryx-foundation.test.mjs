@@ -13,7 +13,7 @@ test('Iruka theme carries the design.md palette and shapes', async () => {
     '--color-background-body': '#FCFAFB', '--color-background-surface': '#FFFFFF', '--color-background-muted': '#FFF8FB',
     '--color-accent': '#F8C9DA', '--color-accent-muted': '#FFF0F5', '--color-on-accent': '#25232A', '--color-text-accent': '#684652',
     '--color-text-primary': '#25232A', '--color-text-secondary': '#716A76', '--color-text-disabled': '#978D99',
-    '--color-border': '#EEE7EB', '--color-success': '#12B76A', '--color-warning': '#F79009', '--color-error': '#F04438',
+    '--color-border': '#EEE7EB', '--color-info-muted': '#FFF0F5', '--color-on-info-muted': '#684652', '--color-success': '#12B76A', '--color-warning': '#F79009', '--color-error': '#F04438',
     '--radius-element': '18px', '--radius-container': '22px', '--size-element-md': '44px',
   };
   for (const [token, value] of Object.entries(expected)) assert.equal(irukaTheme.tokens[token], value, token);
@@ -28,7 +28,7 @@ test('global element rules stay out of Astryx-themed regions', async () => {
   assert.ok(css.split(guard).length - 1 >= 14);
 });
 
-test('only the migrated 404 screen renders inside the theme boundary', async () => {
+test('migrated 404 and login screens render inside one theme boundary; others stay outside', async () => {
   const server = await createServer({ appType: 'custom', define: { 'import.meta.env.VITE_PRIVY_APP_ID': JSON.stringify('') }, optimizeDeps: { noDiscovery: true }, server: { hmr: false, middlewareMode: true } });
   const previous = globalThis.window;
   try {
@@ -38,7 +38,12 @@ test('only the migrated 404 screen renders inside the theme boundary', async () 
     assert.match(missing, /data-astryx-theme="iruka"/);
     assert.match(missing, /<h1\b[^>]*>페이지를 찾을 수 없어요<\/h1>/);
     assert.match(missing, /<a\b[^>]*href="\/"[^>]*>.*홈으로/);
-    globalThis.window = { location: { pathname: '/account' } };
+    globalThis.window = { location: { pathname: '/login' } };
+    const login = renderToStaticMarkup(createElement(App));
+    assert.equal((login.match(/data-astryx-theme=/g) ?? []).length, 1);
+    assert.match(login, /<h1\b[^>]*>로그인<\/h1>/);
+    for (const label of ['Google로 계속하기', '이메일로 계속하기', '다른 방법으로 로그인']) assert.match(login, new RegExp(label));
+    globalThis.window = { location: { pathname: '/studio' } };
     assert.doesNotMatch(renderToStaticMarkup(createElement(App)), /data-astryx-theme/);
   } finally { globalThis.window = previous; await server.close(); }
 });

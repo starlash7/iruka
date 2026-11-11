@@ -1,6 +1,12 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {useLogin,useLoginWithEmail,useLoginWithOAuth,usePrivy} from '@privy-io/react-auth';
 import {ArrowLeft,Mail} from 'lucide-react';
+import {Banner} from '@astryxdesign/core/Banner';
+import {Button} from '@astryxdesign/core/Button';
+import {Icon} from '@astryxdesign/core/Icon';
+import {Text} from '@astryxdesign/core/Text';
+import {TextInput} from '@astryxdesign/core/TextInput';
+import {VStack} from '@astryxdesign/core/VStack';
 import {LoginCard} from './LoginCard';
 import {safeLoginReturn} from './loginRedirect';
 
@@ -52,21 +58,23 @@ export function PrivyLogin(){
  }
  function back(){if(disabled)return;setPhase(phase==='code'?'email':'methods');setCode('');setError('');}
  return <LoginCard disabled={disabled} busy={busy??(oauth.loading?'google':null)} message={!ready?'로그인 준비 중…':authenticated?'내 이야기로 이동 중…':undefined} error={phase==='methods'?error:undefined} showMethods={phase==='methods'} onGoogle={()=>void google()} onEmail={()=>{setPhase('email');setError('');}} onWallet={openWallet}>
-  {phase!=='methods'&&<div className="login-email-flow">
-   <button className="login-back" disabled={disabled} onClick={back}><ArrowLeft size={16} aria-hidden="true"/>{phase==='code'?'이메일 변경':'로그인 방법 선택'}</button>
-   {phase==='email'?<form onSubmit={event=>void send(event)} aria-busy={busy==='send'}>
-    <label htmlFor="login-email">이메일 주소</label><input ref={input} id="login-email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} value={email} onChange={event=>{setEmail(event.target.value);setError('');}} disabled={disabled} aria-invalid={!!error} aria-describedby={`email-help${error?' login-error':''}`}/>
-    <p id="email-help" className="login-help">비밀번호 없이 이메일 인증번호로 로그인해요.</p>
-    {error&&<p id="login-error" className="login-error" role="alert">{error}</p>}
-    <button className="login-submit" disabled={disabled||!email.trim()||cooldown>0} type="submit">{busy==='send'?'인증번호 보내는 중…':cooldown?`${cooldown}초 후 다시 요청`:'인증번호 받기'}</button>
-   </form>:<form onSubmit={event=>void verify(event)} aria-busy={busy==='verify'}>
-    <p className="login-sent"><Mail size={18} aria-hidden="true"/><span><strong>{email}</strong>으로<br/>인증번호를 보냈어요.</span></p>
-    <label htmlFor="login-code">인증번호 6자리</label><input ref={input} className="login-code" id="login-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={event=>{setCode(event.target.value.replace(/\D/g,''));setError('');}} disabled={disabled||attempts>=5} aria-invalid={!!error} aria-describedby={`code-help${error?' login-error':''}`}/>
-    <p id="code-help" className="login-help">{attempts>=5?'확인 횟수를 초과했어요. 새 인증번호를 받아 주세요.':'메일이 보이지 않으면 스팸함도 확인해 주세요.'}</p>
-    {error&&<p id="login-error" className="login-error" role="alert">{error}</p>}
-    <button className="login-submit" disabled={disabled||attempts>=5||code.length!==6} type="submit">{busy==='verify'?'확인하는 중…':'확인하고 시작하기'}</button>
-    <button className="login-resend" disabled={disabled||cooldown>0} type="button" onClick={()=>void send()}>{busy==='send'?'다시 보내는 중…':cooldown?`인증번호 다시 받기 · ${cooldown}초`:'인증번호 다시 받기'}</button>
-   </form>}
-  </div>}
+  {phase!=='methods'&&<VStack gap={4} hAlign="stretch">
+   <Button variant="ghost" size="sm" isDisabled={disabled} onClick={back} icon={<Icon icon={ArrowLeft}/>} label={phase==='code'?'이메일 변경':'로그인 방법 선택'}/>
+   {phase==='email'?<VStack as="form" gap={4} onSubmit={(event:FormEvent)=>void send(event)} aria-busy={busy==='send'}>
+    <TextInput ref={input} label="이메일 주소" type="email" htmlName="email" autoComplete="email" autoCapitalize="none" hasSpellCheck={false} inputMode="email" isRequired
+     value={email} onChange={value=>{setEmail(value.slice(0,254));setError('');}} isDisabled={disabled} description="비밀번호 없이 이메일 인증번호로 로그인해요."
+     status={error?{type:'error'}:undefined}/>
+    {error&&<Banner status="error" title={error}/>}
+    <Button variant="primary" size="lg" width="100%" type="submit" isDisabled={disabled||!email.trim()||cooldown>0} label={busy==='send'?'인증번호 보내는 중…':cooldown?`${cooldown}초 후 다시 요청`:'인증번호 받기'}/>
+   </VStack>:<VStack as="form" gap={4} onSubmit={(event:FormEvent)=>void verify(event)} aria-busy={busy==='verify'}>
+    <Text as="p" color="secondary"><Icon icon={Mail} size="sm"/> <Text weight="semibold" color="primary">{email}</Text>으로 인증번호를 보냈어요.</Text>
+    <TextInput ref={input} label="인증번호 6자리" htmlName="code" inputMode="numeric" autoComplete="one-time-code" isRequired controlClassName="login-code"
+     value={code} onChange={value=>{setCode(value.replace(/\D/g,'').slice(0,6));setError('');}} isDisabled={disabled||attempts>=5}
+     description={attempts>=5?'확인 횟수를 초과했어요. 새 인증번호를 받아 주세요.':'메일이 보이지 않으면 스팸함도 확인해 주세요.'} status={error?{type:'error'}:undefined}/>
+    {error&&<Banner status="error" title={error}/>}
+    <Button variant="primary" size="lg" width="100%" type="submit" isDisabled={disabled||attempts>=5||code.length!==6} label={busy==='verify'?'확인하는 중…':'확인하고 시작하기'}/>
+    <Button variant="ghost" width="100%" isDisabled={disabled||cooldown>0} onClick={()=>void send()} label={busy==='send'?'다시 보내는 중…':cooldown?`인증번호 다시 받기 · ${cooldown}초`:'인증번호 다시 받기'}/>
+   </VStack>}
+  </VStack>}
  </LoginCard>;
 }
