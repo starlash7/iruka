@@ -37,6 +37,7 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
   async listPersonas(){return [{id:'persona-1',userId:'fixture-user',name:'여행자',description:'처음 찾아온 여행자',createdAt:new Date().toISOString()}];},
   async getModels(){return [{id:'test',name:'테스트 모델',credits:1,available:true}];},
   async getBalance(){return {available,reserved:0};},
+  async deleteAccount():Promise<{deleted:boolean}>{throw new Error("개발 미리보기에서는 탈퇴할 수 없어요.");},
   async startChat(input){const work=fixtureWorks.find(item=>item.id===input.workId);const opening=work?.snapshot?.openings.find(item=>item.id===input.openingId);if(!work||!opening)throw new Error('시작 상황을 확인해 주세요.');
    const chat:ChatDto={id:crypto.randomUUID(),userId:'fixture-user',workId:work.id,workVersionId:work.publishedVersionId!,personaSnapshot:input.personaId?{name:'여행자',description:'처음 찾아온 여행자'}:null,activeMessageId:null,createdAt:new Date().toISOString()};
    const message:MessageDto={id:crypto.randomUUID(),chatId:chat.id,parentMessageId:null,role:'assistant',content:opening.firstMessage,createdAt:chat.createdAt};chat.activeMessageId=message.id;

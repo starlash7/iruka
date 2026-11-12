@@ -5,6 +5,11 @@ import type {ImageStorage} from './storage.ts';
 /** Explicit local development/test adapter, never enabled by a default or env toggle. */
 export function createLocalImageStorage(directory:string):ImageStorage {
  if(process.env.NODE_ENV==='production'||process.env.VERCEL)throw new Error('Local image storage is development-only');
+ return createVolumeImageStorage(directory);
+}
+/** Immutable files under one directory. In production only for a single server with a persistent, backed-up volume;
+ * several servers need a shared object store instead. */
+export function createVolumeImageStorage(directory:string):ImageStorage {
  const root=resolve(directory);
  function filePath(key:string){if(!/^[a-f0-9-]{36}\/[a-f0-9]{64}$/.test(key))throw new Error('Invalid image key');return join(root,`${key}.png`);}
  return {

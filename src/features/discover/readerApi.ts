@@ -23,6 +23,8 @@ export interface ReaderApi {
  listPersonas():Promise<PersonaDto[]>;
  getModels():Promise<ModelOption[]>;
  getBalance():Promise<CreditBalanceDto>;
+ /** Withdraws the signed-in account (server erases personal data). */
+ deleteAccount():Promise<{deleted:boolean}>;
  startChat(input:{workId:string;openingId:string;personaId:string|null;model:string}):Promise<ChatDto>;
  getChat(id:string):Promise<ChatView>;
  saveMemo(id:string,memo:string):Promise<void>;
@@ -53,7 +55,7 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
   listFavorites:(offset=0)=>read(`/api/me/favorites?offset=${offset}`),
   getFavorite:id=>read(`/api/me/favorites/${encodeURIComponent(id)}`),
   setFavorite:(id,saved)=>read(`/api/me/favorites/${encodeURIComponent(id)}`,json('PUT',{saved})),
-  listPersonas:()=>read('/api/me/personas'),getModels:()=>read('/api/models'),getBalance:()=>read('/api/me/credits'),
+  listPersonas:()=>read('/api/me/personas'),getModels:()=>read('/api/models'),getBalance:()=>read('/api/me/credits'),deleteAccount:()=>read('/api/me',json('DELETE',{confirm:'탈퇴'})),
   startChat:async input=>(await read<{chat:ChatDto}>('/api/chats',json('POST',input))).chat,getChat:id=>read(`${chatPath(id)}/view`),
   saveMemo:async(id,memo)=>{await read(`${chatPath(id)}/memo`,json('PUT',{memo}));},
   editMessage:async(id,messageId,content)=>{await read(`${chatPath(id)}/messages/${encodeURIComponent(messageId)}`,json('PATCH',{content}));return read(`${chatPath(id)}/view`);},

@@ -36,6 +36,9 @@
 | server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
 | server/models/stylePresets.ts, styleComparison.ts, scripts/style/compare-styles.ts | 모델별 문체 프리셋과 원본 작품 장면의 모델·문체 비교 보고서(`npm run style:compare`) |
 | src/features/media/storyLine.ts, discover/searchHref.ts | 대사(`@이름@`, `**이름**`)·지문 표기 해석 하나를 작품 상세·대화·검색이 공유 / 검색 주소(검색어·태그·유형·결말 필터) |
+| server/main.ts, server/production/**, server/startServer.ts | 운영 서버: 환경변수 설정, API+화면 한 프로세스, vercel.json 화면 헤더 재사용, 유지보수 주기(DEPLOYMENT.md) |
+| server/core/accountErasure.ts, migrations/0007_account_erasure.sql, src/features/user/AccountWithdrawal.tsx | 회원 탈퇴: 개인 기록 삭제·비우기, 원장 익명 보존, 발행 작품 비공개 |
+| src/features/chat/aiDisclosure.ts | AI 생성 고지(모델 응답 표시, 작가 시작 장면 제외) |
 | src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
 | src/shared | DTO, API 클라이언트, SSE parser |
 | server/db, migrations | PostgreSQL 스키마, 파일 로컬 DB와 독립 테스트 DB |

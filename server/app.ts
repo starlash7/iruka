@@ -1,3 +1,4 @@
+import {eraseAccount} from './core/accountErasure.ts';
 import {randomUUID} from 'node:crypto';
 import type {Database} from './db/index.ts';
 import {authenticateRequest,type TokenVerifier} from './core/auth.ts';
@@ -27,6 +28,10 @@ export function createApiHandler({db,verifyToken,stream,credits,discovery}:ApiDe
    const identity=await authenticateRequest(request,verifyToken);
    const user=await getOrCreateUser(db,identity.privyDid);
    if((path==='/api/auth/session'||path==='/api/me')&&method==='GET')return jsonResponse(user,requestId);
+   if(path==='/api/me'&&method==='DELETE'){
+    if((await readJson(request)).confirm!=='탈퇴')throw new ApiError('INVALID_REQUEST','탈퇴 확인이 필요해요.');
+    await eraseAccount(db,user.id);return jsonResponse({deleted:true},requestId);
+   }
    if(path==='/api/me/profile'){
     if(method==='GET')return jsonResponse(await getProfile(db,user.id),requestId);
     if(method==='PUT')return jsonResponse(await saveProfile(db,user.id,await readJson(request,1510000)),requestId);
