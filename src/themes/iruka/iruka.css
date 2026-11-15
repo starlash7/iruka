@@ -192,13 +192,13 @@
     --color-overlay: light-dark(#00000080, #000000CC);
     --color-overlay-hover: light-dark(#0000000D, #ffffff0D);
     --color-overlay-pressed: light-dark(#0000001A, #ffffff1A);
-    --color-text-primary: #25232A;
+    --color-text-primary: #18181B;
     --color-text-secondary: #716A76;
     --color-text-disabled: #978D99;
     --color-text-accent: #684652;
     --color-on-dark: #ffffff;
     --color-on-light: #111111;
-    --color-on-accent: #25232A;
+    --color-on-accent: #18181B;
     --color-on-success: light-dark(#ffffff, #111111);
     --color-on-error: light-dark(#ffffff, #111111);
     --color-on-warning: #111111;
@@ -214,7 +214,7 @@
     --color-on-warning-muted: light-dark(#4b3900, #eec448);
     --color-on-error-muted: light-dark(#76000c, #ffaea7);
     --color-icon-accent: #684652;
-    --color-icon-primary: #25232A;
+    --color-icon-primary: #18181B;
     --color-icon-secondary: #716A76;
     --color-icon-disabled: #978D99;
     --color-success: #12B76A;

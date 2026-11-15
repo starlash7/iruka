@@ -10,7 +10,7 @@
 | Surface / soft surface | #FFFFFF / #FFF8FB |
 | Primary / hover | #F8C9DA / #F2B8CE |
 | Selected surface / action ink | #FFF0F5 / #684652 |
-| Ink / muted / subtle | #25232A / #716A76 / #978D99 |
+| Ink / muted / subtle | #18181B / #716A76 / #978D99 |
 | Line | #EEE7EB |
 | Success / warning / danger | #12B76A / #F79009 / #F04438 |
 

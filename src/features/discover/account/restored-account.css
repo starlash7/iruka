@@ -4,9 +4,9 @@
 @import './account-funds.css';
 @import './account-deposit.css';
 @import './account-transfer.css';
-.restored-account{--account-action:#684652;--blue-hover:#684652;--ink:#25232A;--muted:#716A76;--line:#EEE7EB;--line-strong:#C9B9C2;--surface:white;--soft:#FCFAFB;--sky:#FFF0F5;--radius-lg:22px;--radius-xl:22px;--radius-md:18px;--radius-pill:999px;--font-sans:Pretendard,sans-serif;--shadow-sm:0 6px 20px #59749e0d;--shadow-lg:0 18px 50px #59749e1a;--danger:#A52332;margin-top:24px}
+.restored-account{--account-action:#684652;--blue-hover:#684652;--ink:#18181B;--muted:#716A76;--line:#EEE7EB;--line-strong:#C9B9C2;--surface:white;--soft:#FCFAFB;--sky:#FFF0F5;--radius-lg:22px;--radius-xl:22px;--radius-md:18px;--radius-pill:999px;--font-sans:Pretendard,sans-serif;--shadow-sm:0 6px 20px #59749e0d;--shadow-lg:0 18px 50px #59749e1a;--danger:#A52332;margin-top:24px}
 .restored-account .account-wallet-panel{background:white;border-color:var(--line);max-width:680px}
-.restored-account .iruka-action-button{background:#F8C9DA;color:#25232A;border:0;border-radius:999px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
+.restored-account .iruka-action-button{background:#F8C9DA;color:#18181B;border:0;border-radius:999px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
 .restored-account .iruka-action-button:hover{background:#F2B8CE}
 .restored-account .iruka-secondary-button{background:#FFF0F5;color:#684652;border:1px solid #EEE7EB;border-radius:999px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
 .restored-account button:disabled{opacity:.55;cursor:not-allowed}

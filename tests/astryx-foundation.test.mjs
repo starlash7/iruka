@@ -11,8 +11,8 @@ test('Iruka theme carries the design.md palette and shapes', async () => {
   const { irukaTheme } = await import('../src/themes/iruka/iruka.js');
   const expected = {
     '--color-background-body': '#FCFAFB', '--color-background-surface': '#FFFFFF', '--color-background-muted': '#FFF8FB',
-    '--color-accent': '#F8C9DA', '--color-accent-muted': '#FFF0F5', '--color-on-accent': '#25232A', '--color-text-accent': '#684652',
-    '--color-text-primary': '#25232A', '--color-text-secondary': '#716A76', '--color-text-disabled': '#978D99',
+    '--color-accent': '#F8C9DA', '--color-accent-muted': '#FFF0F5', '--color-on-accent': '#18181B', '--color-text-accent': '#684652',
+    '--color-text-primary': '#18181B', '--color-text-secondary': '#716A76', '--color-text-disabled': '#978D99',
     '--color-border': '#EEE7EB', '--color-info-muted': '#FFF0F5', '--color-on-info-muted': '#684652', '--color-success': '#12B76A', '--color-warning': '#F79009', '--color-error': '#F04438',
     '--radius-element': '18px', '--radius-container': '22px', '--size-element-md': '44px',
   };

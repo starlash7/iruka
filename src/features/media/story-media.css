@@ -2,7 +2,7 @@
 .story-image img {display:block;width:100%;height:auto;object-fit:contain;border-radius:16px;}
 .story-image-trigger {display:block;position:relative;width:100%;padding:0;border:0;background:transparent;border-radius:16px;cursor:zoom-in;}
 .story-image-trigger:focus-visible {outline:3px solid var(--reader-action,#684652);outline-offset:4px;}
-.story-image-hint {position:absolute;right:10px;bottom:10px;font-size:11px;padding:4px 10px;border-radius:16px;color:#fff;background:#25232abc;opacity:0;transition:opacity .15s;}
+.story-image-hint {position:absolute;right:10px;bottom:10px;font-size:11px;padding:4px 10px;border-radius:16px;color:#fff;background:#18181bbc;opacity:0;transition:opacity .15s;}
 .story-image-trigger:hover .story-image-hint,.story-image-trigger:focus-visible .story-image-hint {opacity:1;}
 .story-image-state {display:grid;place-items:center;gap:10px;min-height:80px;padding:20px;border:1px dashed var(--reader-line,#eee7eb);border-radius:16px;color:var(--reader-muted,#716a76);font-size:13px;text-align:center;overflow-wrap:anywhere;}
 .story-image .ui-modal {width:min(1000px,calc(100vw - 32px));max-width:calc(100vw - 32px);}

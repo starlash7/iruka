@@ -5,7 +5,7 @@
 .reader .account-profile-shade {background:linear-gradient(0deg,#8b365f26,transparent 65%);}
 .reader .account-profile-nav {background:#8d466cb8;}
 .reader .reader-account-art {background:#fff0f5;}
-.reader,.app-shell {--blue:#f8c9da;--blue-hover:#f2b8ce;--sky:#fff0f5;--soft:#fdfafb;--ink:#25232a;--muted:#716a76;--line:#eee7eb;--line-strong:#d9bdca;--shadow-sm:0 4px 16px #68465208;--shadow-md:0 12px 40px #68465210;}
+.reader,.app-shell {--blue:#f8c9da;--blue-hover:#f2b8ce;--sky:#fff0f5;--soft:#fdfafb;--ink:#18181b;--muted:#716a76;--line:#eee7eb;--line-strong:#d9bdca;--shadow-sm:0 4px 16px #68465208;--shadow-md:0 12px 40px #68465210;}
 :is(.reader,.app-shell) :is(.ui-button,.reader-login,.iruka-action-button,.iruka-secondary-button,.network-selector-trigger) {transition:background-color 150ms ease,border-color 150ms ease;}
 :is(.reader.reader,.app-shell.app-shell) :is(.ui-button--primary,.reader-login,.iruka-action-button) {color:#51323f;font-weight:600;border:1px solid transparent;background:#f8c9da;box-shadow:none;}
 :is(.reader.reader,.app-shell.app-shell) :is(.ui-button--secondary,.iruka-secondary-button,.network-selector-trigger) {border:1px solid #e8dce2;background:white;color:#684652;box-shadow:none;}

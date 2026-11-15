@@ -21,14 +21,14 @@ export const irukaTheme = defineTheme({
 
     '--color-accent': '#F8C9DA',
     '--color-accent-muted': '#FFF0F5',
-    '--color-on-accent': '#25232A',
+    '--color-on-accent': '#18181B',
     '--color-text-accent': '#684652',
     '--color-icon-accent': '#684652',
 
-    '--color-text-primary': '#25232A',
+    '--color-text-primary': '#18181B',
     '--color-text-secondary': '#716A76',
     '--color-text-disabled': '#978D99',
-    '--color-icon-primary': '#25232A',
+    '--color-icon-primary': '#18181B',
     '--color-icon-secondary': '#716A76',
     '--color-icon-disabled': '#978D99',
 

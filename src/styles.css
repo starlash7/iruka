@@ -1,6 +1,6 @@
 :root {
   font-family: Pretendard, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #25232A;
+  color: #18181B;
   background: #FCFAFB;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -8,7 +8,7 @@
   --surface: #FFFFFF;
   --soft: #FCFAFB;
   --sky: #FFF0F5;
-  --ink: #25232A;
+  --ink: #18181B;
   --muted: #716A76;
   --line: #EEE7EB;
   --action-ink: #684652;
