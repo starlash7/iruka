@@ -1,6 +1,6 @@
 export interface ProductionConfig {
  databaseUrl:string;privyAppId:string;privyVerificationKey:string;allowedOrigins:string[];
- imageDirectory:string;staticDirectory:string;port:number;host:string;runMaintenance:boolean;
+ imageDirectory:string;staticDirectory:string;port:number;host:string;runMaintenance:boolean;trustedProxyHops:number;
 }
 const required=['DATABASE_URL','PRIVY_APP_ID','PRIVY_VERIFICATION_KEY','APP_ORIGINS','IMAGE_DIRECTORY'] as const;
 const isLocalHost=(url:URL)=>url.hostname==='localhost'||url.hostname==='127.0.0.1';
@@ -19,6 +19,8 @@ export function readProductionConfig(env:NodeJS.ProcessEnv):ProductionConfig{
  if(!Number.isInteger(port)||port<1||port>65535)throw new Error('PORT must be 1-65535');
  const maintenance=env.RUN_MAINTENANCE??'1';
  if(maintenance!=='0'&&maintenance!=='1')throw new Error('RUN_MAINTENANCE must be 0 or 1');
+ const trustedProxyHops=Number(env.TRUSTED_PROXY_HOPS??0);
+ if(!Number.isInteger(trustedProxyHops)||trustedProxyHops<0||trustedProxyHops>5)throw new Error('TRUSTED_PROXY_HOPS must be 0-5');
  return {databaseUrl:env.DATABASE_URL!,privyAppId:env.PRIVY_APP_ID!,privyVerificationKey:env.PRIVY_VERIFICATION_KEY!,allowedOrigins,
-  imageDirectory:env.IMAGE_DIRECTORY!,staticDirectory:env.STATIC_DIRECTORY?.trim()||'dist',port,host:env.HOST?.trim()||'0.0.0.0',runMaintenance:maintenance==='1'};
+  imageDirectory:env.IMAGE_DIRECTORY!,staticDirectory:env.STATIC_DIRECTORY?.trim()||'dist',port,host:env.HOST?.trim()||'0.0.0.0',runMaintenance:maintenance==='1',trustedProxyHops};
 }

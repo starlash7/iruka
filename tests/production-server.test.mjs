@@ -19,8 +19,9 @@ test('production config lists missing settings by name only and rejects local-on
  assert.deepEqual({port:config.port,host:config.host,staticDirectory:config.staticDirectory,runMaintenance:config.runMaintenance,origins:config.allowedOrigins},
   {port:8080,host:'0.0.0.0',staticDirectory:'dist',runMaintenance:true,origins:['https://playiruka.space','https://www.playiruka.space']});
  assert.equal(readProductionConfig({...valid,PORT:'3000',RUN_MAINTENANCE:'0'}).runMaintenance,false);
- for(const patch of [{APP_ORIGINS:'http://playiruka.space'},{APP_ORIGINS:'https://*.playiruka.space'},{APP_ORIGINS:'https://a.space/path'},{PORT:'0'},{PORT:'abc'},{RUN_MAINTENANCE:'yes'},{LOCAL_TEST_CHAT:'1'},{LOCAL_LIVE_MODEL:'1'}])
+ for(const patch of [{APP_ORIGINS:'http://playiruka.space'},{APP_ORIGINS:'https://*.playiruka.space'},{APP_ORIGINS:'https://a.space/path'},{PORT:'0'},{PORT:'abc'},{RUN_MAINTENANCE:'yes'},{TRUSTED_PROXY_HOPS:'-1'},{TRUSTED_PROXY_HOPS:'x'},{LOCAL_TEST_CHAT:'1'},{LOCAL_LIVE_MODEL:'1'}])
   assert.throws(()=>readProductionConfig({...valid,...patch}),error=>!error.message.includes('SECRET'),JSON.stringify(patch));
+ assert.equal(config.trustedProxyHops,0);assert.equal(readProductionConfig({...valid,TRUSTED_PROXY_HOPS:'1'}).trustedProxyHops,1);
  assert.deepEqual(readProductionConfig({...valid,APP_ORIGINS:'http://localhost:8080'}).allowedOrigins,['http://localhost:8080']);
 });
 

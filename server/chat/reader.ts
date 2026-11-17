@@ -31,7 +31,15 @@ export function createReaderService(db:Database,safety?:SafetyService) {
       AND ($2::uuid IS NULL OR c.work_id=$2) AND ($3::text IS NULL OR ($3='unfiled' AND c.folder_id IS NULL) OR c.folder_id::text=$3)
       ORDER BY updated_at DESC,c.created_at DESC,c.id DESC LIMIT $4 OFFSET $5`,[userId,query.workId??null,query.folderId??null,query.limit??50,query.offset??0]);
     const result=[];
-    for(const row of rows){const view=await getView(userId,row.id);result.push({chat:view.chat,title:view.title,folderId:row.folder_id,updatedAt:new Date(row.updated_at).toISOString(),preview:view.messages.find(m=>m.id===view.chat.activeMessageId)?.content.slice(0,160)??'',coverUrl:null});}
+    // List rows need only title and active-message preview; full views (all messages, presentations, memories) are per-chat reads.
+    for(const row of rows){
+      const {chat}=await loadChat(db,userId,row.id);
+      const summary=(await db.query<{title:string;preview:string|null}>(
+        `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,
+         (SELECT left(m.content,160) FROM messages m WHERE m.id=$2 AND m.chat_id=c.id AND m.deleted_at IS NULL) AS preview
+         FROM chats c JOIN works w ON w.id=c.work_id JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1`,[row.id,chat.activeMessageId])).rows[0];
+      result.push({chat,title:summary.title,folderId:row.folder_id,updatedAt:new Date(row.updated_at).toISOString(),preview:summary.preview??'',coverUrl:null});
+    }
     return result;
   }};
 }

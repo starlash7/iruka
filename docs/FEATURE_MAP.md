@@ -50,7 +50,7 @@
 | scripts/dev.mjs, migrate.ts | Vite/API 함께 실행, 실제 DB 마이그레이션 |
 | tests/core-* | DB/인증/권한/API/SSE/UI/멱등성 검증 |
 | src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
-| src/giwaChain.ts | 독립 GIWA 정의. 현재 앱에서 호출하지 않음 |
+| src/giwaChain.ts | 독립 GIWA 정의. `activeDeployment.ts`를 거쳐 독자 화면 헤더의 체인 선택기에서 로드됨 |
 | docs/archive/tcg | 과거 자료; 현행 제품 규칙 아님 |
 
 패키지/env/lockfile, 공통 파일은 단일 공통 담당이 조율한다. 파일 소유권·공개 함수·

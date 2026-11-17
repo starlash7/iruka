@@ -6,7 +6,12 @@ import {ApiError} from './core/errors.ts';
 import {errorResponse} from './core/http.ts';
 import {apiSecurityHeaders} from './security/headers.ts';
 import {createRequestGuard,type RequestLimits} from './security/requestGuard.ts';
-export interface HttpSecurityOptions {allowedOrigins?:readonly string[];limits?:Partial<RequestLimits>}
+export interface HttpSecurityOptions {allowedOrigins?:readonly string[];limits?:Partial<RequestLimits>;trustedProxyHops?:number}
+/** Without trusted proxies, forwarded headers are client-controlled; use the socket. */
+function getClientAddress(socketAddress:string|undefined,forwardedFor:string|string[]|undefined,hops:number):string {
+ const chain=hops>0&&forwardedFor?(Array.isArray(forwardedFor)?forwardedFor.join(','):forwardedFor).split(',').map(value=>value.trim()).filter(Boolean):[];
+ return (chain.length?chain[Math.max(0,chain.length-hops)]:socketAddress)??'unknown';
+}
 
 /** Bridge Node streaming requests/responses without buffering SSE. */
 export function createNodeServer(handler:(request:Request)=>Promise<Response>,options:HttpSecurityOptions={}) {
@@ -24,7 +29,7 @@ export function createNodeServer(handler:(request:Request)=>Promise<Response>,op
   if(req.headers.origin&&!allowedOrigins.has(req.headers.origin)){await reject(new ApiError('FORBIDDEN','허용되지 않은 요청 출처예요.'));return;}
   const length=req.headers['content-length'];
   if(length&&(!/^\d+$/.test(length)||Number(length)>5*1024*1024)){await reject(new ApiError('PAYLOAD_TOO_LARGE','요청이 너무 커요.'));return;}
-  const admission=guard.acquire(req.socket.remoteAddress??'unknown',req.method??'GET');
+  const admission=guard.acquire(getClientAddress(req.socket.remoteAddress,req.headers['x-forwarded-for'],options.trustedProxyHops??0),req.method??'GET');
   if(!admission.allowed){await reject(new ApiError('RATE_LIMITED','요청이 많아요. 잠시 후 다시 시도해 주세요.'),admission.retryAfter);return;}
   const controller=new AbortController();
   res.on('close',()=>{if(!res.writableEnded)controller.abort();});
