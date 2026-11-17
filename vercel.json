@@ -61,6 +61,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://api-production-33e1d7c0.up.railway.app/api/:path*"
+    },
+    {
       "source": "/((?!api/|assets/|brand/).*)",
       "destination": "/index.html"
     }
