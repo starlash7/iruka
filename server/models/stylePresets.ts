@@ -1,0 +1,20 @@
+/** Platform-owned writing styles, chosen per selectable model. They tune prose only; the work's own output rules and
+ * notation (narration/dialogue markers, status blocks) always take precedence. Edit here and compare with
+ * `npm run style:compare` before changing a live model's preset. */
+const shared=[
+ '작품의 출력 규칙과 표기 형식(지문·대사·상태창)을 이 문체보다 우선한다.',
+ '사용자의 대사·행동·속마음을 대신 정하지 않는다. 장면의 다음 선택은 사용자에게 남긴다.',
+ '매 응답은 이야기를 한 걸음 진전시킨다. 앞 응답의 표현·감탄사·문장 구조를 반복하지 않는다.',
+ '이 이야기에는 결말이 있다. 선택의 결과를 장면 안에 분명히 남기고, 근거 없이 결말을 서두르지 않는다.',
+].join('\n');
+const presets={
+ 'serial-novel':['문체: 한국 웹소설 연재체.','3~6문단. 짧은 문장과 긴 문장을 섞어 리듬을 만든다.','감각 묘사는 장면마다 한두 개로 아낀다.','마지막 문단은 긴장이나 여운에서 끊는다.'],
+ 'cinematic':['문체: 장면 연출 중심.','2~4문단. 공간과 동작을 먼저 보여 주고, 감정은 설명 대신 행동과 시선으로 드러낸다.','대사는 짧게, 말하지 않은 것을 남긴다.'],
+ 'concise':['문체: 간결한 선택형 진행.','1~3문단. 핵심 행동과 대사만 쓴다. 상황 요약과 해설은 쓰지 않는다.','빠른 템포를 유지하되 선택의 결과는 빠뜨리지 않는다.'],
+} as const satisfies Record<string,readonly string[]>;
+export type StylePresetId=keyof typeof presets;
+export const stylePresetIds=Object.keys(presets) as StylePresetId[];
+export function getStylePreset(id:string):string{
+ if(!Object.hasOwn(presets,id))throw new Error(`Unknown style preset: ${id}`);
+ return [...presets[id as StylePresetId],shared].join('\n');
+}

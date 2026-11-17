@@ -1,0 +1,10 @@
+.home-shelves { display: grid; gap: 36px; min-width: 0; }
+.home-shelf { min-width: 0; }
+.home-shelf-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.shelf-card { display: grid; gap: 6px; width: 156px; color: inherit; text-decoration: none; border-radius: var(--radius-element); }
+.shelf-card-cover { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-element); background: var(--color-background-muted); box-shadow: var(--shadow-low); transition: transform var(--duration-fast, 125ms) ease-out; }
+.shelf-card-cover > img, .shelf-card-cover > .reader-cover-fallback { width: 100%; height: 100%; object-fit: cover; }
+.shelf-card-badge { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; }
+.shelf-card:hover .shelf-card-cover { transform: translateY(-2px); }
+@media (max-width: 700px) { .home-shelves { gap: 28px; } .shelf-card { width: 128px; } }
+@media (prefers-reduced-motion: reduce) { .shelf-card-cover { transition: none; } .shelf-card:hover .shelf-card-cover { transform: none; } }

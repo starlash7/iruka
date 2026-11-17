@@ -1,60 +1,61 @@
 # Iruka Feature Map
 
-Iruka connects pack discovery, committed testnet pulls and Reveal with a
-collection interface and planned physical collectible operations.
+현재 범위: [CURRENT_SCOPE](pivot/CURRENT_SCOPE.md). 한국어 AI 캐릭터·스토리
+플랫폼의 A–D 통합 단계. [통합 상태](pivot/INTEGRATION.md)를 함께 확인한다.
+후속 모델·스튜디오·페르소나·탐색 담당의 소유권과 공통 요청은
+[다음 통합 계획](../plans/integration-next.md)을 따른다. 이전 A–D 이름과 구분한다.
 
-## Structure
+| 파일 | 역할 |
+|---|---|
+| src/main.tsx | 브랜드 자료 hash 진입점과 앱 lazy 로드 |
+| src/app-main.tsx, privyConfig.ts | Google/이메일/지갑 인증 provider, 자동 지갑 생성 off |
+| src/features/auth/** | Google 우선 공통 로그인, 이메일 OTP·선택적 지갑, 안전한 작품 복귀 |
+| src/AuthActions.tsx, PrivyAuthActions.tsx, AccountView.tsx | 지갑에 의존하지 않는 로그인·계정 상태 |
+| src/App.tsx, src/routes | 공통 셸과 기능별 라우트(찜 보관함 포함) |
+| src/features | 채팅, 스튜디오, 탐색/사용자, 크레딧 화면 |
+| src/features/user/profile, server/core/profile.ts | 마이페이지 프로필 편집, 서버 저장, 헤더 동기화. 본인 전용 API |
+| server/product | 실제 서비스/마이그레이션 통합, 명시적 로컬 테스트 모델·크레딧 정책 |
+| server/chat/reader.ts | 소유권 확인된 대화 목록·화면 데이터, 진행 중 요청 상태 |
+| server/chat/library.ts, server/library | 대화 이름·폴더 관리, 본인 찜 API와 소유권 검증 |
+| src/features/chat/ChatLibrary.tsx, LibraryDialog.tsx | 보관함 폴더·대화 관리, 추가 로딩과 오류 복구 |
+| src/features/chat/MessageSearch.tsx, ReadingSettings.tsx | 선택 분기 문자 검색, 기기별 읽기 설정 |
+| src/features/discover/usePages.ts, WorkPages.tsx, FavoritesPage.tsx | 탐색 추가 로딩, 중복·이전 요청 차단, 비공개 찜 목록 |
+| src/features/discover/ReaderSession.tsx, WorkConversationActions.tsx | 인증 준비·계정 격리, 같은 작품의 최근 대화 이어하기 |
+| src/features/discover/WorkPresentation.tsx, src/features/media | 공개 소개·갤러리·도입 이미지, 확대 보기, 숨긴 탭 이미지 지연 조회 |
+| src/features/studio/BatchImages.tsx, AssetFields.tsx, GalleryFields.tsx | 이미지 일괄 등록·검색·연결, 공개 갤러리 편집과 동일 화면 미리보기 |
+| src/features/chat/StatusPanel.tsx | 구조화된 상태 표시, 자유 텍스트 보존 |
+| seed/approved-*-assets.json, public/stories, seed/media | 출처·해시가 고정된 채택 원본, 공개/비공개 이미지 구분 |
+| scripts/seed/attach-artwork.ts | 기존 원고·고정 대화를 보존하는 명시적 로컬 에셋 연결 |
+| server/media, server/studio/migrations/0201_asset_versions.sql | 이름 있는 이미지 코드 업로드, 불변 이미지 버전과 공개·대화 접근 경계 |
+| src/features/discover/CollectionHeading.tsx, src/ui/StateArtwork.tsx, public/illustrations | 공통 화면 제목·상태 그래픽과 원본 홈 일러스트; 출처는 docs/assets/ui-illustrations.md |
+| src/ui, src/styles.css, public/fonts | 공통 컴포넌트·토큰과 자체 호스팅 Pretendard |
+| src/themes/iruka, src/astryx-themes.ts, src/ui/IrukaTheme.tsx | Astryx Iruka 테마(생성 산출물 포함)와 전환 화면 경계. 전환 순서는 plans/astryx-migration.md |
+| src/ui/NotFoundState.tsx | Astryx로 전환한 404 화면 |
+| server/models/catalog.ts, server/product/modelRuntime.ts | 대화별 모델 선택: 모델 id별 어댑터·정책·표시 이름, 목록 밖 id 거절, 요약 모델 지정 |
+| src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·결말 있는 이야기·이번 주 대화·신작·태그 줄, 작품 없는 줄 숨김 |
+| server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
+| server/models/stylePresets.ts, styleComparison.ts, scripts/style/compare-styles.ts | 모델별 문체 프리셋과 원본 작품 장면의 모델·문체 비교 보고서(`npm run style:compare`) |
+| src/features/media/storyLine.ts, discover/searchHref.ts | 대사(`@이름@`, `**이름**`)·지문 표기 해석 하나를 작품 상세·대화·검색이 공유 / 검색 주소(검색어·태그·유형·결말 필터) |
+| server/main.ts, server/production/**, server/startServer.ts | 운영 서버: 환경변수 설정, API+화면 한 프로세스, vercel.json 화면 헤더 재사용, 유지보수 주기(DEPLOYMENT.md) |
+| server/core/accountErasure.ts, migrations/0007_account_erasure.sql, src/features/user/AccountWithdrawal.tsx | 회원 탈퇴: 개인 기록 삭제·비우기, 원장 익명 보존, 발행 작품 비공개 |
+| src/features/chat/aiDisclosure.ts | AI 생성 고지(모델 응답 표시, 작가 시작 장면 제외) |
+| src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
+| src/shared | DTO, API 클라이언트, SSE parser |
+| server/db, migrations | PostgreSQL 스키마, 파일 로컬 DB와 독립 테스트 DB |
+| server/core | Privy 검증, 계정/소유권, 작품 공개 경계, 버전 고정, 턴 멱등성, SSE/서비스 계약 |
+| server/security/**, server/chat/privateOutput.ts | 로컬 HTTP 속도/동시 처리/Origin·보안 헤더, 비공개 긴 출력 조각 검사 |
+| server/app.ts, nodeServer.ts, dev.ts | 주입형 HTTP 라우터, Node 스트림 브리지, 로컬 구성 |
+| scripts/setup-local.mjs, check-environment.ts | 로컬 환경 초기화·비밀값을 출력하지 않는 설정 진단 |
+| server/product/modelRuntime.ts | 명시적 로컬 서버 정책으로만 실제 모델 어댑터 조합; 기본 비활성화 |
+| scripts/dev.mjs, migrate.ts | Vite/API 함께 실행, 실제 DB 마이그레이션 |
+| tests/core-* | DB/인증/권한/API/SSE/UI/멱등성 검증 |
+| src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
+| src/giwaChain.ts | 독립 GIWA 정의. 현재 앱에서 호출하지 않음 |
+| docs/archive/tcg | 과거 자료; 현행 제품 규칙 아님 |
 
-- `src/`: React product, Privy wallets, EVM reads/transfers, pending requests,
-  local collections, Vending, Reveal, Vault and Marketplace interfaces.
-- `api/giwa/` and `server/giwa/`: GIWA Keeper trigger, scheduled recovery,
-  encrypted manifest loading and atomic fulfillment leases.
-- `api/monad/`, `server/monad/`, `scripts/monad/`: independent Monad
-  Keeper and deployment tooling; deployment, browser recovery and cron recovery
-  verified in [Monad verification](./MONAD_VERIFICATION.md).
-- `scripts/giwa/`: prepare, encrypt, commit and fulfill test batches.
-- `contracts/`: chain-neutral `IrukaPackBatch`, deployment script and Foundry tests.
-- `tests/`: Node tests for product wiring, runtime behavior and server operations.
-- `docs/gitbook/`: authoritative product status, custody, policy and network docs.
-- `docs/superpowers/`: approved scopes and task checklists.
-- `.github/`: CI and PR evidence format.
-- `decisions/`: material choices with evidence; `evals/`: manual agent-rule checks.
-- `.context/`: gitignored logs, screenshots and private coordination artifacts.
+패키지/env/lockfile, 공통 파일은 단일 공통 담당이 조율한다. 파일 소유권·공개 함수·
+route export는 [공통 인계](pivot/FOUNDATION_HANDOFF.md), [API](pivot/API_CONTRACT.md),
+[UI](pivot/UI_FOUNDATION.md)를 따른다.
 
-## Core Flow
-
-1. Privy authenticates the user and provisions a separate embedded EVM wallet.
-2. Vending reads the configured batch and requests one committed position.
-3. Keeper fulfills it; the browser verifies the contract result before Reveal.
-4. A pulled card enters the account collection. This does not establish custody.
-5. Commercial ownership, USDC settlement and physical redemption remain planned.
-
-## Files And Ownership
-
-- `src/App.tsx`: product state and Pull/resume/Reveal orchestration.
-- `src/app-main.tsx`: Privy configuration and application entry.
-- `src/giwaPull.ts`, `src/giwaFulfillment.ts`: request and proof-confirmation flow.
-- `src/giwaPendingPull.ts`, `src/cardCollectionStorage.ts`: persisted account state.
-- `server/giwa/fulfillRequest.mjs`: dependency-injected Keeper logic reusable by adapters.
-- `server/giwa/recoverPendingPull.mjs`: single-batch request-order recovery.
-- `vercel.json`: API packaging, cron and CSP; integration owner only.
-- `.env.example`, `.nvmrc`, `package.json`, lockfile: integration owner only.
-
-Frontend owns `src/` and its focused tests. Backend owns Monad APIs, server
-adapters, scripts and its focused tests. Coordinator owns shared configuration,
-rules, submission documents and integration. Freeze API, batch label, inventory
-ordering and environment names before dependent work starts.
-
-## Verification
-
-```sh
-nvm use
-npm ci
-npm test
-npm run test:contracts
-npm run build
-```
-
-Normal edits use focused tests; release verification also checks both deployment
-builds and desktop/mobile layouts. CI success is not proof of a live deployment.
-Never commit private manifests, credentials, `dist/`, or generated contract output.
+검증: `npm ci`, `npm run db:migrate`, `npm test`, `npm run build`.
+로컬 실행: `npm run dev`. 실제 OAuth/OTP·운영 DB·유료 모델·체인 배포는 별도 검증 대상이다.

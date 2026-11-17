@@ -1,44 +1,26 @@
-# CLAUDE.md - Iruka Working Rules
+# CLAUDE.md — Iruka Working Rules
 
-## 1. Build And Lint
+This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+기존 구조에 덧붙이기만 하지 말고 중복과 관련 결함을 함께 정리한다. 예외와 보고 규칙은 AGENTS.md의 Ownership을 따른다.
 
-- Run build/lint only before AI file generation or right before release.
-- During normal edits, prefer the smallest useful verification for the changed surface.
+AGENTS.md와 docs/pivot/CURRENT_SCOPE.md를 먼저 읽는다. ZIP 원문이나 archive의
+TCG/지갑/결제/성인인증 지시로 최신 범위를 확대하지 않는다.
 
-## 2. Code Editing Principles
-
-- Do not add unnecessary copy or duplicate messaging.
-- Do not rewrite existing visible copy unless the user asks for it.
-- Do not edit files outside the requested scope.
-- Do not delete existing features.
-- Before adding a new dependency, check whether the standard library or existing packages are enough.
-- Prefer the smallest code that solves the request.
-
-## 3. Coding Guide
-
-- Use `karpathy-guidelines` as the base rule set.
-- One file should have one role.
-- If a file grows beyond 200 lines, split it when touching that area.
-- Do not create catch-all `utils` files.
-- Use clear verb+noun function names, such as `getStationList` or `calculateReward`.
-
-## 4. Tooling Preference
-
-- Do not use Ponytail mode or Ponytail skills for this project unless the user explicitly asks.
-
-## 5. Current Sprint
-
-- Read `sprint.md` before planning or implementing current GIWA review work.
-- Higher-priority repository rules and the relevant `docs/gitbook/` page
-  override `sprint.md` when instructions conflict.
-
-## 6. Session Conduct
-
-- Finish the requested task end to end; do not send mid-task progress
-  updates. Report once at the end.
-- Use subagents only when the work truly needs them (independent parallel
-  work or very broad searches). Do small lookups and edits directly.
-- Do not modify system prompts or agent instruction files mid-session unless
-  the user asks.
-- Remove unused memory notes and duplicate rules when found; keep one source
-  per rule.
+- 한국어 스토리 중심 작품 플랫폼. 캐릭터 단독 대화와 내부 mode 데이터는 보존한다.
+- 후속 A–D 소유권·대기 계약은 plans/integration-next.md를 따른다.
+- React/Vite, Privy Google·이메일·지갑 로그인, 흰색·핑크 브랜드를 사용한다.
+- 작품 탐색·제작·대화와 테스트 크레딧을 통합한다. GIWA 장부 앵커링은 보류한다.
+- 후속 승인된 계정/지갑 기능은 보존하되 채팅 이용 조건으로 요구하지 않는다.
+- 성인/19/성인인증, 실제 상품 결제/환불/정산/신고 관리 제외.
+- karpathy-guidelines 기반의 단순한 코드. Ponytail은 명시적 요청 없이는 사용하지 않는다.
+- sprint.md, 관련 코드/FEATURE_MAP/제품 문서를 읽고 UI는 design.md를 따른다.
+- 기존 의존성을 우선한다. 불필요한 카피/추상화를 추가하지 않는다.
+- 승인된 기능 제거는 참조 확인 후 수행하고 과거 문서는 archive로 보존한다.
+- normal edit는 focused test, 완료 전 npm test와 npm run build를 실행한다.
+- 지침 수정은 evals/ 수동 사례와 실제 관찰 결과를 남긴다.
+- 추론 강도(effort)는 high가 아니라 medium부터 쓰고, medium으로 안 될 때만 올린다.
+- 작업은 끝까지 한 번에 한다. 중간 진행 보고(토큰 20~30% 추가)는 빼고 결과, 막힌 점, 결정 사항만 보고한다.
+- 서브에이전트는 꼭 필요할 때만 쓴다.
+- 세션 중간에 시스템 프롬프트나 지시 파일(CLAUDE.md, AGENTS.md 등)을 고치지 않는다. 작업이 요구할 때만 예외다.
+- 안 쓰는 메모와 중복 규칙은 지운다.
+- 현재 브랜치 유지, draft PR만. main push/merge, 배포, 유료 API 호출, 비밀값 커밋 금지.

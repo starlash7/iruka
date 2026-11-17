@@ -1,0 +1,32 @@
+# 운영 서버 실행
+
+`npm start`(server/main.ts)는 API와 빌드된 화면(`dist`)을 Node 프로세스 하나로 서빙한다.
+SSE 응답과 백그라운드 작업 때문에 상시 실행되는 Node 호스트(컨테이너·VM)를 전제로 한다.
+Vercel 정적 배포는 `/api`를 실행하지 않는다.
+
+## 순서
+
+1. `npm ci && npm run build`
+2. `DATABASE_URL=… npm run db:migrate` — 배포마다 서버 시작 전에 한 번 실행한다(기존 데이터는 지우지 않는다).
+3. 아래 환경변수로 `npm start`
+
+## 환경변수
+
+| 이름 | 필수 | 설명 |
+|---|---|---|
+| `DATABASE_URL` | 예 | 운영 PostgreSQL |
+| `PRIVY_APP_ID`, `PRIVY_VERIFICATION_KEY` | 예 | 브라우저 빌드의 `VITE_PRIVY_APP_ID`와 같은 앱. 검증 공개키(ES256) |
+| `APP_ORIGINS` | 예 | 사이트 주소(정확한 https origin, 쉼표 구분, `*` 불가). localhost만 http 허용 |
+| `IMAGE_DIRECTORY` | 예 | 업로드 이미지의 영구 볼륨 경로. 서버 한 대 전용이며 볼륨 백업이 필요하다 |
+| `PORT`, `HOST` | 아니오 | 기본 8080, 0.0.0.0 |
+| `STATIC_DIRECTORY` | 아니오 | 기본 `dist` |
+| `RUN_MAINTENANCE` | 아니오 | 기본 1. 만료 턴 복구를 이 프로세스에서 15초마다 실행. 서버가 여러 대면 한 대만 1 |
+
+`LOCAL_TEST_CHAT`, `LOCAL_LIVE_MODEL`이 켜져 있으면 시작을 거부한다. 빠진 설정은 이름만 출력하고 값은 출력하지 않는다.
+
+## 현재 한계
+
+- 운영 모델 조립 경로가 아직 없다. 모델 목록은 사용 불가로 표시되고 대화 요청은 503이다.
+- 이미지는 볼륨 디렉터리라 서버를 여러 대로 늘리려면 공유 객체 저장소가 필요하다.
+- 요청 속도 제한은 프로세스별이다.
+- 화면 보안 헤더는 `vercel.json`의 `/(.*)` 항목을 그대로 읽는다. 바꿀 때는 그 파일만 고친다.
