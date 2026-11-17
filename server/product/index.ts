@@ -26,7 +26,7 @@ export interface ProductOptions extends ChatOptions {
  /** Summary model calls need separate operator approval; lease recovery is always enabled. */
  runSummaries?:boolean;
  /** Explicit local/test fixture policy. Never read grant values from a request. */
- testGrant?:{amount:number;key:string};
+ testGrant?:{amount:number;key:string|(()=>string)};
 }
 export function createProduct(options:ProductOptions) {
  const db=createChatDatabase(options.db),credits=createCreditsService({db});
@@ -50,7 +50,7 @@ export function createProduct(options:ProductOptions) {
    if(options.testGrant&&request.headers.has('authorization')){
     const identity=await authenticateRequest(request,options.verifyToken);
     const user=await getOrCreateUser(db,identity.privyDid);
-    await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:options.testGrant.key});
+    await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:typeof options.testGrant.key==='function'?options.testGrant.key():options.testGrant.key});
    }
    if(path==='/api/chats'||path.startsWith('/api/chats/'))return chat(request);
    if(path.startsWith('/api/studio/'))return studio(request);

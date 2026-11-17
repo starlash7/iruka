@@ -6,13 +6,14 @@ import {createVolumeImageStorage} from '../media/localStorage.ts';
 import type {ProductionConfig} from './config.ts';
 import {loadPageHeaders} from './pageHeaders.ts';
 import {createStaticSite} from './staticSite.ts';
-/** API and built pages on one handler. No model is composed in production yet, so chat answers 503 until a
- * production model and safety policy exist. Migrations run separately (npm run db:migrate) unless migrate is set. */
-export async function createProductionApp(config:ProductionConfig,{openDatabase=()=>openDefaultDatabase({databaseUrl:config.databaseUrl}),migrate=false}:{openDatabase?:()=>Promise<Database>;migrate?:boolean}={}){
+import {getProductionModels} from './modelCatalog.ts';
+/** API and built pages on one handler. Models mount only when provider keys and moderation are configured
+ * (see modelCatalog.ts); otherwise chat answers 503. Migrations run separately (npm run db:migrate) unless migrate is set. */
+export async function createProductionApp(config:ProductionConfig,{openDatabase=()=>openDefaultDatabase({databaseUrl:config.databaseUrl}),migrate=false,env=process.env}:{openDatabase?:()=>Promise<Database>;migrate?:boolean;env?:NodeJS.ProcessEnv}={}){
  const db=await openDatabase();
  try{
   if(migrate)await migrateProductDatabase(db);
-  const product=createProduct({db,imageStorage:createVolumeImageStorage(config.imageDirectory),
+  const product=createProduct({...getProductionModels(env),db,imageStorage:createVolumeImageStorage(config.imageDirectory),
    verifyToken:createTokenVerifier({appId:config.privyAppId,verificationKey:config.privyVerificationKey})});
   const site=createStaticSite({root:config.staticDirectory,headers:await loadPageHeaders()});
   return {

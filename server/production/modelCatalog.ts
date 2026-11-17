@@ -1,0 +1,38 @@
+import {createModelRuntime,type ModelProvider} from '../models/index.ts';
+import {createModelCatalog,type ModelEntry} from '../models/catalog.ts';
+import {getStylePreset} from '../models/stylePresets.ts';
+import {createOpenAIModeration} from './moderation.ts';
+import type {ProductOptions} from '../product/index.ts';
+/** Market-style flat price per turn (1 credit ≈ 10 KRW, like other Korean story-chat platforms): light models ~30,
+ * mid ~100, top ~250 KRW. Ordered cheapest first; the first available entry also writes background summaries. */
+const lineup:Array<{id:string;provider:ModelProvider;modelEnv?:string;name:string;credits:number}>=[
+ {id:'gpt-5.4-mini',provider:'openai',name:'GPT-5.4 mini',credits:3},
+ {id:'claude-haiku-5-5',provider:'anthropic',name:'Claude Haiku 5.5',credits:3},
+ {id:'gemini-flash',provider:'gemini',modelEnv:'GEMINI_FLASH_MODEL',name:'Gemini Flash',credits:3},
+ {id:'claude-sonnet-5-5',provider:'anthropic',name:'Claude Sonnet 5.5',credits:10},
+ {id:'gemini-pro',provider:'gemini',modelEnv:'GEMINI_PRO_MODEL',name:'Gemini Pro',credits:12},
+ {id:'claude-opus-5-5',provider:'anthropic',name:'Claude Opus 5.5',credits:25},
+];
+const keyNames:Record<ModelProvider,string>={openai:'OPENAI_API_KEY',anthropic:'ANTHROPIC_API_KEY',gemini:'GEMINI_API_KEY'};
+/** Registers only models whose provider key (and Gemini model id) is configured. Moderation needs OPENAI_API_KEY;
+ * without it no model is mounted and chat stays unavailable (503). */
+export function getProductionModels(env:NodeJS.ProcessEnv):Partial<ProductOptions> {
+ const moderationKey=env.OPENAI_API_KEY?.trim();
+ if(!moderationKey)return {};
+ const safety=createOpenAIModeration(moderationKey),entries:Record<string,ModelEntry>={};
+ for(const item of lineup){
+  const apiKey=env[keyNames[item.provider]]?.trim(),modelId=item.modelEnv?env[item.modelEnv]?.trim():item.id;
+  if(!apiKey||!modelId)continue;
+  const policy={maxContextTokens:32000,maxOutputCharacters:8000,reservedCredits:item.credits,actualCredits:()=>item.credits};
+  const runtime=createModelRuntime({provider:item.provider,apiKey,modelId,timeoutMs:55000,maxOutputTokens:2000,policy,safety});
+  entries[item.id]={name:item.name,model:runtime.model,policy:{...runtime.models[modelId],style:getStylePreset('serial-novel')}};
+ }
+ const ids=Object.keys(entries);
+ if(!ids.length)return {};
+ const daily=Number(env.DAILY_FREE_CREDITS??30);
+ if(!Number.isSafeInteger(daily)||daily<0||daily>1000)throw new Error('DAILY_FREE_CREDITS must be 0-1000');
+ // One grant key per KST day; repeated requests the same day are idempotent.
+ const dayKey=()=>`daily-${new Date(Date.now()+9*3600000).toISOString().slice(0,10)}`;
+ return {...createModelCatalog(entries,{summaryModelId:ids[0]}),safety:{check:safety.check.bind(safety)},
+  ...(daily?{testGrant:{amount:daily,key:dayKey}}:{})};
+}

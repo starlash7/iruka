@@ -25,13 +25,17 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `PORT`, `HOST` | 아니오 | 기본 8080, 0.0.0.0 |
 | `STATIC_DIRECTORY` | 아니오 | 기본 `dist` |
 | `RUN_MAINTENANCE` | 아니오 | 기본 1. 만료 턴 복구를 이 프로세스에서 15초마다 실행. 서버가 여러 대면 한 대만 1 |
+| `OPENAI_API_KEY` | 아니오 | 대화 안전 검사(OpenAI moderation)와 GPT 모델. 없으면 대화 기능 전체가 꺼진다(503) |
+| `ANTHROPIC_API_KEY` | 아니오 | Claude Haiku/Sonnet/Opus 5.5 |
+| `GEMINI_API_KEY`, `GEMINI_FLASH_MODEL`, `GEMINI_PRO_MODEL` | 아니오 | Gemini. 모델 id(`gemini-…`)를 넣은 항목만 열린다 |
+| `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함 |
 | `TRUSTED_PROXY_HOPS` | 아니오 | 기본 0(소켓 주소로 속도 제한). 로드밸런서 뒤면 앞단 프록시 수(보통 1)로 설정해 `X-Forwarded-For`의 클라이언트 주소로 제한 |
 
 `LOCAL_TEST_CHAT`, `LOCAL_LIVE_MODEL`이 켜져 있으면 시작을 거부한다. 빠진 설정은 이름만 출력하고 값은 출력하지 않는다.
 
 ## 현재 한계
 
-- 운영 모델 조립 경로가 아직 없다. 모델 목록은 사용 불가로 표시되고 대화 요청은 503이다.
+- 모델 목록·턴당 크레딧은 `server/production/modelCatalog.ts`에 있다(가벼운 모델 3, 중간 10~12, 최상위 25 크레딧).
 - 이미지는 볼륨 디렉터리라 서버를 여러 대로 늘리려면 공유 객체 저장소가 필요하다.
 - 요청 속도 제한은 프로세스별이다. 프록시 뒤에서 `TRUSTED_PROXY_HOPS`를 안 쓰면 모든 사용자가 한 주소로 묶인다.
 - 화면 보안 헤더는 `vercel.json`의 `/(.*)` 항목을 그대로 읽는다. 바꿀 때는 그 파일만 고친다.

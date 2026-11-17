@@ -5,4 +5,3 @@ import {startServer} from './startServer.ts';
 const config=readProductionConfig(process.env);
 const app=await createProductionApp(config);
 startServer({handler:app.handler,allowedOrigins:config.allowedOrigins,port:config.port,host:config.host,maintain:app.maintain,close:app.close,label:'Iruka',trustedProxyHops:config.trustedProxyHops});
-console.log('Model: disabled in production until a production model and safety policy are configured.');
