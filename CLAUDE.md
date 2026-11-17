@@ -31,3 +31,14 @@
 - Read `sprint.md` before planning or implementing current GIWA review work.
 - Higher-priority repository rules and the relevant `docs/gitbook/` page
   override `sprint.md` when instructions conflict.
+
+## 6. Session Conduct
+
+- Finish the requested task end to end; do not send mid-task progress
+  updates. Report once at the end.
+- Use subagents only when the work truly needs them (independent parallel
+  work or very broad searches). Do small lookups and edits directly.
+- Do not modify system prompts or agent instruction files mid-session unless
+  the user asks.
+- Remove unused memory notes and duplicate rules when found; keep one source
+  per rule.
