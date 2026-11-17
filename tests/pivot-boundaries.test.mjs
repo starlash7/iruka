@@ -27,9 +27,9 @@ test('account adapter has no wallet or transaction prerequisite', async () => {
   const source = await read('src/PrivyAuthActions.tsx');
   assert.doesNotMatch(source, /useWallets|useCreateWallet|useConnectWallet|signMessage|sendTransaction|walletConnection/);
 });
-test('deployment cannot schedule removed operations or auto-deploy this cleanup', async () => {
+test('deployment auto-deploys only main and cannot schedule removed operations', async () => {
   const config = JSON.parse(await read('vercel.json'));
-  assert.equal(config.git.deploymentEnabled, false);
+  assert.deepEqual(config.git.deploymentEnabled, {main: true, '*': false});
   assert.equal(config.crons, undefined);
   assert.equal(config.functions, undefined);
   assert.equal(config.buildCommand, 'npm run build');
