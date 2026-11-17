@@ -20,7 +20,7 @@ export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMo
    <section aria-labelledby="credit-history-title"><h2 id="credit-history-title">사용 내역</h2>
     {entries.length===0?<div className="reader-state reader-state--empty"><StateArtwork/><p>아직 내역이 없어요.</p></div>:<ul className="credit-history">{entries.map(entry=><li key={entry.id}>
      <div><strong>{labels[entry.kind]}</strong><time dateTime={entry.createdAt}>{new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date(entry.createdAt))}</time></div>
-     <div className="credit-entry-value"><strong>{entry.amount>0?'+':''}{entry.amount.toLocaleString('ko-KR')}</strong><span className="ui-chip">미검증</span></div>
+     <div className="credit-entry-value"><strong>{entry.amount>0?'+':''}{entry.amount.toLocaleString('ko-KR')}</strong></div>
     </li>)}</ul>}
     {nextCursor&&<Button variant="secondary" disabled={busy} onClick={onMore}>더 보기</Button>}
    </section>

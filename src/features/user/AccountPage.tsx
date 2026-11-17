@@ -11,5 +11,5 @@ export default function AccountPage({ authEnabled = false }: RoutePageProps) {
 function AuthenticatedAccount(){
  const {ready,authenticated,user}=usePrivy();
  if(!ready||!authenticated||!user)return <AuthActions enabled/>;
- return <><MyProfile key={user.id} identity={user.id}/><details className="profile-account-settings"><summary>계정 설정</summary><AuthActions enabled/><AccountWithdrawal/></details></>;
+ return <><MyProfile key={user.id} identity={user.id} googleName={user.google?.name}/><details className="profile-account-settings"><summary>계정 설정</summary><AuthActions enabled/><AccountWithdrawal/></details></>;
 }

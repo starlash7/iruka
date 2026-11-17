@@ -46,7 +46,12 @@ test('profile editor has labeled bounded fields, save/cancel and header uses sav
   assert.match(html,/닉네임<input[^>]+maxLength="30"/);assert.match(html,/자기소개<textarea[^>]+maxLength="300"/);
   assert.match(html,/프로필 사진 삭제/);assert.match(html,/>취소</);assert.match(html,/>저장</);
   const {ReaderProfileMenu}=await server.ssrLoadModule('/src/features/discover/ReaderAccountMenu.tsx');
-  const menu=renderToStaticMarkup(createElement(ReaderProfileMenu,{identity:'test',name:'별',image:avatarPng(),onLinkWallet(){},onLogout(){}}));
+  const menu=renderToStaticMarkup(createElement(ReaderProfileMenu,{identity:'test',name:'별',image:avatarPng(),onLogout(){}}));
   assert.match(menu,/내 계정: 별/);assert.match(menu,/reader-profile-avatar-custom/);assert.match(menu,/마이페이지/);
  }finally{await server.close();}
+});
+test('display name prefers a saved nickname, then the Google login name, then the default',async()=>{
+ const {getDisplayName}=await import('../src/features/user/profile/displayName.ts');
+ assert.equal(getDisplayName('별','Theo'),'별');assert.equal(getDisplayName('Iruka 사용자','Theo'),'Theo');
+ assert.equal(getDisplayName('Iruka 사용자',null),'Iruka 사용자');assert.equal(getDisplayName(undefined,' '),'Iruka 사용자');
 });

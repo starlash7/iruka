@@ -7,10 +7,9 @@
 .reader-profile-popover[hidden]{display:none}
 .reader-profile-identity{display:flex;align-items:center;gap:12px;padding:6px 4px 16px;border-bottom:1px solid #EEE7EB}
 .reader-profile-identity strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
-.reader-profile-popover a,.reader-profile-popover button,.reader-profile-wallet{display:flex;align-items:center;gap:12px;padding:10px 8px;width:100%;min-height:48px;text-align:left;border:0;border-radius:14px;background:white;color:#18181B;font-size:14px;justify-content:flex-start!important}
+.reader-profile-popover a,.reader-profile-popover button{display:flex;align-items:center;gap:12px;padding:10px 8px;width:100%;min-height:48px;text-align:left;border:0;border-radius:14px;background:white;color:#18181B;font-size:14px;justify-content:flex-start!important}
 .reader-profile-popover a:hover,.reader-profile-popover button:hover{background:#FFF0F5;cursor:pointer}
 .reader-profile-popover img{width:28px;height:28px;object-fit:contain}
-.reader-profile-wallet span{min-width:0}.reader-profile-wallet small{display:block;overflow-wrap:anywhere;font-size:12px;color:#716A76}
 .reader-profile-popover p{font-size:13px;color:#A52332}
 .reader-login{border:0;border-radius:999px;background:#F8C9DA;color:#18181B;padding:8px 14px;min-height:44px;font-size:14px;white-space:nowrap;cursor:pointer}
 .reader-account-art{height:160px;position:relative;overflow:hidden;border-radius:18px;margin-bottom:24px;background:#EAF4FF}
@@ -21,5 +20,5 @@
 .reader-profile-trigger:hover:not(:disabled){background:white}
 @media(max-width:480px){.app-header:has(.reader-login) .brand span,.app-header:has(.reader-profile) .brand span{display:none}}
 
-.reader-profile-network{display:block;font-size:12px;color:#716A76;margin-top:3px}.reader-profile-settings{padding-left:32px;background:#FFF0F5;border-radius:14px}.reader-profile-settings a{background:transparent}
+.reader-profile-settings{padding-left:32px;background:#FFF0F5;border-radius:14px}.reader-profile-settings a{background:transparent}
 @media(max-width:800px){.reader-top-actions{margin-left:auto}.reader-top-actions .network-selector-trigger span{display:none}.reader-top-actions .network-selector-trigger .account-asset-mark{display:grid}.reader-top-actions .network-selector-trigger{padding:6px;gap:2px}.reader-top-actions .network-selector-menu span{display:inline}}
