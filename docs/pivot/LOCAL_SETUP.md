@@ -41,19 +41,18 @@ API를 중지한 상태에서 실행한다. 로컬 DB 잠금 파일을 임의로
 인증 설정 후 비용 없는 로컬 흐름 확인에는 `LOCAL_TEST_CHAT=1`을 명시한다.
 이 경우에만 테스트 응답과 사용자별 1회 100 테스트 크레딧/턴당 1 차감이 활성화된다.
 
-실제 OpenAI 어댑터는 기존 `gpt-5.4-mini`를 유지한다. [공식 모델 계약](https://developers.openai.com/api/docs/models/gpt-5.4-mini)을 확인했다.
+실제 모델 어댑터는 OpenAI(`gpt-5.4-mini` 고정, [공식 모델 계약](https://developers.openai.com/api/docs/models/gpt-5.4-mini)), Anthropic Claude(`claude-*`), Google Gemini(`gemini-*`) 세 가지다.
 실제 연결 경로는 다음 두 설정을 **모두** 요구하며, 키만 넣어도 호출되지 않는다.
 
-- 서버 환경의 `OPENAI_API_KEY`와 `LOCAL_LIVE_MODEL=1` (`LOCAL_TEST_CHAT=0`).
+- 서버 환경의 제공자 키(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` 중 쓰는 것)와 `LOCAL_LIVE_MODEL=1` (`LOCAL_TEST_CHAT=0`).
 - Git 제외 `.context/model-runtime.ts`에서 `createOptions()`를 export한다. 반환 타입은
-  `Omit<OpenAIRuntimeOptions, 'apiKey' | 'fetch'>`이다. `server/models/index.ts`의 계약에 따라
+  `Omit<ModelRuntimeOptions, 'apiKey' | 'fetch'>`이다(`provider`는 생략하면 `openai`). `server/models/index.ts`의 계약에 따라
   `modelId`, `timeoutMs`, `maxOutputTokens`, `policy`, 이름 있는 `safety`를 지정한다.
   키/transport는 이 모듈에서 받지 않는다. 입력/출력 안전 서비스와 예약/실차감 함수가 없으면 시작이 거부된다.
 - 대화마다 모델을 고르게 하려면 `createOptions()`가 `{safety, summaryModelId?, models}`를 반환한다.
   `models`의 키가 화면에 보이는 모델 id이고, 각 항목은 `name`(표시 이름)과 위 필드(`safety` 제외)를 가진다.
   모든 모델이 같은 안전 서비스를 쓴다. 목록에 없는 id 요청은 다른 모델로 대체하지 않고 거절한다.
-  요약 작업은 `summaryModelId`가 있을 때만 그 모델을 쓴다. 현재 어댑터는 OpenAI `gpt-5.4-mini`뿐이라,
-  같은 모델에 다른 출력 한도·크레딧 정책을 둔 항목만 만들 수 있다. 다른 제공자 어댑터는 아직 없다.
+  요약 작업은 `summaryModelId`가 있을 때만 그 모델을 쓴다. 항목마다 `provider`로 제공자를 고른다.
 - 각 모델 항목의 `style`에 문체 프리셋 id(`serial-novel`, `cinematic`, `concise`)를 지정한다. 프리셋 본문은
   `server/models/stylePresets.ts`에 있고 플랫폼 system 메시지에만 들어간다. 작품의 출력 규칙이 우선한다.
 
