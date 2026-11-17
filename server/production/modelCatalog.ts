@@ -18,8 +18,13 @@ const keyNames:Record<ModelProvider,string>={openai:'OPENAI_API_KEY',anthropic:'
 /** Registers only models whose provider key (and Gemini model id) is configured. Moderation needs OPENAI_API_KEY;
  * without it no model is mounted and chat stays unavailable (503). */
 export function getProductionModels(env:NodeJS.ProcessEnv):Partial<ProductOptions> {
+ const daily=Number(env.DAILY_FREE_CREDITS??30);
+ if(!Number.isSafeInteger(daily)||daily<0||daily>1000)throw new Error('DAILY_FREE_CREDITS must be 0-1000');
+ // One grant key per KST day; repeated requests the same day are idempotent. Granted even while chat is off.
+ const dayKey=()=>`daily-${new Date(Date.now()+9*3600000).toISOString().slice(0,10)}`;
+ const grant=daily?{testGrant:{amount:daily,key:dayKey}}:{};
  // The whole lineup is always listed; models without a key (or without moderation) show as unavailable.
- const listed={models:Object.fromEntries(lineup.map(item=>[item.id,policyFor(item.credits)])),modelNames:Object.fromEntries(lineup.map(item=>[item.id,item.name])),availableModelIds:[] as string[]};
+ const listed={models:Object.fromEntries(lineup.map(item=>[item.id,policyFor(item.credits)])),modelNames:Object.fromEntries(lineup.map(item=>[item.id,item.name])),availableModelIds:[] as string[],...grant};
  const moderationKey=env.OPENAI_API_KEY?.trim();
  if(!moderationKey)return listed;
  const safety=createOpenAIModeration(moderationKey),entries:Record<string,ModelEntry>={};
@@ -31,11 +36,6 @@ export function getProductionModels(env:NodeJS.ProcessEnv):Partial<ProductOption
  }
  const ids=Object.keys(entries);
  if(!ids.length)return listed;
- const daily=Number(env.DAILY_FREE_CREDITS??30);
- if(!Number.isSafeInteger(daily)||daily<0||daily>1000)throw new Error('DAILY_FREE_CREDITS must be 0-1000');
- // One grant key per KST day; repeated requests the same day are idempotent.
- const dayKey=()=>`daily-${new Date(Date.now()+9*3600000).toISOString().slice(0,10)}`;
  const catalog=createModelCatalog(entries,{summaryModelId:ids[0]});
- return {...catalog,models:{...listed.models,...catalog.models},modelNames:listed.modelNames,availableModelIds:ids,safety:{check:safety.check.bind(safety)},
-  ...(daily?{testGrant:{amount:daily,key:dayKey}}:{})};
+ return {...catalog,models:{...listed.models,...catalog.models},modelNames:listed.modelNames,availableModelIds:ids,safety:{check:safety.check.bind(safety)},...grant};
 }
