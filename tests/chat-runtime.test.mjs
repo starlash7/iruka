@@ -102,7 +102,7 @@ test('failed release remains recoverable; expired worker retries without duplica
  }finally{await f.db.close();}
 });
 test('private author settings cannot be echoed even across model chunks',async()=>{
- const privateFields={outputRules:'SECRET_AUTHOR_OUTPUT_RULE_82741',statusTemplate:'SECRET_STATUS_TEMPLATE_82741',characterSettings:[{characterId:'sol',description:'SECRET_CHARACTER_DESCRIPTION_82741',speechStyle:'SECRET_SPEECH_STYLE_82741'}],examples:[{user:'SECRET_EXAMPLE_USER_82741',assistant:'SECRET_EXAMPLE_ASSISTANT_82741'}],lorebook:[{id:'lore',keywords:[],content:'SECRET_LORE_CONTENT_82741',hidden:false,priority:1,alwaysOn:true}]};
+ const privateFields={outputRules:'SECRET_AUTHOR_OUTPUT_RULE_82741',statusTemplate:'SECRET_STATUS_TEMPLATE_82741',characterSettings:[{characterId:'sol',description:'SECRET_CHARACTER_DESCRIPTION_82741',speechStyle:'SECRET_SPEECH_STYLE_82741'}],examples:[{user:'SECRET_EXAMPLE_USER_82741_'.repeat(3),assistant:'SECRET_EXAMPLE_ASSISTANT_82741_'.repeat(3)}],lorebook:[{id:'lore',keywords:[],content:'SECRET_LORE_CONTENT_82741',hidden:false,priority:1,alwaysOn:true}]};
  const f=await fixture(privateFields);try{
  const secrets=[privateFields.outputRules,privateFields.statusTemplate,...privateFields.characterSettings.flatMap(c=>[c.description,c.speechStyle]),...privateFields.examples.flatMap(e=>[e.user,e.assistant]),privateFields.lorebook[0].content];
  for(const [i,secret]of secrets.entries()){

@@ -6,7 +6,7 @@ export interface ProfileDto { nickname: string; bio: string; avatar: string | nu
 export interface PersonaDto { id: string; userId: string; name: string; description: string; createdAt: string }
 export interface PublicWorkDto {
   creatorName?: string;
-  id: string; creatorId: string; mode: 'character' | 'story'; title: string;
+  id: string; mode: 'character' | 'story'; title: string;
   description: string; coverUrl: string | null; tags: string[];
   publishedVersionId: string | null; createdAt: string;
   /** Number of endings in the published version. Ending content stays private. */
@@ -18,7 +18,7 @@ export interface PrivateWorkVersionDto {
   id: string; workId: string; version: number; systemPrompt: string;
   hiddenSettings: Record<string, unknown>; publicSnapshot: Partial<PublicWorkSnapshot>; createdAt: string;
 }
-export interface CreatorWorkDto { work: PublicWorkDto; versions: PrivateWorkVersionDto[] }
+export interface CreatorWorkDto { work: PublicWorkDto & { creatorId: string }; versions: PrivateWorkVersionDto[] }
 export interface ChatDto {
   id: string; userId: string; workId: string; workVersionId: string;
   personaSnapshot: { name: string; description: string } | null;

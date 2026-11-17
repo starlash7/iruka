@@ -52,5 +52,5 @@ test.after(()=>db.close());
 
 test('injected discovery cannot leak private fields through the public list',async()=>{
  const api=createApiHandler({db,verifyToken:async()=>{throw Error('not public');},discovery:{listWorks:async()=>[{id:'work',creatorId:'author',mode:'story',title:'공개',description:'소개',tags:[],coverUrl:null,publishedVersionId:null,createdAt:'2026-10-14',private_config:{systemPrompt:'secret'}}],getWork:async()=>null}});
- const response=await api(new Request('http://local/api/works'));assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/private_config|systemPrompt|secret/);
+ const response=await api(new Request('http://local/api/works'));assert.equal(response.status,200);assert.doesNotMatch(await response.text(),/private_config|systemPrompt|secret|creatorId|author/);
 });

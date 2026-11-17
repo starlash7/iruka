@@ -25,6 +25,13 @@ test('rate limit uses the socket identity even when forwarded headers change',as
   const blocked=await fetch(origin+'/api/test',{headers:{'x-forwarded-for':'198.51.100.1'}});assert.equal(blocked.status,429);assert.ok(Number(blocked.headers.get('retry-after'))>0);assert.equal(calls,2);
  });
 });
+test('trusted proxy hops key the rate limit by the client address the proxy appended',async()=>{
+ await serve(async()=>jsonResponse('ok','test'),{limits:{requests:1},trustedProxyHops:1},async origin=>{
+  assert.equal((await fetch(origin+'/api/test',{headers:{'x-forwarded-for':'203.0.113.9, 192.0.2.1'}})).status,200);
+  assert.equal((await fetch(origin+'/api/test',{headers:{'x-forwarded-for':'203.0.113.9, 192.0.2.2'}})).status,200);
+  assert.equal((await fetch(origin+'/api/test',{headers:{'x-forwarded-for':'198.51.100.7, 192.0.2.1'}})).status,429);
+ });
+});
 test('concurrency admission blocks while the handler runs and releases after the response',async()=>{
  let release,entered;const waiting=new Promise(resolve=>entered=resolve),gate=new Promise(resolve=>release=resolve);
  await serve(async request=>{

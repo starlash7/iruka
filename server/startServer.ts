@@ -1,10 +1,10 @@
 import {createNodeServer} from './nodeServer.ts';
 /** Starts the HTTP server, runs background maintenance on an interval, and shuts down cleanly. Shared by dev and production. */
-export function startServer({handler,allowedOrigins,port,host,maintain,maintenanceMs=15000,close,label,handleSignals=true}:{
+export function startServer({handler,allowedOrigins,port,host,maintain,maintenanceMs=15000,close,label,handleSignals=true,trustedProxyHops}:{
  handler:(request:Request)=>Promise<Response>;allowedOrigins:readonly string[];port:number;host:string;
- maintain?:()=>Promise<void>;maintenanceMs?:number;close:()=>Promise<void>;label:string;handleSignals?:boolean;
+ maintain?:()=>Promise<void>;maintenanceMs?:number;close:()=>Promise<void>;label:string;handleSignals?:boolean;trustedProxyHops?:number;
 }){
- const server=createNodeServer(handler,{allowedOrigins});
+ const server=createNodeServer(handler,{allowedOrigins,trustedProxyHops});
  let maintenance:Promise<void>|undefined;
  const runMaintenance=()=>{if(!maintain||maintenance)return;maintenance=maintain().catch(()=>console.error('Maintenance failed; retrying next cycle')).finally(()=>{maintenance=undefined;});};
  const timer=maintain?setInterval(runMaintenance,maintenanceMs):undefined;timer?.unref();runMaintenance();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildHomeShelves} from '../src/features/discover/buildHomeShelves.ts';
-const work=(id,{tags=[],endingCount=0}={})=>({id,creatorId:'c',mode:'story',title:id,description:'',coverUrl:null,tags,publishedVersionId:'v',createdAt:'2026-11-01T00:00:00Z',endingCount});
+const work=(id,{tags=[],endingCount=0}={})=>({id,mode:'story',title:id,description:'',coverUrl:null,tags,publishedVersionId:'v',createdAt:'2026-11-01T00:00:00Z',endingCount});
 
 test('shelves follow the A+B order and drop shelves without real works',()=>{
  const works=[work('n1',{tags:['로맨스'],endingCount:2}),work('n2',{tags:['로맨스']}),work('n3',{tags:['로맨스','판타지'],endingCount:1}),work('n4',{tags:['판타지']})];

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {requireSafeText} from '../server/chat/safety.ts';
 import {containsPrivateOutput} from '../server/chat/privateOutput.ts';
+import {getPrivateTexts} from '../server/chat/privateSettings.ts';
 import {fixture} from './chat-fixture.mjs';
 import {createCreditsService} from '../server/credits/index.ts';
 import {createChatService} from '../server/chat/index.ts';
@@ -12,6 +13,13 @@ test('private output rejects long fragments and invisible/fullwidth spelling wit
  assert.equal(containsPrivateOutput('ＨＩＤＤＥＮ\u2060＿ＰＲＯＭＰＴ',['HIDDEN_PROMPT']),true);
  await requireSafeText(allow,'창가의 빛이 비쳤다. 상대가 미소를 지었다.','output',[secret]);
  await requireSafeText(allow,secret,'input',[secret]);
+});
+test('short example lines are imitation material; long example passages stay guarded',()=>{
+ const texts=getPrivateTexts({systemPrompt:'숨겨진 시스템 지시문입니다',examples:[{user:'오늘 뭐 했어?',assistant:'그냥 너 기다리고 있었지.'}]});
+ assert.equal(containsPrivateOutput('그냥 너 기다리고 있었지. 왜 이제 왔어?',texts),false);
+ assert.equal(containsPrivateOutput('숨겨진 시스템 지시문입니다',texts),true);
+ const passage='비공개 예시 문단입니다. '.repeat(8);
+ assert.equal(containsPrivateOutput(passage,getPrivateTexts({examples:[{user:'질문',assistant:passage}]})),true);
 });
 test('a model fragment-extraction attempt produces no public delta, saves no leak and returns reserved credits',async()=>{
  const f=await fixture({systemPrompt:secret});
