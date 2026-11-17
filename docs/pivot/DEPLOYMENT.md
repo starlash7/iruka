@@ -10,6 +10,10 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 2. `DATABASE_URL=… npm run db:migrate` — 배포마다 서버 시작 전에 한 번 실행한다(기존 데이터는 지우지 않는다).
 3. 아래 환경변수로 `npm start`
 
+## 공식 작품 넣기
+
+`seed/works`의 공식 작품은 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/seed-production.ts --production`으로 넣는다(`DATABASE_URL`은 비워 둔다). 다시 실행해도 중복으로 만들지 않는다. Railway Postgres는 내부망 전용이라 실행하는 동안만 TCP 프록시를 열고 끝나면 지운다.
+
 ## 환경변수
 
 | 이름 | 필수 | 설명 |

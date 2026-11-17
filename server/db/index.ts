@@ -13,7 +13,9 @@ export interface Database {
 export async function openDatabase(options: { dataDir?: string; databaseUrl?: string } = {}): Promise<Database> {
   if (options.databaseUrl && options.dataDir) throw new Error('Choose dataDir or databaseUrl')
   if (options.databaseUrl) {
-    const client = postgres(options.databaseUrl)
+    // Callers pass json/jsonb parameters already serialized (as PGlite expects); re-stringifying
+    // them here would store a JSON string scalar instead of the object.
+    const client = postgres(options.databaseUrl, {types: {json: {to: 114, from: [114, 3802], serialize: (x: unknown) => typeof x === 'string' ? x : JSON.stringify(x), parse: (x: string) => JSON.parse(x)}}})
     function wrap(connection: postgres.Sql | postgres.TransactionSql): Database {
       return {
         async query<T>(sql: string, params: unknown[] = []) {
