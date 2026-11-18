@@ -11,7 +11,6 @@
 .restored-account .iruka-secondary-button{background:#FFF0F5;color:#684652;border:1px solid #EEE7EB;border-radius:999px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
 .restored-account button:disabled{opacity:.55;cursor:not-allowed}
 .restored-account .account-wallet-address code{overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.restored-account .network-selector{margin-bottom:16px}
 .reader-account-panel:has(.restored-account){max-width:none}
 .reader-account-panel:has(.restored-account) .reader-account-art{height:240px}
 .reader-account-panel:has(.restored-account) .reader-account-characters{height:220px}
