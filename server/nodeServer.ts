@@ -34,7 +34,7 @@ export function createNodeServer(handler:(request:Request)=>Promise<Response>,op
    if(req.url==='/healthz'){res.writeHead(200,{'content-type':'text/plain'});res.end('ok');return;}
    const given=req.headers['x-iruka-proxy'];
    if(typeof given!=='string'||!safeEqual(given,options.proxySecret)){await reject(new ApiError('FORBIDDEN','허용되지 않은 요청 경로예요.'));return;}
-   const ip=req.headers['x-iruka-client-ip'];clientKey=typeof ip==='string'&&ip?ip:undefined;
+   const ip=req.headers['x-iruka-client-ip'];clientKey=typeof ip==='string'&&ip?`client:${ip}`:'client:unknown';
   }
   // Browser origins must be explicitly allowed. Bearer clients without Origin still authenticate normally.
   if(req.headers.origin&&!allowedOrigins.has(req.headers.origin)){await reject(new ApiError('FORBIDDEN','허용되지 않은 요청 출처예요.'));return;}

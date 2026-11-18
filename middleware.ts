@@ -6,8 +6,9 @@ export default async function middleware(request:Request):Promise<Response>{
  if(!origin||!secret)return new Response(JSON.stringify({error:{code:'SERVICE_UNAVAILABLE',message:'서버 연결을 준비 중이에요.'}}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
  const url=new URL(request.url),headers=new Headers(request.headers);
  headers.delete('host');headers.set('x-iruka-proxy',secret);
- // x-real-ip is set by Vercel's edge from the TCP connection; a client cannot choose it.
- headers.set('x-iruka-client-ip',request.headers.get('x-real-ip')??'');
+ // Vercel's edge overwrites these from the TCP connection, so a client cannot choose them.
+ const first=(name:string)=>request.headers.get(name)?.split(',')[0]?.trim()||'';
+ headers.set('x-iruka-client-ip',first('x-real-ip')||first('x-vercel-forwarded-for')||first('x-forwarded-for'));
  const hasBody=!['GET','HEAD'].includes(request.method);
  return fetch(origin+url.pathname+url.search,{method:request.method,headers,body:hasBody?request.body:undefined,redirect:'manual',...(hasBody?{duplex:'half'}:{})} as RequestInit);
 }
