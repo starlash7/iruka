@@ -13,9 +13,9 @@ import {createReaderService} from '../../server/chat/reader.ts';
 import {loadChat,assertIdle} from '../../server/chat/repository.ts';
 import {requireSafeText} from '../../server/chat/safety.ts';
 import {createChatLibrary,parseChatQuery} from '../../server/chat/library.ts';
-interface Dependencies {db:Database;verifyToken:TokenVerifier;stream:StreamService;safety?:SafetyService}
+interface Dependencies {db:Database;verifyToken:TokenVerifier;stream:StreamService;safety?:SafetyService;suggestions?:{suggest(userId:string,chatId:string,modelId:string,signal:AbortSignal):Promise<string[]>}}
 /** Opt-in handler; shared router/dev composition is owned by the integration task. */
-export function createChatApiHandler({db,verifyToken,stream,safety}:Dependencies) {
+export function createChatApiHandler({db,verifyToken,stream,safety,suggestions}:Dependencies) {
   const conversations=createConversationService(db,safety),memory=createMemoryService(db,safety);
   const reader=createReaderService(db,safety);
   const library=createChatLibrary(db);
@@ -23,7 +23,7 @@ export function createChatApiHandler({db,verifyToken,stream,safety}:Dependencies
     const requestId=randomUUID();
     try{
       const path=new URL(request.url).pathname.replace(/\/$/,''),method=request.method;
-      const match=/^\/api\/chats(?:\/([^/]+))?(?:\/(turns|messages|memories|branch|select|summaries|view|memo))?(?:\/([^/]+))?$/.exec(path);
+      const match=/^\/api\/chats(?:\/([^/]+))?(?:\/(turns|messages|memories|branch|select|summaries|view|memo|suggestions))?(?:\/([^/]+))?$/.exec(path);
       if(!match)throw new ApiError('NOT_FOUND','경로를 찾을 수 없어요.');
       const identity=await authenticateRequest(request,verifyToken),user=await getOrCreateUser(db,identity.privyDid);
       if(!match[1]&&method==='POST')return jsonResponse(await conversations.startChat(user.id,await readJson(request)),requestId,201);
@@ -31,6 +31,11 @@ export function createChatApiHandler({db,verifyToken,stream,safety}:Dependencies
       const chatId=requireId(match[1]),resource=match[2],id=match[3]?requireId(match[3]):undefined;
       // Authenticate and verify ownership before validating any child resource.
       await conversations.getChat(user.id,chatId);
+      if(resource==='suggestions'&&method==='POST'&&!id){
+        if(!suggestions)throw new ApiError('SERVICE_UNAVAILABLE','추천 답변을 준비 중이에요.');
+        const body=await readJson(request);
+        return jsonResponse(await suggestions.suggest(user.id,chatId,requireText(body.model,50),request.signal),requestId);
+      }
       if(resource==='view'&&method==='GET'&&!id)return jsonResponse(await reader.getView(user.id,chatId),requestId);
       if(resource==='memo'&&method==='PUT'&&!id){
         const {memo}=await readJson(request);

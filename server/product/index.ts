@@ -12,6 +12,7 @@ import {createDiscoveryService} from '../discover/index.ts';
 import {createDiscoverHandler} from '../../api/discover/index.ts';
 import {createStudioHandler} from '../../api/studio/handler.ts';
 import {createChatApiHandler} from '../../api/chats/handler.ts';
+import {createSuggestionService} from '../chat/suggestions.ts';
 import {createUnavailableServices,type ModelService} from '../core/interfaces.ts';
 import {recoverExpiredTurns} from '../chat/recovery.ts';
 import {runSummaryJobs} from '../chat/summarize.ts';
@@ -39,7 +40,8 @@ export function createProduct(options:ProductOptions) {
  const stream=options.model?createChatService({db,credits,model:options.model},{...options,assets}):createUnavailableServices().stream;
  const discovery=createDiscoveryService({db});
  const shared={db,verifyToken:options.verifyToken};
- const chat=createChatApiHandler({...shared,stream,safety:options.safety});
+ const suggestions=options.model&&options.safety?createSuggestionService({db,model:options.model,safety:options.safety}):undefined;
+ const chat=createChatApiHandler({...shared,stream,safety:options.safety,suggestions});
  const studio=createStudioHandler({...shared,imageStorage:options.imageStorage}),discover=createDiscoverHandler(discovery);
  const creditHandler=createCreditsHandler({...shared,credits});
  const core=createApiHandler({...shared,stream,credits,discovery});

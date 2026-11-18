@@ -102,3 +102,8 @@
 @media(hover:hover){.chat-message .chat-message-tools{opacity:0;transition:opacity .15s}.chat-message:hover .chat-message-tools,.chat-message:focus-within .chat-message-tools,.chat-message:last-of-type .chat-message-tools{opacity:1}}
 @media(hover:none){.chat-message:not(:last-of-type) .chat-message-tools{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.chat-message .chat-message-tools{transition:none}}
+.chat-composer .chat-composer-tools .ui-button.chat-assist{min-height:36px;min-width:36px;padding:0 10px;border-radius:999px;border:1px solid var(--reader-line);background:white;color:var(--reader-ink);font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.chat-composer .chat-composer-tools .ui-button.chat-assist[aria-label="상황 묘사"]{font-size:16px;font-weight:700;padding:0}
+.chat-composer>.chat-suggestions{margin:0 0 8px;flex-wrap:wrap}
+@media(max-width:480px){.chat-composer-tools{flex-wrap:wrap;gap:6px}.chat-composer-tools .reader-balance{order:5;width:100%;margin:0}.chat-model-select{max-width:104px;padding:0 6px}.chat-composer .chat-composer-tools .ui-button.chat-assist{padding:0 8px}.chat-composer-tools .chat-send{min-width:56px}}
+.chat-composer .chat-composer-tools .ui-button.chat-assist{justify-content:center}.chat-composer .chat-composer-tools .chat-model-select{font-size:12px}
