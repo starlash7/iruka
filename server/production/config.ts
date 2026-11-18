@@ -1,6 +1,6 @@
 export interface ProductionConfig {
  databaseUrl:string;privyAppId:string;privyVerificationKey:string;allowedOrigins:string[];
- imageDirectory:string;staticDirectory:string;port:number;host:string;runMaintenance:boolean;trustedProxyHops:number;
+ imageDirectory:string;staticDirectory:string;port:number;host:string;runMaintenance:boolean;trustedProxyHops:number;proxySecret?:string;
 }
 const required=['DATABASE_URL','PRIVY_APP_ID','PRIVY_VERIFICATION_KEY','APP_ORIGINS','IMAGE_DIRECTORY'] as const;
 const isLocalHost=(url:URL)=>url.hostname==='localhost'||url.hostname==='127.0.0.1';
@@ -21,6 +21,8 @@ export function readProductionConfig(env:NodeJS.ProcessEnv):ProductionConfig{
  if(maintenance!=='0'&&maintenance!=='1')throw new Error('RUN_MAINTENANCE must be 0 or 1');
  const trustedProxyHops=Number(env.TRUSTED_PROXY_HOPS??0);
  if(!Number.isInteger(trustedProxyHops)||trustedProxyHops<0||trustedProxyHops>5)throw new Error('TRUSTED_PROXY_HOPS must be 0-5');
+ const proxySecret=env.API_PROXY_SECRET?.trim()||undefined;
+ if(proxySecret&&proxySecret.length<32)throw new Error('API proxy value must be at least 32 characters');
  return {databaseUrl:env.DATABASE_URL!,privyAppId:env.PRIVY_APP_ID!,privyVerificationKey:env.PRIVY_VERIFICATION_KEY!,allowedOrigins,
-  imageDirectory:env.IMAGE_DIRECTORY!,staticDirectory:env.STATIC_DIRECTORY?.trim()||'dist',port,host:env.HOST?.trim()||'0.0.0.0',runMaintenance:maintenance==='1',trustedProxyHops};
+  imageDirectory:env.IMAGE_DIRECTORY!,staticDirectory:env.STATIC_DIRECTORY?.trim()||'dist',port,host:env.HOST?.trim()||'0.0.0.0',runMaintenance:maintenance==='1',trustedProxyHops,...(proxySecret?{proxySecret}:{})};
 }

@@ -32,6 +32,16 @@ test('trusted proxy hops key the rate limit by the client address the proxy appe
   assert.equal((await fetch(origin+'/api/test',{headers:{'x-forwarded-for':'198.51.100.7, 192.0.2.1'}})).status,429);
  });
 });
+test('proxy secret admits only the Vercel middleware, keys limits by its reported client IP and keeps /healthz open',async()=>{
+ const secret='x'.repeat(40);let calls=0;
+ await serve(async()=>{calls++;return jsonResponse('ok','test');},{limits:{requests:1},proxySecret:secret},async origin=>{
+  assert.equal((await fetch(origin+'/healthz')).status,200);
+  assert.equal((await fetch(origin+'/api/test')).status,403);
+  assert.equal((await fetch(origin+'/api/test',{headers:{'x-iruka-proxy':'wrong'.padEnd(40,'!')}})).status,403);assert.equal(calls,0);
+  const via=ip=>fetch(origin+'/api/test',{headers:{'x-iruka-proxy':secret,'x-iruka-client-ip':ip,'x-forwarded-for':'198.51.100.'+ip.length}});
+  assert.equal((await via('203.0.113.1')).status,200);assert.equal((await via('203.0.113.22')).status,200);assert.equal((await via('203.0.113.1')).status,429);
+ });
+});
 test('concurrency admission blocks while the handler runs and releases after the response',async()=>{
  let release,entered;const waiting=new Promise(resolve=>entered=resolve),gate=new Promise(resolve=>release=resolve);
  await serve(async request=>{

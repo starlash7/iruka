@@ -2,7 +2,7 @@
 
 `npm start`(server/main.ts)는 API와 빌드된 화면(`dist`)을 Node 프로세스 하나로 서빙한다.
 SSE 응답과 백그라운드 작업 때문에 상시 실행되는 Node 호스트(컨테이너·VM)를 전제로 한다.
-Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, `vercel.json`이 `/api/*`를 그 주소로 넘긴다. 두 서비스 모두 `main` 푸시로 자동 배포된다. Vercel→Railway 두 단계 프록시라 `TRUSTED_PROXY_HOPS=2`.
+Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, Vercel `middleware.ts`가 `/api/*`를 `API_ORIGIN`(Railway 주소)로 넘기면서 `API_PROXY_SECRET` 헤더와 호출자 IP를 붙이고, API는 이 헤더가 없는 요청을 거절한다(`/healthz`만 예외). 그래서 Railway 주소로 직접 호출해 요청 제한을 우회할 수 없다. 두 서비스 모두 `main` 푸시로 자동 배포된다.
 
 ## 순서
 
@@ -29,6 +29,7 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `ANTHROPIC_API_KEY` | 아니오 | Claude Haiku/Sonnet/Opus 5.5 |
 | `GEMINI_API_KEY`, `GEMINI_FLASH_MODEL`, `GEMINI_PRO_MODEL` | 아니오 | Gemini. 모델 id(`gemini-…`)를 넣은 항목만 열린다 |
 | `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함 |
+| `API_PROXY_SECRET` | 운영 권장 | 32자 이상. Vercel의 같은 이름 값과 일치해야 한다. 설정하면 요청 제한은 미들웨어가 알려 준 호출자 IP 기준 |
 | `TRUSTED_PROXY_HOPS` | 아니오 | 기본 0(소켓 주소로 속도 제한). 로드밸런서 뒤면 앞단 프록시 수(보통 1)로 설정해 `X-Forwarded-For`의 클라이언트 주소로 제한 |
 
 `LOCAL_TEST_CHAT`, `LOCAL_LIVE_MODEL`이 켜져 있으면 시작을 거부한다. 빠진 설정은 이름만 출력하고 값은 출력하지 않는다.
