@@ -9,7 +9,7 @@ export function useReplySuggestions(api:ReaderApi,chatId:string,modelId:string|n
  useEffect(()=>setState({items:[],loading:false,error:''}),[activeMessageId]);
  async function request(){
   if(!modelId)return;setState({items:[],loading:true,error:''});
-  try{setState({items:await api.suggestReplies(chatId,modelId),loading:false,error:''});}
+  try{setState({items:await api.suggestReplies(chatId),loading:false,error:''});}
   catch(error){setState({items:[],loading:false,error:error instanceof Error?error.message:'추천 답변을 만들지 못했어요.'});}
  }
  return {...state,request:()=>void request()};

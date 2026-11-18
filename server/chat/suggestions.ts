@@ -18,24 +18,30 @@ export function parseSuggestions(text:string):string[] {
  if(!items.length)throw Error('Empty suggestions');
  return [...new Set(items)].slice(0,3);
 }
-/** Free reply suggestions for the active scene. One model call per assistant message: repeats reuse the cached result. */
-export function createSuggestionService({db,model,safety,cacheSize=500}:{db:Database;model:ModelService;safety?:SafetyService;cacheSize?:number}) {
- const cache=new Map<string,string[]>();
- return {async suggest(userId:string,chatId:string,modelId:string,signal:AbortSignal):Promise<string[]> {
+/** Free reply suggestions for the active scene. Cost bounds: the server's summary (cheapest) model only, never the
+ * reader's choice; one call per assistant message (failures cached briefly too); and a per-user daily cap. */
+export function createSuggestionService({db,model,safety,cacheSize=500,dailyLimit=30,now=Date.now}:{db:Database;model:ModelService;safety?:SafetyService;cacheSize?:number;dailyLimit?:number;now?:()=>number}) {
+ const cache=new Map<string,{items:string[]|null;until:number}>(),usage=new Map<string,number>();
+ const remember=(key:string,items:string[]|null)=>{cache.set(key,{items,until:items?Infinity:now()+60000});if(cache.size>cacheSize)cache.delete(cache.keys().next().value!);};
+ return {async suggest(userId:string,chatId:string,signal:AbortSignal):Promise<string[]> {
   const {chat}=await loadChat(db,userId,chatId);
   const path=await loadPath(db,chatId,chat.activeMessageId);
   const last=path.at(-1);
   if(!last||last.role!=='assistant')throw new ApiError('CONFLICT','응답을 받은 뒤에 추천 답변을 볼 수 있어요.');
-  const key=`${last.id}:${modelId}`,cached=cache.get(key);if(cached)return cached;
+  const key=last.id,cached=cache.get(key);
+  if(cached&&cached.until>now()){if(cached.items)return cached.items;throw new ApiError('SERVICE_UNAVAILABLE','추천 답변을 만들지 못했어요.');}
+  const day=`${userId}:${new Date(now()+9*3600000).toISOString().slice(0,10)}`,used=usage.get(day)??0;
+  if(used>=dailyLimit)throw new ApiError('RATE_LIMITED','오늘 추천 답변을 모두 사용했어요. 내일 다시 시도해 주세요.');
+  usage.set(day,used+1);if(usage.size>10000)usage.delete(usage.keys().next().value!);
   const scene=path.slice(-6).map(message=>`${message.role==='user'?'사용자':'이야기'}: ${message.content.slice(-1500)}`).join('\n\n');
   try{
    let text='';
-   for await(const event of model.stream({messages:[{role:'system',content:instruction},{role:'user',content:scene}],signal,modelId}))if(event.type==='delta')text+=event.text;
+   for await(const event of model.stream({messages:[{role:'system',content:instruction},{role:'user',content:scene}],signal}))if(event.type==='delta')text+=event.text;
    const items=parseSuggestions(text);
    await requireSafeText(safety,items.join('\n'),'output');
-   cache.set(key,items);if(cache.size>cacheSize)cache.delete(cache.keys().next().value!);
-   return items;
+   remember(key,items);return items;
   }catch(error){
+   if(!signal.aborted)remember(key,null);
    if(error instanceof ApiError&&error.code==='FORBIDDEN')throw error;
    throw new ApiError('SERVICE_UNAVAILABLE','추천 답변을 만들지 못했어요.');
   }

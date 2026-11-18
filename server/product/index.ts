@@ -51,7 +51,8 @@ export function createProduct(options:ProductOptions) {
   try{
    if(path==='/api/models'&&request.method==='GET')return jsonResponse(Object.entries(options.models??{}).map(([id,policy])=>({id,name:options.modelNames?.[id]??(id==='test'?'테스트 모델':id),credits:policy.reservedCredits,available:!!options.model&&!!options.safety&&(options.availableModelIds?.includes(id)??true)})),randomUUID());
    // Local integration grants are idempotent, independent of repeated balance reads.
-   if(options.testGrant&&request.headers.has('authorization')){
+   // Grant only where the balance is read or spent (balance, history, new turns), not on every authenticated call.
+   if(options.testGrant&&request.headers.has('authorization')&&(path==='/api/me/credits'||path.startsWith('/api/credits/')||(request.method==='POST'&&/^\/api\/chats\/[^/]+\/turns$/.test(path)))){
     const identity=await authenticateRequest(request,options.verifyToken);
     const user=await getOrCreateUser(db,identity.privyDid);
     await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:typeof options.testGrant.key==='function'?options.testGrant.key():options.testGrant.key});

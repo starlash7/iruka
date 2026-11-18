@@ -13,7 +13,7 @@ import {createReaderService} from '../../server/chat/reader.ts';
 import {loadChat,assertIdle} from '../../server/chat/repository.ts';
 import {requireSafeText} from '../../server/chat/safety.ts';
 import {createChatLibrary,parseChatQuery} from '../../server/chat/library.ts';
-interface Dependencies {db:Database;verifyToken:TokenVerifier;stream:StreamService;safety?:SafetyService;suggestions?:{suggest(userId:string,chatId:string,modelId:string,signal:AbortSignal):Promise<string[]>}}
+interface Dependencies {db:Database;verifyToken:TokenVerifier;stream:StreamService;safety?:SafetyService;suggestions?:{suggest(userId:string,chatId:string,signal:AbortSignal):Promise<string[]>}}
 /** Opt-in handler; shared router/dev composition is owned by the integration task. */
 export function createChatApiHandler({db,verifyToken,stream,safety,suggestions}:Dependencies) {
   const conversations=createConversationService(db,safety),memory=createMemoryService(db,safety);
@@ -33,8 +33,7 @@ export function createChatApiHandler({db,verifyToken,stream,safety,suggestions}:
       await conversations.getChat(user.id,chatId);
       if(resource==='suggestions'&&method==='POST'&&!id){
         if(!suggestions)throw new ApiError('SERVICE_UNAVAILABLE','추천 답변을 준비 중이에요.');
-        const body=await readJson(request);
-        return jsonResponse(await suggestions.suggest(user.id,chatId,requireText(body.model,50),request.signal),requestId);
+        return jsonResponse(await suggestions.suggest(user.id,chatId,request.signal),requestId);
       }
       if(resource==='view'&&method==='GET'&&!id)return jsonResponse(await reader.getView(user.id,chatId),requestId);
       if(resource==='memo'&&method==='PUT'&&!id){
