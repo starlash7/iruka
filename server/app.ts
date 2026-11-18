@@ -67,7 +67,7 @@ export function createApiHandler({db,verifyToken,stream,credits,discovery}:ApiDe
     }
    }
    if(path==='/api/me/credits'&&method==='GET'){
-    if(!credits)throw new ApiError('SERVICE_UNAVAILABLE','크레딧 서비스를 준비 중이에요.');
+    if(!credits)throw new ApiError('SERVICE_UNAVAILABLE','펄 서비스를 준비 중이에요.');
     return jsonResponse(await credits.getBalance(user.id),requestId);
    }
    throw new ApiError('NOT_FOUND','경로를 찾을 수 없어요.');

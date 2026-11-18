@@ -1,4 +1,4 @@
-import {Coins} from 'lucide-react';
+import {PearlIcon} from '../../ui/PearlIcon';
 import {useReader} from './ReaderProvider';
 import {useResource} from './useResource';
 import {ReaderSession} from './ReaderSession';
@@ -10,5 +10,5 @@ function Balance(){
  const {api,href}=useReader();const balance=useResource(()=>api.getBalance(),[api]);
  if(!balance.data)return null;
  const amount=balance.data.available.toLocaleString('ko-KR');
- return <a className="reader-credits" href={href('/credits')} aria-label={`테스트 크레딧 ${amount}`}><Coins size={16} aria-hidden="true"/>{amount}</a>;
+ return <a className="reader-credits" href={href('/credits')} aria-label={`펄 ${amount}개`}><PearlIcon size={16}/>{amount}</a>;
 }

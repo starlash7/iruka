@@ -7,12 +7,12 @@ export interface LedgerRow {
 }
 export function requireCredits(value: number, allowZero = false): void {
  if (!Number.isSafeInteger(value) || value < (allowZero ? 0 : 1))
-  throw new ApiError('INVALID_REQUEST', '크레딧은 유효한 정수여야 해요.')
+  throw new ApiError('INVALID_REQUEST', '펄은 유효한 정수여야 해요.')
 }
 export function toSafeCredits(value: string|bigint): number {
  const result=BigInt(value)
  if (result<0n || result>BigInt(Number.MAX_SAFE_INTEGER))
-  throw new ApiError('CONFLICT', '크레딧 잔액 범위를 확인해 주세요.')
+  throw new ApiError('CONFLICT', '펄 잔액 범위를 확인해 주세요.')
  return Number(result)
 }
 /** All credit writers acquire this row lock first, including when composed in an outer transaction. */

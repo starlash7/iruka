@@ -60,7 +60,7 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
    view.messages=view.messages.filter(item=>!removed.has(item.id));if(view.chat.activeMessageId&&removed.has(view.chat.activeMessageId))view.chat.activeMessageId=parent;persist();return copy(view);},
   async *streamTurn(id,body,{idempotencyKey,signal}){
    const payload=JSON.stringify({id,body});const replay=responses.get(idempotencyKey);if(replay){if(replay.body!==payload)throw new Error('멱등 요청이 달라요.');yield* copy(replay.events);return;}
-   if(available<1)throw new Error('테스트 크레딧이 부족해요.');const view=find(id);const turnId=crypto.randomUUID(),requestId=crypto.randomUUID();let sequence=0;
+   if(available<1)throw new Error('펄이 부족해요.');const view=find(id);const turnId=crypto.randomUUID(),requestId=crypto.randomUUID();let sequence=0;
    const events:ChatEvent[]=[];const emit=(event:ChatEvent)=>{events.push(event);return event;};
    yield emit({type:'ready',turnId,requestId,sequence:sequence++});
    const reply='*창문 너머로 조용한 바람이 지나간다.*\n@서하@ '+(body.content.includes('엔딩')?'이 이야기는 여기서 잠시 쉬어 가도 좋겠어요. 다음에 또 만나요.':'그 이야기를 조금 더 들려주실래요? 당신이 발견한 풍경이 궁금해요.');

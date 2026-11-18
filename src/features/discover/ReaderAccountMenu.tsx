@@ -39,7 +39,7 @@ export function ReaderProfileMenu({identity,name,image,error,busy,onLogout}:{ide
    <div className="reader-profile-identity"><ReaderAvatar identity={identity} image={image}/><span><strong>{name}</strong></span></div>
    <a href={href('/account')}><img src={accountIcon} alt=""/>마이페이지</a>
    <button aria-expanded={settings} onClick={()=>setSettings(!settings)}><img src="/assets/iruka-icon-settings.png" alt=""/>설정<ChevronDown size={16}/></button>
-   {settings&&<div className="reader-profile-settings"><a href={href('/favorites')}>찜한 작품</a><a href={href('/personas')}>페르소나 관리</a><a href={href('/credits')}>테스트 크레딧</a></div>}
+   {settings&&<div className="reader-profile-settings"><a href={href('/favorites')}>찜한 작품</a><a href={href('/personas')}>페르소나 관리</a><a href={href('/credits')}>내 펄</a></div>}
    <button disabled={busy||transferBusy} onClick={onLogout}><LogOut size={20}/>{busy?'로그아웃 중…':'로그아웃'}</button>
    {error&&<p role="alert">{error}</p>}
   </div>

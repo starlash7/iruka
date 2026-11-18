@@ -4,7 +4,7 @@ import type {CreditReservation} from '../../src/shared/contracts.ts'
 import {ApiError} from '../core/errors.ts'
 import {appendEntry,getOwnedTurn,lockAccount,readBalance,readTurnLedger,requireCredits,toSafeCredits,type LedgerRow} from './ledger.ts'
 
-const conflict = () => new ApiError('CONFLICT','이미 처리된 요청이거나 크레딧이 부족해요.')
+const conflict = () => new ApiError('CONFLICT','이미 처리된 요청이거나 펄이 부족해요.')
 function reservation(turnId:string, rows:LedgerRow[]):CreditReservation {
  const reserve=rows.find(row=>row.kind==='reserve')
  if (!reserve) throw conflict()

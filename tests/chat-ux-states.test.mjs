@@ -37,9 +37,9 @@ for(const [name,change,reason] of [
  ['empty model list',s=>{s.models.data=[];},'지금 사용할 수 있는 모델이 없어요.'],
  ['model loading',s=>{s.models.loading=true;s.models.data=null;},'모델을 확인하고 있어요.'],
  ['model error',s=>{s.models.error=new Error('모델 조회 실패');s.models.data=null;},'모델을 불러오지 못했어요.'],
- ['insufficient credits',s=>{s.balance.data.available=2;},'테스트 크레딧이 부족해요.'],
- ['balance loading',s=>{s.balance.loading=true;},'테스트 크레딧을 확인하고 있어요.'],
- ['balance error',s=>{s.balance.error=new Error('잔액 조회 실패');},'테스트 크레딧을 불러오지 못했어요.'],
+ ['insufficient credits',s=>{s.balance.data.available=2;},'펄이 부족해요.'],
+ ['balance loading',s=>{s.balance.loading=true;},'펄을 확인하고 있어요.'],
+ ['balance error',s=>{s.balance.error=new Error('잔액 조회 실패');},'펄을 불러오지 못했어요.'],
  ['recovery lock',s=>{s.session.locked=true;},'이전 응답을 먼저 확인해 주세요.'],
  ['busy',s=>{s.session.busy=true;},'요청을 처리하고 있어요.'],
 ])test(`generation explains and disables ${name}`,()=>{

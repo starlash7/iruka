@@ -10,13 +10,13 @@ import {WalletView} from './WalletView'
 import {Page} from '../../ui'
 
 export default function WalletPage({authEnabled}:RoutePageProps) {
- if(!authEnabled)return <Page title="무료 테스트 크레딧"><p>로그인 설정이 필요해요.</p></Page>
+ if(!authEnabled)return <Page title="내 펄"><p>로그인 설정이 필요해요.</p></Page>
  return <AuthenticatedWallet/>
 }
 function AuthenticatedWallet() {
  const {ready,authenticated,user,getAccessToken}=usePrivy()
- if(!ready)return <Page title="무료 테스트 크레딧"><p role="status">로그인을 확인하는 중…</p></Page>
- if(!authenticated||!user)return <Page title="무료 테스트 크레딧"><ReaderSession>{session=><SignInNotice {...session} message="로그인 후 내 테스트 크레딧을 확인할 수 있어요."/>}</ReaderSession></Page>
+ if(!ready)return <Page title="내 펄"><p role="status">로그인을 확인하는 중…</p></Page>
+ if(!authenticated||!user)return <Page title="내 펄"><ReaderSession>{session=><SignInNotice {...session} message="로그인 후 내 펄을 확인할 수 있어요."/>}</ReaderSession></Page>
  // Changing account unmounts the prior account's balance and cancels in-flight requests.
  return <WalletData key={user.id} getAccessToken={getAccessToken}/>
 }
@@ -41,7 +41,7 @@ export function WalletData({getAccessToken}:{getAccessToken:()=>Promise<string|n
   } catch(failure) {
    if(controller.signal.aborted)return
    if(failure instanceof ApiClientError&&failure.status===401){setBalance(undefined);setHistory({entries:[],nextCursor:null})}
-   setError(failure instanceof ApiClientError?failure.message:'크레딧을 불러오지 못했어요.')
+   setError(failure instanceof ApiClientError?failure.message:'펄을 불러오지 못했어요.')
   } finally {if(!controller.signal.aborted)setBusy(false)}
  }
  useEffect(()=>{void loadCredits();return ()=>active.current?.abort()},[client])

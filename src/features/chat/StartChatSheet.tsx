@@ -23,8 +23,8 @@ function StartChatForm({work}:{work:PublicWorkDetailDto}){
  {chosen&&<details className="reader-opening-preview"><summary>첫 장면 미리보기</summary>{chosen.imageUrl&&!hasInlineStoryImage(chosen.prologue,chosen.imageUrl,work.snapshot?.images)&&<StoryImage url={chosen.imageUrl} alt={`${chosen.title} 장면`}/>}<StoryText text={chosen.prologue} images={work.snapshot?.images}/></details>}
  {options.loading||options.error?<ResourceState {...options} retry={options.reload}/>:<>
  <label className="reader-field">페르소나<select value={persona} onChange={event=>setPersona(event.target.value)} disabled={busy}><option value="">기본 페르소나</option>{options.data?.personas.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
- <label className="reader-field">모델<select value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">사용 가능한 모델 없음</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · ${item.credits} 크레딧`:''}{item.available?'':' · 준비 중'}</option>)}</select></label>
- {!models.length&&<p role="status">사용할 수 있는 모델이 없어요.</p>}<p className="reader-balance">테스트 크레딧 {options.data?.balance.available.toLocaleString()} 남음</p>
- {insufficient&&<p className="reader-error" role="alert">테스트 크레딧이 부족해요.</p>}</>}
+ <label className="reader-field">모델<select value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">사용 가능한 모델 없음</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · 펄 ${item.credits}개`:''}{item.available?'':' · 준비 중'}</option>)}</select></label>
+ {!models.length&&<p role="status">사용할 수 있는 모델이 없어요.</p>}<p className="reader-balance">펄 {options.data?.balance.available.toLocaleString()}개 남음</p>
+ {insufficient&&<p className="reader-error" role="alert">펄이 부족해요.</p>}</>}
  {error&&<ResourceState error={error}/>}<p className="chat-ai-notice">대화 응답은 AI가 생성해요.</p><Button disabled={busy||options.loading||!!options.error||!selected||insufficient||!opening} onClick={start}>{busy?'시작하는 중…':'이 상황으로 시작'}</Button></div>;
 }
