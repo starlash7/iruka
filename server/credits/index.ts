@@ -12,7 +12,8 @@ function reservation(turnId:string, rows:LedgerRow[]):CreditReservation {
   rows.some(row=>row.kind==='charge')?'completed':rows.some(row=>row.kind==='release')?'released':'reserved'}
 }
 export interface CreditHistoryEntry {
- id:string;sequence:string;kind:LedgerRow['kind'];amount:number;turnId:string|null;createdAt:string;
+ /** 'turn' is one chat turn's net use (hold, charge and refund rows summed); fully refunded turns are omitted. */
+ id:string;sequence:string;kind:LedgerRow['kind']|'turn';amount:number;turnId:string|null;createdAt:string;
  verification:'unverified';
 }
 export interface CreditHistory {entries:CreditHistoryEntry[];nextCursor:string|null}
@@ -87,8 +88,14 @@ export function createCreditsService({db}:{db:Database}):TestCreditsService {
     throw new ApiError('INVALID_REQUEST','내역 조회 범위를 확인해 주세요.')
    return db.transaction(async tx=>{
     await lockAccount(tx,userId)
-    const {rows}=await tx.query<LedgerRow>(`SELECT id,seq::text,kind,amount::text,turn_request_id,idempotency_key,created_at::text
-     FROM credit_ledger WHERE user_id=$1 AND ($2::bigint IS NULL OR seq<$2::bigint) ORDER BY seq DESC LIMIT $3`,[userId,before??null,limit+1])
+    // Paginate by each item's newest ledger sequence so one turn never splits across pages.
+    const {rows}=await tx.query<{id:string;seq:string;kind:CreditHistoryEntry['kind'];amount:string;turn_request_id:string|null;created_at:string}>(`WITH items AS (
+      SELECT id::text,seq,kind,amount,NULL::uuid AS turn_request_id,created_at FROM credit_ledger WHERE user_id=$1 AND turn_request_id IS NULL
+      UNION ALL
+      SELECT (array_agg(id ORDER BY seq))[1]::text,max(seq),'turn',sum(amount),turn_request_id,min(created_at)
+       FROM credit_ledger WHERE user_id=$1 AND turn_request_id IS NOT NULL GROUP BY turn_request_id HAVING sum(amount)<>0)
+     SELECT id,seq::text,kind,amount::text,turn_request_id,created_at::text FROM items
+     WHERE $2::bigint IS NULL OR seq<$2::bigint ORDER BY seq DESC LIMIT $3`,[userId,before??null,limit+1])
     return {entries:rows.slice(0,limit).map(row=>({id:row.id,sequence:row.seq,kind:row.kind,amount:Number(row.amount),turnId:row.turn_request_id,
      createdAt:new Date(row.created_at).toISOString(),verification:'unverified' as const})),nextCursor:rows.length>limit?rows[limit-1].seq:null}
    })

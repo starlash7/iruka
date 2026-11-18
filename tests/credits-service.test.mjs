@@ -76,3 +76,21 @@ test('ownership, invalid costs, terminal turns, and atomic outer rollback',()=>f
  await finishTurnRequest(db,{...ended,status:'failed',response:{}})
  await assert.rejects(service.reserveTurn({...ended,credits:1}),code('CONFLICT'))
 }))
+test('history sums each chat turn into one line, hides refunded turns and never splits a turn across pages',async()=>{
+ const {openDatabase,migrateDatabase}=await import('../server/db/index.ts');const {getOrCreateUser}=await import('../server/core/accounts.ts');
+ const db=await openDatabase();await migrateDatabase(db);
+ try{
+  const service=createCreditsService({db}),user=await getOrCreateUser(db,'did:privy:history');
+  await service.grantFreeCredits({userId:user.id,credits:30,grantKey:'day-1'});
+  const work=(await db.query("INSERT INTO works(owner_id,mode,title,visibility) VALUES($1,'story','t','public') RETURNING id",[user.id])).rows[0].id;
+  await db.query("INSERT INTO work_versions(work_id,version,private_config,public_snapshot,published_at) VALUES($1,1,'{}','{}',now())",[work]);
+  const chat=(await db.query("INSERT INTO chats(user_id,work_id,work_version_id) SELECT $1,$2,id FROM work_versions WHERE work_id=$2 RETURNING id",[user.id,work])).rows[0].id;
+  const turn=async(key,status)=>(await db.query("INSERT INTO turn_requests(user_id,chat_id,idempotency_key,payload_hash,status) VALUES($1,$2,$3,$4,$5) RETURNING id",[user.id,chat,key,(key==='ok'?'a':'b').repeat(64),status])).rows[0].id;
+  const ok=await turn('ok','running');await service.reserveTurn({userId:user.id,turnId:ok,credits:3});await db.query("UPDATE turn_requests SET status='succeeded' WHERE id=$1",[ok]);await service.completeTurn({userId:user.id,turnId:ok,actualCredits:2});
+  const bad=await turn('bad','running');await service.reserveTurn({userId:user.id,turnId:bad,credits:3});await db.query("UPDATE turn_requests SET status='failed' WHERE id=$1",[bad]);await service.releaseTurn({userId:user.id,turnId:bad,reason:'failed'});
+  const all=await service.getHistory(user.id);
+  assert.deepEqual(all.entries.map(e=>[e.kind,e.amount]),[['turn',-2],['grant',30]]);
+  const first=await service.getHistory(user.id,{limit:1}),second=await service.getHistory(user.id,{limit:1,before:first.nextCursor});
+  assert.deepEqual([...first.entries,...second.entries].map(e=>[e.kind,e.amount]),[['turn',-2],['grant',30]]);assert.equal(second.nextCursor,null);
+ }finally{await db.close();}
+});
