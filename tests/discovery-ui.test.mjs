@@ -41,7 +41,7 @@ test('masthead only features actual usable covers and never adds unavailable wor
 test('discovery restores one brand footer using only current product destinations',()=>{
  const html=render('HomePage',{},[]);
  assert.equal((html.match(/<footer/g)||[]).length,1);
- for(const link of ['/studio','/chats','/#brand-kit','https://docs.playiruka.space/overview','mailto:hello@playiruka.space'])assert.ok(html.includes(`href="${link}"`));
+ for(const link of ['/studio','/chats','https://docs.playiruka.space/overview','mailto:hello@playiruka.space'])assert.ok(html.includes(`href="${link}"`));
  assert.doesNotMatch(html,/href="(?:\/vending|\/marketplace|\/vault)/);
  assert.match(html,/2026 Iruka Labs, Inc. All rights reserved/);
 });

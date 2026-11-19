@@ -12,16 +12,15 @@ export function SiteFooter() {
    <p>2026 Iruka Labs, Inc. All rights reserved.</p>
   </div>
   <nav className="footer-column" aria-label="서비스">
-   <h2>Platform</h2>
+   <h2>서비스</h2>
    <a href={href('/')}>작품 탐색</a><a href={href('/studio')}>작품 만들기</a><a href={href('/chats')}>내 대화</a>
   </nav>
-  <nav className="footer-column" aria-label="브랜드 자료">
-   <h2>Explore</h2>
-   <a href="/#brand-kit">Brand Kit</a>
-   <a href="https://docs.playiruka.space/overview" target="_blank" rel="noreferrer">Documentation</a>
+  <nav className="footer-column" aria-label="자료">
+   <h2>자료</h2>
+   <a href="https://docs.playiruka.space/overview" target="_blank" rel="noreferrer">서비스 안내</a>
   </nav>
   <nav className="footer-column" aria-label="문의">
-   <h2>Support</h2><a href="mailto:hello@playiruka.space">Contact us</a>
+   <h2>고객지원</h2><a href="mailto:hello@playiruka.space">문의하기</a>
   </nav>
  </footer>;
 }
