@@ -14,8 +14,8 @@ after(async () => { await server?.close(); });
 const render = (props = {}) => renderToStaticMarkup(createElement(AccountView, {
   ready: true, authenticated: false, user: null, onLogin() {}, onLogout() {}, ...props
 }));
-test('offers wallet, Google and email login without automatic wallet creation', () => {
-  assert.deepEqual(config.loginMethods, ['google', 'email', 'wallet']);
+test('offers Google and wallet login only without automatic wallet creation', () => {
+  assert.deepEqual(config.loginMethods, ['google', 'wallet']);
   assert.equal(config.embeddedWallets.ethereum.createOnLogin, 'off');
   assert.equal(config.embeddedWallets.solana.createOnLogin, 'off');
 });

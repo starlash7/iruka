@@ -27,8 +27,8 @@ function mount(session={ready:true,authenticated:false,user:null},oauthPromise){
 test('unconfigured login shows truthful disabled choices without mounting SDK hooks',()=>{
  delete globalThis.__loginTest;
  const html=render(h(LoginAccess,{enabled:false}));
- assert.match(html,/로그인 설정이 필요해요/);assert.match(html,/Google로 계속하기/);assert.match(html,/이메일로 계속하기/);assert.match(html,/다른 방법으로 로그인/);
- assert.equal((html.match(/disabled=""/g)||[]).length,3);assert.doesNotMatch(html,/비밀번호|테스트 크레딧|펄 /);
+ assert.match(html,/로그인 설정이 필요해요/);assert.match(html,/Google로 계속하기/);assert.match(html,/지갑으로 계속하기/);assert.doesNotMatch(html,/이메일로 계속하기/);
+ assert.equal((html.match(/disabled=""/g)||[]).length,2);assert.doesNotMatch(html,/비밀번호|테스트 크레딧|펄 /);
 });
 test('restoring or already authenticated sessions cannot initiate another provider login',()=>{
  for(const session of [{ready:false,authenticated:false,user:null},{ready:true,authenticated:true,user:{id:'did:privy:test'}},{ready:true,authenticated:true,user:null}]){

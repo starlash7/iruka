@@ -42,7 +42,7 @@ test('migrated 404 and login screens render inside one theme boundary; others st
     const login = renderToStaticMarkup(createElement(App));
     assert.equal((login.match(/data-astryx-theme=/g) ?? []).length, 1);
     assert.match(login, /<h1\b[^>]*>로그인<\/h1>/);
-    for (const label of ['Google로 계속하기', '이메일로 계속하기', '다른 방법으로 로그인']) assert.match(login, new RegExp(label));
+    for (const label of ['Google로 계속하기', '지갑으로 계속하기']) assert.match(login, new RegExp(label));
     globalThis.window = { location: { pathname: '/studio' } };
     assert.doesNotMatch(renderToStaticMarkup(createElement(App)), /data-astryx-theme/);
   } finally { globalThis.window = previous; await server.close(); }
