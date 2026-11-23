@@ -1,4 +1,6 @@
-import {Flag} from 'lucide-react';
+import {BookOpen,Flag,MessageSquareText,UsersRound} from 'lucide-react';
+import {WorkShare} from './WorkShare';
+import {officialTag} from '../../shared/contracts';
 import {useEffect,useRef,useState} from 'react';
 import type {RoutePageProps} from '../../routes/paths';
 import {ReaderLayout} from './ReaderLayout';
@@ -33,19 +35,25 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
   <div className="reader-content discovery-page work-page">
    <a className="reader-back" href={href('/')}>← 작품 탐색</a>
    {state.loading||state.error?<><h1>작품 상세</h1><ResourceState {...state} retry={state.reload}/></>:work&&<>
-    <section className="reader-work-detail">
-     <div className="reader-detail-cover"><WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/></div>
+    <section className="work-hero">
+     {work.coverUrl&&<div className="work-hero-backdrop" aria-hidden="true"><img src={work.coverUrl} alt=""/></div>}
+     <div className="work-hero-cover"><WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/></div>
      <div className="work-overview">
       <h1>{work.title}</h1>
-      {work.creatorName&&<p className="work-creator">제작 · {work.creatorName}</p>}
-      {work.snapshot?.tagline&&<p className="reader-tagline">{work.snapshot.tagline}</p>}
-      {work.endingCount>0&&<p className="work-endings"><Flag size={15} aria-hidden="true"/>엔딩 {work.endingCount}개</p>}
-      <WorkTags tags={work.tags}/>
-      <WorkFavorite workId={work.id} authEnabled={authEnabled}/>
+      {work.snapshot?.tagline&&<p className="reader-tagline">“{work.snapshot.tagline}”</p>}
+      <p className="work-creator">{work.tags.includes(officialTag)&&<span className="work-only">Iruka ONLY</span>}{work.creatorName??(work.tags.includes(officialTag)?'Iruka 오리지널':'')}</p>
+      <ul className="work-facts">
+       <li><BookOpen size={13} aria-hidden="true"/>{work.mode==='story'?'스토리':'캐릭터'}</li>
+       {work.endingCount>0&&<li className="work-endings"><Flag size={13} aria-hidden="true"/>엔딩 {work.endingCount}개</li>}
+       {!!work.snapshot?.characters.length&&<li><UsersRound size={13} aria-hidden="true"/>등장인물 {work.snapshot.characters.length}명</li>}
+       {(work.snapshot?.openings.length??0)>1&&<li><MessageSquareText size={13} aria-hidden="true"/>시작 상황 {work.snapshot!.openings.length}개</li>}
+      </ul>
+      <WorkTags tags={work.tags.filter(tag=>tag!==officialTag)}/>
       <div className="work-start-action">
        <WorkConversationActions workId={work.id} published={!!work.publishedVersionId} authEnabled={authEnabled} onStart={button=>{startButton.current=button;setStarting(true);}}/>
        {!work.publishedVersionId&&<p id="work-start-unavailable" className="reader-start-note">아직 발행되지 않은 작품이에요.</p>}
       </div>
+      <div className="work-secondary-actions"><WorkFavorite workId={work.id} authEnabled={authEnabled}/><WorkShare title={work.title}/></div>
      </div>
     </section>
 
