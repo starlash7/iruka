@@ -127,8 +127,7 @@
 .reader-sidebar nav a svg {stroke-width:2.1;color:#8b8390;}
 .reader-sidebar nav a[aria-current] svg {color:#e0457f;fill:#ff5c9a2e;}
 .reader-sidebar nav a:hover svg {color:#e0457f;}
-.reader-nav-mark {width:20px;height:20px;filter:grayscale(1) opacity(.6);}
-.reader-sidebar nav a[aria-current] .reader-nav-mark,.reader-sidebar nav a:hover .reader-nav-mark {filter:none;}
+.reader-nav-mark {width:20px;height:20px;}
 .reader-wordmark {column-gap:10px;}
 .reader-wordmark span {font-size:10px;letter-spacing:.02em;}
 .reader-brand-name {width:112px;}

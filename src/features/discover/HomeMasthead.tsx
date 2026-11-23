@@ -25,7 +25,7 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
  const work=featured[current];const link=href(`/works/${encodeURIComponent(work.id)}`);
  const art=safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
  const peeks=Array.from({length:Math.min(3,count-1)},(_,i)=>featured[(current+1+i)%count]);
- const badge=work.tags.includes(officialTag)?'Iruka ONLY':work.endingCount>0?`엔딩 ${work.endingCount}`:null;
+ const badge=work.tags.includes(officialTag)?'Iruka ONLY':null;
  const move=(step:number)=>setIndex((current+step+count)%count);
  return <section className="home-masthead" aria-label="추천 작품" aria-roledescription="캐러셀" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
   {count>2&&<button className="home-masthead-peek home-masthead-peek--prev" onClick={()=>move(-1)} aria-label="이전 작품"><img src={featured[(current-1+count)%count].coverUrl!} alt=""/></button>}

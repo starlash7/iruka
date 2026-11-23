@@ -1,4 +1,3 @@
-import {Badge} from '@astryxdesign/core/Badge';
 import {Text} from '@astryxdesign/core/Text';
 import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
@@ -12,7 +11,6 @@ export function ShelfCard({work}:{work:PublicWorkDto}){
   <span className="shelf-card-cover">
    <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/>
    {official&&<span className="shelf-card-only"><b>I</b> ONLY</span>}
-   {work.endingCount>0&&<span className="shelf-card-badge"><Badge variant="pink" label={`엔딩 ${work.endingCount}`}/></span>}
   </span>
   <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>{work.title}</Text>
   <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?'Iruka 오리지널':work.tags.slice(0,2).map(tag=>`#${tag}`).join(' '))}</Text>
