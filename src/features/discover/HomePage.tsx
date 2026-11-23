@@ -17,7 +17,7 @@ export default function HomePage(_props:RoutePageProps){
  const works=useResource(()=>api.listWorks(),[api]);
  // Secondary shelves: a failed request only hides its own shelf.
  const only=useResource(()=>api.listWorks({tag:officialTag}),[api]);const ranking=useResource(()=>api.getRanking(),[api]);
- const tags=[...new Set(works.data?.flatMap(work=>work.tags)??[])].slice(0,12);
+ const tags=[...new Set(works.data?.flatMap(work=>work.tags)??[])].filter(tag=>tag!==officialTag).slice(0,12);
  const shelves=buildHomeShelves({works:works.data??[],only:only.data??[],ranking:ranking.data??[]});
  return <ReaderLayout headerSearch={<HomeSearch/>}><div className="reader-content discovery-page home-discovery">
   <HomeMasthead works={works.data??[]}/>

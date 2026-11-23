@@ -4,9 +4,9 @@
 .shelf-card { display: grid; gap: 6px; width: 168px; color: inherit; text-decoration: none; border-radius: var(--radius-element); }
 .shelf-card-cover { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-element); background: var(--color-background-muted); box-shadow: var(--shadow-low); transition: transform var(--duration-fast, 125ms) ease-out; }
 .shelf-card-cover > img, .shelf-card-cover > .reader-cover-fallback { width: 100%; height: 100%; object-fit: cover; }
-.shelf-card-badge { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; display: flex; gap: 4px; }
-.shelf-card-only { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: #1e1a1dcc; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
-.shelf-card-only::before { content: ""; width: 6px; height: 6px; margin-inline-end: 4px; border-radius: 50%; background: #ff5c9a; }
+.shelf-card-badge { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; }
+.shelf-card-only { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 6px; border-end-end-radius: 8px; background: #1e1a1de6; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.shelf-card-only img { width: 12px; height: 12px; }
 .feature-card { position: relative; display: block; width: 330px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; color: #fff; text-decoration: none; background: #1e1a1d; }
 .feature-card-art, .feature-card-art > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .feature-card-art--cover { object-position: center 22%; }

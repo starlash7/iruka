@@ -11,7 +11,8 @@ export function ShelfCard({work}:{work:PublicWorkDto}){
  return <a className="shelf-card" href={href(`/works/${encodeURIComponent(work.id)}`)}>
   <span className="shelf-card-cover">
    <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/>
-   {(official||work.endingCount>0)&&<span className="shelf-card-badge">{official&&<span className="shelf-card-only">ONLY</span>}{work.endingCount>0&&<Badge variant="pink" label={`엔딩 ${work.endingCount}`}/>}</span>}
+   {official&&<span className="shelf-card-only"><img src="/brand/iruka-logomark.svg" alt="" width="12" height="12"/>ONLY</span>}
+   {work.endingCount>0&&<span className="shelf-card-badge"><Badge variant="pink" label={`엔딩 ${work.endingCount}`}/></span>}
   </span>
   <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>{work.title}</Text>
   <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?'Iruka 오리지널':work.tags.slice(0,2).map(tag=>`#${tag}`).join(' '))}</Text>
