@@ -18,3 +18,4 @@
 .shelf-card:hover .shelf-card-cover { transform: translateY(-2px); }
 @media (max-width: 700px) { .home-shelves { gap: 28px; } .shelf-card { width: 132px; } .feature-card { width: 260px; } }
 @media (prefers-reduced-motion: reduce) { .shelf-card-cover { transition: none; } .shelf-card:hover .shelf-card-cover { transform: none; } }
+.reader .feature-card, .reader .feature-card-title { color: #fff; }
