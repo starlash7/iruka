@@ -35,8 +35,8 @@ test('home shelves show an ending badge only for works with endings and never in
 });
 test('masthead only features actual usable covers and never adds unavailable work slides',()=>{
  const html=renderToStaticMarkup(createElement(modules.HomeMasthead.HomeMasthead,{works:[work('story','none'),{...work('story','cover'),coverUrl:'/brand/iruka-logomark.png'},{...work('story','unsafe'),coverUrl:'javascript:alert(1)'}]}));
- assert.match(html,/aria-label="2번째 배너"/);assert.doesNotMatch(html,/3번째 배너/);
- assert.match(html,/aria-label="다음 배너"/);assert.doesNotMatch(html,/javascript:/);
+ assert.equal((html.match(/home-masthead-slide/g)||[]).length,1);assert.match(html,/iruka-logomark\.png/);
+ assert.doesNotMatch(html,/다음 작품/);assert.doesNotMatch(html,/javascript:/);
 });
 test('discovery restores one brand footer using only current product destinations',()=>{
  const html=render('HomePage',{},[]);

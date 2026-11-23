@@ -10,8 +10,16 @@ const selectPublic = `SELECT w.id,w.owner_id,CASE WHEN w.show_creator THEN p.nic
  v.id AS version_id,v.public_snapshot,v.ending_count FROM works w LEFT JOIN user_profiles p ON p.user_id=w.owner_id JOIN LATERAL
  (SELECT id,public_snapshot,${endingCountColumn} FROM work_versions WHERE work_id=w.id AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1) v ON true
  WHERE w.visibility='public'`;
+const safeImage=(value:unknown)=>typeof value==='string'&&/^(https:\/\/|\/[^/])/.test(value)?value:undefined;
+function bannerFields(snapshot:Record<string,unknown>|null){
+ const gallery=Array.isArray(snapshot?.gallery)?snapshot.gallery as Array<{imageUrl?:unknown;introduction?:unknown}>:[];
+ const openings=Array.isArray(snapshot?.openings)?snapshot.openings as Array<{imageUrl?:unknown}>:[];
+ const bannerUrl=safeImage(gallery.find(item=>item?.introduction)?.imageUrl)??safeImage(openings[0]?.imageUrl);
+ const tagline=typeof snapshot?.tagline==='string'&&snapshot.tagline.trim()?snapshot.tagline.trim().slice(0,120):undefined;
+ return {...(bannerUrl?{bannerUrl}:{}),...(tagline?{tagline}:{})};
+}
 function mapPublic(row:Row):PublicWorkDto {
- return {id:row.id,...(row.creator_name?{creatorName:row.creator_name}:{}),mode:row.mode,title:row.title,description:row.description,coverUrl:row.cover_url,tags:row.tags,
+ return {...bannerFields(row.public_snapshot),id:row.id,...(row.creator_name?{creatorName:row.creator_name}:{}),mode:row.mode,title:row.title,description:row.description,coverUrl:row.cover_url,tags:row.tags,
   publishedVersionId:row.version_id,createdAt:new Date(row.created_at).toISOString(),endingCount:Number(row.ending_count)};
 }
 export function createDiscoveryService({db}:DiscoveryServiceDependencies) {

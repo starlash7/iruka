@@ -11,6 +11,9 @@ export interface PublicWorkDto {
   publishedVersionId: string | null; createdAt: string;
   /** Number of endings in the published version. Ending content stays private. */
   endingCount: number;
+  /** Wide key art for banners: the published introduction or first opening image. */
+  bannerUrl?: string;
+  tagline?: string;
 }
 export interface PublicWorkDetailDto extends PublicWorkDto { snapshot: PublicWorkSnapshot | null }
 /** Only an authenticated creator may receive this DTO. Never spread it into public responses. */
