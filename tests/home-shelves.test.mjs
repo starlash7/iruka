@@ -6,10 +6,8 @@ const work=(id,{tags=[],endingCount=0}={})=>({id,mode:'story',title:id,descripti
 test('shelves follow the A+B order and drop shelves without real works',()=>{
  const works=[work('n1',{tags:['로맨스'],endingCount:2}),work('n2',{tags:['로맨스']}),work('n3',{tags:['로맨스','판타지'],endingCount:1}),work('n4',{tags:['판타지']})];
  const shelves=buildHomeShelves({works,only:[work('o1',{tags:['Iruka ONLY'],endingCount:3})],ranking:[work('n2')]});
- assert.deepEqual(shelves.map(shelf=>shelf.id),['only','endings','ranking','new','tag:로맨스']);
- assert.deepEqual(shelves.find(shelf=>shelf.id==='endings').works.map(item=>item.id),['n1','n3']);
+ assert.deepEqual(shelves.map(shelf=>shelf.id),['only','ranking','new','tag:로맨스']);
  assert.equal(shelves.find(shelf=>shelf.id==='tag:로맨스').tag,'로맨스');
- assert.equal(shelves.find(shelf=>shelf.id==='endings').moreHref,'/search?endings=1');
  assert.ok(!shelves.some(shelf=>shelf.id==='tag:판타지'),'tags need at least three works');
  assert.ok(!shelves.some(shelf=>shelf.id==='tag:Iruka ONLY'),'the official tag is its own shelf');
  assert.deepEqual(buildHomeShelves({works:[],only:[],ranking:[]}),[]);

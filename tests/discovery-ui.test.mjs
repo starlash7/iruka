@@ -28,9 +28,7 @@ test('home uses one header search, branded masthead and public work collection',
 });
 test('home shelves show an ending badge only for works with endings and never invent popularity labels',()=>{
  const html=render('HomePage',{},[{...work('story','ended'),endingCount:3},{...work('character','open'),endingCount:0}]);
- assert.match(html,/결말이 있는 이야기/);assert.match(html,/엔딩 3/);assert.doesNotMatch(html,/엔딩 0/);
- const endings=html.slice(html.indexOf('결말이 있는 이야기'),html.indexOf('이번 주 대화가 많았던 이야기'));
- assert.match(endings,/\/works\/ended/);assert.doesNotMatch(endings,/\/works\/open/);
+ assert.doesNotMatch(html,/결말이 있는 이야기/);assert.match(html,/엔딩 3/);assert.doesNotMatch(html,/엔딩 0/);
  assert.doesNotMatch(html,/인기|급상승|추천/);
 });
 test('masthead only features actual usable covers and never adds unavailable work slides',()=>{
