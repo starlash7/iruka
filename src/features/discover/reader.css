@@ -203,3 +203,10 @@
 .reader .reader-search input {border:0;border-radius:0;background:transparent;padding:8px 0;box-shadow:none;outline-offset:0;font-size:14px;}
 .reader .reader-search input:focus-visible {outline:0;}
 .reader-state--empty>.ui-button {display:inline-flex;align-items:center;justify-content:center;font-size:13px;}
+/* One disclosure style everywhere: no browser triangles, a soft chevron that turns when open. */
+.reader details>summary {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.reader details>summary::-webkit-details-marker {display:none;}
+.reader details>summary:not(:has(.work-chevron,.chat-status-chevron))::after {content:"";flex-shrink:0;width:16px;height:16px;background:#c0b2ba;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease;}
+.reader details[open]>summary::after {transform:rotate(180deg);}
+.reader input[type=range] {accent-color:#ff2d7a;}
+.reader input[type=radio],.reader input[type=checkbox] {accent-color:#ff2d7a;}

@@ -19,7 +19,7 @@ export function useChatSession(api:ReaderApi,id:string){
    for await(const event of api.streamTurn(id,current.body,{idempotencyKey:current.key,signal:abort.signal})){
     if(!mounted.current)break;
     if(event.type==='error'){recovery.current.terminal();throw new Error(event.message);}
-    if(event.type==='done'){completed=event.status==='completed';setNotice(completed?'응답 완료':'응답을 중단했어요.');recovery.current.terminal();}
+    if(event.type==='done'){completed=event.status==='completed';setNotice(completed?'':'응답을 중단했어요.');recovery.current.terminal();}
     else setPreview(previous=>applyEvent(previous,event));
    }
    if(mounted.current){const next=await api.getChat(id);getMessageBranch(next.messages,next.chat.activeMessageId);setView(next);recovery.current.reconciled();if(completed)setPreview(emptyPreview());}

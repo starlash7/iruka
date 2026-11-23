@@ -1,6 +1,7 @@
 import {BookOpen,Flag,MessageSquareText,UsersRound} from 'lucide-react';
 import {WorkShare} from './WorkShare';
 import {officialTag} from '../../shared/contracts';
+import {ApiClientError} from '../../shared/apiClient';
 import {useEffect,useRef,useState} from 'react';
 import type {RoutePageProps} from '../../routes/paths';
 import {ReaderLayout} from './ReaderLayout';
@@ -17,7 +18,8 @@ import './work-detail.css';
 
 export default function WorkPage({params,authEnabled=false}:RoutePageProps){
  const {api,href}=useReader();
- const state=useResource(()=>api.getWork(params.id),[api,params.id]);
+ // A malformed id is just a missing work to the reader.
+ const state=useResource(()=>api.getWork(params.id).catch(error=>{throw error instanceof ApiClientError&&error.status===400?new ApiClientError('NOT_FOUND','작품을 찾을 수 없어요.',404,error.requestId):error;}),[api,params.id]);
  const [starting,setStarting]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('start')==='1');
  useEffect(()=>{if(!starting)return;const url=new URL(window.location.href);if(url.searchParams.has('start')){url.searchParams.delete('start');window.history.replaceState(null,'',url.pathname+url.search+url.hash);}},[starting]);
  const startButton=useRef<HTMLButtonElement|null>(null);

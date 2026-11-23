@@ -107,3 +107,7 @@
 .chat-composer>.chat-suggestions{margin:0 0 8px;flex-wrap:wrap}
 @media(max-width:480px){.chat-composer-tools{flex-wrap:wrap;gap:6px}.chat-composer-tools .reader-balance{order:5;width:100%;margin:0}.chat-model-select{max-width:104px;padding:0 6px}.chat-composer .chat-composer-tools .ui-button.chat-assist{padding:0 8px}.chat-composer-tools .chat-send{min-width:56px}}
 .chat-composer .chat-composer-tools .ui-button.chat-assist{justify-content:center}.chat-composer .chat-composer-tools .chat-model-select{font-size:12px}
+.chat-status>summary {display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;}
+.chat-status>summary::-webkit-details-marker {display:none;}
+.chat-status-chevron {color:#c0b2ba;transition:transform .2s ease;}
+.chat-status[open]>summary .chat-status-chevron {transform:rotate(180deg);}

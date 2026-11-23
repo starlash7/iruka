@@ -20,6 +20,7 @@ export default function HomePage(_props:RoutePageProps){
  const tags=[...new Set(works.data?.flatMap(work=>work.tags)??[])].filter(tag=>tag!==officialTag).slice(0,12);
  const shelves=buildHomeShelves({works:works.data??[],only:only.data??[],ranking:ranking.data??[]});
  return <ReaderLayout headerSearch={<HomeSearch/>}><div className="reader-content discovery-page home-discovery">
+  <h1 className="home-sr-only">Iruka 작품 탐색</h1>
   <HomeMasthead works={works.data??[]}/>
   <nav className="home-browse-nav" aria-label="작품 탐색"><a href={href('/')} aria-current="page"><Compass size={18}/>발견</a><a href={href('/search')}><Search size={18}/>전체 작품</a></nav>
   <div className="home-tags" aria-label="장르와 태그"><a aria-current="page" href={href('/')}>전체</a>{tags.map(tag=><a key={tag} href={href(`/tags/${encodeURIComponent(tag)}`)}>{tag}</a>)}</div>

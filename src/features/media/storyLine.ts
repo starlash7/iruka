@@ -6,3 +6,9 @@ export function parseStoryLine(line:string):StoryLine{
  if(line.length>1&&line.startsWith('*')&&line.endsWith('*'))return {kind:'narration',text:line.replace(/^\*+|\*+$/g,'')};
  return {kind:'plain',text:line};
 }
+/** One-line plain preview of a story message for lists: speaker markers, emphasis, code fences and status blocks removed. */
+export function storyPreview(text:string):string{
+ const lines=text.replace(/```[\s\S]*?(```|$)/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
+ return lines.map(line=>{const parsed=parseStoryLine(line);return parsed.kind==='dialogue'?`${parsed.speaker}: ${parsed.text}`:parsed.text;})
+  .join(' ').replace(/\*+/g,'').replace(/\s+/g,' ').trim();
+}

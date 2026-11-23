@@ -1,4 +1,5 @@
 import {ChevronRight} from 'lucide-react';
+import {storyPreview} from '../media/storyLine';
 import {WorkCover} from '../discover/WorkGrid';
 import {CollectionHeading} from '../discover/CollectionHeading';
 import {useEffect,useState} from 'react';
@@ -20,7 +21,7 @@ function RecentChats({compact,hideWhenEmpty}:{compact:boolean;hideWhenEmpty:bool
  if(hideWhenEmpty&&!state.loading&&!state.error&&!state.data?.length)return null;
  return <section className="reader-chat-list" aria-label="이어하기"><h2>{compact?'최근 대화':'이어하기'}</h2>
   {state.loading||state.error?<ResourceState {...state} retry={state.reload}/>:!state.data?.length?<ResourceState empty="아직 시작한 대화가 없어요." artwork={compact?false:"conversations"}/>:
-   <ul>{state.data.map(({chat,title,preview,coverUrl})=><li key={chat.id}><a href={href(`/chat/${encodeURIComponent(chat.id)}`)}><span className="reader-recent-cover" aria-hidden="true"><WorkCover url={coverUrl??null} title={title}/></span><span><strong>{title}</strong><small>{preview||'대화를 이어가세요'}</small></span><ChevronRight size={16} className="reader-recent-arrow" aria-hidden="true"/></a></li>)}</ul>}
+   <ul>{state.data.map(({chat,title,preview,coverUrl})=><li key={chat.id}><a href={href(`/chat/${encodeURIComponent(chat.id)}`)}><span className="reader-recent-cover" aria-hidden="true"><WorkCover url={coverUrl??null} title={title}/></span><span><strong>{title}</strong><small>{storyPreview(preview)||'대화를 이어가세요'}</small></span><ChevronRight size={16} className="reader-recent-arrow" aria-hidden="true"/></a></li>)}</ul>}
  </section>;
 }
 export default function ChatListPage(){return <ReaderLayout active="chats"><div className="reader-content"><CollectionHeading title="내 대화" eyebrow="MY STORIES" description="함께 만든 이야기, 멈췄던 장면에서 이어가세요."/><ReaderSession>{session=>session.identity?<ChatLibrary key={session.identity}/>:<SignInNotice {...session}/>}</ReaderSession></div></ReaderLayout>;}

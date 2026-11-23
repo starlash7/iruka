@@ -22,7 +22,8 @@ import './chat.css';
 export default function ChatPage(props:RoutePageProps){return <ReaderSession enabled={props.authEnabled}>{session=>session.identity?<ChatRoom key={`${session.identity}:${props.params.chatId}`} {...props}/>:<ReaderLayout active="chats" chat><div className="reader-content"><h1>대화</h1><SignInNotice {...session}/></div></ReaderLayout>}</ReaderSession>;}
 export function ChatRoom({params}:RoutePageProps){
  const {api,href,navigate}=useReader();const session=useChatSession(api,params.chatId);const models=useResource(()=>api.getModels(),[api]);const balance=useResource(()=>api.getBalance(),[api]);
- const [model,setModel]=useState(()=>{try{return readChatModel(window.localStorage,params.chatId);}catch{return '';}});const [draft,setDraft]=useState('');const [panel,setPanel]=useState(false);const [action,setAction]=useState<{kind:'edit'|'delete';message:MessageDto}|null>(null);const composer=useRef<HTMLTextAreaElement>(null);
+ const [model,setModel]=useState(()=>{try{return readChatModel(window.localStorage,params.chatId);}catch{return '';}});const [draft,setDraft]=useState('');const [panel,setPanel]=useState(false);
+ useEffect(()=>{if(!panel)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setPanel(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[panel]);const [action,setAction]=useState<{kind:'edit'|'delete';message:MessageDto}|null>(null);const composer=useRef<HTMLTextAreaElement>(null);
  const [mutationError,setMutationError]=useState<Error|null>(null);
  const [reading,setReading]=useState(()=>{try{return readReading(window.localStorage);}catch{return {...defaultReading};}});
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState(''),[hit,setHit]=useState(0);const searchButton=useRef<HTMLButtonElement>(null);

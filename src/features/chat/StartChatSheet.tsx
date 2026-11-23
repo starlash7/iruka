@@ -24,7 +24,7 @@ function StartChatForm({work}:{work:PublicWorkDetailDto}){
  {options.loading||options.error?<ResourceState {...options} retry={options.reload}/>:<>
  <label className="reader-field">페르소나<select value={persona} onChange={event=>setPersona(event.target.value)} disabled={busy}><option value="">기본 페르소나</option>{options.data?.personas.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
  <label className="reader-field">모델<select value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">사용 가능한 모델 없음</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · 펄 ${item.credits}개`:''}{item.available?'':' · 준비 중'}</option>)}</select></label>
- {!models.length&&<p role="status">사용할 수 있는 모델이 없어요.</p>}<p className="reader-balance">펄 {options.data?.balance.available.toLocaleString()}개 남음</p>
+ {!models.length&&<p role="status" className="reader-start-note">대화 기능을 준비하고 있어요. 곧 이야기를 시작할 수 있어요.</p>}<p className="reader-balance">펄 {options.data?.balance.available.toLocaleString()}개 남음</p>
  {insufficient&&<p className="reader-error" role="alert">펄이 부족해요.</p>}</>}
  {error&&<ResourceState error={error}/>}<p className="chat-ai-notice">대화 응답은 AI가 생성해요.</p><Button disabled={busy||options.loading||!!options.error||!selected||insufficient||!opening} onClick={start}>{busy?'시작하는 중…':'이 상황으로 시작'}</Button></div>;
 }
