@@ -68,12 +68,12 @@ terminal 뒤 payload 변경 및 complete/release 경합은 한쪽만 성공한�
   내부 UI는 공통 Page/Button으로 잔액, 예약, 내역, 로딩/오류/페이지네이션을 표시한다.
 - 현재 기존 빈 /credits 페이지와 server/dev.ts는 그대로이므로 mount 전엔 새 모듈이 활성화되지 않는다.
 
-## 보류된 장부 검증
+## GIWA 장부 앵커링과 충전
 
-사용자 후속 지시에 따라 seq 규칙/해시/Merkle/checkpoint, IrukaLedgerAnchor,
-GIWA 배포 스크립트와 키퍼는 아직 구현하지 않는다. 기존 seq를 cursor로만 사용한다.
-모든 내역 verification은 `unverified`, UI는 `미검증`이다. 앵커 영수증/링크는 만들지 않는다.
-새 번호 체계가 필요하면 공통 담당과 합의한 migration으로 이 원장 기록까지 처리해야 한다.
+`server/chain/`이 담당한다(decisions/2026-11-24-giwa-onchain-ledger.md). 키퍼가 매시간 정착된 원장 구간
+(seq 범위)과 크리에이터 정산을 한 Merkle 트리로 묶어 `IrukaLedger.commitCheckpoint`에 기록한다. 원장은
+append-only라 증명 시 leaf를 다시 계산한다. 충전은 `kind='purchase'`, `bucket='paid'` 행이며
+`purchase:<orderId>` 키로 한 번만 지급된다. 내역의 verification은 앵커된 구간이면 `anchored`다.
 
 ## 검증
 

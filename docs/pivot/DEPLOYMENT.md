@@ -29,6 +29,9 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `ANTHROPIC_API_KEY` | 아니오 | Claude Haiku/Sonnet/Opus 5.5 |
 | `GEMINI_API_KEY`, `GEMINI_FLASH_MODEL`, `GEMINI_PRO_MODEL` | 아니오 | Gemini. 모델 id(`gemini-…`)를 넣은 항목만 열린다 |
 | `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함 |
+| `IRUKA_LEDGER_ADDRESS` | GIWA 연동 시 | 배포한 `IrukaLedger` 주소. 없으면 충전·앵커링·검증이 꺼진다 |
+| `CHAIN_KEEPER_KEY` | GIWA 연동 시 | 체크포인트를 기록하는 키퍼 키. 테스트넷 ETH가 조금 필요하다. 없으면 충전 확인만 되고 앵커링은 멈춘다 |
+| `CHECKPOINT_INTERVAL_MS`·`CREATOR_SHARE_BPS` | 선택 | 기본 1시간·50% |
 | `API_PROXY_SECRET` | 운영 권장 | 32자 이상. Vercel의 같은 이름 값과 일치해야 한다. 설정하면 요청 제한은 미들웨어가 알려 준 호출자 IP 기준 |
 | `TRUSTED_PROXY_HOPS` | 아니오 | 기본 0(소켓 주소로 속도 제한). 로드밸런서 뒤면 앞단 프록시 수(보통 1)로 설정해 `X-Forwarded-For`의 클라이언트 주소로 제한 |
 

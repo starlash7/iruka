@@ -2,7 +2,7 @@ import type {Database} from '../db/index.ts'
 import {ApiError} from '../core/errors.ts'
 
 export interface LedgerRow {
- id: string; seq: string; kind: 'grant'|'reserve'|'charge'|'release'; amount: string;
+ id: string; seq: string; kind: 'grant'|'reserve'|'charge'|'release'|'purchase'; amount: string;
  turn_request_id: string|null; idempotency_key: string; created_at: string;
 }
 export function requireCredits(value: number, allowZero = false): void {
@@ -39,8 +39,8 @@ export async function readTurnLedger(db: Database, userId: string, turnId: strin
   FROM credit_ledger WHERE user_id=$1 AND turn_request_id=$2 ORDER BY seq`,[userId,turnId])).rows
 }
 export async function appendEntry(db: Database, input: {
- userId:string;turnId?:string;kind:LedgerRow['kind'];amount:number;key:string
+ userId:string;turnId?:string;kind:LedgerRow['kind'];amount:number;key:string;bucket?:'free'|'paid'
 }) {
- await db.query(`INSERT INTO credit_ledger(user_id,turn_request_id,kind,amount,idempotency_key)
-  VALUES($1,$2,$3,$4,$5)`,[input.userId,input.turnId??null,input.kind,input.amount,input.key])
+ await db.query(`INSERT INTO credit_ledger(user_id,turn_request_id,kind,amount,idempotency_key,bucket)
+  VALUES($1,$2,$3,$4,$5,$6)`,[input.userId,input.turnId??null,input.kind,input.amount,input.key,input.bucket??'free'])
 }

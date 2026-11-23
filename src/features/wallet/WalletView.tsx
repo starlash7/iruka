@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react'
 import {RefreshCw} from 'lucide-react'
 import {PearlIcon} from '../../ui/PearlIcon'
 import {StateArtwork} from '../../ui/StateArtwork'
@@ -7,21 +8,24 @@ import type {CreditHistoryEntry} from '../../../server/credits/index'
 import './wallet.css'
 
 /** The server already sends one line per chat turn (net use); grants and other rows keep their own line. */
-const labelFor=(kind:CreditHistoryEntry['kind'])=>kind==='turn'?'대화':kind==='grant'?'무료 지급':'조정';
+const labelFor=(kind:CreditHistoryEntry['kind'])=>kind==='turn'?'대화':kind==='grant'?'무료 지급':kind==='purchase'?'펄 충전':'조정';
 export interface WalletViewProps {
  balance?:CreditBalanceDto; entries:CreditHistoryEntry[];busy:boolean;error?:string;nextCursor?:string|null;
  onRefresh:()=>void;onMore:()=>void;
+ /** GIWA purchase panel and per-entry proof check; both stay hidden until the chain is configured. */
+ shop?:ReactNode;renderVerify?:(entry:CreditHistoryEntry)=>ReactNode;
 }
-export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMore}:WalletViewProps) {
+export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMore,shop,renderVerify}:WalletViewProps) {
  return <Page className="credit-page" title="내 펄" description="이야기를 이어가는 데 쓴 펄을 확인하세요." actions={<Button variant="secondary" disabled={busy} onClick={onRefresh}><RefreshCw size={16}/>새로고침</Button>}>
   {busy&&<p role="status">불러오는 중…</p>}
   {error&&<p role="alert">{error}</p>}
   {balance&&<>
    <dl className="credit-balance"><div><dt><PearlIcon size={18}/>보유 펄</dt><dd>{balance.available.toLocaleString('ko-KR')}</dd></div></dl>
+   {shop}
    <section aria-labelledby="credit-history-title"><h2 id="credit-history-title">사용 내역</h2>
     {entries.length===0?<div className="reader-state reader-state--empty"><StateArtwork/><p>아직 내역이 없어요.</p></div>:<ul className="credit-history">{entries.map(entry=><li key={entry.id}>
      <div><strong>{labelFor(entry.kind)}</strong><time dateTime={entry.createdAt}>{new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date(entry.createdAt))}</time></div>
-     <div className="credit-entry-value"><strong>{entry.amount>0?'+':''}{entry.amount.toLocaleString('ko-KR')}</strong></div>
+     <div className="credit-entry-value"><strong>{entry.amount>0?'+':''}{entry.amount.toLocaleString('ko-KR')}</strong>{renderVerify?.(entry)}</div>
     </li>)}</ul>}
     {nextCursor&&<Button variant="secondary" disabled={busy} onClick={onMore}>더 보기</Button>}
    </section>

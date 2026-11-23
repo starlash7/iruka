@@ -7,6 +7,9 @@ import type {CreditBalanceDto} from '../../shared/contracts'
 import {ApiClientError,createApiClient} from '../../shared/apiClient'
 import type {CreditHistory} from '../../../server/credits/index'
 import {WalletView} from './WalletView'
+import {PearlShop} from './PearlShop'
+import {EntryVerify} from './EntryVerify'
+import type {PackagesDto} from './giwaLedger'
 import {Page} from '../../ui'
 
 export default function WalletPage({authEnabled}:RoutePageProps) {
@@ -25,6 +28,7 @@ export function WalletData({getAccessToken}:{getAccessToken:()=>Promise<string|n
  const [balance,setBalance]=useState<CreditBalanceDto>()
  const [history,setHistory]=useState<CreditHistory>({entries:[],nextCursor:null})
  const [busy,setBusy]=useState(false),[error,setError]=useState<string>()
+ const [shop,setShop]=useState<PackagesDto>()
  const active=useRef<AbortController|undefined>(undefined)
  async function loadCredits(before?:string) {
   active.current?.abort()
@@ -45,6 +49,10 @@ export function WalletData({getAccessToken}:{getAccessToken:()=>Promise<string|n
   } finally {if(!controller.signal.aborted)setBusy(false)}
  }
  useEffect(()=>{void loadCredits();return ()=>active.current?.abort()},[client])
+ useEffect(()=>{client.request<PackagesDto>('/api/credits/packages').then(response=>setShop(response.data),()=>setShop(undefined))},[client])
+ const request=<T,>(path:string,init?:RequestInit)=>client.request<T>(path,init)
  return <WalletView balance={balance} entries={history.entries} nextCursor={history.nextCursor} busy={busy} error={error}
-  onRefresh={()=>void loadCredits()} onMore={()=>{if(history.nextCursor)void loadCredits(history.nextCursor)}}/>
+  onRefresh={()=>void loadCredits()} onMore={()=>{if(history.nextCursor)void loadCredits(history.nextCursor)}}
+  shop={shop?.available?<PearlShop shop={shop} request={request} onPaid={()=>void loadCredits()}/>:undefined}
+  renderVerify={shop?.available?entry=><EntryVerify entry={entry} request={request}/>:undefined}/>
 }

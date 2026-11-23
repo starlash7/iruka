@@ -18,6 +18,9 @@ import {recoverExpiredTurns} from '../chat/recovery.ts';
 import {runSummaryJobs} from '../chat/summarize.ts';
 import type {ImageStorage} from '../media/storage.ts';
 import {createLibraryHandler} from '../library/http.ts';
+import type {LedgerChain} from '../chain/client.ts';
+import {createPurchaseService} from '../chain/purchases.ts';
+import {createChainKeeper,createProofService} from '../chain/checkpoints.ts';
 
 export interface ProductOptions extends ChatOptions {
  db:Database;verifyToken:TokenVerifier;model?:ModelService;
@@ -30,6 +33,8 @@ export interface ProductOptions extends ChatOptions {
  availableModelIds?:readonly string[];
  /** Explicit local/test fixture policy. Never read grant values from a request. */
  testGrant?:{amount:number;key:string|(()=>string)};
+ /** GIWA ledger contract: pearl purchases, checkpoint anchoring and proofs. Omit to keep chain features off. */
+ chain?:{client:LedgerChain;checkpointIntervalMs:number;creatorShareBps:number;settleDelayMs?:number};
 }
 export function createProduct(options:ProductOptions) {
  const db=createChatDatabase(options.db),credits=createCreditsService({db});
@@ -43,7 +48,9 @@ export function createProduct(options:ProductOptions) {
  const suggestions=options.model&&options.safety?createSuggestionService({db,model:options.model,safety:options.safety}):undefined;
  const chat=createChatApiHandler({...shared,stream,safety:options.safety,suggestions});
  const studio=createStudioHandler({...shared,imageStorage:options.imageStorage}),discover=createDiscoverHandler(discovery);
- const creditHandler=createCreditsHandler({...shared,credits});
+ const onchain=options.chain?{chain:options.chain.client,purchases:createPurchaseService({db,chain:options.chain.client}),proofs:createProofService({db,chain:options.chain.client})}:undefined;
+ const keeper=options.chain?createChainKeeper({db,chain:options.chain.client,intervalMs:options.chain.checkpointIntervalMs,creatorShareBps:options.chain.creatorShareBps,settleDelayMs:options.chain.settleDelayMs}):undefined;
+ const creditHandler=createCreditsHandler({...shared,credits,onchain});
  const core=createApiHandler({...shared,stream,credits,discovery});
  const library=createLibraryHandler(shared);
  return {db,credits,async handler(request:Request):Promise<Response>{
@@ -66,6 +73,7 @@ export function createProduct(options:ProductOptions) {
   }catch(error){return errorResponse(error,randomUUID());}
  },async maintain(){
   await recoverExpiredTurns(db,credits);
+  await keeper?.run().catch(()=>console.error('Ledger keeper failed; retrying next cycle'));
   if(options.runSummaries&&options.model&&options.safety)await runSummaryJobs({db,model:options.model,safety:options.safety});
  }};
 }
