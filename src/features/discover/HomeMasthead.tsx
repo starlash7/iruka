@@ -34,7 +34,7 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
    <img className={`home-masthead-art ${art===work.coverUrl?'home-masthead-art--cover':''}`} src={art} alt="" key={art} onError={()=>{setFailed(items=>[...items,work.id]);setIndex(0);}}/>
    <span className="home-masthead-shade"/>
    <span className="home-masthead-copy">
-    {badge&&<span className="home-masthead-badge">{badge}</span>}
+    {badge&&<span className="home-masthead-badge"><img src="/brand/iruka-logomark.svg" alt="" width="16" height="16"/><span>Iruka <b>ONLY</b></span></span>}
     <strong className="home-masthead-title" title={work.title}>{work.title}</strong>
     <span className="home-masthead-tagline">{work.tagline??work.description}</span>
     <span className="home-masthead-link">자세히 보기<ArrowRight size={16} aria-hidden="true"/></span>
