@@ -62,7 +62,9 @@ export function createProduct(options:ProductOptions) {
    if(options.testGrant&&request.headers.has('authorization')&&(path==='/api/me/credits'||path.startsWith('/api/credits/')||(request.method==='POST'&&/^\/api\/chats\/[^/]+\/turns$/.test(path)))){
     const identity=await authenticateRequest(request,options.verifyToken);
     const user=await getOrCreateUser(db,identity.privyDid);
-    await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:typeof options.testGrant.key==='function'?options.testGrant.key():options.testGrant.key});
+    // A login withdrawn in the last 24 hours rejoins without a new free grant.
+    const rejoined=(await db.query("SELECT 1 FROM account_erasures WHERE did_hash=encode(sha256(convert_to($1,'UTF8')),'hex') AND erased_at>now()-interval '24 hours' LIMIT 1",[identity.privyDid])).rows.length>0;
+    if(!rejoined)await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:typeof options.testGrant.key==='function'?options.testGrant.key():options.testGrant.key});
    }
    if(path==='/api/chats'||path.startsWith('/api/chats/'))return chat(request);
    if(path.startsWith('/api/studio/'))return studio(request);
@@ -73,6 +75,7 @@ export function createProduct(options:ProductOptions) {
   }catch(error){return errorResponse(error,randomUUID());}
  },async maintain(){
   await recoverExpiredTurns(db,credits);
+  await db.query("DELETE FROM account_erasures WHERE erased_at<now()-interval '7 days'");
   await keeper?.run().catch(()=>console.error('Ledger keeper failed; retrying next cycle'));
   if(options.runSummaries&&options.model&&options.safety)await runSummaryJobs({db,model:options.model,safety:options.safety});
  }};

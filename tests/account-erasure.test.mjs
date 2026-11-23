@@ -69,6 +69,8 @@ test('withdrawal erases personal data, keeps the anonymous ledger, and a new log
 
   const again=(await (await request('/api/me')).json()).data;assert.notEqual(again.id,before.id,'same login becomes a new empty account');
   assert.equal((await (await request('/api/chats')).json()).data.length,0);
+  assert.equal((await (await request('/api/credits/balance')).json()).data.available,0,'rejoining within a day gets no new free grant');
+  assert.doesNotMatch(JSON.stringify((await db.query('SELECT * FROM account_erasures')).rows),/did:privy/,'only a hash of the login is kept');
   assert.equal((await request(`/api/chats/${chat.id}/view`)).status,404);
   assert.equal((await erase(request,'reader')).status,200,'a fresh account can also be withdrawn');
  }finally{restore();await db.close();}

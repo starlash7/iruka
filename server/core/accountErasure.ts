@@ -28,6 +28,7 @@ export async function eraseAccount(db:Database,userId:string):Promise<void>{
    `DELETE FROM studio_drafts WHERE work_id IN (${ownWorks})`,
    `DELETE FROM work_versions WHERE published_at IS NULL AND work_id IN (${ownWorks})`,
    "UPDATE works SET visibility='private',show_creator=false WHERE owner_id=$1",
+   "INSERT INTO account_erasures(did_hash) SELECT encode(sha256(convert_to(privy_did,'UTF8')),'hex') FROM users WHERE id=$1",
    "UPDATE users SET privy_did='did:privy:deleted:'||id::text,deleted_at=now() WHERE id=$1",
   ])await tx.query(sql,[userId]);
  });

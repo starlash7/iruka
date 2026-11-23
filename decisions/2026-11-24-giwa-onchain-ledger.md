@@ -12,3 +12,8 @@
 
 ## 남은 입력
 - 배포·키퍼 지갑 키와 테스트넷 ETH, 배포 승인.
+
+## 배포 (2026-11-24)
+- GIWA Sepolia `IrukaLedger` 0x557c3b419a916c2c1ecc201c20cd59ccfeb5dbab (owner·keeper·treasury = 운영 지갑 0x4c7A8e1732880Db7dBa8E142286Af784D44205Af).
+- Railway `api`에 `IRUKA_LEDGER_ADDRESS`, `CHAIN_KEEPER_KEY` 설정. 첫 체크포인트(seq 0→5) 기록 확인.
+- 운영 지갑 키는 운영자 로컬 비공개 파일과 Railway 변수에만 있다.
