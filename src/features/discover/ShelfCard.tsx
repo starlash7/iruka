@@ -10,7 +10,7 @@ export function ShelfCard({work}:{work:PublicWorkDto}){
  return <a className="shelf-card" href={href(`/works/${encodeURIComponent(work.id)}`)}>
   <span className="shelf-card-cover">
    <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/>
-   {official&&<span className="shelf-card-only"><img src="/brand/iruka-logomark.svg" alt="" width="14" height="14"/><span>Iruka <b>ONLY</b></span></span>}
+   {official&&<span className="shelf-card-only"><span>Iruka <b>ONLY</b></span></span>}
   </span>
   <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>{work.title}</Text>
   <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?'Iruka 오리지널':work.tags.slice(0,2).map(tag=>`#${tag}`).join(' '))}</Text>

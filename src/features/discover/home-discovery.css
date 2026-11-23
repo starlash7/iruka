@@ -14,8 +14,7 @@
 .home-masthead-slide:hover .home-masthead-art {transform:scale(1.03);}
 .home-masthead-shade {position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d0a0ce6 0%,#0d0a0c80 38%,#0d0a0c00 68%),linear-gradient(90deg,#0d0a0c80 0%,#0d0a0c00 55%);}
 .home-masthead-copy {position:absolute;left:28px;right:96px;bottom:26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
-.home-masthead-badge {display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px 0 6px;border-radius:999px;background:#ffffffeb;backdrop-filter:blur(6px);box-shadow:0 2px 12px #e8005f55;font-size:12px;font-weight:700;}
-.home-masthead-badge>span {background:linear-gradient(90deg,#ff2d7a,#c4006a);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.home-masthead-badge {display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;background:#0d0a0ce6;color:#ff3355;font-size:12px;font-weight:700;}
 .home-masthead-badge b {font-weight:900;letter-spacing:.02em;}
 .home-masthead-title {font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 12px #0006;}
 .home-masthead-tagline {font-size:14px;line-height:1.6;color:#ffffffd9;max-width:520px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
