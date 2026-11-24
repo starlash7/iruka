@@ -17,7 +17,7 @@ function Notifications(){
  const [items,setItems]=useState<NotificationItem[]|null>(null),[error,setError]=useState('');
  async function load(){
   setError('');
-  try{const result=await api.listNotifications();setItems(result.items);if(result.unread)await api.readNotifications();}
+  try{const result=await api.listNotifications();setItems(result.items);if(result.unread){await api.readNotifications();window.dispatchEvent(new Event('iruka:notifications-read'));}}
   catch(error){setError(error instanceof Error?error.message:'알림을 불러오지 못했어요.');}
  }
  useEffect(()=>{void load();},[api]);// eslint-disable-line react-hooks/exhaustive-deps

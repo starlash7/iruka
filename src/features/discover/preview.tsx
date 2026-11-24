@@ -1,3 +1,5 @@
+import NotificationsPage from './NotificationsPage';
+import FavoritesPage from './FavoritesPage';
 import React from 'react';
 import {PrivyProvider,getAccessToken} from '@privy-io/react-auth';
 import {privyConfig} from '../../privyConfig';
@@ -31,6 +33,6 @@ const match=/^\/(works|tags|chat)\/([^/]+)$/.exec(path);
 let page:React.ReactNode;
 if(match){const value=decodeURIComponent(match[2]);page=match[1]==='works'?<WorkPage params={{id:value}}/>:match[1]==='tags'?<TagPage params={{tag:value}}/>:<ChatPage params={{chatId:value}}/>;}
 else if(path==='/account')page=<ReaderLayout><div className="reader-content"><h1>내 계정</h1><section className="reader-account-panel"><AuthActions enabled={!!privyAppId}/></section></div></ReaderLayout>;
-else page=path==='/'?<HomePage params={{}}/>:path==='/search'?<SearchPage params={{}}/>:path==='/ranking'?<RankingPage params={{}}/>:path==='/chats'?<ChatListPage/>:<ReaderLayout><div className="reader-content"><h1>{path==='/studio'?'작품 만들기':path==='/credits'?'테스트 크레딧':'내 계정'}</h1><p>이 화면은 공통 앱의 담당 기능으로 연결됩니다.</p></div></ReaderLayout>;
+else page=path==='/'?<HomePage params={{}}/>:path==='/search'?<SearchPage params={{}}/>:path==='/ranking'?<RankingPage params={{}}/>:path==='/chats'?<ChatListPage/>:path==='/notifications'?<ReaderLayout active="notifications"><div className="reader-content reader-feature-content"><NotificationsPage/></div></ReaderLayout>:path==='/favorites'?<ReaderLayout active="favorites"><div className="reader-content reader-feature-content"><FavoritesPage/></div></ReaderLayout>:<ReaderLayout><div className="reader-content"><h1>{path==='/studio'?'작품 만들기':path==='/credits'?'내 펄':'내 계정'}</h1><p>개발 미리보기에서는 이 화면을 실제 계정 연결 없이 보여 주지 않아요.</p></div></ReaderLayout>;
 const preview=<ReaderProvider api={api} development href={href}>{page}</ReaderProvider>;
 createRoot(document.getElementById('reader-preview')!).render(privyAppId?<PrivyProvider appId={privyAppId} clientId={import.meta.env.VITE_PRIVY_CLIENT_ID?.trim()||undefined} config={privyConfig}>{preview}</PrivyProvider>:preview);

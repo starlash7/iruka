@@ -61,3 +61,6 @@
 .reader .home-masthead-slide,.reader .home-masthead-title,.reader .home-masthead-tagline {color:#fff;}
 .reader .home-masthead-tagline {color:#ffffffe0;}
 .reader .home-masthead-shade {background:linear-gradient(0deg,#0d0a0cf0 0%,#0d0a0c99 40%,#0d0a0c00 72%),linear-gradient(90deg,#0d0a0cb3 0%,#0d0a0c33 45%,#0d0a0c00 65%);}
+
+.home-continue .reader-chat-list li{min-width:0}
+.home-continue .reader-chat-list ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}

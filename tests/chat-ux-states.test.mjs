@@ -29,7 +29,7 @@ before(async()=>{
 });
 after(async()=>{delete globalThis.__chatUx;await server?.close();});
 const renderPage=()=>renderToStaticMarkup(createElement(ChatPage,{params:{chatId:'chat'}}));
-function regenerate(html){return html.match(/<button\b[^>]*>재생성<\/button>/)?.[0]??assert.fail('Missing regenerate action');}
+function regenerate(html){return html.match(/<button\b[^>]*aria-label="재생성"[^>]*>/)?.[0]??assert.fail('Missing regenerate action');}
 
 for(const [name,change,reason] of [
  ['pending turn',s=>{s.session.locked=true;s.session.view.pendingTurn={id:'pending',status:'running'};},'이전 응답을 처리하고 있어요. 상태를 자동으로 확인하고 있어요.'],
@@ -55,7 +55,7 @@ test('eligible regeneration stays enabled at the exact credit cost',()=>{
 });
 test('no model does not disable edit, delete or branch actions',()=>{
  reset().models.data=[];const html=renderPage();
- for(const label of ['수정','삭제','여기서 분기'])assert.doesNotMatch(html.match(new RegExp(`<button\\b[^>]*>${label}</button>`))[0],/disabled=/);
+ for(const label of ['수정','삭제','여기서 분기'])assert.doesNotMatch(html.match(new RegExp(`<button\\b[^>]*aria-label="${label}"[^>]*>`))[0],/disabled=/);
 });
 for(const kind of ['edit','delete'])test(`${kind} error is visible inside the active dialog`,()=>{
  const html=renderToStaticMarkup(createElement(MessageDialog,{action:{kind,message:messages[0]},busy:false,error:new Error('변경하지 못했어요.'),onClose(){},async onConfirm(){}}));

@@ -1,4 +1,4 @@
-import {Flag,GitBranch} from 'lucide-react';
+import {Flag,GitBranch,ChevronRight} from 'lucide-react';
 import type {Episode,StoryStat,StoryStep} from '../../shared/episodes';
 import {storyState} from '../../shared/episodes';
 import type {ReaderMessage} from '../discover/readerApi';
@@ -10,29 +10,31 @@ export function branchStory(episodes:readonly Episode[],stats:readonly StoryStat
  if(preview?.episode||preview?.story)steps.push({episodes:preview.episode?[preview.episode.id]:[],choice:preview.story?.choice??null,stats:preview.story?.stats});
  return storyState(episodes,steps,stats);
 }
-/** Top-of-chat progress: episode (회차), goal, a dot per episode, and story stats. */
+/** Top-of-chat progress: episode (회차) and goal, segment progress, and story stats as chips. */
 export function EpisodeProgress({episodes,stats,state}:{episodes:readonly Episode[];stats:readonly StoryStat[];state:State}){
  if(!episodes.length&&!stats.length)return null;
- const label=state.finished?'완결':state.awaiting?'갈림길':`${state.index+1}화`;
- const title=state.finished?'이야기를 끝까지 마쳤어요':state.awaiting?state.awaiting.choice?.prompt||'선택의 순간':state.current?.title;
- return <section className="chat-episode-bar" aria-label="회차 진행">
+ const shown=state.awaiting??state.current;
+ const number=state.finished?state.total:Math.min(state.index+1,state.total);
+ return <section className="chat-episode-bar" aria-label="회차 진행"><div className="chat-episode-inner">
   {!!episodes.length&&<div className="chat-episode-head">
-   <span className={`chat-episode-number${state.awaiting?' is-choice':''}`}>{label}</span>
-   <strong>{title}</strong>
-   <ol className="chat-episode-dots" aria-label={`${state.total}화 중 ${Math.min(state.index+1,state.total)}화`}>
-    {episodes.map((episode,index)=><li key={episode.id} className={state.completed.includes(episode.id)?'is-done':episode.id===state.current?.id?'is-current':undefined} title={`${index+1}화 ${episode.title}`}/>)}
-   </ol>
+   <span className="chat-episode-number">{state.finished?'완결':`${number}화`}</span>
+   <strong>{state.finished?'이야기를 끝까지 마쳤어요':shown?.title}</strong>
+   {state.awaiting&&<span className="chat-episode-flag">갈림길</span>}
+   <span className="chat-episode-count">{number}/{state.total}</span>
+   <ol className="chat-episode-segments" aria-hidden="true">{episodes.map(episode=><li key={episode.id} className={state.completed.includes(episode.id)?'is-done':episode.id===state.current?.id?'is-current':undefined}/>)}</ol>
   </div>}
   {state.current?.goal&&!state.awaiting&&!state.finished&&<p className="chat-episode-goal"><Flag size={13} aria-hidden="true"/>이번 화 목표 · {state.current.goal}</p>}
   {!!stats.length&&<ul className="chat-story-stats">{stats.map(stat=>{const value=state.stats[stat.id]??stat.initial;const span=Math.max(1,stat.max-stat.min);return <li key={stat.id}><span>{stat.label}</span><b>{value}</b><i aria-hidden="true"><em style={{width:`${((value-stat.min)/span)*100}%`}}/></i></li>;})}</ul>}
- </section>;
+ </div></section>;
 }
-/** Decision point: picking sends the option's label as the reader's message. */
+/** Decision point, shown in the story right after the episode that opened it. Picking sends the option's label. */
 export function ChoiceCards({state,disabled,onPick}:{state:State;disabled:boolean;onPick:(label:string)=>void}){
  const choice=state.awaiting?.choice;if(!choice)return null;
  return <section className="chat-choice" aria-label="갈림길 선택">
-  <p><GitBranch size={15} aria-hidden="true"/>{choice.prompt||'어떻게 할까요?'}</p>
-  <div>{choice.options.map(option=><button type="button" key={option.id} disabled={disabled} onClick={()=>onPick(option.label)}>{option.label}</button>)}</div>
+  <p className="chat-choice-kicker"><GitBranch size={14} aria-hidden="true"/>갈림길</p>
+  <h2>{choice.prompt||'어떻게 할까요?'}</h2>
+  <div>{choice.options.map(option=><button type="button" key={option.id} disabled={disabled} onClick={()=>onPick(option.label)}><span>{option.label}</span><ChevronRight size={18} aria-hidden="true"/></button>)}</div>
+  <small>직접 다른 행동을 써도 되지만, 이야기는 선택해야 다음 화로 넘어가요.</small>
  </section>;
 }
 /** Shown on the message that completed an episode, with what comes next. */
@@ -41,7 +43,7 @@ export function EpisodeComplete({episodes,episodeId}:{episodes:readonly Episode[
  const episode=episodes[index],next=episode.choice?.options.length?null:episode.final?null:episodes[index+1];
  return <section className="chat-episode-complete">
   <span>{index+1}화 완료</span><h2>{episode.title}</h2>
-  <p>{episode.choice?.options.length?'갈림길에 섰어요. 아래에서 선택해 주세요.':next?`다음 이야기 · ${index+2}화 ${next.title}`:'마지막 회차까지 마쳤어요.'}</p>
+  {!episode.choice?.options.length&&<p>{next?`다음 이야기 · ${index+2}화 ${next.title}`:'마지막 회차까지 마쳤어요.'}</p>}
  </section>;
 }
 /** Stat changes and the decision recorded on one assistant message. */

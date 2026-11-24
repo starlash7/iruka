@@ -17,7 +17,7 @@ export function buildHomeShelves({works,only,ranking}:{works:readonly PublicWork
   {id:'only',title:'오직 Iruka에서만',works:uniqueWorks(only),moreHref:`/tags/${encodeURIComponent(officialTag)}`},
   {id:'ranking',title:'이번 주 대화가 많았던 이야기',works:uniqueWorks(ranking),moreHref:'/ranking'},
   {id:'new',title:'새로 공개된 이야기',works:uniqueWorks(works),moreHref:'/search'},
-  ...getTopTags(works).map(tag=>({id:`tag:${tag}`,title:`#${tag}`,tag,works:uniqueWorks(works.filter(work=>work.tags.includes(tag))),moreHref:`/tags/${encodeURIComponent(tag)}`})),
+  ...getTopTags(works).map(tag=>({id:`tag:${tag}`,title:`${tag} 이야기`,tag,works:uniqueWorks(works.filter(work=>work.tags.includes(tag))),moreHref:`/tags/${encodeURIComponent(tag)}`})),
  ];
  return shelves.filter(shelf=>shelf.works.length>0);
 }
