@@ -22,7 +22,7 @@ test('real manuscript seeds validate, import once and keep private fields out of
         const first = await importSeedWorks(db), second = await importSeedWorks(db);
         assert.deepEqual(first.map(x => x.id), second.map(x => x.id));
         assert.ok(second.every(x => !x.created));
-        assert.equal((await db.query('SELECT id FROM work_versions')).rows.length, 2);
+        assert.equal((await db.query('SELECT id FROM work_versions')).rows.length, seedSlugs.length);
         for (const row of first) {
             const pub = JSON.stringify(await getPublicWork(db, row.id));
             assert.doesNotMatch(pub, /systemPrompt|hiddenContext|openingContexts|condition|privateConfig|CL12|M-Y 남성|초기 모듈 감사/);

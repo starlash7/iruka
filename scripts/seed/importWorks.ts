@@ -4,7 +4,7 @@ import type {Database} from '../../server/db/index.ts';
 import {createStudioService} from '../../server/studio/index.ts';
 import {validateDraft} from '../../server/studio/validate.ts';
 import {ApiError} from '../../server/core/errors.ts';
-export const seedSlugs=['office-romance','2096-deletion'];
+export const seedSlugs=['office-romance','2096-deletion','moonless-palace'];
 /** Platform account that owns the original seed works; the only official (Iruka ONLY) account today. */
 export const seedAccountDid='did:privy:local-studio-seed';
 /** Called only by the local CLI or isolated tests. No storage/network operations. */

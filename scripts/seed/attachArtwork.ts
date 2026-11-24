@@ -26,7 +26,10 @@ export async function attachSeedArtwork(db:Database){return db.transaction(async
   const row=(await tx.query<{work_id:string;source_hash:string;owner_id:string;privy_did:string}>('SELECT i.work_id,i.source_hash,w.owner_id,u.privy_did FROM studio_seed_imports i JOIN works w ON w.id=i.work_id JOIN users u ON u.id=w.owner_id WHERE i.slug=$1',[slug])).rows[0];
   if(!row)throw new ApiError('NOT_FOUND','먼저 원본 시드 작품을 가져와 주세요.');
   if(row.privy_did!==seedAccountDid||row.source_hash!==createHash('sha256').update(source).digest('hex'))throw new ApiError('CONFLICT','시드 출처가 달라 자동 연결하지 않았어요.');
-  const presentation=JSON.parse(await readFile(new URL(`../../seed/works/${slug}/presentation.json`,import.meta.url),'utf8')) as Presentation;
+  // Works without commissioned artwork yet have no presentation file and keep their text-only manuscript.
+  const presentationText=await readFile(new URL(`../../seed/works/${slug}/presentation.json`,import.meta.url),'utf8').catch(()=>null);
+  if(!presentationText)continue;
+  const presentation=JSON.parse(presentationText) as Presentation;
   const urls=[presentation.coverUrl,...presentation.characters.flatMap(c=>c.imageUrl?[c.imageUrl]:[]),...presentation.gallery.map(item=>item.imageUrl),...presentation.openings.map(item=>item.imageUrl),...presentation.codeImages.map(item=>item.url)];
   if(urls.some(url=>!isBundledStoryImage(url)))throw new ApiError('INVALID_REQUEST','채택된 번들 이미지만 연결할 수 있어요.');
   const work=await service.getWork(row.owner_id,row.work_id);const next=applySeedPresentation(work.draft,presentation);

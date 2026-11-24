@@ -42,7 +42,7 @@ test('deliberate seed artwork attachment is repeatable and preserves pinned publ
   const reader=(await db.query("INSERT INTO users(privy_did) VALUES('did:privy:art-reader') RETURNING id")).rows[0].id;
   await createChat(db,reader,{workId:seeds[0].id});
   assert.ok((await attachSeedArtwork(db)).every(item=>item.changed));assert.ok((await attachSeedArtwork(db)).every(item=>!item.changed));
-  assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,4);
+  assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,seeds.length+2,'two illustrated seeds republish once; text-only seeds keep one version');
   const published=await getPublicWork(db,seeds[0].id);assert.equal(published.coverUrl,'/stories/office-romance/cover.webp');assert.equal(published.snapshot.gallery.length,7);assert.ok(published.snapshot.characters.every(c=>c.imageUrl));
   const pinned=await createReaderService(db).getView(owner,oldChat.id);assert.ok(pinned.characters.every(c=>c.imageUrl===null));
   const service=createStudioService({db});let work=await service.getWork(owner,seeds[0].id);
@@ -59,6 +59,6 @@ test('deliberate seed artwork attachment is repeatable and preserves pinned publ
 test('seed artwork attachment refuses an edited draft without partial publications',async()=>{
  const db=await openDatabase();try{await migrateProductDatabase(db);const seeds=await importSeedWorks(db);const owner=(await db.query("SELECT id FROM users WHERE privy_did='did:privy:local-studio-seed'")).rows[0].id;
   const studio=createStudioService({db}),work=await studio.getWork(owner,seeds[1].id);await studio.saveDraft(owner,{...work.draft,revision:work.revision,title:'내 수정본'});
-  await assert.rejects(attachSeedArtwork(db),{code:'CONFLICT'});assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,2);assert.equal((await studio.getWork(owner,seeds[1].id)).draft.title,'내 수정본');
+  await assert.rejects(attachSeedArtwork(db),{code:'CONFLICT'});assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,seeds.length);assert.equal((await studio.getWork(owner,seeds[1].id)).draft.title,'내 수정본');
  }finally{await db.close();}
 });
