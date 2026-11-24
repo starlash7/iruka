@@ -1,10 +1,11 @@
 import {createApiClient,type ApiClientOptions} from '../../shared/apiClient.ts';
 import type {ChatDto,ChatEvent,ChatFolderDto,CreditBalanceDto,MessageDto,PersonaDto,PublicWorkDetailDto,PublicWorkDto,TurnRequest} from '../../shared/contracts.ts';
+import type {Episode} from '../../shared/episodes.ts';
 export interface WorkQuery {query?:string;tag?:string;mode?:string;offset?:number;endings?:boolean}
 export interface ChatSummary {chat:ChatDto;title:string;preview:string;coverUrl:string|null;folderId?:string|null;updatedAt?:string}
 export interface ChatQuery {workId?:string;folderId?:string;offset?:number;limit?:number}
-export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string}|null}
-export interface ChatView {chat:ChatDto;title:string;characters?:Array<{id:string;name:string;imageUrl:string|null;caption?:string}>;messages:ReaderMessage[];memo:string;guide:string;suggestedReplies:string[];pendingTurn?:{id:string;status:string}|null}
+export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string}|null;episode?:{id:string;title:string}|null}
+export interface ChatView {chat:ChatDto;title:string;characters?:Array<{id:string;name:string;imageUrl:string|null;caption?:string}>;messages:ReaderMessage[];memo:string;guide:string;suggestedReplies:string[];pendingTurn?:{id:string;status:string}|null;episodes?:Episode[]}
 export interface CommentItem {id:string;body:string;authorName:string;createdAt:string;mine:boolean;canHide:boolean}
 export interface NotificationItem {id:string;kind:'comment'|'favorite'|'purchase'|'settlement';workId:string|null;body:string;createdAt:string;read:boolean}
 export interface ModelOption {id:string;name:string;credits:number|null;available:boolean}

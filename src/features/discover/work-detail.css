@@ -196,3 +196,11 @@
 .work-comment-error{color:#c2264f;font-size:13px;margin:8px 0 0}
 .work-comment-error button{margin-left:8px}
 .work-comments-more{display:block;margin:12px auto 0;border:1px solid var(--reader-line);border-radius:999px;background:#fff;padding:8px 20px;font-size:13px;cursor:pointer}
+
+/* Episodes on the work page */
+.work-episodes-count{font-size:14px;color:#ff2d7a;font-weight:700;margin-left:6px}
+.work-episodes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.work-episodes li{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border:1px solid var(--reader-line);border-radius:14px;background:#fff}
+.work-episodes li>span{flex:none;min-width:38px;padding:2px 0;border-radius:999px;background:#ffe8f1;color:#ff2d7a;font-size:12px;font-weight:800;text-align:center}
+.work-episodes strong{font-size:14px}
+.work-episodes p{margin:3px 0 0;font-size:13px;color:var(--reader-muted)}

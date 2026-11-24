@@ -63,7 +63,7 @@ export function createConversationService(db:Database,safety?:SafetyService) {
         let parent:string|null=null;
         for(const message of path){
           parent=(await insertMessage(tx,id,parent,message.role,message.content)).id;
-          await tx.query('INSERT INTO chat_message_presentations(message_id,images,statuses,endings) SELECT $1,images,statuses,endings FROM chat_message_presentations WHERE message_id=$2',[parent,message.id]);
+          await tx.query('INSERT INTO chat_message_presentations(message_id,images,statuses,endings,episodes) SELECT $1,images,statuses,endings,episodes FROM chat_message_presentations WHERE message_id=$2',[parent,message.id]);
         }
         await selectLeaf(tx,id,parent);
         await tx.query("INSERT INTO chat_memories(chat_id,kind,content) SELECT $1,kind,content FROM chat_memories WHERE chat_id=$2 AND kind='pinned'",[id,chatId]);

@@ -3,12 +3,13 @@ import {createChatDatabase} from '../server/chat/database.ts';
 import {migrateChatDatabase} from '../server/chat/migrate.ts';
 import {createChat} from '../server/core/chats.ts';
 import {getOrCreateUser} from '../server/core/accounts.ts';
-export async function fixture(privateOverrides={}){
+export async function fixture(privateOverrides={},snapshotOverrides={}){
  const db=createChatDatabase(await openDatabase());await migrateDatabase(db);await migrateChatDatabase(db);
  const user=await getOrCreateUser(db,'did:privy:chat-test'),other=await getOrCreateUser(db,'did:privy:other');
  const work=(await db.query("INSERT INTO works(owner_id,mode,title,visibility) VALUES($1,'character','Harbor','public') RETURNING id",[user.id])).rows[0];
  const config={systemPrompt:'PRIVATE_SYSTEM_DO_NOT_EXPOSE',openingContexts:[{openingId:'port',hiddenContext:'HIDDEN_START_CONTEXT'}],lorebook:[],endings:[{id:'arrival',title:'Arrival',condition:'PRIVATE_ENDING_CONDITION',text:'Welcome',imageUrl:null}],...privateOverrides};
  const snapshot={characters:[{id:'sol',name:'Sol',imageUrl:null}],openings:[{id:'port',title:'Port',prologue:'Dawn',firstMessage:'Hello {{user}}',suggestedReplies:[]}]};
+ Object.assign(snapshot,snapshotOverrides);
  await db.query('INSERT INTO work_versions(work_id,version,private_config,public_snapshot,published_at) VALUES($1,1,$2,$3,now())',[work.id,JSON.stringify(config),JSON.stringify(snapshot)]);
  const chat=await createChat(db,user.id,{workId:work.id});
  const calls=[];

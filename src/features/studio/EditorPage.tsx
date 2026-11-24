@@ -11,7 +11,7 @@ import {ImageField} from './ImageField';
 import {StudioSession} from './StudioSession';
 import {PublicationStatus,PublishReadiness,missingPublishFields,focusPublishField,type PublishField} from './PublishReadiness';
 import './studio.css';
-const steps=[['basic','1. 기본 소개'],['characters','2. 등장인물'],['openings','3. 시작 상황'],['assets','이미지'],['advanced','고급 설정'],['preview','미리보기']];
+const steps=[['basic','1. 기본 소개'],['characters','2. 등장인물'],['openings','3. 시작 상황'],['episodes','4. 회차'],['assets','이미지'],['advanced','고급 설정'],['preview','미리보기']];
 const advanced=[['prompt','프롬프트'],['examples','예시 대화'],['lorebook','설정집'],['status','상태창·출력'],['endings','엔딩']];
 export default function EditorPage({params,authEnabled=false}:RoutePageProps) {
  return <StudioSession enabled={authEnabled}>{identity=><Editor key={`${identity}:${params.workId}`} params={params} authEnabled={authEnabled}/>}</StudioSession>;

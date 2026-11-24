@@ -35,6 +35,14 @@ export function EditorFields({tab,draft:d,change,renderImage}:{tab:string;draft:
   <Text label="첫 대사" value={o.firstMessage} max={500} onChange={v=>edit(d=>{d.publicSnapshot.openings[i].firstMessage=v;})}/>
   {[0,1,2].map(n=><Line key={n} label={`추천 답변 ${n+1}`} value={o.suggestedReplies[n]??''} max={200} onChange={v=>edit(d=>{const replies=d.publicSnapshot.openings[i].suggestedReplies;while(replies.length<3)replies.push('');replies[n]=v;})}/>)}
  </Group>)}<Button data-editor-field="openings.add" disabled={s.openings.length>=5} onClick={()=>edit(d=>{d.publicSnapshot.openings.push({id:crypto.randomUUID(),title:'',prologue:'',firstMessage:'',suggestedReplies:[]});})}>시작 추가</Button></>;
+ if(tab==='episodes'){const episodes=s.episodes??[],guides=p.episodeGuides??[];return <>
+  <p className="studio-help">이야기를 회차로 나누면 독자 화면에 진행 바와 이번 화 목표가 보여요. AI는 목표 쪽으로 이야기를 이끌고, 목표에 닿으면 다음 화로 넘어가요. 회차를 비워 두면 기존처럼 자유롭게 진행돼요.</p>
+  {episodes.map((ep,i)=><Group key={ep.id} title={`${i+1}화`} onRemove={()=>edit(d=>{d.publicSnapshot.episodes!.splice(i,1);d.privateConfig.episodeGuides=(d.privateConfig.episodeGuides??[]).filter(x=>x.episodeId!==ep.id);})}>
+   <Line field={`episodes.${i}.title`} label="회차 이름 (공개)" value={ep.title} max={60} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].title=v;})}/>
+   <Line field={`episodes.${i}.goal`} label="이번 화 목표 (공개)" value={ep.goal} max={300} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].goal=v;})}/>
+   <Text label="진행 방향 (비공개) — 이 화에서 일어날 일, 목표 달성으로 볼 순간" value={guides.find(x=>x.episodeId===ep.id)?.direction??''} max={2000} onChange={v=>edit(d=>{const list=d.privateConfig.episodeGuides??=[];const row=list.find(x=>x.episodeId===ep.id);if(row)row.direction=v;else list.push({episodeId:ep.id,direction:v});})}/>
+  </Group>)}
+  <Button data-editor-field="episodes.add" disabled={episodes.length>=20} onClick={()=>edit(d=>{(d.publicSnapshot.episodes??=[]).push({id:crypto.randomUUID(),title:'',goal:''});})}>회차 추가</Button></>;}
  if(tab==='examples')return <>{p.examples.map((e,i)=><Group key={i} title={`예시 ${i+1}`} onRemove={()=>edit(d=>{d.privateConfig.examples.splice(i,1);})}><Text field={`examples.${i}.user`} label="사용자" value={e.user} max={1000-e.assistant.length} onChange={v=>edit(d=>{d.privateConfig.examples[i].user=v;})}/><Text field={`examples.${i}.assistant`} label="답변" value={e.assistant} max={1000-e.user.length} onChange={v=>edit(d=>{d.privateConfig.examples[i].assistant=v;})}/></Group>)}<Button data-editor-field="examples.add" disabled={p.examples.length>=10} onClick={()=>edit(d=>{d.privateConfig.examples.push({user:'',assistant:''});})}>예시 추가</Button></>;
  if(tab==='lorebook')return <>{p.lorebook.map((l,i)=><Group key={l.id} title={`설정 ${i+1}`} onRemove={()=>edit(d=>{d.privateConfig.lorebook.splice(i,1);})}>
   <Line field={`lorebook.${i}.category`} label="카테고리" value={l.category} onChange={v=>edit(d=>{d.privateConfig.lorebook[i].category=v;})}/>

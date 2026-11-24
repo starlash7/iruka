@@ -9,6 +9,8 @@ import {assemblePrompt} from './promptAssembler.ts';
 import {postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
+import {getPresentations} from './presentations.ts';
+import {episodeProgress} from '../../src/shared/episodes.ts';
 export interface ChatPolicy {
   maxContextTokens:number;maxOutputCharacters:number;reservedCredits:number;
   actualCredits(usage:{inputTokens:number;outputTokens:number}):number;
@@ -46,7 +48,11 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const path=claim.path,reuseUser=path.at(-1)?.role==='user';
         const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:m.content}));
         const {rows:memories}=await db.query<{content:string}>(`SELECT content FROM chat_memories WHERE chat_id=$1 AND (kind='pinned' OR anchor_id=ANY($2::uuid[])) ORDER BY (kind='pinned') DESC,created_at DESC LIMIT 10`,[input.chatId,path.map(m=>m.id)]);
-        const prompt=assemblePrompt({...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
+        const episodes=version.snapshot.episodes??[];
+        const completed=episodes.length?(await getPresentations(db,path.map(m=>m.id))).flatMap(p=>p.episodes.map(e=>e.episodeId)):[];
+        const progress=episodeProgress(episodes,completed);
+        const episode=progress.current?{id:progress.current.id,number:progress.index+1,total:progress.total,title:progress.current.title,goal:progress.current.goal,direction:version.config.episodeGuides?.find(g=>g.episodeId===progress.current!.id)?.direction??''}:null;
+        const prompt=assemblePrompt({episode,...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
         if(prompt.omitted.length&&path.length){
           // Anchor only to the retained selected path, never sibling timestamps.
           const anchor=path[Math.min(prompt.omitted.length-1,path.length-1)].id;
@@ -55,9 +61,9 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const output=await generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model);
         const privateTexts=getPrivateTexts(version.config);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
-        const processed=postprocessOutput(output.text,{assets,endings:version.config.endings,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const processed=postprocessOutput(output.text,{assets,endings:version.config.endings,episode,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
         await requireSafeText(options.safety,JSON.stringify(processed),'output',privateTexts);
-        if(!processed.text&&!processed.images.length&&!processed.statuses.length&&!processed.endings.length)throw new ApiError('INVALID_REQUEST','빈 응답을 받았어요.');
+        if(!processed.text&&!processed.images.length&&!processed.statuses.length&&!processed.endings.length&&!processed.episodes.length)throw new ApiError('INVALID_REQUEST','빈 응답을 받았어요.');
         const actualCredits=policy.actualCredits(output.usage);
         if(!Number.isSafeInteger(actualCredits)||actualCredits<0||actualCredits>policy.reservedCredits)throw Error('Invalid credit policy result');
         events=[];
@@ -65,6 +71,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         for(const image of processed.images)events.push({type:'image',...image});
         for(const status of processed.statuses)events.push({type:'status',status});
         for(const ending of processed.endings)events.push({type:'ending',...ending});
+        for(const item of processed.episodes)events.push({type:'episode',...item});
         events.push({type:'usage',...output.usage,credits:actualCredits});
         events=await settleTurn(db,credits,{...input,turnId:claim.turnId,status:'succeeded',events,content:processed.text,parentId:input.body.parentMessageId,reuseUser,userContent:input.body.content,actualCredits,signal});
       }catch(error){

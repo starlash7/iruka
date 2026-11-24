@@ -40,6 +40,7 @@ export type ChatEvent = { requestId: string; sequence: number } & (
   | { type: 'image'; url: string; alt: string }
   | { type: 'status'; status: string }
   | { type: 'ending'; endingId: string; title: string }
+  | { type: 'episode'; episodeId: string; title: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number; credits: number }
   | { type: 'done'; turnId: string; status: 'completed' | 'cancelled'; messageId: string | null }
   | { type: 'error'; code: string; message: string }
@@ -55,6 +56,8 @@ export interface PublicWorkSnapshot {
   tagline: string;
   playGuide: string;
   characters: Array<{ id: string; name: string; imageUrl: string | null;caption?:string }>;
+  /** Ordered episodes (회차). Titles and goals are shown to readers; steering notes stay in privateConfig.episodeGuides. */
+  episodes?: Array<{ id: string; title: string; goal: string }>;
   openings: Array<{
     id: string; title: string; prologue: string; firstMessage: string;
     imageUrl?:string|null;
@@ -73,6 +76,8 @@ export interface PrivateWorkConfig {
     hidden: boolean; priority: number; alwaysOn: boolean;
   }>;
   endings: Array<{ id: string; title: string; condition: string; text: string; imageUrl: string | null }>;
+  /** Hidden per-episode steering: what happens and when the goal counts as reached. */
+  episodeGuides?: Array<{ episodeId: string; direction: string }>;
 }
 /** Creation omits id; editing identifies an owned draft. Publishing is a separate operation. */
 export interface WorkDraftInput {

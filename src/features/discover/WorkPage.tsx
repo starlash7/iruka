@@ -29,6 +29,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
  const sections=[
   {id:'work-introduction',label:'작품 소개',visible:true},
   {id:'work-characters',label:'등장인물',visible:!!work?.snapshot?.characters.length},
+  {id:'work-episodes',label:'회차',visible:!!work?.snapshot?.episodes?.length},
   {id:'work-gallery',label:'작품 이미지',visible:!!work?.snapshot?.gallery?.some(item=>!item.introduction)},
   {id:'work-openings',label:'시작 상황',visible:!!work?.snapshot?.openings.length},
   {id:'work-guide',label:'플레이 가이드',visible:!!work?.snapshot?.playGuide},
@@ -50,6 +51,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
        <li><BookOpen size={13} aria-hidden="true"/>{work.mode==='story'?'스토리':'캐릭터'}</li>
        {work.endingCount>0&&<li className="work-endings"><Flag size={13} aria-hidden="true"/>엔딩 {work.endingCount}개</li>}
        {!!work.snapshot?.characters.length&&<li><UsersRound size={13} aria-hidden="true"/>등장인물 {work.snapshot.characters.length}명</li>}
+       {!!work.snapshot?.episodes?.length&&<li><Flag size={13} aria-hidden="true"/>{work.snapshot.episodes.length}화 구성</li>}
        {(work.snapshot?.openings.length??0)>1&&<li><MessageSquareText size={13} aria-hidden="true"/>시작 상황 {work.snapshot!.openings.length}개</li>}
       </ul>
       <WorkTags tags={work.tags.filter(tag=>tag!==officialTag)}/>

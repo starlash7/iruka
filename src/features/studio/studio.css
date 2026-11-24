@@ -172,3 +172,4 @@
 .studio-settlement-list strong {display:block;font-size:14px;font-weight:600;}
 .studio-settlement-list time {font-size:11px;color:var(--reader-muted,#8b8390);}
 .studio-settlement-value {display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;}
+.studio-help{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--studio-muted,#6b6b78)}

@@ -34,7 +34,7 @@ export function validateDraft(value:unknown,publish=false):StudioDraft {
  if(d.mode!=='story'&&d.mode!=='character')fail('모드');
  text(d.title,30,'작품 이름',publish);text(d.description,2000,'소개');url(d.coverUrl,'표지');
  array(d.tags,10,'태그').forEach(v=>text(v,50,'태그',true));
- const s=object(d.publicSnapshot,['tagline','playGuide','characters','openings','gallery'],'공개 설정');
+ const s=object(d.publicSnapshot,['tagline','playGuide','characters','openings','gallery','episodes'],'공개 설정');
  if(s.gallery!==undefined){const gallery=array(s.gallery,20,'공개 갤러리').map(v=>{const item=object(v,['id','title','imageUrl','introduction'],'갤러리');text(item.id,64,'갤러리 ID',true);text(item.title,100,'이미지 설명');if(url(item.imageUrl,'갤러리 이미지')===null)fail('갤러리 이미지');if(item.introduction!==undefined)bool(item.introduction,'소개 이미지');return String(item.id);});unique(gallery,'갤러리 ID');}
  text(s.tagline,60,'한 줄 소개');text(s.playGuide,1500,'플레이 가이드');
  const characters=array(s.characters,50,'등장인물').map(v=>{
@@ -46,7 +46,7 @@ export function validateDraft(value:unknown,publish=false):StudioDraft {
   text(o.id,64,'시작 ID',true);text(o.title,60,'시작 이름',publish);text(o.prologue,1500,'프롤로그',publish);text(o.firstMessage,500,'첫 대사');
   array(o.suggestedReplies,3,'추천 답변').forEach(v=>text(v,200,'추천 답변'));return o;
  });unique(openings.map(o=>String(o.id)),'시작 ID');if(publish&&!openings.length)fail('시작 상황');
- const p=object(d.privateConfig,['systemPrompt','outputRules','statusTemplate','characterSettings','examples','openingContexts','lorebook','endings'],'비공개 설정');
+ const p=object(d.privateConfig,['systemPrompt','outputRules','statusTemplate','characterSettings','examples','openingContexts','lorebook','endings','episodeGuides'],'비공개 설정');
  text(p.systemPrompt,8000,'프롬프트',publish);text(p.outputRules,1000,'출력 규칙');text(p.statusTemplate,1000,'상태창');
  const settings=array(p.characterSettings,50,'인물 설정').map(v=>{
   const c=object(v,['characterId','description','speechStyle'],'인물 설정');
@@ -64,6 +64,8 @@ export function validateDraft(value:unknown,publish=false):StudioDraft {
  const endings=array(p.endings,10,'엔딩').map(v=>{
   const e=object(v,['id','title','condition','text','imageUrl'],'엔딩');text(e.id,64,'엔딩 ID',true);text(e.title,60,'엔딩 이름',publish);text(e.condition,2000,'엔딩 조건',publish);text(e.text,2000,'엔딩 내용',publish);url(e.imageUrl,'엔딩 이미지');return String(e.id);
  });unique(endings,'엔딩 ID');
+ const episodes=array(s.episodes??[],20,'회차').map(v=>{const e=object(v,['id','title','goal'],'회차');text(e.id,64,'회차 ID',true);text(e.title,60,'회차 이름',publish);text(e.goal,300,'회차 목표',publish);return String(e.id);});unique(episodes,'회차 ID');
+ const guides=array(p.episodeGuides??[],20,'회차 진행').map(v=>{const g=object(v,['episodeId','direction'],'회차 진행');if(!episodes.includes(String(g.episodeId)))fail('회차 연결');text(g.direction,2000,'회차 진행');return String(g.episodeId);});unique(guides,'회차 진행');
  const assets=array(d.assets??[],200,'이미지').map(v=>{const a=object(v,['id','code'],'이미지');requireId(a.id);if(typeof a.code!=='string'||! /^[A-Za-z0-9_-]{1,64}$/.test(a.code))fail('이미지 코드');return a;});
  unique(assets.map(a=>String(a.code)),'이미지 코드');unique(assets.map(a=>String(a.id)),'이미지 자산');
  if(publish){

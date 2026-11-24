@@ -111,3 +111,19 @@
 .chat-status>summary::-webkit-details-marker {display:none;}
 .chat-status-chevron {color:#c0b2ba;transition:transform .2s ease;}
 .chat-status[open]>summary .chat-status-chevron {transform:rotate(180deg);}
+
+/* Episodes (회차) */
+.chat-episode-bar{margin:0 0 4px;padding:10px 16px;border-bottom:1px solid var(--reader-line);background:linear-gradient(180deg,#fff7fa,#fff)}
+.chat-episode-head{display:flex;align-items:center;gap:10px;min-width:0}
+.chat-episode-number{flex:none;padding:3px 10px;border-radius:999px;background:#ff2d7a;color:#fff;font-size:12px;font-weight:800}
+.chat-episode-head strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.chat-episode-dots{display:flex;gap:5px;margin:0 0 0 auto;padding:0;list-style:none;flex:none}
+.chat-episode-dots li{width:8px;height:8px;border-radius:50%;background:#f2d3df}
+.chat-episode-dots li.is-done{background:#ff2d7a}
+.chat-episode-dots li.is-current{background:#fff;box-shadow:0 0 0 2px #ff2d7a}
+.chat-episode-goal{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12.5px;color:var(--reader-muted)}
+.chat-episode-goal svg{color:#ff2d7a;flex:none}
+.chat-episode-complete{margin:16px 0;padding:18px;border-radius:18px;text-align:center;background:linear-gradient(135deg,#fff0f6,#ffe1ec);border:1px solid #ffc4da}
+.chat-episode-complete span{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ff2d7a}
+.chat-episode-complete h2{margin:4px 0 6px;font-size:18px}
+.chat-episode-complete p{margin:0;font-size:13px;color:var(--reader-muted)}

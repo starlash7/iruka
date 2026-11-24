@@ -11,6 +11,7 @@ import {useResource} from '../discover/useResource';
 import {ResourceState} from '../discover/ResourceState';
 import {useChatSession} from './useChatSession';
 import {MessageList} from './MessageList';
+import {EpisodeProgress} from './EpisodeProgress';
 import {MemoPanel,MessageDialog} from './ChatPanels';
 import {MessageSearch} from './MessageSearch';
 import {ReadingSettings} from './ReadingSettings';
@@ -53,7 +54,8 @@ export function ChatRoom({params}:RoutePageProps){
   {session.loading&&!session.view?<ResourceState loading loadingText="대화 준비 중"/>:!session.view?<ResourceState error={session.error} retry={session.reload}/>:<>
   {panel&&<aside className="chat-settings"><h2>대화 설정</h2><ReadingSettings value={reading} onChange={setReading}/><MemoPanel key={session.view.chat.id} api={api} view={session.view}/><details><summary>플레이 가이드</summary><p className="reader-prose">{session.view.guide||'등록된 가이드가 없어요.'}</p></details></aside>}
   {searchOpen&&<MessageSearch query={query} onQuery={value=>{setQuery(value);setHit(0);}} index={hitIndex} count={hits.length} onStep={step=>{if(hits.length)setHit((hitIndex+step+hits.length)%hits.length);}} onClose={closeSearch}/>}
-  <MessageList characters={session.view.characters} messages={session.view.messages} activeId={session.view.chat.activeMessageId} preview={session.preview} busy={session.busy} actionsDisabled={session.locked} regenerateDisabledReason={generationDisabledReason} onAction={onAction} onSelect={id=>void session.mutate(()=>api.selectBranch(params.chatId,id))} search={searchOpen?query:''} searchId={searchOpen?hits[hitIndex]??null:null}/>
+  <EpisodeProgress episodes={session.view.episodes??[]} completedIds={[...getMessageBranch(session.view.messages,session.view.chat.activeMessageId).flatMap(item=>item.episode?[item.episode.id]:[]),...(session.preview.episode?[session.preview.episode.id]:[])]}/>
+  <MessageList episodes={session.view.episodes??[]} characters={session.view.characters} messages={session.view.messages} activeId={session.view.chat.activeMessageId} preview={session.preview} busy={session.busy} actionsDisabled={session.locked} regenerateDisabledReason={generationDisabledReason} onAction={onAction} onSelect={id=>void session.mutate(()=>api.selectBranch(params.chatId,id))} search={searchOpen?query:''} searchId={searchOpen?hits[hitIndex]??null:null}/>
   <div className="chat-composer">
   {(models.error||balance.error)&&<ResourceState error={models.error||balance.error} retry={()=>{models.reload();balance.reload();}}/>}
   {generationDisabledReason&&<p id="chat-generation-status" role="status">{generationDisabledReason}{insufficient&&<> <a href={href('/credits')}>펄 확인</a></>}</p>}
