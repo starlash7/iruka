@@ -1,10 +1,11 @@
+import type {StoryStep} from '../../shared/episodes';
 import {useEffect,useRef,useState} from 'react';
 import type {ChatEvent,TurnRequest} from '../../shared/contracts';
 import type {ChatView,ReaderApi} from '../discover/readerApi';
 import {getMessageBranch} from './messageTree';
 import {ApiClientError} from '../../shared/apiClient';
 import {createTurnRecovery} from './turnRecovery';
-export interface StreamPreview {text:string;images:{url:string;alt:string}[];status:string;ending:{id:string;title:string}|null;episode?:{id:string;title:string}|null}
+export interface StreamPreview {text:string;images:{url:string;alt:string}[];status:string;ending:{id:string;title:string}|null;episode?:{id:string;title:string}|null;story?:StoryStep|null}
 const emptyPreview=():StreamPreview=>({text:'',images:[],status:'',ending:null});
 export function useChatSession(api:ReaderApi,id:string){
  const [view,setView]=useState<ChatView|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState<Error|null>(null);const [busy,setBusy]=useState(false);const [preview,setPreview]=useState(emptyPreview);const [notice,setNotice]=useState('');
@@ -32,5 +33,5 @@ export function useChatSession(api:ReaderApi,id:string){
 }
 function asError(value:unknown){return value instanceof Error?value:new Error('요청을 처리하지 못했어요.');}
 function applyEvent(previous:StreamPreview,event:ChatEvent):StreamPreview{
- switch(event.type){case 'delta':return {...previous,text:previous.text+event.text};case 'image':return {...previous,images:[...previous.images,{url:event.url,alt:event.alt}]};case 'status':return {...previous,status:event.status};case 'ending':return {...previous,ending:{id:event.endingId,title:event.title}};case 'episode':return {...previous,episode:{id:event.episodeId,title:event.title}};default:return previous;}
+ switch(event.type){case 'delta':return {...previous,text:previous.text+event.text};case 'image':return {...previous,images:[...previous.images,{url:event.url,alt:event.alt}]};case 'status':return {...previous,status:event.status};case 'ending':return {...previous,ending:{id:event.endingId,title:event.title}};case 'episode':return {...previous,episode:{id:event.episodeId,title:event.title}};case 'story':return {...previous,story:{choice:event.choice??null,stats:event.stats??{}}};default:return previous;}
 }

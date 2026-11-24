@@ -173,3 +173,18 @@
 .studio-settlement-list time {font-size:11px;color:var(--reader-muted,#8b8390);}
 .studio-settlement-value {display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;}
 .studio-help{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--studio-muted,#6b6b78)}
+.studio-subhead{margin:24px 0 4px;font-size:15px}
+.studio-choice{display:grid;gap:10px;margin-top:8px;padding:12px;border-radius:12px;background:#fff5f9;border:1px solid #ffd3e3}
+.studio-choice-option{display:grid;gap:6px;padding:10px;border-radius:10px;background:#fff}
+.studio-stat-range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio-ending-rule{display:grid;gap:6px;margin-top:8px;padding:12px;border-radius:12px;background:#f7f7fa}
+.studio-insights{margin:16px 0;padding:14px 16px;border-radius:16px;border:1px solid #ffd3e3;background:#fff}
+.studio-insights summary{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.studio-insights summary span{margin-left:auto;font-size:12.5px;font-weight:600;color:#ff2d7a}
+.studio-insights-body{display:grid;gap:16px;margin-top:12px}
+.studio-insights h4{margin:0 0 6px;font-size:13px}
+.studio-bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 44px;align-items:center;gap:10px;font-size:12.5px;padding:3px 0}
+.studio-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-bar i{height:8px;border-radius:999px;background:#f6dbe6;overflow:hidden}
+.studio-bar em{display:block;height:100%;background:#ff2d7a}
+.studio-bar b{text-align:right}

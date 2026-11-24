@@ -42,6 +42,30 @@ export function createCommunityService(db:Database){
    else if(row.owner_id===userId)await db.query('UPDATE work_comments SET hidden_at=now() WHERE id=$1',[commentId]);
    else throw new ApiError('FORBIDDEN','이 댓글을 지울 수 없어요.');
   },
+  /** Ending collection for one reader: every ending slot of the published version, titles only for reached ones. */
+  async endingCollection(workId:string,viewerId:string|null){
+   const version=(await db.query<{endings:Array<{id:string;title:string}>|null}>(`SELECT v.private_config->'endings' AS endings FROM works w JOIN work_versions v ON v.work_id=w.id AND v.published_at IS NOT NULL WHERE w.id=$1 AND w.visibility='public' ORDER BY v.version DESC LIMIT 1`,[workId])).rows[0];
+   if(!version)throw new ApiError('NOT_FOUND','작품을 찾을 수 없어요.');
+   const reached=new Set(viewerId?(await db.query<{id:string}>(`SELECT DISTINCT e->>'endingId' AS id FROM chats c JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL
+     JOIN chat_message_presentations p ON p.message_id=m.id CROSS JOIN LATERAL jsonb_array_elements(p.endings) e WHERE c.user_id=$1 AND c.work_id=$2`,[viewerId,workId])).rows.map(r=>r.id):[]);
+   const endings=(version.endings??[]).map(e=>reached.has(e.id)?{id:e.id,title:e.title,reached:true}:{id:e.id,title:null,reached:false});
+   const visited=viewerId?(await db.query<{episodes:string[]|null;options:string[]|null}>(`SELECT array_agg(DISTINCT ep->>'episodeId') FILTER (WHERE ep IS NOT NULL) AS episodes,array_agg(DISTINCT p.story->'choice'->>'optionId') FILTER (WHERE p.story->'choice'->>'optionId' IS NOT NULL) AS options
+     FROM chats c JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL JOIN chat_message_presentations p ON p.message_id=m.id LEFT JOIN LATERAL jsonb_array_elements(p.episodes) ep ON true WHERE c.user_id=$1 AND c.work_id=$2`,[viewerId,workId])).rows[0]:null;
+   return {total:endings.length,reached:endings.filter(e=>e.reached).length,endings,visited:{episodes:visited?.episodes??[],options:visited?.options??[]}};
+  },
+  /** Creator-only reader insights: plays, episode completions, choice split and endings (distinct conversations). */
+  async workInsights(workId:string,userId:string){
+   const work=(await db.query<{owner_id:string}>('SELECT owner_id FROM works WHERE id=$1',[workId])).rows[0];
+   if(!work||work.owner_id!==userId)throw new ApiError('NOT_FOUND','작품을 찾을 수 없어요.');
+   const base=`FROM chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL JOIN chat_message_presentations p ON p.message_id=m.id WHERE c.work_id=$1`;
+   const plays=Number((await db.query<{n:string}>('SELECT count(*)::text AS n FROM chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL WHERE c.work_id=$1',[workId])).rows[0].n);
+   const readers=Number((await db.query<{n:string}>('SELECT count(DISTINCT c.user_id)::text AS n FROM chats c WHERE c.work_id=$1',[workId])).rows[0].n);
+   const count=async(sql:string)=>Object.fromEntries((await db.query<{id:string;n:string}>(sql,[workId])).rows.map(r=>[r.id,Number(r.n)]));
+   return {plays,readers,
+    episodes:await count(`SELECT e->>'episodeId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.episodes) e WHERE')} GROUP BY 1`),
+    options:await count(`SELECT p.story->'choice'->>'optionId' AS id,count(DISTINCT c.id)::text AS n ${base} AND p.story->'choice'->>'optionId' IS NOT NULL GROUP BY 1`),
+    endings:await count(`SELECT e->>'endingId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.endings) e WHERE')} GROUP BY 1`)};
+  },
   async listNotifications(userId:string):Promise<{items:NotificationDto[];unread:number}>{
    const {rows}=await db.query<{id:string;kind:string;work_id:string|null;body:string;created_at:Date;read_at:Date|null}>('SELECT id,kind,work_id,body,created_at,read_at FROM notifications WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 50',[userId]);
    const unread=Number((await db.query<{n:string}>('SELECT count(*)::text AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL',[userId])).rows[0].n);

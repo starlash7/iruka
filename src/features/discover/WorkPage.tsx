@@ -13,6 +13,8 @@ import {StartChatSheet} from '../chat/StartChatSheet';
 import {WorkConversationActions} from './WorkConversationActions';
 import {WorkFavorite} from './WorkFavorite';
 import {WorkComments} from './WorkComments';
+import {WorkEndings} from './WorkEndings';
+import {WorkStoryMap} from './WorkStoryMap';
 import {WorkPresentation} from './WorkPresentation';
 import {WorkTags} from './WorkTags';
 import './work-detail.css';
@@ -33,6 +35,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
   {id:'work-gallery',label:'작품 이미지',visible:!!work?.snapshot?.gallery?.some(item=>!item.introduction)},
   {id:'work-openings',label:'시작 상황',visible:!!work?.snapshot?.openings.length},
   {id:'work-guide',label:'플레이 가이드',visible:!!work?.snapshot?.playGuide},
+  {id:'work-endings',label:'엔딩 모음',visible:!!work?.publishedVersionId&&(work?.endingCount??0)>0},
   {id:'work-comments',label:'댓글',visible:!!work?.publishedVersionId}
  ].filter(section=>section.visible);
 
@@ -65,6 +68,8 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
 
     <nav className="work-section-nav" aria-label="작품 정보">{sections.map(section=><a key={section.id} href={`#${section.id}`}>{section.label}</a>)}</nav>
     <WorkPresentation work={work}/>
+    <WorkStoryMap workId={work.id} episodes={work.snapshot?.episodes??[]} authEnabled={authEnabled}/>
+    {work.publishedVersionId&&<WorkEndings workId={work.id} count={work.endingCount} authEnabled={authEnabled}/>}
     {work.publishedVersionId&&<WorkComments workId={work.id} authEnabled={authEnabled}/>}
     <StartChatSheet open={starting} onClose={closeStart} work={work} authEnabled={authEnabled}/>
    </>}

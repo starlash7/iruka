@@ -1,3 +1,4 @@
+import type {Episode,StoryStat,EndingRule} from './episodes.ts';
 /** Platform-curated tag. Only designated official accounts may publish with it. */
 export const officialTag='Iruka ONLY';
 /** Wire contracts shared by browser and server. Dates are ISO-8601 strings. */
@@ -41,6 +42,7 @@ export type ChatEvent = { requestId: string; sequence: number } & (
   | { type: 'status'; status: string }
   | { type: 'ending'; endingId: string; title: string }
   | { type: 'episode'; episodeId: string; title: string }
+  | { type: 'story'; choice?: { episodeId: string; optionId: string } | null; stats?: Record<string, number> }
   | { type: 'usage'; inputTokens: number; outputTokens: number; credits: number }
   | { type: 'done'; turnId: string; status: 'completed' | 'cancelled'; messageId: string | null }
   | { type: 'error'; code: string; message: string }
@@ -57,7 +59,9 @@ export interface PublicWorkSnapshot {
   playGuide: string;
   characters: Array<{ id: string; name: string; imageUrl: string | null;caption?:string }>;
   /** Ordered episodes (회차). Titles and goals are shown to readers; steering notes stay in privateConfig.episodeGuides. */
-  episodes?: Array<{ id: string; title: string; goal: string }>;
+  episodes?: Episode[];
+  /** Story stats readers see (신뢰도, 단서…); the model changes them only through approved markers. */
+  stats?: StoryStat[];
   openings: Array<{
     id: string; title: string; prologue: string; firstMessage: string;
     imageUrl?:string|null;
@@ -75,7 +79,7 @@ export interface PrivateWorkConfig {
     id: string; category: string; keywords: string[]; content: string;
     hidden: boolean; priority: number; alwaysOn: boolean;
   }>;
-  endings: Array<{ id: string; title: string; condition: string; text: string; imageUrl: string | null }>;
+  endings: Array<{ id: string; title: string; condition: string; text: string; imageUrl: string | null; rule?: EndingRule }>;
   /** Hidden per-episode steering: what happens and when the goal counts as reached. */
   episodeGuides?: Array<{ episodeId: string; direction: string }>;
 }

@@ -15,7 +15,7 @@ const stories=[
 export const fixtureWorks:PublicWorkDetailDto[]=stories.map(([title,description,genre,tag,name],index)=>({
  id:`work-${index+1}`,mode:index%3===1?'character':'story',title,description,
  coverUrl:`/src/features/discover/__fixtures__/cover-${index%5}.svg`,tags:[genre,tag],publishedVersionId:`version-${index+1}`,createdAt:'2026-10-14T00:00:00Z',endingCount:index%3,
- snapshot:{...(index===0?{episodes:[{id:'ep-1',title:'정거장의 아침',goal:'동료와 인사하고 항로를 확인한다'},{id:'ep-2',title:'고장 난 항법장치',goal:'고장의 원인을 찾아낸다'},{id:'ep-3',title:'낯선 행성의 신호',goal:'신호를 따라 착륙 지점을 정한다'}]}:{}),tagline:description.split('.')[0],playGuide:'행동이나 대사를 자유롭게 입력해 이야기를 이어가세요.',characters:[{id:`character-${index}`,name,imageUrl:null}],openings:[
+ snapshot:{...(index===0?{episodes:[{id:'ep-1',title:'정거장의 아침',goal:'동료와 인사하고 항로를 확인한다'},{id:'ep-2',title:'고장 난 항법장치',goal:'고장의 원인을 찾아낸다',choice:{prompt:'항법장치를 어떻게 할까?',options:[{id:'fix',label:'직접 고쳐 본다'},{id:'call',label:'관제탑에 도움을 청한다'}]}},{id:'ep-3',title:'낯선 행성의 신호',goal:'신호를 따라 착륙 지점을 정한다',final:true}],stats:[{id:'trust',label:'신뢰도',initial:1,min:0,max:5},{id:'clue',label:'단서',initial:0,min:0,max:3}]}:{}),tagline:description.split('.')[0],playGuide:'행동이나 대사를 자유롭게 입력해 이야기를 이어가세요.',characters:[{id:`character-${index}`,name,imageUrl:null}],openings:[
  {id:'first',title:'처음 만나는 날',prologue:'문을 열자 낯선 풍경이 펼쳐진다. 누군가 당신을 기다리고 있다.',firstMessage:`@${name}@ 기다리고 있었어요. 오늘은 어떤 이야기를 들려주실 건가요?`,suggestedReplies:['주변을 천천히 둘러본다.','당신은 누구인가요?']},
  {id:'return',title:'다시 찾아온 저녁',prologue:'익숙한 문 앞에 다시 섰다. 그날 미처 하지 못했던 말이 떠오른다.',firstMessage:`@${name}@ 다시 와 주셨네요. 들어오세요.`,suggestedReplies:['잘 지냈나요?']},
  ]},

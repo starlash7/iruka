@@ -68,8 +68,8 @@ export function createProduct(options:ProductOptions) {
     if(!rejoined)await credits.grantFreeCredits({userId:user.id,credits:options.testGrant.amount,grantKey:typeof options.testGrant.key==='function'?options.testGrant.key():options.testGrant.key});
    }
    if(path==='/api/chats'||path.startsWith('/api/chats/'))return chat(request);
-   if(path.startsWith('/api/studio/'))return studio(request);
    if(communityPath.test(path))return community(request);
+   if(path.startsWith('/api/studio/'))return studio(request);
    if(path==='/api/works'||path.startsWith('/api/works/')||path.startsWith('/api/discover/'))return discover(request);
    if(path.startsWith('/api/credits/'))return creditHandler(request);
    if(/^\/api\/me\/(chat-folders|favorites)(\/|$)/.test(path))return library(request);

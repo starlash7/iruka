@@ -10,6 +10,7 @@ import {Preview} from './Preview';
 import {ImageField} from './ImageField';
 import {StudioSession} from './StudioSession';
 import {PublicationStatus,PublishReadiness,missingPublishFields,focusPublishField,type PublishField} from './PublishReadiness';
+import {StudioInsights} from './StudioInsights';
 import './studio.css';
 const steps=[['basic','1. 기본 소개'],['characters','2. 등장인물'],['openings','3. 시작 상황'],['episodes','4. 회차'],['assets','이미지'],['advanced','고급 설정'],['preview','미리보기']];
 const advanced=[['prompt','프롬프트'],['examples','예시 대화'],['lorebook','설정집'],['status','상태창·출력'],['endings','엔딩']];
@@ -35,6 +36,7 @@ function Editor({params,authEnabled=false}:RoutePageProps) {
   {editor.draft&&editor.work&&<><details className="studio-publication-details" open={missing>0||undefined}><summary>발행 준비 <span>{missing?`${missing}개 입력 필요`:'필수 입력 완료'}</span></summary><div className="studio-publish-summary"><PublicationStatus work={editor.work}/><PublishReadiness draft={editor.draft} disabled={editor.busy||!!editor.recovery} onSelect={selectSection}/></div></details><fieldset ref={sections} className="studio-editor" disabled={editor.busy||!!editor.recovery}><Tabs label="작품 작성 순서" value={tab} onChange={setTab} items={steps.map(([id,label])=>({id,label,content:id==='preview'?<Preview draft={editor.draft!} assets={editor.work!.assets} client={client}/>:id==='assets'?<div data-editor-section="assets" tabIndex={-1}><AssetFields assets={editor.work!.assets} draft={editor.draft!} add={editor.addAsset} change={editor.change} client={client} upload={(file,id)=>editor.uploadImage(file,{kind:'asset',id})} uploadNew={file=>editor.uploadImage(file,{kind:'library'})}/></div>:id==='advanced'?<div className="studio-advanced">{advanced.map(([section,title])=><details key={section}><summary>{title}{section==='examples'&&editor.draft!.mode==='character'?' (필수)':''}</summary><div data-editor-section={section} tabIndex={-1}>{fields(section)}</div></details>)}</div>:<div data-editor-section={id} tabIndex={-1}>{fields(id)}{id==='basic'&&<GalleryFields draft={editor.draft!} change={editor.change} client={client}/>}</div>}))}/>
   <div className="studio-step-actions">{tab!=='basic'&&<Button variant="secondary" onClick={()=>changeStep(steps[Math.max(0,steps.findIndex(s=>s[0]===tab)-1)][0])}>이전</Button>}{tab!=='preview'&&<Button onClick={()=>changeStep(steps[steps.findIndex(s=>s[0]===tab)+1][0])}>다음</Button>}</div>
   </fieldset><div className="studio-toolbar"><Button variant="ghost" onClick={editor.download}>초안 다운로드</Button></div>
+  {editor.work.versions.length>0&&<StudioInsights workId={editor.work.work.id} draft={editor.draft} enabled={authEnabled}/>}
   <details className="studio-versions"><summary>발행 이력 ({editor.work.versions.length})</summary>{editor.work.versions.map(v=><p key={v.id}>버전 {v.version} · {new Date(v.createdAt).toLocaleString('ko-KR')}</p>)}</details></>}
  </Page>;
 }

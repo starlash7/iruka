@@ -1,3 +1,4 @@
+import {storyState} from '../../../shared/episodes';
 import type {ReaderApi,ChatView,CommentItem,NotificationItem} from '../readerApi';
 import type {ChatDto,ChatEvent,ChatFolderDto,MessageDto} from '../../../shared/contracts';
 import {fixtureWorks} from './works';
@@ -41,6 +42,7 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
   async removeComment(workId,commentId){comments.set(workId,(comments.get(workId)??[]).filter(item=>item.id!==commentId));},
   async listNotifications(){return copy({items:notifications,unread:notifications.filter(item=>!item.read).length});},
   async readNotifications(){for(const item of notifications)item.read=true;},
+  async getEndings(workId){const work=fixtureWorks.find(item=>item.id===workId);const reached=new Set(chats.filter(view=>view.chat.workId===workId).flatMap(view=>view.messages.flatMap(item=>item.ending?[item.ending.id]:[])));const slots=work?.endingCount?Array.from({length:work.endingCount},(_,n)=>n===0?{id:'quiet-evening',title:'다시 만날 저녁'}:{id:`ending-${n}`,title:`엔딩 ${n+1}`}):[];const endings=slots.map(e=>reached.has(e.id)?{...e,reached:true}:{id:e.id,title:null,reached:false});const mine=chats.filter(view=>view.chat.workId===workId).flatMap(view=>view.messages);return {total:endings.length,reached:endings.filter(e=>e.reached).length,endings,visited:{episodes:mine.flatMap(item=>item.episode?[item.episode.id]:[]),options:mine.flatMap(item=>item.story?.choice?[item.story.choice.optionId]:[])}};},
   async listPersonas(){return [{id:'persona-1',userId:'fixture-user',name:'여행자',description:'처음 찾아온 여행자',createdAt:new Date().toISOString()}];},
   async getModels(){return [{id:'test',name:'테스트 모델',credits:1,available:true}];},
   async getBalance(){return {available,reserved:0};},
@@ -48,7 +50,7 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
   async startChat(input){const work=fixtureWorks.find(item=>item.id===input.workId);const opening=work?.snapshot?.openings.find(item=>item.id===input.openingId);if(!work||!opening)throw new Error('시작 상황을 확인해 주세요.');
    const chat:ChatDto={id:crypto.randomUUID(),userId:'fixture-user',workId:work.id,workVersionId:work.publishedVersionId!,personaSnapshot:input.personaId?{name:'여행자',description:'처음 찾아온 여행자'}:null,activeMessageId:null,createdAt:new Date().toISOString()};
    const message:MessageDto={id:crypto.randomUUID(),chatId:chat.id,parentMessageId:null,role:'assistant',content:opening.firstMessage,createdAt:chat.createdAt};chat.activeMessageId=message.id;
-   chats.unshift({chat,title:work.title,episodes:copy(work.snapshot?.episodes??[]),characters:copy(work.snapshot?.characters??[]),messages:[message],memo:'',guide:work.snapshot?.playGuide??'',suggestedReplies:opening.suggestedReplies});persist();return copy(chat);},
+   chats.unshift({chat,title:work.title,endingCount:work.endingCount,episodes:copy(work.snapshot?.episodes??[]),stats:copy(work.snapshot?.stats??[]),characters:copy(work.snapshot?.characters??[]),messages:[message],memo:'',guide:work.snapshot?.playGuide??'',suggestedReplies:opening.suggestedReplies});persist();return copy(chat);},
   async getChat(id){await wait();const view=find(id);return {...copy(view),title:titles.get(id)??view.title};},
   async saveMemo(id,memo){find(id).memo=memo;persist();},
   async suggestReplies(){await wait();return ['그 풍경, 같이 보러 갈래요?','*창가로 다가가 밖을 내다본다*','사실 말하지 못한 게 있어요.'];},
@@ -74,12 +76,17 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
    for(const text of reply.match(/.{1,7}/gs)??[]){await wait(signal);yield emit({type:'delta',text,requestId,sequence:sequence++});}
    yield emit({type:'status',status:'장소: 창가 · 시간: 저녁',requestId,sequence:sequence++});
    if(body.content.includes('이미지'))yield emit({type:'image',url:fixtureWorks[0].coverUrl!,alt:'밤하늘과 창문',requestId,sequence:sequence++});
-   const finished=new Set(view.messages.flatMap(item=>item.episode?[item.episode.id]:[]));const episode=body.content.includes('목표')?view.episodes?.find(item=>!finished.has(item.id)):undefined;
+   const story=storyState(view.episodes??[],view.messages.map(item=>({episodes:item.episode?[item.episode.id]:[],choice:item.story?.choice??null,stats:item.story?.stats})),view.stats??[]);
+   const option=story.awaiting?.choice?.options.find(item=>item.label===body.content.trim());const choice=option?{episodeId:story.awaiting!.id,optionId:option.id}:null;
+   const position=choice?storyState(view.episodes??[],[...view.messages.map(item=>({episodes:item.episode?[item.episode.id]:[],choice:item.story?.choice??null,stats:item.story?.stats})),{choice}],view.stats??[]):story;
+   const episode=body.content.includes('목표')&&!position.awaiting?position.current??undefined:undefined;
+   const statChanges:Record<string,number>=body.content.includes('신뢰')&&view.stats?.some(item=>item.id==='trust')?{trust:1}:{};
    if(episode)yield emit({type:'episode',episodeId:episode.id,title:episode.title,requestId,sequence:sequence++});
+   if(choice||Object.keys(statChanges).length)yield emit({type:'story',choice,stats:statChanges,requestId,sequence:sequence++});
    if(body.content.includes('엔딩'))yield emit({type:'ending',endingId:'quiet-evening',title:'다시 만날 저녁',requestId,sequence:sequence++});
    signal?.throwIfAborted();const user=view.messages.find(item=>item.role==='user'&&item.id===body.parentMessageId&&item.content===body.content)??{id:crypto.randomUUID(),chatId:id,parentMessageId:body.parentMessageId,role:'user' as const,content:body.content,createdAt:new Date().toISOString()};
    if(!view.messages.some(item=>item.id===user.id))view.messages.push(user);
-   const message={id:crypto.randomUUID(),chatId:id,parentMessageId:user.id,role:'assistant' as const,content:reply,createdAt:new Date().toISOString(),images:body.content.includes('이미지')?[{url:fixtureWorks[0].coverUrl!,alt:'밤하늘과 창문'}]:[],status:'장소: 창가 · 시간: 저녁',ending:body.content.includes('엔딩')?{id:'quiet-evening',title:'다시 만날 저녁'}:null,episode:episode?{id:episode.id,title:episode.title}:null};view.messages.push(message);view.chat.activeMessageId=message.id;available--;persist();
+   const message={id:crypto.randomUUID(),chatId:id,parentMessageId:user.id,role:'assistant' as const,content:reply,createdAt:new Date().toISOString(),images:body.content.includes('이미지')?[{url:fixtureWorks[0].coverUrl!,alt:'밤하늘과 창문'}]:[],status:'장소: 창가 · 시간: 저녁',ending:body.content.includes('엔딩')?{id:'quiet-evening',title:'다시 만날 저녁'}:null,episode:episode?{id:episode.id,title:episode.title}:null,story:choice||Object.keys(statChanges).length?{choice,stats:statChanges}:null};view.messages.push(message);view.chat.activeMessageId=message.id;available--;persist();
    yield emit({type:'usage',inputTokens:0,outputTokens:0,credits:1,requestId,sequence:sequence++});
    const done:ChatEvent={type:'done',turnId,status:'completed',messageId:message.id,requestId,sequence:sequence++};events.push(done);responses.set(idempotencyKey,{body:payload,events});yield done;
   },

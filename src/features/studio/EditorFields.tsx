@@ -41,7 +41,25 @@ export function EditorFields({tab,draft:d,change,renderImage}:{tab:string;draft:
    <Line field={`episodes.${i}.title`} label="회차 이름 (공개)" value={ep.title} max={60} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].title=v;})}/>
    <Line field={`episodes.${i}.goal`} label="이번 화 목표 (공개)" value={ep.goal} max={300} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].goal=v;})}/>
    <Text label="진행 방향 (비공개) — 이 화에서 일어날 일, 목표 달성으로 볼 순간" value={guides.find(x=>x.episodeId===ep.id)?.direction??''} max={2000} onChange={v=>edit(d=>{const list=d.privateConfig.episodeGuides??=[];const row=list.find(x=>x.episodeId===ep.id);if(row)row.direction=v;else list.push({episodeId:ep.id,direction:v});})}/>
+   <Check label="마지막 회차 (끝나면 엔딩으로)" value={ep.final===true} onChange={v=>edit(d=>{const e=d.publicSnapshot.episodes![i];if(v)e.final=true;else delete e.final;})}/>
+   <Check label="이 화 끝에 갈림길 두기" value={!!ep.choice} onChange={v=>edit(d=>{const e=d.publicSnapshot.episodes![i];if(v)e.choice={prompt:'',options:[{id:crypto.randomUUID(),label:''},{id:crypto.randomUUID(),label:''}]};else delete e.choice;})}/>
+   {ep.choice&&<div className="studio-choice">
+    <Line label="갈림길 질문 (공개)" value={ep.choice.prompt} max={200} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].choice!.prompt=v;})}/>
+    {ep.choice.options.map((option,n)=><div className="studio-choice-option" key={option.id}>
+     <Line label={`선택지 ${n+1}`} value={option.label} max={80} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].choice!.options[n].label=v;})}/>
+     <label className="studio-field">고르면 이어질 회차<select value={option.next??''} onChange={e=>edit(d=>{const o=d.publicSnapshot.episodes![i].choice!.options[n];if(e.target.value)o.next=e.target.value;else delete o.next;})}><option value="">다음 회차 (순서대로)</option>{episodes.filter(x=>x.id!==ep.id).map(x=><option key={x.id} value={x.id}>{episodes.indexOf(x)+1}화 {x.title}</option>)}</select></label>
+     {ep.choice!.options.length>2&&<Button variant="ghost" onClick={()=>edit(d=>{d.publicSnapshot.episodes![i].choice!.options.splice(n,1);})}>선택지 삭제</Button>}
+    </div>)}
+    {ep.choice.options.length<4&&<Button variant="secondary" onClick={()=>edit(d=>{d.publicSnapshot.episodes![i].choice!.options.push({id:crypto.randomUUID(),label:''});})}>선택지 추가</Button>}
+   </div>}
   </Group>)}
+  <h3 className="studio-subhead">상태 값</h3>
+  <p className="studio-help">신뢰도·단서처럼 이야기 내내 쌓이는 숫자예요. 독자 화면에 막대로 보이고, AI는 이야기 흐름에 맞을 때만 바꿀 수 있어요. 엔딩 조건에 쓸 수 있어요.</p>
+  {(s.stats??[]).map((st,n)=><Group key={n} title={st.label||`상태 값 ${n+1}`} onRemove={()=>edit(d=>{d.publicSnapshot.stats!.splice(n,1);})}>
+   <Line label="이름 (공개)" value={st.label} max={20} onChange={v=>edit(d=>{d.publicSnapshot.stats![n].label=v;})}/>
+   <div className="studio-stat-range">{(['initial','min','max'] as const).map(key=><label key={key} className="studio-field">{({initial:'시작값',min:'최소',max:'최대'})[key]}<input type="number" min={-100} max={100} value={st[key]} onChange={e=>edit(d=>{d.publicSnapshot.stats![n][key]=Math.round(Number(e.target.value)||0);})}/></label>)}</div>
+  </Group>)}
+  <Button variant="secondary" disabled={(s.stats??[]).length>=6} onClick={()=>edit(d=>{const list=d.publicSnapshot.stats??=[];let n=list.length+1;while(list.some(x=>x.id===`stat${n}`))n++;list.push({id:`stat${n}`,label:'',initial:0,min:0,max:5});})}>상태 값 추가</Button>
   <Button data-editor-field="episodes.add" disabled={episodes.length>=20} onClick={()=>edit(d=>{(d.publicSnapshot.episodes??=[]).push({id:crypto.randomUUID(),title:'',goal:''});})}>회차 추가</Button></>;}
  if(tab==='examples')return <>{p.examples.map((e,i)=><Group key={i} title={`예시 ${i+1}`} onRemove={()=>edit(d=>{d.privateConfig.examples.splice(i,1);})}><Text field={`examples.${i}.user`} label="사용자" value={e.user} max={1000-e.assistant.length} onChange={v=>edit(d=>{d.privateConfig.examples[i].user=v;})}/><Text field={`examples.${i}.assistant`} label="답변" value={e.assistant} max={1000-e.user.length} onChange={v=>edit(d=>{d.privateConfig.examples[i].assistant=v;})}/></Group>)}<Button data-editor-field="examples.add" disabled={p.examples.length>=10} onClick={()=>edit(d=>{d.privateConfig.examples.push({user:'',assistant:''});})}>예시 추가</Button></>;
  if(tab==='lorebook')return <>{p.lorebook.map((l,i)=><Group key={l.id} title={`설정 ${i+1}`} onRemove={()=>edit(d=>{d.privateConfig.lorebook.splice(i,1);})}>
@@ -54,6 +72,12 @@ export function EditorFields({tab,draft:d,change,renderImage}:{tab:string;draft:
  if(tab==='status')return <><Text label="상태창 템플릿" value={p.statusTemplate} onChange={v=>edit(d=>{d.privateConfig.statusTemplate=v;})}/><Text label="출력 규칙" value={p.outputRules} onChange={v=>edit(d=>{d.privateConfig.outputRules=v;})}/></>;
  if(tab==='endings')return <>{p.endings.map((e,i)=><Group key={e.id} title={`엔딩 ${i+1}`} onRemove={()=>edit(d=>{d.privateConfig.endings.splice(i,1);})}>
   <Line field={`endings.${i}.title`} label="엔딩 이름" value={e.title} onChange={v=>edit(d=>{d.privateConfig.endings[i].title=v;})}/><Text field={`endings.${i}.condition`} label="조건 (비공개)" max={2000} value={e.condition} onChange={v=>edit(d=>{d.privateConfig.endings[i].condition=v;})}/><Text field={`endings.${i}.text`} label="엔딩 내용" max={2000} value={e.text} onChange={v=>edit(d=>{d.privateConfig.endings[i].text=v;})}/>
+  {(()=>{const options=(s.episodes??[]).flatMap(ep=>(ep.choice?.options??[]).map(o=>({...o,episode:ep.title})));const stats=s.stats??[];if(!options.length&&!stats.length)return null;const rule=e.rule??{};
+   const setRule=(fn:(r:NonNullable<typeof e.rule>)=>void)=>edit(d=>{const target=d.privateConfig.endings[i];const r=target.rule??{};fn(r);if(!(r.choices?.length)&&!(r.stats?.length))delete target.rule;else target.rule=r;});
+   return <div className="studio-ending-rule"><p className="studio-help">회차형 작품은 마지막 회차가 끝날 때 서버가 이 조건으로 엔딩을 정해요. 조건이 없는 엔딩은 어느 조건에도 안 맞을 때 나와요.</p>
+    {options.map(o=><Check key={o.id} label={`선택: ${o.label||'(이름 없음)'} · ${o.episode}`} value={!!rule.choices?.includes(o.id)} onChange={v=>setRule(r=>{r.choices=(r.choices??[]).filter(x=>x!==o.id);if(v)r.choices.push(o.id);})}/>)}
+    {stats.map(st=>{const cond=rule.stats?.find(c=>c.id===st.id);return <label key={st.id} className="studio-field">{st.label||st.id} 최소값 (비우면 조건 없음)<input type="number" value={cond?.min??''} onChange={ev=>setRule(r=>{r.stats=(r.stats??[]).filter(c=>c.id!==st.id);if(ev.target.value!=='')r.stats.push({id:st.id,min:Math.round(Number(ev.target.value))});})}/></label>;})}
+   </div>;})()}
  </Group>)}<Button disabled={p.endings.length>=10} onClick={()=>edit(d=>{d.privateConfig.endings.push({id:crypto.randomUUID(),title:'',condition:'',text:'',imageUrl:null});})}>엔딩 추가</Button></>;
  return null;
 }
