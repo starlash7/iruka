@@ -144,3 +144,5 @@ h3:where(:not([data-astryx-theme] *)) { font-size: var(--text-md); }
   .page-surface { padding: var(--space-6); margin: var(--space-8) auto; }
   .empty-state { padding: var(--space-6); }
 }
+.ui-modal-header { align-items: center; }
+.ui-modal-close { flex: none; width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }

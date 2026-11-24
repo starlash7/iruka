@@ -5,6 +5,7 @@ import {useReader} from './ReaderProvider';
 import {ChatList} from '../chat/ChatList';
 import './reader.css';
 import './discovery-ui.css';
+import './polish.css';
 import {ReaderAccountMenu} from './ReaderAccountMenu';
 import {HeaderNotifications} from './HeaderNotifications';
 import {HeaderCredits} from './HeaderCredits';

@@ -13,7 +13,7 @@ export function EndingCard({workId,title,workTitle,live=false}:{workId:string;ti
   try{if(navigator.share){await navigator.share({title:title,text,url});return;}await navigator.clipboard.writeText(`${text} ${url}`);setCopied(true);setTimeout(()=>setCopied(false),2000);}catch{/* dismissed */}
  }
  return <section className="chat-ending">
-  <span>ENDING</span><h2>{title}</h2>
+  <span>엔딩</span><h2>{title}</h2>
   {collection&&collection.total>0&&<p className="chat-ending-count">엔딩 {collection.reached} / {collection.total} 달성{collection.total>collection.reached&&<> · 아직 못 본 엔딩 {collection.total-collection.reached}개</>}</p>}
   {!live&&<div className="chat-ending-actions"><button type="button" onClick={()=>void share()}>{copied?<Check size={15}/>:<Share2 size={15}/>}{copied?'복사됨':'엔딩 공유'}</button><a href={href(`/works/${encodeURIComponent(workId)}#work-endings`)}>엔딩 모음 보기</a></div>}
  </section>;

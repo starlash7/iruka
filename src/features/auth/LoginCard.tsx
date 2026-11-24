@@ -15,8 +15,8 @@ type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;on
 export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:Props){
  const {href}=useReader();
  const blocked=disabled||!!busy;
- return <IrukaTheme><section className="login-card" aria-label="Iruka 로그인">
-  <div className="login-story" aria-hidden="true"><img src="/illustrations/story-portal-v1.jpg" alt="" width="1536" height="1024"/><div><span>YOUR NEXT STORY</span><p>이야기의 다음 장에,<br/>당신이 있어요.</p></div></div>
+ return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label="Iruka 로그인">
+  <div className="login-story" aria-hidden="true"><img src="/illustrations/story-portal-v1.jpg" alt="" width="1536" height="1024"/><div><p>이야기의 다음 장에,<br/>당신이 있어요.</p></div></div>
   <VStack gap={5} className="login-form-panel">
    <a className="login-brand" href={href('/')} aria-label="Iruka 홈"><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark.png" alt="Iruka" width="112" height="35"/></a>
    <VStack gap={2}><Heading level={2}>나만의 이야기를 시작해요</Heading><Text as="p" color="secondary">마음에 든 작품을 만나고,<br/>당신의 선택으로 이야기를 이어가세요.</Text></VStack>
@@ -33,5 +33,5 @@ export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:
     <Link href={href('/')}>먼저 둘러보기</Link>
    </VStack>
   </VStack>
- </section></IrukaTheme>;
+ </section></div></IrukaTheme>;
 }

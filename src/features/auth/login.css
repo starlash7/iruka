@@ -23,3 +23,16 @@
  .login-story p { font-size: 20px; margin: 7px 0; line-height: 1.35; }
  .login-form-panel { padding: 24px 22px 20px; }
 }
+/* Never squeeze the form: stack the art above it whenever the card itself is narrow (also inside panels). */
+.login-wrap { container-type: inline-size; }
+.login-card { word-break: keep-all; }
+@container (max-width: 720px) {
+ .login-card { display: block; }
+ .login-story { height: 132px; }
+ .login-story > div { padding: 22px 24px; }
+ .login-story p { font-size: 20px; margin: 7px 0; line-height: 1.35; }
+ .login-form-panel { padding: 24px 22px 20px; }
+}
+.login-form-panel button, .login-form-panel a { white-space: nowrap; }
+.login-form-panel button > span, .login-form-panel button { text-overflow: clip; overflow: visible; }
+.login-story span { display: none; }
