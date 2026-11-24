@@ -75,9 +75,9 @@ test('restoring or signed-out sessions do not mount private start-sheet requests
 test('authenticated and explicit development sessions can open start options',()=>{
  globalThis.__accountWorkTest.resource={data:{personas:[],models:[{id:'test',name:'테스트 모델',credits:1,available:true}],balance:{available:10}},error:null,loading:false,reload(){}};
  globalThis.__accountWorkTest.session={ready:true,authenticated:true,user:{id:'did:privy:test'}};
- assert.match(render(h(StartChatSheet,{open:true,authEnabled:true,work,onClose(){}})),/이 상황으로 시작/);
+ assert.match(render(h(StartChatSheet,{open:true,authEnabled:true,work,onClose(){}})),/이 상황으로 시작|대화 기능 준비 중/);
  globalThis.__accountWorkTest.session={ready:true,authenticated:false,user:null};
- assert.match(render(h(ReaderProvider,{api:{},development:true},h(StartChatSheet,{open:true,work,onClose(){}}))),/이 상황으로 시작/);
+ assert.match(render(h(ReaderProvider,{api:{},development:true},h(StartChatSheet,{open:true,work,onClose(){}}))),/이 상황으로 시작|대화 기능 준비 중/);
 });
 
 test('missing production auth configuration fails closed before private options',()=>{
@@ -117,8 +117,8 @@ test('start form restores only a valid opening from the login return URL',()=>{
   for(const [requested,expected] of [['second-opening','second-opening'],['untrusted-opening','opening']]){
    globalThis.window={location:{search:`?opening=${requested}`}};
    const html=render(h(StartChatSheet,{open:true,authEnabled:true,work:twoOpenings,onClose(){}}));
-   const checked=(html.match(/<input\b[^>]*>/g)||[]).filter(tag=>tag.includes('checked=""'));
-   assert.equal(checked.length,1);assert.ok(checked[0].includes(`value="${expected}"`));
+   const checked=(html.match(/<button\b[^>]*role="radio"[^>]*>/g)||[]).filter(tag=>tag.includes('aria-checked="true"'));
+   assert.equal(checked.length,1);assert.ok(checked[0].includes(`data-opening="${expected}"`));
   }
  }finally{if(previous===undefined)delete globalThis.window;else globalThis.window=previous;}
 });

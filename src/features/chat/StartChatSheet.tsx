@@ -6,8 +6,9 @@ import {useReader} from '../discover/ReaderProvider';
 import {useResource} from '../discover/useResource';
 import {ResourceState} from '../discover/ResourceState';
 import {StartChatAccess} from './StartChatAccess';
-import {plainStoryText,StoryText,hasInlineStoryImage} from '../media/StoryText';
-import {StoryImage} from '../media/StoryImage';
+import {plainStoryText} from '../media/StoryText';
+import {BookOpen,Check,Sparkles,UserRound} from 'lucide-react';
+import {PearlIcon} from '../../ui/PearlIcon';
 export function StartChatSheet({open,onClose,work,authEnabled=false}:{open:boolean;onClose:()=>void;work:PublicWorkDetailDto;authEnabled?:boolean}){
  const [loginPending,setLoginPending]=useState(false);
  return <Modal open={open&&!loginPending} title="이야기 시작하기" onClose={onClose}>{open&&<StartChatAccess authEnabled={authEnabled} onLoginPending={setLoginPending}><StartChatForm work={work}/></StartChatAccess>}</Modal>;
@@ -18,13 +19,25 @@ function StartChatForm({work}:{work:PublicWorkDetailDto}){
  const models=options.data?.models.filter(item=>item.available)??[];const selected=pickModel(models,model);
  const insufficient=!!selected&&selected.credits!==null&&!!options.data&&options.data.balance.available<selected.credits;
  async function start(){if(!selected||busy)return;setBusy(true);setError(null);try{const chat=await api.startChat({workId:work.id,openingId:opening,personaId:persona||null,model:selected.id});try{saveChatModel(window.localStorage,chat.id,selected.id);}catch{}navigate(`/chat/${encodeURIComponent(chat.id)}`);}catch(error){setError(error instanceof Error?error:new Error('대화를 시작하지 못했어요.'));setBusy(false);}}
- const chosen=work.snapshot?.openings.find(item=>item.id===opening);
- return <div className="reader reader-start"><p>{work.title}</p><fieldset disabled={busy}><legend>시작 상황</legend>{work.snapshot?.openings.map(item=><label className="reader-opening" key={item.id}><input type="radio" name="opening" value={item.id} checked={opening===item.id} onChange={()=>setOpening(item.id)}/><span><strong>{item.title}</strong><small>{plainStoryText(item.prologue).slice(0,120)}</small></span></label>)}</fieldset>
- {chosen&&<details className="reader-opening-preview"><summary>첫 장면 미리보기</summary>{chosen.imageUrl&&!hasInlineStoryImage(chosen.prologue,chosen.imageUrl,work.snapshot?.images)&&<StoryImage url={chosen.imageUrl} alt={`${chosen.title} 장면`}/>}<StoryText text={chosen.prologue} images={work.snapshot?.images}/></details>}
- {options.loading||options.error?<ResourceState {...options} retry={options.reload}/>:<>
- <label className="reader-field">페르소나<select value={persona} onChange={event=>setPersona(event.target.value)} disabled={busy}><option value="">기본 페르소나</option>{options.data?.personas.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
- <label className="reader-field">모델<select value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">사용 가능한 모델 없음</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · 펄 ${item.credits}개`:''}{item.available?'':' · 준비 중'}</option>)}</select></label>
- {!models.length&&<p role="status" className="reader-start-note">대화 기능을 준비하고 있어요. 곧 이야기를 시작할 수 있어요.</p>}<p className="reader-balance">펄 {options.data?.balance.available.toLocaleString()}개 남음</p>
- {insufficient&&<p className="reader-error" role="alert">펄이 부족해요.</p>}</>}
- {error&&<ResourceState error={error}/>}<p className="chat-ai-notice">대화 응답은 AI가 생성해요.</p><Button disabled={busy||options.loading||!!options.error||!selected||insufficient||!opening} onClick={start}>{busy?'시작하는 중…':'이 상황으로 시작'}</Button></div>;
+ const openings=work.snapshot?.openings??[];
+ const noModel=!options.loading&&!options.error&&!models.length;
+ return <div className="reader reader-start start-flow">
+  <div className="start-head">{work.coverUrl&&<img src={work.coverUrl} alt="" width="44" height="66"/>}<div><strong>{work.title}</strong><span>어떤 장면에서 시작할까요?</span></div></div>
+  <div className="start-openings" role="radiogroup" aria-label="시작 상황">{openings.map(item=>{const active=opening===item.id;return <button type="button" role="radio" aria-checked={active} data-opening={item.id} key={item.id} className={`start-opening${active?' is-active':''}`} disabled={busy} onClick={()=>setOpening(item.id)}>
+   {item.imageUrl?<img src={item.imageUrl} alt="" className="start-opening-thumb"/>:<span className="start-opening-thumb start-opening-thumb--empty"><BookOpen size={20}/></span>}
+   <span className="start-opening-copy"><strong>{item.title}</strong><small>{plainStoryText(item.prologue).slice(0,active?220:90)}</small></span>
+   <span className="start-opening-check" aria-hidden="true">{active&&<Check size={14}/>}</span>
+  </button>;})}</div>
+  {options.error?<ResourceState {...options} retry={options.reload}/>:<div className="start-bar">
+   <div className="start-options">
+    <label className="start-chip"><UserRound size={14}/><select aria-label="페르소나" value={persona} onChange={event=>setPersona(event.target.value)} disabled={busy||options.loading}><option value="">기본 페르소나</option>{options.data?.personas.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+    <label className="start-chip"><Sparkles size={14}/><select aria-label="모델" value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">{options.loading?'모델 확인 중':'모델 준비 중'}</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · ${item.credits}펄`:''}{item.available?'':' (준비 중)'}</option>)}</select></label>
+    {options.data&&<span className="start-balance"><PearlIcon size={13}/>{options.data.balance.available.toLocaleString()}</span>}
+   </div>
+   {insufficient&&<p className="reader-error" role="alert">펄이 부족해요. 내 펄에서 충전할 수 있어요.</p>}
+   {error&&<ResourceState error={error}/>}
+   <Button className="start-cta" disabled={busy||options.loading||!selected||insufficient||!opening} onClick={start}>{busy?'시작하는 중…':noModel?'대화 기능 준비 중':'이 상황으로 시작'}</Button>
+   <p className="chat-ai-notice">{noModel?'곧 이야기를 시작할 수 있어요. 대화 응답은 AI가 생성해요.':'대화 응답은 AI가 생성해요.'}</p>
+  </div>}
+ </div>;
 }
