@@ -1,5 +1,5 @@
 import type {RoutePageProps} from '../../routes/paths';
-import {Compass,Search,PenLine,ArrowRight} from 'lucide-react';
+import {Compass,Search} from 'lucide-react';
 import {officialTag} from '../../shared/contracts';
 import {ReaderLayout} from './ReaderLayout';
 import {useReader} from './ReaderProvider';
@@ -26,6 +26,5 @@ export default function HomePage(_props:RoutePageProps){
   <div className="home-tags" aria-label="장르와 태그"><a aria-current="page" href={href('/')}>전체</a>{tags.map(tag=><a key={tag} href={href(`/tags/${encodeURIComponent(tag)}`)}>{tag}</a>)}</div>
   <div className="home-continue"><ChatList hideWhenSignedOut/></div>
   {works.loading?<WorkGridLoading/>:works.error?<ResourceState error={works.error} retry={works.reload}/>:shelves.length?<HomeShelves shelves={shelves}/>:<ResourceState empty="공개된 작품이 아직 없어요."/>}
-  <a className="home-create-link" href={href('/studio')}><span><PenLine size={22}/></span><span><strong>상상 속 이야기를 작품으로</strong><small>인물과 첫 장면을 만들고, 나만의 세계를 열어보세요.</small></span><ArrowRight size={18} aria-hidden="true"/></a>
  </div></ReaderLayout>;
 }
