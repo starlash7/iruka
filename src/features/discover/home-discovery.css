@@ -64,3 +64,9 @@
 
 .home-continue .reader-chat-list li{min-width:0}
 .home-continue .reader-chat-list ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+/* 탐색 banner: same carousel, lower */
+.search-masthead{margin:0 0 28px}
+.search-masthead .home-masthead{height:220px}
+.search-masthead .home-masthead-title{font-size:22px}
+.search-masthead .home-masthead-tagline{-webkit-line-clamp:1}
+@media(max-width:700px){.search-masthead .home-masthead{height:auto}.search-masthead .home-masthead-stage{aspect-ratio:16/9}}
