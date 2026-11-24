@@ -18,6 +18,7 @@ import {recoverExpiredTurns} from '../chat/recovery.ts';
 import {runSummaryJobs} from '../chat/summarize.ts';
 import type {ImageStorage} from '../media/storage.ts';
 import {createLibraryHandler} from '../library/http.ts';
+import {createCommunityHandler,communityPath} from '../community/http.ts';
 import type {LedgerChain} from '../chain/client.ts';
 import {createPurchaseService} from '../chain/purchases.ts';
 import {createChainKeeper,createProofService} from '../chain/checkpoints.ts';
@@ -52,7 +53,7 @@ export function createProduct(options:ProductOptions) {
  const keeper=options.chain?createChainKeeper({db,chain:options.chain.client,intervalMs:options.chain.checkpointIntervalMs,creatorShareBps:options.chain.creatorShareBps,settleDelayMs:options.chain.settleDelayMs}):undefined;
  const creditHandler=createCreditsHandler({...shared,credits,onchain});
  const core=createApiHandler({...shared,stream,credits,discovery});
- const library=createLibraryHandler(shared);
+ const library=createLibraryHandler(shared),community=createCommunityHandler(shared);
  return {db,credits,async handler(request:Request):Promise<Response>{
   const path=new URL(request.url).pathname.replace(/\/$/,'');
   try{
@@ -68,6 +69,7 @@ export function createProduct(options:ProductOptions) {
    }
    if(path==='/api/chats'||path.startsWith('/api/chats/'))return chat(request);
    if(path.startsWith('/api/studio/'))return studio(request);
+   if(communityPath.test(path))return community(request);
    if(path==='/api/works'||path.startsWith('/api/works/')||path.startsWith('/api/discover/'))return discover(request);
    if(path.startsWith('/api/credits/'))return creditHandler(request);
    if(/^\/api\/me\/(chat-folders|favorites)(\/|$)/.test(path))return library(request);

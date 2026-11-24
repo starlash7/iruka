@@ -5,6 +5,7 @@ import {ApiError} from '../core/errors.ts';
 import {appendEntry,lockAccount} from '../credits/ledger.ts';
 import {pearlPackages} from './config.ts';
 import type {LedgerChain} from './client.ts';
+import {notify} from '../community/notify.ts';
 
 export interface PearlOrderDto {orderId:Hex;contract:Hex;chainId:number;valueWei:string;pearls:number;status:'pending'|'paid';txHash:Hex|null}
 type OrderRow={order_id:Hex;user_id:string;pearls:number;price_wei:string;status:'pending'|'paid';tx_hash:Hex|null;contract:Hex;chain_id:number};
@@ -42,6 +43,7 @@ export function createPurchaseService({db,chain}:{db:Database;chain:LedgerChain}
      throw new ApiError('CONFLICT','이미 처리된 주문이에요.');
     }
     await appendEntry(tx,{userId,kind:'purchase',amount:rows[0].pearls,key:`purchase:${orderId}`,bucket:'paid'});
+    await notify(tx,{userId,kind:'purchase',body:`펄 ${rows[0].pearls}개 충전이 GIWA에서 확인됐어요.`});
     return toDto(rows[0]);
    });
   },

@@ -1,4 +1,4 @@
-import type {ReaderApi,ChatView} from '../readerApi';
+import type {ReaderApi,ChatView,CommentItem,NotificationItem} from '../readerApi';
 import type {ChatDto,ChatEvent,ChatFolderDto,MessageDto} from '../../../shared/contracts';
 import {fixtureWorks} from './works';
 export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?:number}={}):ReaderApi{
@@ -20,6 +20,8 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
   if(Array.isArray(value.chatFolders))for(const entry of value.chatFolders)if(Array.isArray(entry)&&typeof entry[0]==='string'&&(typeof entry[1]==='string'||entry[1]===null))chatFolders.set(entry[0],entry[1]);
  }catch{/* Existing development conversation storage remains untouched. */}
  const persistLibrary=()=>storage?.setItem(libraryKey,JSON.stringify({folders,favorites:[...favorites],titles:[...titles],chatFolders:[...chatFolders]}));
+ const comments=new Map<string,CommentItem[]>();
+ const notifications:NotificationItem[]=[{id:'notice-1',kind:'favorite',workId:fixtureWorks[0]?.id??null,body:`누군가 「${fixtureWorks[0]?.title??'작품'}」을 찜했어요.`,createdAt:new Date().toISOString(),read:false}];
  const activity=(view:ChatView)=>view.messages.at(-1)?.createdAt??view.chat.createdAt;
  return {
   async listWorks({query='',tag='',mode='',offset=0}={}){await wait();return copy(fixtureWorks.filter(work=>(!query||`${work.title} ${work.description}`.includes(query))&&(!tag||work.tags.includes(tag))&&(!mode||work.mode===mode)).slice(offset,offset+60));},
@@ -34,6 +36,11 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
   async listFavorites(offset=0){return copy(fixtureWorks.filter(work=>favorites.has(work.id)).slice(offset,offset+60));},
   async getFavorite(id){return {saved:favorites.has(id)};},
   async setFavorite(id,saved){saved?favorites.add(id):favorites.delete(id);persistLibrary();return {saved};},
+  async listComments(workId){const items=comments.get(workId)??[];return copy({comments:items,total:items.length});},
+  async addComment(workId,body){const text=body.trim();if(!text||text.length>300)throw new Error('댓글은 1~300자로 적어 주세요.');const item:CommentItem={id:crypto.randomUUID(),body:text,authorName:'여행자',createdAt:new Date().toISOString(),mine:true,canHide:false};comments.set(workId,[item,...(comments.get(workId)??[])]);return copy(item);},
+  async removeComment(workId,commentId){comments.set(workId,(comments.get(workId)??[]).filter(item=>item.id!==commentId));},
+  async listNotifications(){return copy({items:notifications,unread:notifications.filter(item=>!item.read).length});},
+  async readNotifications(){for(const item of notifications)item.read=true;},
   async listPersonas(){return [{id:'persona-1',userId:'fixture-user',name:'여행자',description:'처음 찾아온 여행자',createdAt:new Date().toISOString()}];},
   async getModels(){return [{id:'test',name:'테스트 모델',credits:1,available:true}];},
   async getBalance(){return {available,reserved:0};},

@@ -5,6 +5,8 @@ export interface ChatSummary {chat:ChatDto;title:string;preview:string;coverUrl:
 export interface ChatQuery {workId?:string;folderId?:string;offset?:number;limit?:number}
 export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string}|null}
 export interface ChatView {chat:ChatDto;title:string;characters?:Array<{id:string;name:string;imageUrl:string|null;caption?:string}>;messages:ReaderMessage[];memo:string;guide:string;suggestedReplies:string[];pendingTurn?:{id:string;status:string}|null}
+export interface CommentItem {id:string;body:string;authorName:string;createdAt:string;mine:boolean;canHide:boolean}
+export interface NotificationItem {id:string;kind:'comment'|'favorite'|'purchase'|'settlement';workId:string|null;body:string;createdAt:string;read:boolean}
 export interface ModelOption {id:string;name:string;credits:number|null;available:boolean}
 export interface ReaderApi {
  loadImage?(url:string,signal?:AbortSignal):Promise<Blob>;
@@ -20,6 +22,11 @@ export interface ReaderApi {
  listFavorites(offset?:number):Promise<PublicWorkDto[]>;
  getFavorite(id:string):Promise<{saved:boolean}>;
  setFavorite(id:string,saved:boolean):Promise<{saved:boolean}>;
+ listComments(workId:string,offset?:number):Promise<{comments:CommentItem[];total:number}>;
+ addComment(workId:string,body:string):Promise<CommentItem>;
+ removeComment(workId:string,commentId:string):Promise<void>;
+ listNotifications():Promise<{items:NotificationItem[];unread:number}>;
+ readNotifications():Promise<void>;
  listPersonas():Promise<PersonaDto[]>;
  getModels():Promise<ModelOption[]>;
  getBalance():Promise<CreditBalanceDto>;
@@ -57,6 +64,11 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
   listFavorites:(offset=0)=>read(`/api/me/favorites?offset=${offset}`),
   getFavorite:id=>read(`/api/me/favorites/${encodeURIComponent(id)}`),
   setFavorite:(id,saved)=>read(`/api/me/favorites/${encodeURIComponent(id)}`,json('PUT',{saved})),
+  listComments:(workId,offset=0)=>read(`/api/works/${encodeURIComponent(workId)}/comments?offset=${offset}`),
+  addComment:(workId,body)=>read(`/api/works/${encodeURIComponent(workId)}/comments`,json('POST',{body})),
+  removeComment:async(workId,commentId)=>{await read(`/api/works/${encodeURIComponent(workId)}/comments/${encodeURIComponent(commentId)}`,{method:'DELETE'});},
+  listNotifications:()=>read('/api/me/notifications'),
+  readNotifications:async()=>{await read('/api/me/notifications/read',json('POST',{}));},
   listPersonas:()=>read('/api/me/personas'),getModels:()=>read('/api/models'),getBalance:()=>read('/api/me/credits'),deleteAccount:()=>read('/api/me',json('DELETE',{confirm:'탈퇴'})),
   startChat:async input=>(await read<{chat:ChatDto}>('/api/chats',json('POST',input))).chat,getChat:id=>read(`${chatPath(id)}/view`),
   saveMemo:async(id,memo)=>{await read(`${chatPath(id)}/memo`,json('PUT',{memo}));},

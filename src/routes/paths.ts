@@ -12,6 +12,7 @@ export const routes = [
   { id: 'chat', path: '/chat/:chatId', owner: 'C' },
   { id: 'chats', path: '/chats', owner: 'C' },
   { id: 'favorites', path: '/favorites', owner: 'C' },
+  { id: 'notifications', path: '/notifications', owner: 'C' },
   { id: 'studio', path: '/studio', owner: 'B' },
   { id: 'editor', path: '/studio/:workId', owner: 'B' },
   { id: 'login', path: '/login', owner: 'C' },

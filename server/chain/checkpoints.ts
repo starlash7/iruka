@@ -2,6 +2,7 @@ import type {Hex} from 'viem';
 import type {Database} from '../db/index.ts';
 import {hashLedgerLeaf,hashSettlementLeaf,merkleProof,merkleRoot,turnTag,userTag,workTag,type LedgerLeaf,type SettlementLeaf} from '../../src/shared/ledgerProof.ts';
 import type {LedgerChain} from './client.ts';
+import {notify} from '../community/notify.ts';
 
 type EntryRow={id:string;seq:string;user_id:string;kind:string;amount:string;turn_request_id:string|null;created:string};
 type SettlementRow={work_id:string;creator_id:string;spent:string;share:string};
@@ -65,7 +66,11 @@ export function createChainKeeper({db,chain,intervalMs,creatorShareBps,settleDel
   }
   try{
    const receipt=await chain.readCheckpointReceipt(checkpoint.tx_hash);if(!receipt)return;
-   await db.query("UPDATE ledger_checkpoints SET status='anchored',chain_index=$2,block_number=$3,anchored_at=now(),error=NULL WHERE id=$1",[checkpoint.id,receipt.index,receipt.blockNumber.toString()]);
+   await db.transaction(async tx=>{
+    await tx.query("UPDATE ledger_checkpoints SET status='anchored',chain_index=$2,block_number=$3,anchored_at=now(),error=NULL WHERE id=$1",[checkpoint.id,receipt.index,receipt.blockNumber.toString()]);
+    const settled=await tx.query<{creator_id:string;work_id:string;share:string;title:string}>('SELECT s.creator_id::text,s.work_id::text,s.share::text,w.title FROM creator_settlements s JOIN works w ON w.id=s.work_id WHERE s.checkpoint_id=$1',[checkpoint.id]);
+    for(const row of settled.rows)await notify(tx,{userId:row.creator_id,kind:'settlement',workId:row.work_id,body:`「${row.title}」 정산 ${row.share}펄이 GIWA에 기록됐어요.`});
+   });
   }catch(error){
    // A reverted commit is retried with a fresh transaction.
    await db.query("UPDATE ledger_checkpoints SET status='pending',tx_hash=NULL,error=$2 WHERE id=$1",[checkpoint.id,String((error as Error).message??error).slice(0,300)]);

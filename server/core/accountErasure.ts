@@ -1,6 +1,6 @@
 import type {Database} from '../db/index.ts';
 import {ApiError} from './errors.ts';
-/** Withdraws an account. Personal content (profile, personas, messages, memos, folders, favorites, drafts, turn
+/** Withdraws an account. Personal content (profile, personas, messages, memos, folders, favorites, comments, notifications, drafts, turn
  * responses) is deleted or emptied; the append-only credit ledger and turn identities stay as anonymous rows.
  * The Privy link is replaced, so the same login afterwards creates a new empty account. Published works are hidden
  * from discovery but kept so other readers' pinned conversations keep working. Idempotent. */
@@ -23,6 +23,8 @@ export async function eraseAccount(db:Database,userId:string):Promise<void>{
    'UPDATE turn_requests SET response=NULL WHERE user_id=$1 AND response IS NOT NULL',
    'DELETE FROM chat_folders WHERE user_id=$1',
    'DELETE FROM work_favorites WHERE user_id=$1',
+   "UPDATE work_comments SET body='',deleted_at=COALESCE(deleted_at,now()) WHERE user_id=$1",
+   'DELETE FROM notifications WHERE user_id=$1',
    'DELETE FROM personas WHERE user_id=$1',
    'DELETE FROM user_profiles WHERE user_id=$1',
    `DELETE FROM studio_drafts WHERE work_id IN (${ownWorks})`,

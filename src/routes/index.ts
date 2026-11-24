@@ -14,6 +14,7 @@ import CreditsPage from '../features/wallet/index';
 import AccountPage from '../features/user/AccountPage';
 import LoginPage from '../features/auth/LoginPage';
 import FavoritesPage from '../features/discover/FavoritesPage';
+import NotificationsPage from '../features/discover/NotificationsPage';
 
 export { matchRoute, routes, type RoutePageProps } from './paths';
 export const routePages: Record<typeof routes[number]['id'], ComponentType<RoutePageProps>> = {
@@ -25,6 +26,7 @@ export const routePages: Record<typeof routes[number]['id'], ComponentType<Route
   chat: ChatPage,
   chats: ChatListPage,
   favorites: FavoritesPage,
+  notifications: NotificationsPage,
   studio: StudioPage,
   editor: EditorPage,
   personas: PersonasPage,
