@@ -23,24 +23,24 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
   <div className="home-masthead-copy"><span className="home-masthead-label">YOUR NEXT STORY</span><h1>결말까지 가는<br/>이야기</h1><p>당신의 선택이 결말을 바꿔요.</p>
    <a className="home-masthead-link" href="#home-works">이야기 둘러보기<ArrowRight size={18} aria-hidden="true"/></a></div>
  </section>;
- const work=featured[current];const link=href(`/works/${encodeURIComponent(work.id)}`);
  const peeks=Array.from({length:Math.min(3,count-1)},(_,i)=>featured[(current+1+i)%count]);
- const badge=work.tags.includes(officialTag)?'Iruka ONLY':null;
  const move=(step:number)=>setIndex((current+step+count)%count);
  return <section className="home-masthead" aria-label="추천 작품" aria-roledescription="캐러셀" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
   {count>2&&<button className="home-masthead-peek home-masthead-peek--prev" onClick={()=>move(-1)} aria-label="이전 작품"><img src={featured[(current-1+count)%count].coverUrl!} alt=""/></button>}
   <div className="home-masthead-stage">
-  <a className="home-masthead-slide" href={link} aria-live="polite">
-   {featured.map((item,i)=>{const src=artOf(item);return <img key={item.id} className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''} ${i===current?'is-active':''}`} src={src} alt="" loading={i===current?'eager':'lazy'} onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>;})}
-   <span className="home-masthead-shade"/>
-   <span className="home-masthead-copy" key={work.id}>
-    {badge&&<span className="home-masthead-badge">{badge}</span>}
-    <strong className="home-masthead-title" title={work.title}>{work.title}</strong>
-    <span className="home-masthead-tagline">{work.tagline??work.description}</span>
-    <span className="home-masthead-link">자세히 보기<ArrowRight size={16} aria-hidden="true"/></span>
-   </span>
-   {count>1&&<span className="home-masthead-count">{current+1} / {count}</span>}
-  </a>
+  <div className="home-masthead-track" style={{transform:`translateX(-${current*100}%)`}}>
+   {featured.map((item,i)=>{const src=artOf(item);const badge=item.tags.includes(officialTag)?'Iruka ONLY':null;return <a key={item.id} className="home-masthead-slide" href={href(`/works/${encodeURIComponent(item.id)}`)} aria-hidden={i!==current} tabIndex={i===current?0:-1}>
+    <img className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''}`} src={src} alt="" onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>
+    <span className="home-masthead-shade"/>
+    <span className="home-masthead-copy">
+     {badge&&<span className="home-masthead-badge">{badge}</span>}
+     <strong className="home-masthead-title" title={item.title}>{item.title}</strong>
+     <span className="home-masthead-tagline">{item.tagline??item.description}</span>
+     <span className="home-masthead-link">자세히 보기<ArrowRight size={16} aria-hidden="true"/></span>
+    </span>
+   </a>;})}
+  </div>
+  {count>1&&<span className="home-masthead-count" aria-live="polite">{current+1} / {count}</span>}
   {count>1&&<button className="home-masthead-next" onClick={()=>move(1)} aria-label="다음 작품"><ChevronRight size={20}/></button>}
   {count>1&&<button className="home-masthead-prev" onClick={()=>move(-1)} aria-label="이전 작품 보기"><ChevronLeft size={20}/></button>}
   </div>
