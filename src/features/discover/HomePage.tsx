@@ -14,9 +14,9 @@ import {buildHomeShelves} from './buildHomeShelves';
 import './home-discovery.css';
 export default function HomePage(_props:RoutePageProps){
  const {api,href}=useReader();
- const works=useResource(()=>api.listWorks(),[api]);
+ const works=useResource(()=>api.listWorks(),[api],'works');
  // Secondary shelves: a failed request only hides its own shelf.
- const only=useResource(()=>api.listWorks({tag:officialTag}),[api]);const ranking=useResource(()=>api.getRanking(),[api]);
+ const only=useResource(()=>api.listWorks({tag:officialTag}),[api],'works-only');const ranking=useResource(()=>api.getRanking(),[api],'ranking');
  const tags=[...new Set(works.data?.flatMap(work=>work.tags)??[])].filter(tag=>tag!==officialTag).slice(0,12);
  const shelves=buildHomeShelves({works:works.data??[],only:only.data??[],ranking:ranking.data??[]});
  return <ReaderLayout headerSearch={<HomeSearch/>}><div className="reader-content discovery-page home-discovery">

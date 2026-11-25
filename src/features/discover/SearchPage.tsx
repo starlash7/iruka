@@ -25,7 +25,7 @@ export function SearchResults({query='',tag='',mode='',endings=false}:SearchFilt
 }
 /** Lower key-art carousel at the top of 탐색 while browsing (hidden once a search or filter is applied). */
 function SearchBanner(){
- const {api}=useReader();const works=useResource(()=>api.listWorks({}),[api]);
+ const {api}=useReader();const works=useResource(()=>api.listWorks({}),[api],'works');
  if(works.loading)return <div className="search-masthead"><HomeMasthead works={[]} loading/></div>;
  if(!works.data?.some(work=>work.publishedVersionId&&work.coverUrl))return null;
  return <div className="search-masthead"><HomeMasthead works={works.data}/></div>;

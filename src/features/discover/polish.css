@@ -16,3 +16,8 @@
 .reader .work-overview .reader-chips a:hover{background:none;color:#c2185b}
 .reader .ui-modal .ui-modal-close{min-height:36px;padding:0;background:transparent;color:#6b5f66}.reader .ui-modal .ui-modal-close:hover{background:#fff0f5;color:#c2185b}
 .reader .start-chip select{appearance:none;-webkit-appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b08a9c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right 2px center/14px no-repeat}
+/* Covers fade in once decoded over a soft tint, instead of popping in over an empty box. */
+.work-cover-img{opacity:0;transition:opacity .35s ease;}
+.work-cover-img.is-loaded{opacity:1;}
+.shelf-card-cover,.reader-cover{background:#f7e8ee;}
+@media(prefers-reduced-motion:reduce){.work-cover-img{transition:none;}}
