@@ -16,6 +16,8 @@ export function applySeedPresentation(draft:StudioDraft,presentation:Presentatio
  for(const opening of next.publicSnapshot.openings)Object.assign(opening,presentation.openings.find(item=>item.id===opening.id)??{});
  return next;
 }
+/** The author's words only: artwork fields that seed presentations own are left out. */
+function writing(draft:StudioDraft){const body=manuscript(draft) as Record<string,unknown>&{publicSnapshot:StudioDraft['publicSnapshot']};const {assets:_assets,coverUrl:_cover,...rest}=body;const {gallery:_gallery,...snapshot}=body.publicSnapshot;return {...rest,publicSnapshot:{...snapshot,characters:snapshot.characters.map(({imageUrl:_i,caption:_c,...c})=>c),openings:snapshot.openings.map(({imageUrl:_i,...o})=>o)}};}
 function manuscript(draft:StudioDraft){const {id:_id,revision:_revision,assets,...body}=draft;return {...body,assets:assets?.map(item=>item.code).sort()};}
 /** Deliberate local seed enrichment; refuses edited manuscripts and never rewrites old versions. */
 export async function attachSeedArtwork(db:Database,slugs:readonly string[]=seedSlugs){return db.transaction(async tx=>{
@@ -37,7 +39,7 @@ export async function attachSeedArtwork(db:Database,slugs:readonly string[]=seed
   const boundUrls=new Map(work.assets.filter(asset=>work.draft.assets?.some(item=>item.id===asset.id)).map(asset=>[asset.code,asset.url]));
   if(isDeepStrictEqual(manuscript(next),manuscript(work.draft))&&privateImages.every(image=>boundUrls.get(image.code)===image.url)){result.push({slug,id:row.work_id,changed:false});continue;}
   const original=JSON.parse(source) as StudioDraft;
-  if(!isDeepStrictEqual(manuscript(work.draft),manuscript(original))&&!isDeepStrictEqual(manuscript(work.draft),manuscript(applySeedPresentation(original,presentation))))throw new ApiError('CONFLICT',`${slug}: 수정된 초안을 자동 덮어쓰지 않아요.`);
+  if(!isDeepStrictEqual(writing(work.draft),writing(original)))throw new ApiError('CONFLICT',`${slug}: 수정된 초안을 자동 덮어쓰지 않아요.`);
   for(const image of [...presentation.codeImages,...privateImages]){
    const latest=(await tx.query<{id:string;url:string|null;revision:number}>('SELECT id,url,revision FROM studio_assets WHERE work_id=$1 AND code=$2 ORDER BY revision DESC LIMIT 1',[row.work_id,image.code])).rows[0];
    let id=latest?.url===image.url?latest.id:null;
