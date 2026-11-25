@@ -77,3 +77,14 @@
 .home-masthead-stage>.home-masthead-count{position:absolute;z-index:2;}
 .home-masthead-peek img{transition:opacity .4s ease;}
 @media(prefers-reduced-motion:reduce){.home-masthead-track{transition:none;}}
+/* While works load, hold the banner's space with a quiet placeholder instead of the brand fallback. */
+.home-masthead--loading .home-masthead-stage{border-radius:16px;background:linear-gradient(100deg,#fbe9f0 30%,#fff4f8 50%,#fbe9f0 70%);background-size:200% 100%;animation:masthead-shimmer 1.4s ease-in-out infinite;}
+@keyframes masthead-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(max-width:700px){.home-masthead--loading .home-masthead-stage{aspect-ratio:4/3;}}
+.home-masthead-badges{display:inline-flex;gap:6px;align-items:center;}
+/* NEW: a small solid-pink pill, top-right on cards, inline next to badges on the banner. */
+.work-new-badge{position:absolute;top:8px;right:8px;z-index:2;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#ff2d7a;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;box-shadow:0 2px 8px #ff2d7a55;}
+.work-new-badge--inline{position:static;height:22px;}
+.search-masthead .home-masthead--loading{height:220px}
+@media(max-width:700px){.search-masthead .home-masthead--loading{height:auto}.search-masthead .home-masthead--loading .home-masthead-stage{aspect-ratio:16/9}}
+.home-masthead-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}

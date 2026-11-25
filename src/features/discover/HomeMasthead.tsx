@@ -2,13 +2,14 @@ import {useEffect,useState} from 'react';
 import {ArrowRight,ChevronLeft,ChevronRight} from 'lucide-react';
 import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
+import {isNewWork} from './ShelfCard';
 
 const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
 const artOf=(work:PublicWorkDto)=>safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
 
 /** Key-art carousel: the active work fills a wide slide, the next works peek beside it. */
-export function HomeMasthead({works}:{works:PublicWorkDto[]}){
+export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loading?:boolean}){
  const {href}=useReader();const [index,setIndex]=useState(0);const [failed,setFailed]=useState<string[]>([]);const [paused,setPaused]=useState(false);
  // Official works first, then works with endings; otherwise newest order is kept.
  const rank=(work:PublicWorkDto)=>(work.tags.includes(officialTag)?0:2)+(work.endingCount>0?0:1);
@@ -18,6 +19,7 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
   if(count<2||paused||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
   const timer=window.setInterval(()=>setIndex(value=>(value+1)%count),6000);return()=>window.clearInterval(timer);
  },[count,paused]);
+ if(loading)return <section className="home-masthead home-masthead--loading" aria-busy="true" aria-label="추천 작품 불러오는 중"><h1 className="home-masthead-hidden">결말까지 가는 이야기</h1><div className="home-masthead-stage"/></section>;
  if(!count)return <section className="home-masthead home-masthead--brand" aria-label="Iruka 소개">
   <img className="home-masthead-art" src={brandArt} alt=""/>
   <div className="home-masthead-copy"><span className="home-masthead-label">YOUR NEXT STORY</span><h1>결말까지 가는<br/>이야기</h1><p>당신의 선택이 결말을 바꿔요.</p>
@@ -33,7 +35,7 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
     <img className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''}`} src={src} alt="" onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>
     <span className="home-masthead-shade"/>
     <span className="home-masthead-copy">
-     {badge&&<span className="home-masthead-badge">{badge}</span>}
+     {(badge||isNewWork(item))&&<span className="home-masthead-badges">{badge&&<span className="home-masthead-badge">{badge}</span>}{isNewWork(item)&&<span className="work-new-badge work-new-badge--inline">NEW</span>}</span>}
      <strong className="home-masthead-title" title={item.title}>{item.title}</strong>
      <span className="home-masthead-tagline">{item.tagline??item.description}</span>
      <span className="home-masthead-link">자세히 보기<ArrowRight size={16} aria-hidden="true"/></span>

@@ -3,6 +3,9 @@ import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
 import {WorkCover} from './WorkGrid';
 
+/** Works first published within the last two weeks get a NEW badge. */
+export const isNewWork=(work:PublicWorkDto,now=Date.now())=>now-Date.parse(work.createdAt)<14*864e5;
+
 /** Poster card: many works fit in one glance. The whole card is one link. */
 export function ShelfCard({work}:{work:PublicWorkDto}){
  const {href}=useReader();
@@ -11,6 +14,7 @@ export function ShelfCard({work}:{work:PublicWorkDto}){
   <span className="shelf-card-cover">
    <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/>
    {official&&<span className="shelf-card-only"><span>Iruka <b>ONLY</b></span></span>}
+   {isNewWork(work)&&<span className="work-new-badge">NEW</span>}
   </span>
   <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>{work.title}</Text>
   <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?'Iruka 오리지널':work.tags.slice(0,2).map(tag=>`#${tag}`).join(' '))}</Text>
@@ -22,7 +26,7 @@ export function FeatureCard({work}:{work:PublicWorkDto}){
  const {href}=useReader();
  const art=work.bannerUrl??work.coverUrl;
  return <a className="feature-card" href={href(`/works/${encodeURIComponent(work.id)}`)}>
-  <span className="feature-card-art">{art?<img src={art} alt="" loading="lazy" className={work.bannerUrl?'':'feature-card-art--cover'}/>:<WorkCover url={null} title={work.title}/>}</span>
+  {isNewWork(work)&&<span className="work-new-badge">NEW</span>}<span className="feature-card-art">{art?<img src={art} alt="" loading="lazy" className={work.bannerUrl?'':'feature-card-art--cover'}/>:<WorkCover url={null} title={work.title}/>}</span>
   <span className="feature-card-bar"><span className="feature-card-title">{work.title}</span><span className="feature-card-start">시작</span></span>
  </a>;
 }
