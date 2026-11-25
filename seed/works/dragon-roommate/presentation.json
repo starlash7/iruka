@@ -12,7 +12,14 @@
       "caption": "모든 걸 아는 듯한 할머니"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "룸메이트가 드래곤 대표 이미지",
+      "imageUrl": "/stories/dragon-roommate/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

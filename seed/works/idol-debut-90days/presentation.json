@@ -12,7 +12,14 @@
       "caption": "노래는 최고, 무대 공포증"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "데뷔까지 D-90 대표 이미지",
+      "imageUrl": "/stories/idol-debut-90days/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

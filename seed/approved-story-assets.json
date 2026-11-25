@@ -519,6 +519,110 @@
       "sha256": "90b6724ee9c991a36bd3254c93d7547c6f14f4d146d95b75257b9a0045e551d9",
       "bytes": 265145,
       "role": "profile"
+    },
+    {
+      "slug": "academy-last-seat",
+      "url": "/stories/academy-last-seat/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/academy-last-seat/banner.jpg",
+      "sha256": "81e490e2549dbba42d9372fc689005238bc5e52565b85070980f02f4eb87c6d9",
+      "bytes": 454981,
+      "role": "banner"
+    },
+    {
+      "slug": "cafe-moonlight",
+      "url": "/stories/cafe-moonlight/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/cafe-moonlight/banner.jpg",
+      "sha256": "d28b6e93d8e520d9acab85ec09b110b69f41d27a4e575b95ea572f64188f692f",
+      "bytes": 370337,
+      "role": "banner"
+    },
+    {
+      "slug": "last-train-dungeon",
+      "url": "/stories/last-train-dungeon/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/last-train-dungeon/banner.jpg",
+      "sha256": "bf92eebe9b92c1f43597dfa0d7c57ceeaf0ad04c36e795b7d82db31e252e908f",
+      "bytes": 424906,
+      "role": "banner"
+    },
+    {
+      "slug": "villainess-tea",
+      "url": "/stories/villainess-tea/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/banner.jpg",
+      "sha256": "7e7d0707e72c63b0313469d6abf815559606d72dd5ee493bec9281ce79f7b950",
+      "bytes": 419816,
+      "role": "banner"
+    },
+    {
+      "slug": "school-ghost-club",
+      "url": "/stories/school-ghost-club/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/school-ghost-club/banner.jpg",
+      "sha256": "a0d86af1c8df272ca033e8ac036fa80df2d70f5630117d0d01d2d755002e5dc2",
+      "bytes": 351160,
+      "role": "banner"
+    },
+    {
+      "slug": "idol-debut-90days",
+      "url": "/stories/idol-debut-90days/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/idol-debut-90days/banner.jpg",
+      "sha256": "bece768e60599a0531964e22cfa3752667452f62f492e2de243ae00e3b091baa",
+      "bytes": 465457,
+      "role": "banner"
+    },
+    {
+      "slug": "dragon-roommate",
+      "url": "/stories/dragon-roommate/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/dragon-roommate/banner.jpg",
+      "sha256": "18f7dcdfd4015eee49e5c870ce64904c19fdc39a7aa066fa8e8b2f4c10300692",
+      "bytes": 333809,
+      "role": "banner"
+    },
+    {
+      "slug": "star-ship-cadet",
+      "url": "/stories/star-ship-cadet/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/star-ship-cadet/banner.jpg",
+      "sha256": "85da987facdb594d2a85f2531df827e9297cd78f1d705f26f859d307fd3e0e99",
+      "bytes": 397268,
+      "role": "banner"
+    },
+    {
+      "slug": "wuxia-tea-house",
+      "url": "/stories/wuxia-tea-house/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/wuxia-tea-house/banner.jpg",
+      "sha256": "b3ffe032b80542bc93e80b86cd9c71b86d39d10031f6bf51d012ed4241f2ad8c",
+      "bytes": 351267,
+      "role": "banner"
+    },
+    {
+      "slug": "summer-island-letter",
+      "url": "/stories/summer-island-letter/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/summer-island-letter/banner.jpg",
+      "sha256": "d3f0fb2f39838ffe7703806ddb0db07af6a542fbf96f8bdb11660d2fdbe78b9e",
+      "bytes": 274578,
+      "role": "banner"
+    },
+    {
+      "slug": "demon-king-parttime",
+      "url": "/stories/demon-king-parttime/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/demon-king-parttime/banner.jpg",
+      "sha256": "c78c5bcb4b9ee7a4d64da8888a647fd4d9922af231f91005be65a9d0f23f7c2d",
+      "bytes": 424431,
+      "role": "banner"
+    },
+    {
+      "slug": "clockwork-detective",
+      "url": "/stories/clockwork-detective/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/clockwork-detective/banner.jpg",
+      "sha256": "e0f0a04e99366a019a5a230f5c6e312aecde52e47afe8ff20b3fe716f62a992f",
+      "bytes": 387347,
+      "role": "banner"
+    },
+    {
+      "slug": "moonless-palace",
+      "url": "/stories/moonless-palace/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/banner.jpg",
+      "sha256": "5925c757972dbd94a8fbb96750929c6af55adaf01ce965962e802bc79db66e01",
+      "bytes": 353168,
+      "role": "banner"
     }
   ]
 }

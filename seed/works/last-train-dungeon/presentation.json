@@ -12,7 +12,14 @@
       "caption": "겁 많은 회사원, 숨은 치유술사"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "막차는 던전행 대표 이미지",
+      "imageUrl": "/stories/last-train-dungeon/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

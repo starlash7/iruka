@@ -12,7 +12,14 @@
       "caption": "무뚝뚝한 검은 고양이 바리스타"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "달빛 고양이 카페 대표 이미지",
+      "imageUrl": "/stories/cafe-moonlight/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

@@ -12,7 +12,14 @@
       "caption": "8번째 불가사의의 소녀"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "방과 후 괴담부 대표 이미지",
+      "imageUrl": "/stories/school-ghost-club/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

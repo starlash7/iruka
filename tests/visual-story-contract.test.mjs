@@ -19,7 +19,7 @@ import {createStudioHandler} from '../api/studio/handler.ts';
 import {createApiClient} from '../src/shared/apiClient.ts';
 
 test('adopted public and private images retain exact source hashes and only registered images emit in chat',async()=>{
- const manifest=JSON.parse(await readFile('seed/approved-story-assets.json','utf8'));assert.equal(manifest.assets.length,63);
+ const manifest=JSON.parse(await readFile('seed/approved-story-assets.json','utf8'));assert.equal(manifest.assets.length,76);
  for(const asset of manifest.assets){const bytes=await readFile(`public${asset.url}`);assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);assert.equal(bytes.length,asset.bytes);}
  const privateManifest=JSON.parse(await readFile('seed/approved-private-assets.json','utf8'));assert.equal(privateManifest.assets.length,5);
  for(const asset of privateManifest.assets){const bytes=await readFile(asset.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);assert.ok(!asset.path.startsWith('public/'));}

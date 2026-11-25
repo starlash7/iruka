@@ -12,7 +12,14 @@
       "caption": "원작 여주인공, 의외로 허당"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "악역 영애는 차를 끓인다 대표 이미지",
+      "imageUrl": "/stories/villainess-tea/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

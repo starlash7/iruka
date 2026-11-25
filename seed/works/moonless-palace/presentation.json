@@ -12,7 +12,14 @@
       "caption": "온화한 말투의 중궁전 상궁"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "달 없는 궁 대표 이미지",
+      "imageUrl": "/stories/moonless-palace/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

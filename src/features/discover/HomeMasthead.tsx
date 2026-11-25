@@ -5,6 +5,7 @@ import {useReader} from './ReaderProvider';
 
 const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
+const artOf=(work:PublicWorkDto)=>safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
 
 /** Key-art carousel: the active work fills a wide slide, the next works peek beside it. */
 export function HomeMasthead({works}:{works:PublicWorkDto[]}){
@@ -23,7 +24,6 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
    <a className="home-masthead-link" href="#home-works">이야기 둘러보기<ArrowRight size={18} aria-hidden="true"/></a></div>
  </section>;
  const work=featured[current];const link=href(`/works/${encodeURIComponent(work.id)}`);
- const art=safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
  const peeks=Array.from({length:Math.min(3,count-1)},(_,i)=>featured[(current+1+i)%count]);
  const badge=work.tags.includes(officialTag)?'Iruka ONLY':null;
  const move=(step:number)=>setIndex((current+step+count)%count);
@@ -31,9 +31,9 @@ export function HomeMasthead({works}:{works:PublicWorkDto[]}){
   {count>2&&<button className="home-masthead-peek home-masthead-peek--prev" onClick={()=>move(-1)} aria-label="이전 작품"><img src={featured[(current-1+count)%count].coverUrl!} alt=""/></button>}
   <div className="home-masthead-stage">
   <a className="home-masthead-slide" href={link} aria-live="polite">
-   <img className={`home-masthead-art ${art===work.coverUrl?'home-masthead-art--cover':''}`} src={art} alt="" key={art} onError={()=>{setFailed(items=>[...items,work.id]);setIndex(0);}}/>
+   {featured.map((item,i)=>{const src=artOf(item);return <img key={item.id} className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''} ${i===current?'is-active':''}`} src={src} alt="" loading={i===current?'eager':'lazy'} onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>;})}
    <span className="home-masthead-shade"/>
-   <span className="home-masthead-copy">
+   <span className="home-masthead-copy" key={work.id}>
     {badge&&<span className="home-masthead-badge">{badge}</span>}
     <strong className="home-masthead-title" title={work.title}>{work.title}</strong>
     <span className="home-masthead-tagline">{work.tagline??work.description}</span>

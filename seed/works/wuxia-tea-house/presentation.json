@@ -12,7 +12,14 @@
       "caption": "늘 외상하는 거지 고수"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "강호 객잔의 새 주인 대표 이미지",
+      "imageUrl": "/stories/wuxia-tea-house/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

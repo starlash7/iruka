@@ -12,7 +12,14 @@
       "caption": "경찰청 형사, 자동인형 혐오자"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "태엽 탐정 사무소 대표 이미지",
+      "imageUrl": "/stories/clockwork-detective/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

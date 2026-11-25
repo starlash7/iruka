@@ -12,7 +12,14 @@
       "caption": "섬 우체국 집배원 청년"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "여름섬의 편지 대표 이미지",
+      "imageUrl": "/stories/summer-island-letter/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

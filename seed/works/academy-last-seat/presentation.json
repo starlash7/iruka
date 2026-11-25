@@ -12,7 +12,14 @@
       "caption": "학생회장, 웃는 얼굴의 감시자"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "마법학원 꼴찌석 대표 이미지",
+      "imageUrl": "/stories/academy-last-seat/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

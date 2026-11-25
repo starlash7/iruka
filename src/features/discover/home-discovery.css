@@ -70,3 +70,10 @@
 .search-masthead .home-masthead-title{font-size:22px}
 .search-masthead .home-masthead-tagline{-webkit-line-clamp:1}
 @media(max-width:700px){.search-masthead .home-masthead{height:auto}.search-masthead .home-masthead-stage{aspect-ratio:16/9}}
+/* Carousel crossfade: every slide's art is stacked; only the active one is opaque. */
+.home-masthead-slide .home-masthead-art{opacity:0;transition:opacity .7s ease,transform .6s ease;}
+.home-masthead-slide .home-masthead-art.is-active{opacity:1;}
+.home-masthead-copy{animation:masthead-copy-in .6s ease both;}
+@keyframes masthead-copy-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.home-masthead-peek img{transition:opacity .4s ease;}
+@media(prefers-reduced-motion:reduce){.home-masthead-slide .home-masthead-art,.home-masthead-copy{transition:none;animation:none;}}

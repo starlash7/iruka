@@ -12,7 +12,14 @@
       "caption": "마왕을 쫓아온 용사"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "마왕님은 편의점 알바 중 대표 이미지",
+      "imageUrl": "/stories/demon-king-parttime/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }

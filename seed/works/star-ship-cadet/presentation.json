@@ -12,7 +12,14 @@
       "caption": "살아남은 정비병, 투덜이"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "은하 함대 막내 조종사 대표 이미지",
+      "imageUrl": "/stories/star-ship-cadet/banner.jpg",
+      "introduction": true
+    }
+  ],
   "openings": [],
   "codeImages": []
 }
