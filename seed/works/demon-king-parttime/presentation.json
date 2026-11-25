@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/demon-king-parttime/cover.jpg",
+  "characters": [
+    {
+      "id": "zeal",
+      "imageUrl": "/stories/demon-king-parttime/profile-zeal.jpg",
+      "caption": "몰락한 마왕, 성실한 알바생"
+    },
+    {
+      "id": "lena",
+      "imageUrl": "/stories/demon-king-parttime/profile-lena.jpg",
+      "caption": "마왕을 쫓아온 용사"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/summer-island-letter/cover.jpg",
+  "characters": [
+    {
+      "id": "haeun",
+      "imageUrl": "/stories/summer-island-letter/profile-haeun.jpg",
+      "caption": "섬에 남은 첫사랑"
+    },
+    {
+      "id": "dohyun",
+      "imageUrl": "/stories/summer-island-letter/profile-dohyun.jpg",
+      "caption": "섬 우체국 집배원 청년"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

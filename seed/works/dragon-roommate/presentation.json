@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/dragon-roommate/cover.jpg",
+  "characters": [
+    {
+      "id": "vera",
+      "imageUrl": "/stories/dragon-roommate/profile-vera.jpg",
+      "caption": "천 살 먹은 레드 드래곤"
+    },
+    {
+      "id": "min",
+      "imageUrl": "/stories/dragon-roommate/profile-min.jpg",
+      "caption": "모든 걸 아는 듯한 할머니"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

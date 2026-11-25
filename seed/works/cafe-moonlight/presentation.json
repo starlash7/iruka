@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/cafe-moonlight/cover.jpg",
+  "characters": [
+    {
+      "id": "mio",
+      "imageUrl": "/stories/cafe-moonlight/profile-mio.jpg",
+      "caption": "다정한 삼색 고양이 점원"
+    },
+    {
+      "id": "noa",
+      "imageUrl": "/stories/cafe-moonlight/profile-noa.jpg",
+      "caption": "무뚝뚝한 검은 고양이 바리스타"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

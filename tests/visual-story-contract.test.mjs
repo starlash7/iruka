@@ -19,7 +19,7 @@ import {createStudioHandler} from '../api/studio/handler.ts';
 import {createApiClient} from '../src/shared/apiClient.ts';
 
 test('adopted public and private images retain exact source hashes and only registered images emit in chat',async()=>{
- const manifest=JSON.parse(await readFile('seed/approved-story-assets.json','utf8'));assert.equal(manifest.assets.length,24);
+ const manifest=JSON.parse(await readFile('seed/approved-story-assets.json','utf8'));assert.equal(manifest.assets.length,63);
  for(const asset of manifest.assets){const bytes=await readFile(`public${asset.url}`);assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);assert.equal(bytes.length,asset.bytes);}
  const privateManifest=JSON.parse(await readFile('seed/approved-private-assets.json','utf8'));assert.equal(privateManifest.assets.length,5);
  for(const asset of privateManifest.assets){const bytes=await readFile(asset.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);assert.ok(!asset.path.startsWith('public/'));}
@@ -42,7 +42,7 @@ test('deliberate seed artwork attachment is repeatable and preserves pinned publ
   const reader=(await db.query("INSERT INTO users(privy_did) VALUES('did:privy:art-reader') RETURNING id")).rows[0].id;
   await createChat(db,reader,{workId:seeds[0].id});
   assert.ok((await attachSeedArtwork(db)).every(item=>item.changed));assert.ok((await attachSeedArtwork(db)).every(item=>!item.changed));
-  assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,seeds.length+2,'two illustrated seeds republish once; text-only seeds keep one version');
+  assert.equal((await db.query('SELECT id FROM work_versions')).rows.length,seeds.length*2,'every illustrated seed republishes once');
   const published=await getPublicWork(db,seeds[0].id);assert.equal(published.coverUrl,'/stories/office-romance/cover.webp');assert.equal(published.snapshot.gallery.length,7);assert.ok(published.snapshot.characters.every(c=>c.imageUrl));
   const pinned=await createReaderService(db).getView(owner,oldChat.id);assert.ok(pinned.characters.every(c=>c.imageUrl===null));
   const service=createStudioService({db});let work=await service.getWork(owner,seeds[0].id);

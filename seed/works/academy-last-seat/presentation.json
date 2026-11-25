@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/academy-last-seat/cover.jpg",
+  "characters": [
+    {
+      "id": "rin",
+      "imageUrl": "/stories/academy-last-seat/profile-rin.jpg",
+      "caption": "수석 입학생, 츤데레 은발 마법사"
+    },
+    {
+      "id": "kai",
+      "imageUrl": "/stories/academy-last-seat/profile-kai.jpg",
+      "caption": "학생회장, 웃는 얼굴의 감시자"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

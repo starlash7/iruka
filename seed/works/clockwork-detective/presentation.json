@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/clockwork-detective/cover.jpg",
+  "characters": [
+    {
+      "id": "clara",
+      "imageUrl": "/stories/clockwork-detective/profile-clara.jpg",
+      "caption": "감정 없는 자동인형 탐정"
+    },
+    {
+      "id": "vince",
+      "imageUrl": "/stories/clockwork-detective/profile-vince.jpg",
+      "caption": "경찰청 형사, 자동인형 혐오자"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

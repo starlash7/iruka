@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/wuxia-tea-house/cover.jpg",
+  "characters": [
+    {
+      "id": "baek",
+      "imageUrl": "/stories/wuxia-tea-house/profile-baek.jpg",
+      "caption": "객잔에 눌러앉은 검후"
+    },
+    {
+      "id": "dok",
+      "imageUrl": "/stories/wuxia-tea-house/profile-dok.jpg",
+      "caption": "늘 외상하는 거지 고수"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

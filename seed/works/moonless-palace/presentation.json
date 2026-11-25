@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/moonless-palace/cover.jpg",
+  "characters": [
+    {
+      "id": "yunseo",
+      "imageUrl": "/stories/moonless-palace/profile-yunseo.jpg",
+      "caption": "겁 많지만 꼼꼼한 내의원 의녀"
+    },
+    {
+      "id": "han",
+      "imageUrl": "/stories/moonless-palace/profile-han.jpg",
+      "caption": "온화한 말투의 중궁전 상궁"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

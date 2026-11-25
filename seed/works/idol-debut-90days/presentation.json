@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/idol-debut-90days/cover.jpg",
+  "characters": [
+    {
+      "id": "sora",
+      "imageUrl": "/stories/idol-debut-90days/profile-sora.jpg",
+      "caption": "센터 욕심 많은 리더"
+    },
+    {
+      "id": "eun",
+      "imageUrl": "/stories/idol-debut-90days/profile-eun.jpg",
+      "caption": "노래는 최고, 무대 공포증"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/star-ship-cadet/cover.jpg",
+  "characters": [
+    {
+      "id": "aria",
+      "imageUrl": "/stories/star-ship-cadet/profile-aria.jpg",
+      "caption": "전함의 홀로그램 AI"
+    },
+    {
+      "id": "rex",
+      "imageUrl": "/stories/star-ship-cadet/profile-rex.jpg",
+      "caption": "살아남은 정비병, 투덜이"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

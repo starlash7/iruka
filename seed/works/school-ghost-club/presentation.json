@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/school-ghost-club/cover.jpg",
+  "characters": [
+    {
+      "id": "yeon",
+      "imageUrl": "/stories/school-ghost-club/profile-yeon.jpg",
+      "caption": "괴담부 부장, 오컬트 덕후"
+    },
+    {
+      "id": "hana",
+      "imageUrl": "/stories/school-ghost-club/profile-hana.jpg",
+      "caption": "8번째 불가사의의 소녀"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

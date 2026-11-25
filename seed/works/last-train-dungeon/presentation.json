@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/last-train-dungeon/cover.jpg",
+  "characters": [
+    {
+      "id": "seha",
+      "imageUrl": "/stories/last-train-dungeon/profile-seha.jpg",
+      "caption": "검을 든 베테랑 탐험가 고등학생"
+    },
+    {
+      "id": "jun",
+      "imageUrl": "/stories/last-train-dungeon/profile-jun.jpg",
+      "caption": "겁 많은 회사원, 숨은 치유술사"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}

@@ -1,0 +1,18 @@
+{
+  "coverUrl": "/stories/villainess-tea/cover.jpg",
+  "characters": [
+    {
+      "id": "ian",
+      "imageUrl": "/stories/villainess-tea/profile-ian.jpg",
+      "caption": "차갑다는 소문의 약혼자 황태자"
+    },
+    {
+      "id": "lily",
+      "imageUrl": "/stories/villainess-tea/profile-lily.jpg",
+      "caption": "원작 여주인공, 의외로 허당"
+    }
+  ],
+  "gallery": [],
+  "openings": [],
+  "codeImages": []
+}
