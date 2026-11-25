@@ -212,312 +212,312 @@
       "slug": "moonless-palace",
       "url": "/stories/moonless-palace/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/cover.jpg",
-      "sha256": "d1c6778d1bc047a932b90423c89309410607b3b8f522f3de889338bcf40b1f9e",
-      "bytes": 380842,
+      "sha256": "24f2d5074ad03b1300b1fee4ef080b2d9eebf0b062bd5ff2ca0781f1b5116beb",
+      "bytes": 436883,
       "role": "cover"
     },
     {
       "slug": "moonless-palace",
       "url": "/stories/moonless-palace/profile-yunseo.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/profile-yunseo.jpg",
-      "sha256": "1bfde426ca9f525691ba3525bc8a9c9928b34534f15a791a16eba3f59c7cee55",
-      "bytes": 279162,
+      "sha256": "4b7de7d210766431a054648e24b3657d97f617453edd72fd812b4dbdca8e4677",
+      "bytes": 369565,
       "role": "profile"
     },
     {
       "slug": "moonless-palace",
       "url": "/stories/moonless-palace/profile-han.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/profile-han.jpg",
-      "sha256": "16034b573c84bea73889d329b306ced86caef201ae9d21e46488f84358ecbcf3",
-      "bytes": 239320,
+      "sha256": "120849ec866e63151f6cd39c8732d828b26a06adcb2ca8be669910048cb1b81e",
+      "bytes": 306367,
       "role": "profile"
     },
     {
       "slug": "academy-last-seat",
       "url": "/stories/academy-last-seat/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/academy-last-seat/cover.jpg",
-      "sha256": "604ab4534862827968b6175a47b663f1ce3127e19c068b814f6e2d7cd7c0301f",
-      "bytes": 447779,
+      "sha256": "fcd7486edc6c86a5b39ca390b885923ef8cc454ba67bbb43d3509577a01632d3",
+      "bytes": 465040,
       "role": "cover"
     },
     {
       "slug": "academy-last-seat",
       "url": "/stories/academy-last-seat/profile-rin.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/academy-last-seat/profile-rin.jpg",
-      "sha256": "4c53385201ff2a057be0e86cfdf7202f67c136f3ce1debbee287a1f70d34818c",
-      "bytes": 280298,
+      "sha256": "4ad89fcec57c6df4f8c328579b3db5509a7494ef631fdcc85efec59ad1a41eef",
+      "bytes": 356362,
       "role": "profile"
     },
     {
       "slug": "academy-last-seat",
       "url": "/stories/academy-last-seat/profile-kai.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/academy-last-seat/profile-kai.jpg",
-      "sha256": "51a0f73f1d7dba1d8ba4fdf08d1fbd097617e3060d26ccf094c5c618b6e0e4aa",
-      "bytes": 303910,
+      "sha256": "9ba295ac85c2a2b82f6fda889873238ba9bae0a01c44ddb87d50919680a75786",
+      "bytes": 348225,
       "role": "profile"
     },
     {
       "slug": "cafe-moonlight",
       "url": "/stories/cafe-moonlight/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/cafe-moonlight/cover.jpg",
-      "sha256": "4beb3423d71998704c100bfcd116eb375a0b9de6bab5ecc161d79a415f733902",
-      "bytes": 394500,
+      "sha256": "1e488f73424f3e2f9a3737ac448136c33031b7c94241d78b2002a34d914b554f",
+      "bytes": 397431,
       "role": "cover"
     },
     {
       "slug": "cafe-moonlight",
       "url": "/stories/cafe-moonlight/profile-mio.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/cafe-moonlight/profile-mio.jpg",
-      "sha256": "502cc2f4e323dfc047849a3566e299a8b080f7aee105af86b83d5c2e120ddf54",
-      "bytes": 292893,
+      "sha256": "36913f4bcd93454f42d227b4af87539ad7977d3b3a4c95c83082df4846163e4a",
+      "bytes": 351136,
       "role": "profile"
     },
     {
       "slug": "cafe-moonlight",
       "url": "/stories/cafe-moonlight/profile-noa.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/cafe-moonlight/profile-noa.jpg",
-      "sha256": "5b5f04998c0282b19c2b043e106cfaf0cf435e6e71c0d5d2d15e90f2c6a55856",
-      "bytes": 268506,
+      "sha256": "c94d725d7f2aeafe7fd7e74135560c98992a78f07cfd611b9d1a837c314946ac",
+      "bytes": 329437,
       "role": "profile"
     },
     {
       "slug": "last-train-dungeon",
       "url": "/stories/last-train-dungeon/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/last-train-dungeon/cover.jpg",
-      "sha256": "3da3d8dce5e82a706c2add5ca49c4868d9c96b0f312459568ad60382d3bb11fa",
-      "bytes": 369697,
+      "sha256": "754f40f1546afaeb3723adc68fc7cc16772f17ba37285877d35b51aa2b36f26d",
+      "bytes": 469524,
       "role": "cover"
     },
     {
       "slug": "last-train-dungeon",
       "url": "/stories/last-train-dungeon/profile-seha.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/last-train-dungeon/profile-seha.jpg",
-      "sha256": "2fd817f00aa08ad82ae7371cf5095207f245a1b995af3a09944c46cb288cf389",
-      "bytes": 262133,
+      "sha256": "b5a685ff88d7c3e229a4881057248d0253898dfafdead53480450ec9d02f33d4",
+      "bytes": 396177,
       "role": "profile"
     },
     {
       "slug": "last-train-dungeon",
       "url": "/stories/last-train-dungeon/profile-jun.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/last-train-dungeon/profile-jun.jpg",
-      "sha256": "23b19f006f6639647bbc616ee09cdd436d38ff1d31c741878e355de6949d718f",
-      "bytes": 271179,
+      "sha256": "bfc2718653988016748bf198d0eb134053b5e4d52d5ae67e3b425396b206a0b7",
+      "bytes": 464293,
       "role": "profile"
     },
     {
       "slug": "villainess-tea",
       "url": "/stories/villainess-tea/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/cover.jpg",
-      "sha256": "f3dfc881e2ffdc9c4f951ae2c8a1e4aac416e66129b44adf413ebf9cf1a7b57c",
-      "bytes": 379418,
+      "sha256": "eb53bd53e8f65102b1e0f93ae32509bd641f1277262c71b9325c1bf079bf0629",
+      "bytes": 388753,
       "role": "cover"
     },
     {
       "slug": "villainess-tea",
       "url": "/stories/villainess-tea/profile-ian.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/profile-ian.jpg",
-      "sha256": "13a79bdb34e93dc41b150c7c72a360e15fd4f610cce322f244f52af262da2ac8",
-      "bytes": 292360,
+      "sha256": "ac9183ec3b277741d1e4b9b2e4a38f86d05cc8fcabef3bea6da511c759de8a64",
+      "bytes": 338355,
       "role": "profile"
     },
     {
       "slug": "villainess-tea",
       "url": "/stories/villainess-tea/profile-lily.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/profile-lily.jpg",
-      "sha256": "c14d02819cf90a1b7dbcbd5f0415f7f1b6dd028addc6d97424e41a65d86772e0",
-      "bytes": 355899,
+      "sha256": "7e81261ffa085ec0fed48f273b0f18711788d5f43e867b27e1ed9c980f31e071",
+      "bytes": 325171,
       "role": "profile"
     },
     {
       "slug": "school-ghost-club",
       "url": "/stories/school-ghost-club/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/school-ghost-club/cover.jpg",
-      "sha256": "daa49fc48d10451e8971f19f4317458606a29cf678231fd420d19ffa155ac74b",
-      "bytes": 321836,
+      "sha256": "747e25b98b644b7122d21e3243217acf752e5e385374fc6ae5e2a4d4ba010f65",
+      "bytes": 311117,
       "role": "cover"
     },
     {
       "slug": "school-ghost-club",
       "url": "/stories/school-ghost-club/profile-yeon.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/school-ghost-club/profile-yeon.jpg",
-      "sha256": "d37718c0d5177d72eabff2512c31380432a0f62cfe9730d174580cb552d31c06",
-      "bytes": 308709,
+      "sha256": "d90fdcb55a024cdabb5284adc82e04e2b679edd03060decf95bc1c8291fced60",
+      "bytes": 317778,
       "role": "profile"
     },
     {
       "slug": "school-ghost-club",
       "url": "/stories/school-ghost-club/profile-hana.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/school-ghost-club/profile-hana.jpg",
-      "sha256": "e3e1cbcd970bf6869c4054c21d077d55a7c6334edbeac01a35932ee61e280189",
-      "bytes": 269152,
+      "sha256": "72effdf1ecbad99d1960ad7247f715075d8ce91bddc51e18c3bcdb85d9dbf8b9",
+      "bytes": 326165,
       "role": "profile"
     },
     {
       "slug": "idol-debut-90days",
       "url": "/stories/idol-debut-90days/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/idol-debut-90days/cover.jpg",
-      "sha256": "c88f357cc9e7333bd0e56edd1d9405c9adb8e7ec43cf8592ae0901e3851a1f8c",
-      "bytes": 496001,
+      "sha256": "90573c4d957e2922e295285bf87ef2ab9a272e9c94325551711810204e39285e",
+      "bytes": 435652,
       "role": "cover"
     },
     {
       "slug": "idol-debut-90days",
       "url": "/stories/idol-debut-90days/profile-sora.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/idol-debut-90days/profile-sora.jpg",
-      "sha256": "ec5d6f44b76909a16fc8ebeb785f72580b53764cf447babd65301131cae33151",
-      "bytes": 325184,
+      "sha256": "50958ab7c2c84c2723f04db367950ea1d06e9a2303bb89411f9b293dc285d568",
+      "bytes": 335309,
       "role": "profile"
     },
     {
       "slug": "idol-debut-90days",
       "url": "/stories/idol-debut-90days/profile-eun.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/idol-debut-90days/profile-eun.jpg",
-      "sha256": "1d53c402c54dd6fb4bcb98b1762614fdefd28025069e9342ea7e99d25acfcd5a",
-      "bytes": 314866,
+      "sha256": "156f8434d32f9a459b29110059d5a5e75dfc32d38d916c1836dce6106fcf15e5",
+      "bytes": 321668,
       "role": "profile"
     },
     {
       "slug": "dragon-roommate",
       "url": "/stories/dragon-roommate/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/dragon-roommate/cover.jpg",
-      "sha256": "95b9363c95486c90ef381d21ad36ed0c9719d2c93a098094845356b707e08ddc",
-      "bytes": 345159,
+      "sha256": "7c25715cf7131418df7f44e47ab73ff525ab1ce0c194c76472a3c5909743b697",
+      "bytes": 369712,
       "role": "cover"
     },
     {
       "slug": "dragon-roommate",
       "url": "/stories/dragon-roommate/profile-vera.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/dragon-roommate/profile-vera.jpg",
-      "sha256": "2865e478348214b8b4df20bf02b9bb6254e730ba740df190bb552bc83395f463",
-      "bytes": 284734,
+      "sha256": "96839f1a15ce18242b6fe4331427280e529434e683dde4e66ad5d745da44d570",
+      "bytes": 300224,
       "role": "profile"
     },
     {
       "slug": "dragon-roommate",
       "url": "/stories/dragon-roommate/profile-min.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/dragon-roommate/profile-min.jpg",
-      "sha256": "861c69e8105c895ebadf97809abe7cb6d348bdef57470b329758e6470816e843",
-      "bytes": 277813,
+      "sha256": "d780161c98b1b5f8afe0e6f325ca7678cd9ba801072d61d0db8ae7e7b116461d",
+      "bytes": 288349,
       "role": "profile"
     },
     {
       "slug": "star-ship-cadet",
       "url": "/stories/star-ship-cadet/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/star-ship-cadet/cover.jpg",
-      "sha256": "a610c10eacfa0b26071541f1f91ebf8f14744bf526136c8067b14a70517b8312",
-      "bytes": 390283,
+      "sha256": "26b79994965aa38716d1c3382ba8b8b85b71d3e5f2021692020adb794c3be0e5",
+      "bytes": 416678,
       "role": "cover"
     },
     {
       "slug": "star-ship-cadet",
       "url": "/stories/star-ship-cadet/profile-aria.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/star-ship-cadet/profile-aria.jpg",
-      "sha256": "83ce343030a02ff4cd9b1fa705ec0fbee59f78b77f3c098b2c0e757f14eef230",
-      "bytes": 337543,
+      "sha256": "e05b1cb1754e5368eb0a9ee7e055644f10d8f7d2021a58e2a7ccc0a8a280ce3a",
+      "bytes": 408254,
       "role": "profile"
     },
     {
       "slug": "star-ship-cadet",
       "url": "/stories/star-ship-cadet/profile-rex.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/star-ship-cadet/profile-rex.jpg",
-      "sha256": "aa8e14dba30587606dcd5f7e99c089be74b82ba65da30718c87585ca2e485952",
-      "bytes": 284478,
+      "sha256": "761eca3114829cee382121dcd1d9e8ffc3cc523344a8759fb81a23dc13b2c5cb",
+      "bytes": 351575,
       "role": "profile"
     },
     {
       "slug": "wuxia-tea-house",
       "url": "/stories/wuxia-tea-house/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/wuxia-tea-house/cover.jpg",
-      "sha256": "2009ef9ffdcda3e869342b118b7eb7b413b27995caacc27c5e8c67df84739ab5",
-      "bytes": 365231,
+      "sha256": "1d3540586bb59d46f607dd62728dda8f79deffdafb46213671c03f3e462cde44",
+      "bytes": 435042,
       "role": "cover"
     },
     {
       "slug": "wuxia-tea-house",
       "url": "/stories/wuxia-tea-house/profile-baek.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/wuxia-tea-house/profile-baek.jpg",
-      "sha256": "f1b6984d55c9c8a4e8a68a150070a212a9741562d4fa8d0d95f9c52ca5eca5a4",
-      "bytes": 305117,
+      "sha256": "30f81726ed162e560f4be828030e1b48adf02f13fc36e25d4a98ac836a4472c0",
+      "bytes": 364538,
       "role": "profile"
     },
     {
       "slug": "wuxia-tea-house",
       "url": "/stories/wuxia-tea-house/profile-dok.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/wuxia-tea-house/profile-dok.jpg",
-      "sha256": "8b0b022d0db75d83fda7cd5a261f6ec86c7ed8d0b55bf7277edfa240526fd6c0",
-      "bytes": 239268,
+      "sha256": "99008486f3d83fbb8228fb5182baf5c9bbb101b969ce9bb1fd15abbf8ac659df",
+      "bytes": 388922,
       "role": "profile"
     },
     {
       "slug": "summer-island-letter",
       "url": "/stories/summer-island-letter/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/summer-island-letter/cover.jpg",
-      "sha256": "ad7aa102e2bfada536b41b41c9333a067cdaec2c9ea93bcd0cd94632ff4f5fbc",
-      "bytes": 348832,
+      "sha256": "0bb7e9c751a3d314263dce877fd624e96a122c19a1305146b244ed2332c43fa1",
+      "bytes": 378456,
       "role": "cover"
     },
     {
       "slug": "summer-island-letter",
       "url": "/stories/summer-island-letter/profile-haeun.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/summer-island-letter/profile-haeun.jpg",
-      "sha256": "654032b0eda16dbe57ef50ea43430c9ffcdfa32a5fe69383a1c1eb35630ab53f",
-      "bytes": 317552,
+      "sha256": "4fbce145d25d6ae8035d5abbae3252a637123bef335c49fdc1ec21491f80710a",
+      "bytes": 336794,
       "role": "profile"
     },
     {
       "slug": "summer-island-letter",
       "url": "/stories/summer-island-letter/profile-dohyun.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/summer-island-letter/profile-dohyun.jpg",
-      "sha256": "da78a7630b046122bc9dc01f5288cff717c38fb56eb555460e7b426e85554fef",
-      "bytes": 268414,
+      "sha256": "d210b640a22d5538e489eeec4ab97cc5c2390bd35c41c0dbc9820286baaefd22",
+      "bytes": 283314,
       "role": "profile"
     },
     {
       "slug": "demon-king-parttime",
       "url": "/stories/demon-king-parttime/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/demon-king-parttime/cover.jpg",
-      "sha256": "ca14088d82c47655230f2bfbde066282ba550dc4ace4a4a7a570ef538a5c6096",
-      "bytes": 386759,
+      "sha256": "ef09c370659ef890c5418477611f893f8a993c5fe6a852d292b59a16d901da1b",
+      "bytes": 473672,
       "role": "cover"
     },
     {
       "slug": "demon-king-parttime",
       "url": "/stories/demon-king-parttime/profile-zeal.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/demon-king-parttime/profile-zeal.jpg",
-      "sha256": "1b66f71c7375dda42efe423faecdf3d8ff9e5ffe95feec698b1cbb74d6ca0052",
-      "bytes": 336407,
+      "sha256": "e29e49aaf37800ab217fec15ded056aa30c563c637f21eadea38ea6906d0c5cf",
+      "bytes": 370346,
       "role": "profile"
     },
     {
       "slug": "demon-king-parttime",
       "url": "/stories/demon-king-parttime/profile-lena.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/demon-king-parttime/profile-lena.jpg",
-      "sha256": "6c18357d0c75b3c7cc5b827482d2f8107acf33908d643b1c52ddc42bd8a44161",
-      "bytes": 322646,
+      "sha256": "201aecaba75b2789812802dd434325214457a173d62f54e1452d7a740778444a",
+      "bytes": 406860,
       "role": "profile"
     },
     {
       "slug": "clockwork-detective",
       "url": "/stories/clockwork-detective/cover.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/clockwork-detective/cover.jpg",
-      "sha256": "72025bccb72ba83bef13a7502ba77179fa4e559a45609bf6e5a2a02e55725e15",
-      "bytes": 386037,
+      "sha256": "5520d347515c3fa56a4aa75dda8e566793245447364ac539066b488c3f66ca23",
+      "bytes": 414778,
       "role": "cover"
     },
     {
       "slug": "clockwork-detective",
       "url": "/stories/clockwork-detective/profile-clara.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/clockwork-detective/profile-clara.jpg",
-      "sha256": "53be80fc99f1f9ec61b7888992556adc88f194beababb460dce6004f2beb2b0d",
-      "bytes": 312049,
+      "sha256": "2cdba4a144d7cd119158384ef568788dff544d927d583731028dc34fdb90c2c2",
+      "bytes": 310854,
       "role": "profile"
     },
     {
       "slug": "clockwork-detective",
       "url": "/stories/clockwork-detective/profile-vince.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/clockwork-detective/profile-vince.jpg",
-      "sha256": "3664c7ba2c9615690783c58c21406fcd6a2ed7ff2f484f7c2c394560d448acdf",
-      "bytes": 265246,
+      "sha256": "90b6724ee9c991a36bd3254c93d7547c6f14f4d146d95b75257b9a0045e551d9",
+      "bytes": 265145,
       "role": "profile"
     }
   ]
