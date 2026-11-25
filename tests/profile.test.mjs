@@ -47,7 +47,7 @@ test('profile editor has labeled bounded fields, save/cancel and header uses sav
   assert.match(html,/프로필 사진 삭제/);assert.match(html,/>취소</);assert.match(html,/>저장</);
   const {ReaderProfileMenu}=await server.ssrLoadModule('/src/features/discover/ReaderAccountMenu.tsx');
   const menu=renderToStaticMarkup(createElement(ReaderProfileMenu,{identity:'test',name:'별',image:avatarPng(),onLogout(){}}));
-  assert.match(menu,/내 계정: 별/);assert.match(menu,/reader-profile-avatar-custom/);assert.match(menu,/마이페이지/);
+  assert.match(menu,/내 계정: 별/);assert.match(menu,/reader-profile-avatar-custom/);assert.match(menu,/내 계정/);
  }finally{await server.close();}
 });
 test('display name prefers a saved nickname, then the Google login name, then the default',async()=>{

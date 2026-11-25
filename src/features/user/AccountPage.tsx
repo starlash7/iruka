@@ -6,7 +6,7 @@ import {MyProfile} from './profile/MyProfile';
 import {AccountWithdrawal} from './AccountWithdrawal';
 
 export default function AccountPage({ authEnabled = false }: RoutePageProps) {
-  return <Page title="마이페이지">{authEnabled?<AuthenticatedAccount/>:<AuthActions enabled={false}/>}</Page>;
+  return <Page title="내 계정">{authEnabled?<AuthenticatedAccount/>:<AuthActions enabled={false}/>}</Page>;
 }
 function AuthenticatedAccount(){
  const {ready,authenticated,user}=usePrivy();

@@ -37,7 +37,7 @@ export function ReaderProfileMenu({identity,name,image,error,busy,onLogout}:{ide
   <button ref={trigger} className="reader-profile-trigger" aria-label={`내 계정: ${name}`} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)}><ReaderAvatar identity={identity} image={image}/></button>
   <div className="reader-profile-popover" id={id} hidden={!open}>
    <div className="reader-profile-identity"><ReaderAvatar identity={identity} image={image}/><span><strong>{name}</strong></span></div>
-   <a href={href('/account')}><img src={accountIcon} alt=""/>마이페이지</a>
+   <a href={href('/account')}><img src={accountIcon} alt=""/>내 계정</a>
    <button aria-expanded={settings} onClick={()=>setSettings(!settings)}><img src="/assets/iruka-icon-settings.png" alt=""/>설정<ChevronDown size={16}/></button>
    {settings&&<div className="reader-profile-settings"><a href={href('/favorites')}>찜한 작품</a><a href={href('/personas')}>페르소나 관리</a><a href={href('/credits')}>내 펄</a></div>}
    <button disabled={busy||transferBusy} onClick={onLogout}><LogOut size={20}/>{busy?'로그아웃 중…':'로그아웃'}</button>
