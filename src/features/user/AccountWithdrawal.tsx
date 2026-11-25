@@ -2,7 +2,6 @@ import {useState} from 'react';
 import {usePrivy} from '@privy-io/react-auth';
 import {AlertDialog} from '@astryxdesign/core/AlertDialog';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Button} from '@astryxdesign/core/Button';
 import {VStack} from '@astryxdesign/core/VStack';
 import {IrukaTheme} from '../../ui/IrukaTheme';
 import {useReader} from '../discover/ReaderProvider';
@@ -19,7 +18,7 @@ export function AccountWithdrawal(){
   window.location.assign(href('/'));
  }
  return <IrukaTheme><VStack gap={3} hAlign="start" className="account-withdrawal">
-  <Button variant="destructive" label="회원 탈퇴" onClick={()=>setOpen(true)} isDisabled={busy}/>
+  <button type="button" className="profile-withdraw-link" onClick={()=>setOpen(true)} disabled={busy}>회원 탈퇴</button>
   {error&&<Banner status="error" title={error}/>}
   <AlertDialog isOpen={open} onOpenChange={next=>{if(!busy)setOpen(next);}} title="정말 탈퇴할까요?"
    description="프로필, 페르소나, 대화 내용과 메모, 폴더, 찜, 작성 중인 작품이 삭제되고 되돌릴 수 없어요. 발행한 작품은 목록에서 내려가요. 같은 계정으로 다시 로그인하면 새 계정으로 시작해요."

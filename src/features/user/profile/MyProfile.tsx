@@ -31,7 +31,7 @@ export function MyProfile({identity,googleName}:{identity:string;googleName?:str
    {loading&&data&&<span className="profile-refresh" role="status">프로필 동기화 중…</span>}
   </section>
   <nav className="profile-quick" aria-label="내 메뉴">
-   {[{path:'/chats',label:'내 대화',Icon:MessageCircle},{path:'/favorites',label:'찜한 작품',Icon:Heart},{path:'/credits',label:'내 펄',Icon:PearlIcon},{path:'/personas',label:'페르소나',Icon:Users},{path:'/studio',label:'내 작품',Icon:BookOpen}].map(({path,label,Icon})=><a key={path} href={href(path)}><span className="profile-quick-icon"><Icon size={20}/></span>{label}</a>)}
+   {[{path:'/chats',label:'내 대화',note:'이어서 플레이',Icon:MessageCircle,tone:'chat'},{path:'/favorites',label:'찜한 작품',note:favorites.data?`${favorites.data.length}개`:'모아보기',Icon:Heart,tone:'heart'},{path:'/credits',label:'내 펄',note:balance.data?`${balance.data.available} 펄`:'잔액 확인',Icon:PearlIcon,tone:'pearl'},{path:'/personas',label:'페르소나',note:'이야기 속 나',Icon:Users,tone:'persona'},{path:'/studio',label:'내 작품',note:'스튜디오',Icon:BookOpen,tone:'studio'}].map(({path,label,note,Icon,tone})=><a key={path} href={href(path)} className={`profile-quick-card profile-quick-card--${tone}`}><span className="profile-quick-icon"><Icon size={22} strokeWidth={2.2}/></span><span className="profile-quick-text"><b>{label}</b><small>{note}</small></span></a>)}
   </nav>
   <div className="home-continue"><ChatList hideWhenSignedOut/></div>
   {!!favorites.data?.length&&<HomeShelves shelves={[{id:'favorites',title:'찜한 작품',works:favorites.data,moreHref:'/favorites'}]}/>}
