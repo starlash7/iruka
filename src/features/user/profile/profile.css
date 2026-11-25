@@ -14,8 +14,9 @@ img.reader-profile-avatar.reader-profile-avatar-custom{object-fit:cover;image-re
 /* Profile hero in the home style: a pink key-art band with the avatar overlapping it. */
 .my-profile{position:relative;overflow:hidden;padding:0 28px 24px;border-radius:16px;}
 .my-profile-cover{height:132px;margin:0 -28px 0;background:linear-gradient(120deg,#ff2d7a 0%,#ff7aa8 45%,#ffd1e1 100%);position:relative;}
-.my-profile-cover::after{content:'';position:absolute;inset:0;background:url('/illustrations/story-portal-v1.jpg') right center/auto 140% no-repeat;opacity:.35;mix-blend-mode:screen;}
-.my-profile .profile-heading{margin-top:-44px;align-items:end;}
+.my-profile-cover::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 82% 30%,#ffffff66 0 60px,transparent 61px),radial-gradient(circle at 92% 85%,#ffffff40 0 34px,transparent 35px),radial-gradient(circle at 70% 110%,#ffffff33 0 48px,transparent 49px);}
+.my-profile .profile-heading{position:relative;z-index:1;margin-top:-44px;align-items:end;}
+.my-profile .profile-copy{padding-top:52px;}
 .my-profile .profile-heading>.reader-profile-avatar{border:4px solid #fff;box-shadow:0 6px 18px #ff2d7a33;background:#fff;}
 .my-profile .profile-copy h2{font-size:22px;font-weight:800;margin:0 0 4px;}
 .my-profile .profile-copy p{margin:0;color:var(--reader-muted,#8a7d84);}
@@ -29,3 +30,4 @@ img.reader-profile-avatar.reader-profile-avatar-custom{object-fit:cover;image-re
 .profile-quick-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#fff0f5;color:#ff2d7a;}
 .profile-account-settings{margin-top:24px;}
 @media(max-width:700px){.my-profile{padding:0 18px 18px;}.my-profile-cover{height:104px;margin:0 -18px;}.profile-quick{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}.profile-quick-icon{width:42px;height:42px;}.profile-quick a{font-size:12px;}}
+@media(max-width:600px){.my-profile .profile-heading{margin-top:-32px;}.my-profile .profile-copy{padding-top:38px;}.my-profile .profile-heading>button{margin-top:4px;}}
