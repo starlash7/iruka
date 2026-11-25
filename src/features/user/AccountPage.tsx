@@ -10,6 +10,8 @@ export default function AccountPage({ authEnabled = false }: RoutePageProps) {
 }
 function AuthenticatedAccount(){
  const {ready,authenticated,user}=usePrivy();
- if(!ready||!authenticated||!user)return <AuthActions enabled/>;
+ // Privy restores the session asynchronously; until it settles, hold the profile's shape instead of flashing the login screen.
+ if(!ready||(authenticated&&!user))return <div className="my-profile my-profile--loading" role="status" aria-label="계정 확인 중"><div className="my-profile-cover"/><div className="my-profile-skeleton"><span/><span/></div></div>;
+ if(!authenticated||!user)return <AuthActions enabled/>;
  return <><MyProfile key={user.id} identity={user.id} googleName={user.google?.name}/><div className="profile-footer"><AccountWithdrawal/></div></>;
 }
