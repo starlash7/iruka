@@ -1,3 +1,4 @@
+import {HomeSearch} from './HomeSearch';
 import {officialTag} from '../../shared/contracts';
 import type {ReactNode} from 'react';
 import {Compass,House,MessageCircle,PenLine,Search,UserRound} from 'lucide-react';
@@ -13,6 +14,8 @@ import {SiteFooter} from '../../ui/SiteFooter';
 const IrukaMark=(_props:{size?:number})=><img className="reader-nav-mark" src="/brand/iruka-logomark.svg" alt="" width="20" height="20"/>;
 export function ReaderLayout({children,active='home',chat=false,headerSearch}:{children:ReactNode;active?:string;chat?:boolean;headerSearch?:ReactNode}){
  const {href,development}=useReader();
+ // Every browsing page shares home's header search so the top bar reads the same everywhere.
+ headerSearch??=(!chat&&active!=='login'?<HomeSearch/>:undefined);
  return <div className={`reader ${chat?'reader--chat':''} ${headerSearch?'reader--home':''}`}>
   {development&&<div className="reader-dev" role="status">개발 미리보기 · 테스트 응답</div>}
   <div className="reader-layout"><aside className="reader-sidebar"><a className="reader-wordmark" href={href('/')}><img src="/brand/iruka-logomark.svg" alt="" width="42" height="42"/><img className="reader-brand-name" src="/brand/iruka-wordmark.png" alt="Iruka" width="120" height="37"/><span>이야기가 이어지는 곳</span></a>
