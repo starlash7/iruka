@@ -18,10 +18,10 @@ export function applySeedPresentation(draft:StudioDraft,presentation:Presentatio
 }
 function manuscript(draft:StudioDraft){const {id:_id,revision:_revision,assets,...body}=draft;return {...body,assets:assets?.map(item=>item.code).sort()};}
 /** Deliberate local seed enrichment; refuses edited manuscripts and never rewrites old versions. */
-export async function attachSeedArtwork(db:Database){return db.transaction(async tx=>{
+export async function attachSeedArtwork(db:Database,slugs:readonly string[]=seedSlugs){return db.transaction(async tx=>{
  await tx.query('SELECT pg_advisory_xact_lock(2026101404)');const seedAccount=(await tx.query<{id:string}>('SELECT id FROM users WHERE privy_did=$1',[seedAccountDid])).rows[0];
  const service=createStudioService({db:tx,officialUserIds:seedAccount?[seedAccount.id]:[]});const result=[];
- for(const slug of seedSlugs){
+ for(const slug of slugs){
   const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');
   const row=(await tx.query<{work_id:string;source_hash:string;owner_id:string;privy_did:string}>('SELECT i.work_id,i.source_hash,w.owner_id,u.privy_did FROM studio_seed_imports i JOIN works w ON w.id=i.work_id JOIN users u ON u.id=w.owner_id WHERE i.slug=$1',[slug])).rows[0];
   if(!row)throw new ApiError('NOT_FOUND','먼저 원본 시드 작품을 가져와 주세요.');
