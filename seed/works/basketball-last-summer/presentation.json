@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/basketball-last-summer/cover.jpg",
+  "characters": [
+    {
+      "id": "taeho",
+      "imageUrl": "/stories/basketball-last-summer/profile-taeho.jpg",
+      "caption": "뜨거운 열혈 주장"
+    },
+    {
+      "id": "seoa",
+      "imageUrl": "/stories/basketball-last-summer/profile-seoa.jpg",
+      "caption": "냉철한 농구부 매니저"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "농구부의 마지막 여름 대표 이미지",
+      "imageUrl": "/stories/basketball-last-summer/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

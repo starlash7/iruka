@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/regressor-swordmaster/cover.jpg",
+  "characters": [
+    {
+      "id": "ria",
+      "imageUrl": "/stories/regressor-swordmaster/profile-ria.jpg",
+      "caption": "훗날 당신을 배신할 소꿉친구"
+    },
+    {
+      "id": "ghost",
+      "imageUrl": "/stories/regressor-swordmaster/profile-ghost.jpg",
+      "caption": "검에 깃든 전생의 스승"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "회귀한 검성의 두 번째 인생 대표 이미지",
+      "imageUrl": "/stories/regressor-swordmaster/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/rewind-photo-studio/cover.jpg",
+  "characters": [
+    {
+      "id": "haneul",
+      "imageUrl": "/stories/rewind-photo-studio/profile-haneul.jpg",
+      "caption": "시간을 다루는 사진관 주인"
+    },
+    {
+      "id": "cat",
+      "imageUrl": "/stories/rewind-photo-studio/profile-cat.jpg",
+      "caption": "사진관의 고양이, 사실은 수호령"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "시간을 되감는 사진관 대표 이미지",
+      "imageUrl": "/stories/rewind-photo-studio/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

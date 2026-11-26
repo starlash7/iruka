@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/tower-contractor/cover.jpg",
+  "characters": [
+    {
+      "id": "ai",
+      "imageUrl": "/stories/tower-contractor/profile-ai.jpg",
+      "caption": "탑의 관리자 소녀"
+    },
+    {
+      "id": "ryu",
+      "imageUrl": "/stories/tower-contractor/profile-ryu.jpg",
+      "caption": "1위 랭커, 냉정한 경쟁자"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "탑 100층의 계약자 대표 이미지",
+      "imageUrl": "/stories/tower-contractor/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

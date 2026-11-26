@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/vampire-florist/cover.jpg",
+  "characters": [
+    {
+      "id": "lucien",
+      "imageUrl": "/stories/vampire-florist/profile-lucien.jpg",
+      "caption": "300살 먹은 다정한 뱀파이어 점장"
+    },
+    {
+      "id": "dahee",
+      "imageUrl": "/stories/vampire-florist/profile-dahee.jpg",
+      "caption": "낮 근무 알바생, 눈치 백단"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "밤의 꽃집, 뱀파이어 점장 대표 이미지",
+      "imageUrl": "/stories/vampire-florist/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

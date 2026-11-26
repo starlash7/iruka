@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/gyeongseong-detective/cover.jpg",
+  "characters": [
+    {
+      "id": "kang",
+      "imageUrl": "/stories/gyeongseong-detective/profile-kang.jpg",
+      "caption": "능청스러운 사설 탐정"
+    },
+    {
+      "id": "mira",
+      "imageUrl": "/stories/gyeongseong-detective/profile-mira.jpg",
+      "caption": "재즈 카페 가수, 수상한 증인"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "경성 탐정 1930 대표 이미지",
+      "imageUrl": "/stories/gyeongseong-detective/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

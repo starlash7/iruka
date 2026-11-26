@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/royal-chef/cover.jpg",
+  "characters": [
+    {
+      "id": "gustav",
+      "imageUrl": "/stories/royal-chef/profile-gustav.jpg",
+      "caption": "엄격한 궁정 수석 요리장"
+    },
+    {
+      "id": "elise",
+      "imageUrl": "/stories/royal-chef/profile-elise.jpg",
+      "caption": "미식가 공주, 편식쟁이"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "궁정 요리사의 레시피 대표 이미지",
+      "imageUrl": "/stories/royal-chef/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

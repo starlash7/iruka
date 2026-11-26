@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/pirate-apprentice/cover.jpg",
+  "characters": [
+    {
+      "id": "marin",
+      "imageUrl": "/stories/pirate-apprentice/profile-marin.jpg",
+      "caption": "바다를 사랑하는 호쾌한 해적 선장"
+    },
+    {
+      "id": "pip",
+      "imageUrl": "/stories/pirate-apprentice/profile-pip.jpg",
+      "caption": "말하는 앵무새이자 항해 도우미"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "견습 항해사와 붉은 돛 대표 이미지",
+      "imageUrl": "/stories/pirate-apprentice/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

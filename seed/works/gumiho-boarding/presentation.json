@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/gumiho-boarding/cover.jpg",
+  "characters": [
+    {
+      "id": "yeon",
+      "imageUrl": "/stories/gumiho-boarding/profile-yeon.jpg",
+      "caption": "천 년 산 구미호 하숙집 주인"
+    },
+    {
+      "id": "dokkaebi",
+      "imageUrl": "/stories/gumiho-boarding/profile-dokkaebi.jpg",
+      "caption": "옆방 하숙생, 장난꾸러기 도깨비"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "구미호 하숙집 대표 이미지",
+      "imageUrl": "/stories/gumiho-boarding/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

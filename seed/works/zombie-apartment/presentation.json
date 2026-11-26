@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/zombie-apartment/cover.jpg",
+  "characters": [
+    {
+      "id": "hayun",
+      "imageUrl": "/stories/zombie-apartment/profile-hayun.jpg",
+      "caption": "옆집 간호사, 침착한 생존자"
+    },
+    {
+      "id": "dong",
+      "imageUrl": "/stories/zombie-apartment/profile-dong.jpg",
+      "caption": "관리사무소 경비 아저씨"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "좀비 아파트 D+1 대표 이미지",
+      "imageUrl": "/stories/zombie-apartment/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

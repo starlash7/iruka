@@ -623,6 +623,326 @@
       "sha256": "5925c757972dbd94a8fbb96750929c6af55adaf01ce965962e802bc79db66e01",
       "bytes": 353168,
       "role": "banner"
+    },
+    {
+      "slug": "regressor-swordmaster",
+      "url": "/stories/regressor-swordmaster/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/regressor-swordmaster/cover.jpg",
+      "sha256": "cae977a83752db2a89425a5d58f44059e695995998d750a2d96e2501f9e2acef",
+      "bytes": 382007,
+      "role": "cover"
+    },
+    {
+      "slug": "regressor-swordmaster",
+      "url": "/stories/regressor-swordmaster/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/regressor-swordmaster/banner.jpg",
+      "sha256": "e76387529ac26fcd9aa30c470c662aa1c3a7e0255d362ccad6ee185982d94c66",
+      "bytes": 367070,
+      "role": "banner"
+    },
+    {
+      "slug": "regressor-swordmaster",
+      "url": "/stories/regressor-swordmaster/profile-ria.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/regressor-swordmaster/profile-ria.jpg",
+      "sha256": "99ff600528d2411951addd6c0fe2bcf6cbf652620b7dc17ca231ed06dde1992d",
+      "bytes": 382497,
+      "role": "profile"
+    },
+    {
+      "slug": "regressor-swordmaster",
+      "url": "/stories/regressor-swordmaster/profile-ghost.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/regressor-swordmaster/profile-ghost.jpg",
+      "sha256": "810d439382c03fc03008d4aaea8cd78a3a121130e737b1956758ba1b8637aed2",
+      "bytes": 434363,
+      "role": "profile"
+    },
+    {
+      "slug": "pirate-apprentice",
+      "url": "/stories/pirate-apprentice/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/pirate-apprentice/cover.jpg",
+      "sha256": "27424c6c99ab800736bd928a6d1b0d151c4e52d1909599c865aeaab3e29abebb",
+      "bytes": 371921,
+      "role": "cover"
+    },
+    {
+      "slug": "pirate-apprentice",
+      "url": "/stories/pirate-apprentice/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/pirate-apprentice/banner.jpg",
+      "sha256": "fa6d9a111883180ea820ed8f9207c67ea21d4a2d31b174ac7aa280429cce22ad",
+      "bytes": 373252,
+      "role": "banner"
+    },
+    {
+      "slug": "pirate-apprentice",
+      "url": "/stories/pirate-apprentice/profile-marin.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/pirate-apprentice/profile-marin.jpg",
+      "sha256": "1bb5c450b9c06a308b49946d36db6cc62da47a5bf5ac3333df7b61f9042229fa",
+      "bytes": 334511,
+      "role": "profile"
+    },
+    {
+      "slug": "pirate-apprentice",
+      "url": "/stories/pirate-apprentice/profile-pip.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/pirate-apprentice/profile-pip.jpg",
+      "sha256": "6178fdac26bcd93f9f80b96d59901bd7671d92c0399db51bc31a66ed6032dddc",
+      "bytes": 422400,
+      "role": "profile"
+    },
+    {
+      "slug": "zombie-apartment",
+      "url": "/stories/zombie-apartment/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/zombie-apartment/cover.jpg",
+      "sha256": "f39910b9865037ed63ca3d43267bb9d52c35a48b1fb9da03e8b8468b1adfde0c",
+      "bytes": 287919,
+      "role": "cover"
+    },
+    {
+      "slug": "zombie-apartment",
+      "url": "/stories/zombie-apartment/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/zombie-apartment/banner.jpg",
+      "sha256": "55e5701152a4fd39bf7c29538b0879eae4597d9d83a430181a245344dd3fca0a",
+      "bytes": 347466,
+      "role": "banner"
+    },
+    {
+      "slug": "zombie-apartment",
+      "url": "/stories/zombie-apartment/profile-hayun.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/zombie-apartment/profile-hayun.jpg",
+      "sha256": "4f3bfcb5b6f23cf9b03616552619f076d5916863676bcefce1b695ffb160aa57",
+      "bytes": 282938,
+      "role": "profile"
+    },
+    {
+      "slug": "zombie-apartment",
+      "url": "/stories/zombie-apartment/profile-dong.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/zombie-apartment/profile-dong.jpg",
+      "sha256": "20eedb1748df1d2db40253b53a9b84b410bb2a500b11aa0644690903e058644a",
+      "bytes": 311077,
+      "role": "profile"
+    },
+    {
+      "slug": "vampire-florist",
+      "url": "/stories/vampire-florist/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/vampire-florist/cover.jpg",
+      "sha256": "0c5c72c0576848d38dac4bbc0ebfe284de56fc848b67816d75c176a62c8f66d9",
+      "bytes": 404200,
+      "role": "cover"
+    },
+    {
+      "slug": "vampire-florist",
+      "url": "/stories/vampire-florist/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/vampire-florist/banner.jpg",
+      "sha256": "7c3f5150d19199b72ebc89bb33a93025b80a4963f766b6a3636f16d92f41e757",
+      "bytes": 425550,
+      "role": "banner"
+    },
+    {
+      "slug": "vampire-florist",
+      "url": "/stories/vampire-florist/profile-lucien.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/vampire-florist/profile-lucien.jpg",
+      "sha256": "3ac6120503cac0578520e8d774b879a0b3106fa5fa2e5c1564b59e8b574d9bab",
+      "bytes": 331919,
+      "role": "profile"
+    },
+    {
+      "slug": "vampire-florist",
+      "url": "/stories/vampire-florist/profile-dahee.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/vampire-florist/profile-dahee.jpg",
+      "sha256": "35a9a8d4cb90524f1226eaba187e5658c463d9f5fb500e38c52b76f9977abb97",
+      "bytes": 398034,
+      "role": "profile"
+    },
+    {
+      "slug": "gumiho-boarding",
+      "url": "/stories/gumiho-boarding/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gumiho-boarding/cover.jpg",
+      "sha256": "119b446e49d286e2b0116b06f863f98608c87c7395768f9308ade78d411f8202",
+      "bytes": 360526,
+      "role": "cover"
+    },
+    {
+      "slug": "gumiho-boarding",
+      "url": "/stories/gumiho-boarding/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gumiho-boarding/banner.jpg",
+      "sha256": "a92b4fb32241d76df09dcc272641191ee698446e3e09970e5d8045f7f0282e26",
+      "bytes": 407539,
+      "role": "banner"
+    },
+    {
+      "slug": "gumiho-boarding",
+      "url": "/stories/gumiho-boarding/profile-yeon.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gumiho-boarding/profile-yeon.jpg",
+      "sha256": "4a67ee78069ef0a2f57c2ef46e7a2a049d06a6ae115040500484e51f07e43f91",
+      "bytes": 354995,
+      "role": "profile"
+    },
+    {
+      "slug": "gumiho-boarding",
+      "url": "/stories/gumiho-boarding/profile-dokkaebi.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gumiho-boarding/profile-dokkaebi.jpg",
+      "sha256": "c8584793150c9eb16d234c2486e813cab780e74f0de8b70f86a8b1a53480cc56",
+      "bytes": 321933,
+      "role": "profile"
+    },
+    {
+      "slug": "basketball-last-summer",
+      "url": "/stories/basketball-last-summer/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/basketball-last-summer/cover.jpg",
+      "sha256": "184396ac09971b3367570e101a8aff53a1fb30914ee7705d3e0dbd401ced0775",
+      "bytes": 303283,
+      "role": "cover"
+    },
+    {
+      "slug": "basketball-last-summer",
+      "url": "/stories/basketball-last-summer/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/basketball-last-summer/banner.jpg",
+      "sha256": "ad52171d6efac5c14dbcd4f19f4c10c32ff7009f40f9709601255c8edcfe793f",
+      "bytes": 291016,
+      "role": "banner"
+    },
+    {
+      "slug": "basketball-last-summer",
+      "url": "/stories/basketball-last-summer/profile-taeho.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/basketball-last-summer/profile-taeho.jpg",
+      "sha256": "b973dd09fb3c6ac61397f8f985acd44cfe2992f8adb17ecc0a7663eefe981764",
+      "bytes": 372209,
+      "role": "profile"
+    },
+    {
+      "slug": "basketball-last-summer",
+      "url": "/stories/basketball-last-summer/profile-seoa.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/basketball-last-summer/profile-seoa.jpg",
+      "sha256": "711de63d4325301017b08652fe50c10619b72be7afd6557512248c185b84aea6",
+      "bytes": 249662,
+      "role": "profile"
+    },
+    {
+      "slug": "royal-chef",
+      "url": "/stories/royal-chef/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/royal-chef/cover.jpg",
+      "sha256": "61a03f63587a7eeb83df1776a030e61327989dd5bc4081198a596339bd936f51",
+      "bytes": 353209,
+      "role": "cover"
+    },
+    {
+      "slug": "royal-chef",
+      "url": "/stories/royal-chef/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/royal-chef/banner.jpg",
+      "sha256": "cc251209d9db1683c608c7288f42f015a4966076d4b05ee5d56df86848642ede",
+      "bytes": 420637,
+      "role": "banner"
+    },
+    {
+      "slug": "royal-chef",
+      "url": "/stories/royal-chef/profile-gustav.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/royal-chef/profile-gustav.jpg",
+      "sha256": "9f3412a793547335cf294c818e755f0ffca5fcfed8a4e034fcae0156c3af4a09",
+      "bytes": 278323,
+      "role": "profile"
+    },
+    {
+      "slug": "royal-chef",
+      "url": "/stories/royal-chef/profile-elise.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/royal-chef/profile-elise.jpg",
+      "sha256": "dfcb8cde23249c2f4adf5b0363b9377032282fffbf0f3a72c0803d2ff00dcc13",
+      "bytes": 348644,
+      "role": "profile"
+    },
+    {
+      "slug": "rewind-photo-studio",
+      "url": "/stories/rewind-photo-studio/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/rewind-photo-studio/cover.jpg",
+      "sha256": "08aaf4f50df3e3cdcbbc4c21fdd711448d7bc6fae3101ef6d604132e30ad5c18",
+      "bytes": 376366,
+      "role": "cover"
+    },
+    {
+      "slug": "rewind-photo-studio",
+      "url": "/stories/rewind-photo-studio/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/rewind-photo-studio/banner.jpg",
+      "sha256": "8adcfd95e537e20a36e7ed19ff5778edc1d4e4af9f65fecb2d0594604a16de73",
+      "bytes": 342872,
+      "role": "banner"
+    },
+    {
+      "slug": "rewind-photo-studio",
+      "url": "/stories/rewind-photo-studio/profile-haneul.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/rewind-photo-studio/profile-haneul.jpg",
+      "sha256": "1c38445ab4519781606954df8d95b75e455137b2caf3fba3edba3642ce09598a",
+      "bytes": 369014,
+      "role": "profile"
+    },
+    {
+      "slug": "rewind-photo-studio",
+      "url": "/stories/rewind-photo-studio/profile-cat.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/rewind-photo-studio/profile-cat.jpg",
+      "sha256": "7108ec092bfc4ebd34499372abda36fba170bfd5b36b4c8e96b3097b2e92e3f7",
+      "bytes": 273551,
+      "role": "profile"
+    },
+    {
+      "slug": "tower-contractor",
+      "url": "/stories/tower-contractor/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/tower-contractor/cover.jpg",
+      "sha256": "31b5f7ec1ba597ffc508327127231ad1a3282db6811111028a92e9b481ba5a1d",
+      "bytes": 325321,
+      "role": "cover"
+    },
+    {
+      "slug": "tower-contractor",
+      "url": "/stories/tower-contractor/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/tower-contractor/banner.jpg",
+      "sha256": "907d11398282748cc4d92519f4ea3c4885ce5353eda7b07f854a9886531e9a9b",
+      "bytes": 377956,
+      "role": "banner"
+    },
+    {
+      "slug": "tower-contractor",
+      "url": "/stories/tower-contractor/profile-ai.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/tower-contractor/profile-ai.jpg",
+      "sha256": "9de7e215d65f1f0406f6b7944aa3490f215effdec781f5d55148f61ae2973beb",
+      "bytes": 337815,
+      "role": "profile"
+    },
+    {
+      "slug": "tower-contractor",
+      "url": "/stories/tower-contractor/profile-ryu.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/tower-contractor/profile-ryu.jpg",
+      "sha256": "abfced43cc5a9add40bd9f3c86bcb3f22e0b2520881b5213eef2454d3b9eb051",
+      "bytes": 337796,
+      "role": "profile"
+    },
+    {
+      "slug": "gyeongseong-detective",
+      "url": "/stories/gyeongseong-detective/cover.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gyeongseong-detective/cover.jpg",
+      "sha256": "7d7918e4f81ab906304aca032803a094e3ae7bb678ffdbc772b120e11fd19d51",
+      "bytes": 450674,
+      "role": "cover"
+    },
+    {
+      "slug": "gyeongseong-detective",
+      "url": "/stories/gyeongseong-detective/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gyeongseong-detective/banner.jpg",
+      "sha256": "bae4535dc1393b7a8824209c32896d4d39acd1f32cefa2825babf58abefdea02",
+      "bytes": 447068,
+      "role": "banner"
+    },
+    {
+      "slug": "gyeongseong-detective",
+      "url": "/stories/gyeongseong-detective/profile-kang.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gyeongseong-detective/profile-kang.jpg",
+      "sha256": "88e17ac1115f985162581b9ed67c93a6d7a2b3240fd3efaf7d4dcbcdd6b46323",
+      "bytes": 371584,
+      "role": "profile"
+    },
+    {
+      "slug": "gyeongseong-detective",
+      "url": "/stories/gyeongseong-detective/profile-mira.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/gyeongseong-detective/profile-mira.jpg",
+      "sha256": "7c49c4b560a277f795b21a130175ba143934148dbde1111712457ac1e31cbc68",
+      "bytes": 300895,
+      "role": "profile"
     }
   ]
 }
