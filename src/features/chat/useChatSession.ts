@@ -26,6 +26,8 @@ export function useChatSession(api:ReaderApi,id:string){
    if(mounted.current){const next=await api.getChat(id);getMessageBranch(next.messages,next.chat.activeMessageId);setView(next);recovery.current.reconciled();if(completed)setPreview(emptyPreview());}
   }catch(error){if(error instanceof ApiClientError&&[400,401,402,403,404].includes(error.status))recovery.current.rejected();if(mounted.current){setError(asError(error));setNotice(!recovery.current.locked?'입력과 사용 가능한 모델을 확인해 주세요.':recovery.current.needsRefresh?'최신 대화 기록을 다시 불러와 주세요.':abort.signal.aborted?'중단 요청을 보냈어요. 서버 상태를 다시 확인해 주세요.':'응답이 확정되지 않았어요. 같은 요청으로 다시 확인할 수 있어요.');}}
   finally{controller.current=null;lock.current=false;if(mounted.current)setBusy(false);}
+  // The server confirmed the turn but the follow-up read failed: re-read the history instead of leaving the composer locked.
+  if(completed&&mounted.current&&recovery.current.needsRefresh&&!recovery.current.attempt){setNotice('');setError(null);void reload();}
   return completed;
  }
  useEffect(()=>{if(!view?.pendingTurn||busy)return;const timer=setTimeout(()=>void reload(),2000);return()=>clearTimeout(timer);},[view,busy]);
