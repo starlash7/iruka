@@ -230,3 +230,5 @@
 .work-section-nav a:hover,.work-section-nav a:focus-visible{color:#1d1d24}
 @media(max-width:800px){.work-page .work-start-action{background:#fff;backdrop-filter:none;border-color:#f3e1e8}.work-page{padding-bottom:160px}}
 .work-guide .reader-prose{max-width:none}
+/* The hero isolates its stacking context, so the fixed start bar can only rise above later sections with the hero itself. */
+@media(max-width:700px){.work-page .work-hero{z-index:20;}}
