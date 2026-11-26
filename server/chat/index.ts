@@ -72,6 +72,8 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const privateTexts=getPrivateTexts(version.config);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
         const processed=postprocessOutput(output.text,{assets,endings:version.config.endings,episode,stats:storyStats,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        // The reply that answers a decision opens the chosen route; it never closes that route at once.
+        if(choice)processed.episodes.length=0;
         // Safety net for models that skip the marker: an episode that has run six replies closes with this one.
         if(episode&&!processed.episodes.length&&episode.turns+1>=6)processed.episodes.push({episodeId:episode.id,title:episode.title});
         await requireSafeText(options.safety,JSON.stringify(processed),'output',privateTexts);
