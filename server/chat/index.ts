@@ -56,7 +56,9 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const choice=option&&state.awaiting?{episodeId:state.awaiting.id,optionId:option.id}:null;
         if(choice)state=storyState(episodes,[...steps,{choice}],storyStats);
         const active=state.awaiting?null:state.current;
-        const episode=active?{id:active.id,number:state.index+1,total:state.total,title:active.title,goal:active.goal,direction:version.config.episodeGuides?.find(g=>g.episodeId===active.id)?.direction??''}:null;
+        // Replies since the story last advanced, so a stalled episode can be wrapped up instead of looping.
+        let turns=0;for(let i=steps.length-1;i>=0&&!(steps[i].episodes?.length||steps[i].choice);i--)turns++;
+        const episode=active?{id:active.id,number:state.index+1,total:state.total,title:active.title,goal:active.goal,direction:version.config.episodeGuides?.find(g=>g.episodeId===active.id)?.direction??'',turns}:null;
         const story=episodes.length||storyStats.length?{stats:storyStats.map(s=>({id:s.id,label:s.label,value:state.stats[s.id],min:s.min,max:s.max,marker:`{{stat:${s.id}+1}} / {{stat:${s.id}-1}}`})),
           ...(choice?{readerChose:option!.label}:{}),...(state.awaiting?{decisionPending:{prompt:state.awaiting.choice!.prompt,options:state.awaiting.choice!.options.map(o=>o.label),rule:'Do not advance the plot; keep the scene at this decision.'}}:{}),
           ...(state.finished?{finished:true}:{})}:undefined;
