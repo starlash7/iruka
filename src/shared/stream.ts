@@ -23,6 +23,14 @@ export function validateChatEvent(input: unknown, name = ''): ChatEvent {
     case 'image': fields = ["url", "alt"]; valid = string('url') && string('alt'); break;
     case 'status': fields = ["status"]; valid = string('status'); break;
     case 'ending': fields = ["endingId", "title"]; valid = string('endingId') && string('title'); break;
+    case 'episode': fields = ["episodeId", "title"]; valid = string('episodeId') && string('title'); break;
+    case 'story': {
+      fields = ["choice", "stats"];
+      const choice = value.choice as Record<string, unknown> | null | undefined, stats = value.stats as Record<string, unknown> | undefined;
+      valid = (choice == null || (typeof choice === 'object' && typeof choice.episodeId === 'string' && typeof choice.optionId === 'string'))
+        && (stats === undefined || (typeof stats === 'object' && stats !== null && Object.values(stats).every(n => Number.isSafeInteger(n))));
+      break;
+    }
     case 'usage': fields = ["inputTokens", "outputTokens", "credits"]; valid = number('inputTokens') && number('outputTokens') && number('credits'); break;
     case 'done': fields = ["turnId", "status", "messageId"]; valid = string('turnId') && ['completed', 'cancelled'].includes(value.status as string) && (value.messageId === null || string('messageId')); break;
     case 'error': fields = ["code", "message"]; valid = string('code') && string('message'); break;

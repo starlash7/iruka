@@ -110,3 +110,10 @@ test('choosing by sending an option label routes the story and the server decide
   await assert.rejects(community.workInsights(f.work.id,f.other.id),'insights are creator-only');
  }finally{await f.db.close();}
 });
+
+test('the client stream accepts episode and story events', async () => {
+  const {validateChatEvent} = await import('../src/shared/stream.ts');
+  assert.equal(validateChatEvent({type:'episode',requestId:'r',sequence:1,episodeId:'ep-1',title:'입궁'}).episodeId,'ep-1');
+  assert.deepEqual(validateChatEvent({type:'story',requestId:'r',sequence:2,choice:null,stats:{clue:1}}).stats,{clue:1});
+  assert.throws(()=>validateChatEvent({type:'story',requestId:'r',sequence:3,stats:{clue:'x'}}));
+});
