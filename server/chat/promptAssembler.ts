@@ -32,8 +32,16 @@ export function assemblePrompt(input: PromptInput) {
   ];
   // User-authored configuration and memory never share the platform's system role.
   // JSON prevents author-controlled bracket/line delimiters from creating trusted sections.
+  // Platform-built marker directive: only sanitized ids, so author text never reaches the system role.
+  const id=(value:unknown)=>String(value??'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+  const stats=Array.isArray(input.story?.stats)?(input.story!.stats as Array<{id?:unknown}>).map(stat=>id(stat.id)).filter(Boolean):[];
+  const markers=[
+   input.episode?`Episode marker: the current episode is ${id(input.episode.id)} (goal in story_context.opening.episode.goal). Judge the goal against everything that has happened so far, including this reply. As soon as it has been reached, end this reply with the exact line {{episode:${id(input.episode.id)}}}. Do not wait for extra confirmation, and never repeat already-completed beats to stall.`:'',
+   stats.length?`Stat markers: when this reply clearly earns a change, append {{stat:<id>+1}} or {{stat:<id>-1}} (at most ±3) for ids: ${stats.join(', ')}. Award them for concrete progress (a clue found, trust shown), not for every turn.`:'',
+  ].filter(Boolean).join('\n');
+  const system=[sections[0].text,markers,input.style?`Writing style (platform preset):\n${input.style}`:''].filter(Boolean).join('\n\n');
   const fixed:ModelMessage[]=[
-    {role:'system',content:input.style?`${sections[0].text}\n\nWriting style (platform preset):\n${input.style}`:sections[0].text},
+    {role:'system',content:system},
     {role:'user',content:JSON.stringify({kind:'story_context',sections:sections.slice(1,10)})},
   ];
   let budget=input.maxTokens-fixed.reduce((sum,message)=>sum+estimateTokens(message.content)+4,0)-estimateTokens(input.content)-8;
