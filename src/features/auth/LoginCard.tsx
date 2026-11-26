@@ -1,37 +1,30 @@
-import {ArrowRight,WalletCards} from 'lucide-react';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Button} from '@astryxdesign/core/Button';
-import {Divider} from '@astryxdesign/core/Divider';
-import {Heading} from '@astryxdesign/core/Heading';
-import {Icon} from '@astryxdesign/core/Icon';
-import {Link} from '@astryxdesign/core/Link';
-import {Text} from '@astryxdesign/core/Text';
-import {VStack} from '@astryxdesign/core/VStack';
 import {useReader} from '../discover/ReaderProvider';
 import {IrukaTheme} from '../../ui/IrukaTheme';
 import './login.css';
 
-type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;onGoogle?:()=>void;onWallet?:()=>void};
-export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:Props){
+/** Covers from the official shelf, fanned on the brand panel so the first screen already looks like the library. */
+const covers=['/stories/villainess-tea/cover.jpg','/stories/last-train-dungeon/cover.jpg','/stories/moonless-palace/cover.jpg'];
+const GoogleMark=()=><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>;
+
+type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;onGoogle?:()=>void};
+export function LoginCard({disabled=false,busy,message,error,onGoogle}:Props){
  const {href}=useReader();
  const blocked=disabled||!!busy;
  return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label="Iruka 로그인">
-  <div className="login-story" aria-hidden="true"><img src="/illustrations/story-portal-v1.jpg" alt="" width="1536" height="1024"/><div><p>이야기의 다음 장에,<br/>당신이 있어요.</p></div></div>
-  <VStack gap={5} className="login-form-panel">
+  <div className="login-story" aria-hidden="true">
+   <div className="login-covers">{covers.map((src,i)=><img key={src} src={src} alt="" className={`login-cover login-cover--${i}`}/>)}</div>
+   <p>이야기의 다음 장에,<br/>당신이 있어요.</p>
+  </div>
+  <div className="login-form-panel">
    <a className="login-brand" href={href('/')} aria-label="Iruka 홈"><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark.png" alt="Iruka" width="112" height="35"/></a>
-   <VStack gap={2}><Heading level={2}>나만의 이야기를 시작해요</Heading><Text as="p" color="secondary">마음에 든 작품을 만나고,<br/>당신의 선택으로 이야기를 이어가세요.</Text></VStack>
+   <h2 className="login-title">나만의 이야기를 시작해요</h2>
+   <p className="login-lead">마음에 든 작품을 고르고,<br/>당신의 선택으로 결말까지 이어가세요.</p>
    {message&&<Banner status="info" title={message}/>}
-   <VStack gap={3} aria-busy={!!busy}>
-    <Button size="lg" width="100%" isDisabled={blocked} onClick={onGoogle} label={busy==='google'?'Google로 이동 중…':'Google로 계속하기'}
-     icon={<span className="login-google-letter" aria-hidden="true">G</span>} endContent={<Icon icon={ArrowRight}/>}/>
-    <Divider label="또는"/>
-    <Button variant="primary" size="lg" width="100%" isDisabled={blocked} onClick={onWallet} label={busy==='wallet'?'지갑 연결 중…':'지갑으로 계속하기'} icon={<Icon icon={WalletCards}/>}/>
-   </VStack>
+   <button type="button" className="login-google" disabled={blocked} aria-busy={busy==='google'} onClick={onGoogle}><GoogleMark/><span>{busy==='google'?'Google로 이동 중…':'Google로 계속하기'}</span></button>
    {error&&<Banner status="error" title={error}/>}
-   <VStack gap={1} hAlign="start">
-    <Text as="p" type="supporting">처음이라면 로그인과 함께 계정이 만들어져요.</Text>
-    <Link href={href('/')}>먼저 둘러보기</Link>
-   </VStack>
-  </VStack>
+   <p className="login-note">처음이라면 로그인과 함께 계정이 만들어져요.</p>
+   <a className="login-browse" href={href('/')}>먼저 둘러보기</a>
+  </div>
  </section></div></IrukaTheme>;
 }

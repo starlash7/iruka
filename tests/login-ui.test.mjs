@@ -27,19 +27,15 @@ function mount(session={ready:true,authenticated:false,user:null},oauthPromise){
 test('unconfigured login shows truthful disabled choices without mounting SDK hooks',()=>{
  delete globalThis.__loginTest;
  const html=render(h(LoginAccess,{enabled:false}));
- assert.match(html,/로그인 설정이 필요해요/);assert.match(html,/Google로 계속하기/);assert.match(html,/지갑으로 계속하기/);assert.doesNotMatch(html,/이메일로 계속하기/);
- assert.equal((html.match(/disabled=""/g)||[]).length,2);assert.doesNotMatch(html,/비밀번호|테스트 크레딧|펄 /);
+ assert.match(html,/로그인 설정이 필요해요/);assert.match(html,/Google로 계속하기/);assert.doesNotMatch(html,/지갑으로 계속하기/);assert.doesNotMatch(html,/이메일로 계속하기/);
+ assert.equal((html.match(/disabled=""/g)||[]).length,1);assert.doesNotMatch(html,/비밀번호|테스트 크레딧|펄 /);
 });
 test('restoring or already authenticated sessions cannot initiate another provider login',()=>{
  for(const session of [{ready:false,authenticated:false,user:null},{ready:true,authenticated:true,user:{id:'did:privy:test'}},{ready:true,authenticated:true,user:null}]){
-  const state=mount(session);assert.equal(state.card.disabled,true);state.card.onGoogle();state.card.onWallet();assert.equal(state.oauth.length+state.wallet.length,0);
+  const state=mount(session);assert.equal(state.card.disabled,true);state.card.onGoogle();assert.equal(state.oauth.length,0);
  }
 });
 test('Google starts the headless Google flow once while a request is pending',async()=>{
  let complete;const state=mount(undefined,new Promise(resolve=>complete=resolve));
- state.card.onGoogle();state.card.onGoogle();state.card.onWallet();assert.deepEqual(state.oauth,[{provider:'google'}]);assert.equal(state.wallet.length,0);complete();await Promise.resolve();
-});
-test('optional wallet opens only wallet methods and duplicate requests are locked',()=>{
- const state=mount();state.card.onWallet();state.card.onWallet();state.card.onGoogle();assert.deepEqual(state.wallet,[{loginMethods:['wallet']}]);assert.equal(state.oauth.length,0);
- state.callbacks.onError('exited_auth_flow');state.card.onWallet();assert.equal(state.wallet.length,2,'cancel permits an intentional retry');
+ state.card.onGoogle();state.card.onGoogle();assert.deepEqual(state.oauth,[{provider:'google'}]);complete();await Promise.resolve();
 });
