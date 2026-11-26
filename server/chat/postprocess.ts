@@ -16,7 +16,7 @@ export function postprocessOutput(raw:string, options:{personaName?:string;chara
       const ending=options.endings?.find(e=>e.id===key);if(ending)endings.push({endingId:ending.id,title:ending.title});return '';
     }).replace(/\{\{episode:([^{}]*)\}\}/g,(_,key:string)=>{
       // Only the current episode can be completed; a stale or invented id is dropped.
-      if(options.episode&&options.episode.id===key&&!episodes.length)episodes.push({episodeId:key,title:options.episode.title});return '';
+      if(options.episode&&options.episode.id===key.trim()&&!episodes.length)episodes.push({episodeId:key,title:options.episode.title});return '';
     }).replace(/\{\{stat:([a-z][a-z0-9_]{0,31})([+-][1-3])\}\}/g,(_,id:string,delta:string)=>{
       // Declared stats only, at most ±3 per marker; the fold clamps to the author's range.
       if(options.stats?.some(s=>s.id===id))stats[id]=(stats[id]??0)+Number(delta);return '';
