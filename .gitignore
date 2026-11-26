@@ -16,3 +16,4 @@ contracts/out
 broadcast
 tmp
 *.tsbuildinfo
+.cover-src/
