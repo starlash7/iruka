@@ -235,3 +235,5 @@
 .chat-narrative .chat-blank{height:6px;margin:0}
 /* PC: my message's tools float beside the bubble, so they take no height. */
 @media(hover:hover){.chat-message--user{position:relative}.chat-message--user .chat-message-tools{position:absolute;right:calc(100% + 6px);bottom:0;margin:0;flex-wrap:nowrap}.chat-message--user{margin-bottom:20px}}
+/* PC: earlier messages' tools overlay the gap below instead of adding hidden height. */
+@media(hover:hover){.chat-message{position:relative}.chat-message--assistant:not(:last-of-type) .chat-message-tools{position:absolute;left:0;top:100%;margin:0}.chat-message--assistant:not(:last-of-type){margin-bottom:36px}.chat-message:hover{z-index:1}}
