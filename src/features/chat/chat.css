@@ -231,3 +231,5 @@
 .chat-message--user .chat-narrative p,.chat-message--user .chat-narrative em{color:#fff}
 .chat-message--user .chat-speaker{display:none}
 @media(max-width:480px){.chat-intro{aspect-ratio:1.8/1;border-radius:18px}.chat-intro-copy h2{font-size:18px}.chat-header-cover{width:28px;height:38px}}
+.chat-narrative>p:has(+ .chat-dialogue),.chat-narrative>.chat-dialogue+p:empty{margin-bottom:6px}
+.chat-narrative .chat-blank{height:6px;margin:0}
