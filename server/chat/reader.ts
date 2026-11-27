@@ -1,6 +1,7 @@
 import type {Database} from '../db/index.ts';
 import {loadChat,mapMessage,type MessageRow} from './repository.ts';
 import {getPresentations} from './presentations.ts';
+import {bannerFields} from '../discover/index.ts';
 import {projectPublicSnapshot} from '../core/publicSnapshot.ts';
 import {createMemoryService} from './memory.ts';
 import type {SafetyService} from './safety.ts';
@@ -10,15 +11,15 @@ import type {ChatListQuery} from './library.ts';
 export function createReaderService(db:Database,safety?:SafetyService) {
   async function getView(userId:string,chatId:string) {
     const {chat,openingId}=await loadChat(db,userId,chatId);
-    const {rows}=await db.query<{title:string;public_snapshot:Record<string,unknown>;ending_count:number}>(
-      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,v.public_snapshot,COALESCE(jsonb_array_length(v.private_config->'endings'),0)::int AS ending_count
+    const {rows}=await db.query<{title:string;cover_url:string|null;public_snapshot:Record<string,unknown>;ending_count:number}>(
+      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,v.public_snapshot,COALESCE(jsonb_array_length(v.private_config->'endings'),0)::int AS ending_count
        FROM chats c JOIN works w ON w.id=c.work_id JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1`,[chatId]);
     const snapshot=projectPublicSnapshot(rows[0].public_snapshot);
     const messages=(await db.query<MessageRow>('SELECT * FROM messages WHERE chat_id=$1 AND deleted_at IS NULL ORDER BY created_at,id',[chatId])).rows.map(mapMessage);
     const presentations=await getPresentations(db,messages.map(m=>m.id));
     const memories=await createMemoryService(db,safety).listMemories(userId,chatId);
     const pending=(await db.query<{id:string;status:string}>('SELECT t.id,t.status FROM turn_requests t JOIN chat_turn_leases l ON l.turn_id=t.id WHERE t.chat_id=$1',[chatId])).rows[0];
-    return {chat,title:rows[0].title,characters:snapshot.characters,messages:messages.map(message=>{
+    return {chat,title:rows[0].title,coverUrl:rows[0].cover_url??null,bannerUrl:bannerFields(rows[0].public_snapshot).bannerUrl??null,characters:snapshot.characters,messages:messages.map(message=>{
       const presentation=presentations.find(p=>p.messageId===message.id);
       const ending=presentation?.endings[0],episode=presentation?.episodes[0];
       return {...message,images:presentation?.images??[],status:presentation?.statuses.join('\n')??'',ending:ending?{id:ending.endingId,title:ending.title}:null,episode:episode?{id:episode.episodeId,title:episode.title}:null,story:presentation?.story&&(presentation.story.choice||Object.keys(presentation.story.stats??{}).length)?presentation.story:null};
@@ -34,11 +35,11 @@ export function createReaderService(db:Database,safety?:SafetyService) {
     // List rows need only title and active-message preview; full views (all messages, presentations, memories) are per-chat reads.
     for(const row of rows){
       const {chat}=await loadChat(db,userId,row.id);
-      const summary=(await db.query<{title:string;preview:string|null}>(
-        `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,
+      const summary=(await db.query<{title:string;preview:string|null;cover_url:string|null}>(
+        `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,
          (SELECT left(m.content,160) FROM messages m WHERE m.id=$2 AND m.chat_id=c.id AND m.deleted_at IS NULL) AS preview
          FROM chats c JOIN works w ON w.id=c.work_id JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1`,[row.id,chat.activeMessageId])).rows[0];
-      result.push({chat,title:summary.title,folderId:row.folder_id,updatedAt:new Date(row.updated_at).toISOString(),preview:summary.preview??'',coverUrl:null});
+      result.push({chat,title:summary.title,folderId:row.folder_id,updatedAt:new Date(row.updated_at).toISOString(),preview:summary.preview??'',coverUrl:summary.cover_url??null});
     }
     return result;
   }};

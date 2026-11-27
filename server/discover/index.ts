@@ -11,7 +11,7 @@ const selectPublic = `SELECT w.id,w.owner_id,CASE WHEN w.show_creator THEN p.nic
  (SELECT id,public_snapshot,${endingCountColumn} FROM work_versions WHERE work_id=w.id AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1) v ON true
  WHERE w.visibility='public'`;
 const safeImage=(value:unknown)=>typeof value==='string'&&/^(https:\/\/|\/[^/])/.test(value)?value:undefined;
-function bannerFields(snapshot:Record<string,unknown>|null){
+export function bannerFields(snapshot:Record<string,unknown>|null){
  const gallery=Array.isArray(snapshot?.gallery)?snapshot.gallery as Array<{imageUrl?:unknown;introduction?:unknown}>:[];
  const openings=Array.isArray(snapshot?.openings)?snapshot.openings as Array<{imageUrl?:unknown}>:[];
  const bannerUrl=safeImage(gallery.find(item=>item?.introduction)?.imageUrl)??safeImage(openings[0]?.imageUrl);
