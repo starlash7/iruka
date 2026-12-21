@@ -1,0 +1,44 @@
+import {openDatabase} from '../server/db/index.ts';
+import {migrateProductDatabase} from '../server/product/migrate.ts';
+import {createProduct} from '../server/product/index.ts';
+import {createReaderApi} from '../src/features/discover/readerApi.ts';
+import {importSeedWorks} from '../scripts/seed/importWorks.ts';
+import {attachSeedArtwork} from '../scripts/seed/attachArtwork.ts';
+
+export const startingPearls=30;
+
+/**
+ * The real API, database, seed works and browser client. Only two things are replaced:
+ * the paid model answers from a script, and the login token is taken at face value.
+ */
+export async function createWorld(){
+ const db=await openDatabase();await migrateProductDatabase(db);
+ const works=await importSeedWorks(db);await attachSeedArtwork(db);
+ let reply=()=>'';
+ const model={async *stream(input){const text=reply(input);yield {type:'delta',text};yield {type:'usage',inputTokens:10,outputTokens:10};}};
+ const product=createProduct({db,model,verifyToken:async token=>({privyDid:`did:privy:${token}`}),safety:{check:async()=>true},
+  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'}});
+ globalThis.fetch=async(input,init)=>product.handler(new Request(new URL(String(input),'http://eval.local'),init));
+
+ return {works,workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
+  /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */
+  reader(name){
+   const api=createReaderApi({getAccessToken:async()=>name});
+   return {api,
+    async open(slug){
+     const workId=works.find(work=>work.slug===slug).id,detail=await api.getWork(workId);
+     const chat=await api.startChat({workId,openingId:detail.snapshot.openings[0].id,personaId:null,model:'eval'});
+     let sent=0;
+     return {id:chat.id,view:()=>api.getChat(chat.id),
+      /** Sends one message the way the chat screen does. `answer` is what the model writes back. */
+      async say(content,answer,{key=`${chat.id}:${++sent}`,parentMessageId}={}){
+       reply=typeof answer==='function'?answer:()=>answer;
+       const parent=parentMessageId??(await api.getChat(chat.id)).chat.activeMessageId,events=[];
+       for await(const event of api.streamTurn(chat.id,{content,parentMessageId:parent,model:'eval'},{idempotencyKey:key}))events.push(event);
+       return events;
+      }};
+    }};
+  }};
+}
+export const types=(events,type)=>events.filter(event=>event.type===type);
+export const completed=events=>events.at(-1)?.type==='done'&&events.at(-1).status==='completed';

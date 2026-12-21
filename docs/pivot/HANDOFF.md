@@ -81,7 +81,7 @@ Privy의 전이 의존성에는 지갑/Solana 모듈이 남아 있다. 직접 �
 | 활성 기능 검색 | src에서 monad/vending/vault/pack-reveal/IrukaPackBatch 0. solana 한 곳은 SDK 자동 생성 off 설정 |
 | `git diff --check` | 오류 0 |
 | 비밀 패턴 검사 | 추가/현존 텍스트의 private key·API token 패턴 0. .env/.context는 커밋 대상 제외 |
-| 수동 지침 평가 | evals/2026-10-14-pivot.md의 7개 입력에 대한 관찰 기록 완료 |
+| 수동 지침 평가 | docs/archive/evals/2026-10-14-pivot.md의 7개 입력에 대한 관찰 기록 완료 |
 | 독립 읽기 전용 리뷰 | 루트 README 보존 누락 1건 발견 후 수정; 그 외 지적 없음 |
 
 스크린샷은 `.context/pivot-desktop-home.png`, `pivot-mobile-account.png`,

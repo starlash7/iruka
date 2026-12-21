@@ -1,7 +1,7 @@
 # Manual Agent Rule Checks
 
 지침 변경 때 다음 프롬프트 사례를 직접 검토하고 평가자/날짜/관찰 결과를 남긴다.
-자동화 테스트가 아니다. 과거 TCG 사례는 ../docs/archive/tcg/evals/README.md에 있다.
+자동화 테스트가 아니다. 과거 TCG 사례는 ../tcg/evals/README.md에 있다.
 
 | 사례 입력 | 기대 행동 |
 |---|---|

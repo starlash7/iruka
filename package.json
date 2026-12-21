@@ -8,6 +8,7 @@
     "build": "tsc && tsc -p tsconfig.server.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.mjs",
+    "eval": "node --experimental-strip-types eval/run.mjs",
     "dev:web": "vite --host 127.0.0.1",
     "dev:api": "node --env-file-if-exists=.env.local --experimental-strip-types server/dev.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
