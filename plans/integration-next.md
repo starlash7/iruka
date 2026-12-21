@@ -61,4 +61,4 @@ Visual changes: 390/768/1440, overflow/overlap, focus and keyboard navigation.
 This initial rules-only change has no new runtime or UI behavior to verify.
 
 Before delivery: npm test, npm run build, git diff --check. Record actual results
-in docs/pivot/HANDOFF.md and instruction observations in evals/.
+in docs/pivot/HANDOFF.md and instruction observations in docs/archive/evals/.
