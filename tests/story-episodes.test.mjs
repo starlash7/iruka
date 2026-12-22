@@ -31,6 +31,8 @@ test('studio validates episodes and links hidden guides to them',()=>{
  assert.equal(validateDraft(draft).publicSnapshot.episodes.length,2);
  for(const suggestions of [['a','b','c','d'],['가'.repeat(101)],[1]]){draft.privateConfig.episodeGuides=[{episodeId:'e1',direction:'',suggestions}];assert.throws(()=>validateDraft(draft));}
  draft.privateConfig.episodeGuides=[{episodeId:'e1',direction:'',suggestions:['상궁에게 묻는다','','']}];assert.deepEqual(validateDraft(draft).privateConfig.episodeGuides[0].suggestions,['상궁에게 묻는다','','']);
+ for(const suggestions of [['a','b','c','d'],['가'.repeat(101)],'a']){draft.privateConfig.suggestions=suggestions;assert.throws(()=>validateDraft(draft));}
+ draft.privateConfig.suggestions=['창밖을 본다'];assert.deepEqual(validateDraft(draft).privateConfig.suggestions,['창밖을 본다']);delete draft.privateConfig.suggestions;
  draft.privateConfig.episodeGuides=[{episodeId:'missing',direction:'x'}];
  assert.throws(()=>validateDraft(draft));
  draft.privateConfig.episodeGuides=[];draft.publicSnapshot.episodes=[{id:'e1',title:'a',goal:'b',secret:'x'}];

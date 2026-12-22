@@ -3,6 +3,10 @@ import type {ImageTarget} from './ImageField';
 import {Button} from '../../ui';
 import {Text,Line,Group,Check} from './Fields';
 import type {StudioDraft} from './types';
+/** Three optional directions; clearing all of them removes the setting. */
+function Directions({value,onChange}:{value?:string[];onChange:(list:string[]|undefined)=>void}) {
+ return <>{[0,1,2].map(n=><Line key={n} label={`추천 답변 방향 ${n+1}`} value={value?.[n]??''} max={100} onChange={text=>{const list=[0,1,2].map(i=>i===n?text:value?.[i]??'');onChange(list.some(Boolean)?list:undefined);}}/>)}</>;
+}
 export function EditorFields({tab,draft:d,change,renderImage}:{tab:string;draft:StudioDraft;change:(fn:(d:StudioDraft)=>void)=>void;renderImage?:(target:ImageTarget,label:string,url:string|null)=>ReactNode}) {
  const s=d.publicSnapshot,p=d.privateConfig;
  const edit=(fn:(d:StudioDraft)=>void)=>change(fn);
@@ -38,12 +42,14 @@ export function EditorFields({tab,draft:d,change,renderImage}:{tab:string;draft:
  </Group>)}<Button data-editor-field="openings.add" disabled={s.openings.length>=5} onClick={()=>edit(d=>{d.publicSnapshot.openings.push({id:crypto.randomUUID(),title:'',prologue:'',firstMessage:'',suggestedReplies:[]});})}>시작 추가</Button></>;
  if(tab==='episodes'){const episodes=s.episodes??[],guides=p.episodeGuides??[];return <>
   <p className="studio-help">이야기를 회차로 나누면 독자 화면에 진행 바와 이번 화 목표가 보여요. AI는 목표 쪽으로 이야기를 이끌고, 목표에 닿으면 다음 화로 넘어가요. 회차를 비워 두면 기존처럼 자유롭게 진행돼요.</p>
+  {!episodes.length&&<><p className="studio-help">회차가 없는 작품은 아래 방향이 이야기 내내 추천 답변에 쓰여요. 어느 장면에서나 어울리는 말이나 행동으로 적어 주세요. 비워 두면 AI가 알아서 만들어요.</p>
+   <Directions value={p.suggestions} onChange={list=>edit(d=>{if(list)d.privateConfig.suggestions=list;else delete d.privateConfig.suggestions;})}/></>}
   {episodes.map((ep,i)=><Group key={ep.id} title={`${i+1}화`} onRemove={()=>edit(d=>{d.publicSnapshot.episodes!.splice(i,1);d.privateConfig.episodeGuides=(d.privateConfig.episodeGuides??[]).filter(x=>x.episodeId!==ep.id);})}>
    <Line field={`episodes.${i}.title`} label="회차 이름 (공개)" value={ep.title} max={60} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].title=v;})}/>
    <Line field={`episodes.${i}.goal`} label="이번 화 목표 (공개)" value={ep.goal} max={300} onChange={v=>edit(d=>{d.publicSnapshot.episodes![i].goal=v;})}/>
    <Text label="진행 방향 (비공개) — 이 화에서 일어날 일, 목표 달성으로 볼 순간" value={guides.find(x=>x.episodeId===ep.id)?.direction??''} max={2000} onChange={v=>editGuide(ep.id,guide=>{guide.direction=v;})}/>
    <p className="studio-help">독자가 이 화에서 추천 답변을 누르면 AI가 아래 방향을 장면에 맞는 말이나 행동으로 바꿔 보여줘요. 비워 두면 AI가 알아서 만들어요. 독자가 짐작할 수 있으니 결말은 적지 마세요.</p>
-   {[0,1,2].map(n=><Line key={n} label={`추천 답변 방향 ${n+1}`} value={guides.find(x=>x.episodeId===ep.id)?.suggestions?.[n]??''} max={100} onChange={v=>editGuide(ep.id,guide=>{const list=guide.suggestions??=[];while(list.length<3)list.push('');list[n]=v;if(list.every(text=>!text))delete guide.suggestions;})}/>)}
+   <Directions value={guides.find(x=>x.episodeId===ep.id)?.suggestions} onChange={list=>editGuide(ep.id,guide=>{if(list)guide.suggestions=list;else delete guide.suggestions;})}/>
    <Check label="마지막 회차 (끝나면 엔딩으로)" value={ep.final===true} onChange={v=>edit(d=>{const e=d.publicSnapshot.episodes![i];if(v)e.final=true;else delete e.final;})}/>
    <Check label="이 화 끝에 갈림길 두기" value={!!ep.choice} onChange={v=>edit(d=>{const e=d.publicSnapshot.episodes![i];if(v)e.choice={prompt:'',options:[{id:crypto.randomUUID(),label:''},{id:crypto.randomUUID(),label:''}]};else delete e.choice;})}/>
    {ep.choice&&<div className="studio-choice">

@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "내가 생각한 괴담의 원인을 먼저 말한다",
+   "소리가 난 곳이나 남은 흔적을 직접 확인한다",
+   "겁먹은 분위기를 농담이나 질문으로 바꾼다"
+  ]
  },
  "assets": []
 }

@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "내가 기억하는 그 여름의 일을 말한다",
+   "하은이나 도현에게 그동안의 이야기를 묻는다",
+   "추억이 있는 장소에 함께 가 보자고 한다"
+  ]
  },
  "assets": []
 }

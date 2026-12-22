@@ -22,13 +22,16 @@ export function parseSuggestions(text:string):string[] {
  if(!items.length)throw Error('Empty suggestions');
  return [...new Set(items)].slice(0,3);
 }
-/** The author's directions for the episode being read; none at a decision point or after the story ends. */
+/** The author's directions for the episode being read (none at a decision point or after the story ends),
+ * or for the whole work when it has no episodes. */
 async function loadDirections(db:Database,chatId:string,messageIds:string[]):Promise<string[]> {
- const {config,snapshot}=await loadVersion(db,chatId),guides=config.episodeGuides??[];
+ const {config,snapshot}=await loadVersion(db,chatId),guides=config.episodeGuides??[],episodes=snapshot.episodes??[];
+ const clean=(list:string[]=[])=>list.map(text=>text.trim()).filter(Boolean);
+ if(!episodes.length)return clean(config.suggestions);
  if(!guides.some(guide=>guide.suggestions?.length))return [];
- const state=storyState(snapshot.episodes??[],await getStorySteps(db,messageIds));
+ const state=storyState(episodes,await getStorySteps(db,messageIds));
  if(state.awaiting||!state.current)return [];
- return (guides.find(guide=>guide.episodeId===state.current!.id)?.suggestions??[]).map(text=>text.trim()).filter(Boolean);
+ return clean(guides.find(guide=>guide.episodeId===state.current!.id)?.suggestions);
 }
 /** Free reply suggestions for the active scene. Cost bounds: the server's summary (cheapest) model only, never the
  * reader's choice; one call per assistant message (failures cached briefly too); and a per-user daily cap. */

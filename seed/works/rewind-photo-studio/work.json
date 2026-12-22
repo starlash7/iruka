@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "사진 속 그날의 기억을 하나 떠올려 말한다",
+   "그때 지나친 표정이나 물건을 자세히 살핀다",
+   "하지 못했던 말을 꺼내 본다"
+  ]
  },
  "assets": []
 }

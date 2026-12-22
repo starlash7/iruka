@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "집안일이나 동거 규칙을 두고 협상한다",
+   "베라의 옛날이야기를 넌지시 묻는다",
+   "먹을 것을 나누며 분위기를 푼다"
+  ]
  },
  "assets": []
 }

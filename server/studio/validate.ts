@@ -46,7 +46,7 @@ export function validateDraft(value:unknown,publish=false):StudioDraft {
   text(o.id,64,'시작 ID',true);text(o.title,60,'시작 이름',publish);text(o.prologue,1500,'프롤로그',publish);text(o.firstMessage,500,'첫 대사');
   array(o.suggestedReplies,3,'추천 답변').forEach(v=>text(v,200,'추천 답변'));return o;
  });unique(openings.map(o=>String(o.id)),'시작 ID');if(publish&&!openings.length)fail('시작 상황');
- const p=object(d.privateConfig,['systemPrompt','outputRules','statusTemplate','characterSettings','examples','openingContexts','lorebook','endings','episodeGuides'],'비공개 설정');
+ const p=object(d.privateConfig,['systemPrompt','outputRules','statusTemplate','characterSettings','examples','openingContexts','lorebook','endings','episodeGuides','suggestions'],'비공개 설정');
  text(p.systemPrompt,8000,'프롬프트',publish);text(p.outputRules,1000,'출력 규칙');text(p.statusTemplate,1000,'상태창');
  const settings=array(p.characterSettings,50,'인물 설정').map(v=>{
   const c=object(v,['characterId','description','speechStyle'],'인물 설정');
@@ -76,7 +76,8 @@ export function validateDraft(value:unknown,publish=false):StudioDraft {
  const statIds=array(s.stats??[],6,'상태 값').map(v=>{const st=object(v,['id','label','initial','min','max'],'상태 값');if(typeof st.id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(st.id))fail('상태 값 ID');text(st.label,20,'상태 값 이름',true);
   for(const key of ['initial','min','max'])if(!Number.isSafeInteger(st[key])||Math.abs(Number(st[key]))>100)fail('상태 값 범위');if(Number(st.min)>Number(st.max)||Number(st.initial)<Number(st.min)||Number(st.initial)>Number(st.max))fail('상태 값 범위');return String(st.id);});unique(statIds,'상태 값 ID');
  for(const v of p.endings as Record<string,unknown>[]){const r=v.rule as {choices?:string[];stats?:Array<{id:string}>}|undefined;if(r?.choices?.some(id=>!optionIds.includes(id))||r?.stats?.some(c=>!statIds.includes(c.id)))fail('엔딩 규칙 연결');}
- const guides=array(p.episodeGuides??[],20,'회차 진행').map(v=>{const g=object(v,['episodeId','direction','suggestions'],'회차 진행');if(!episodes.includes(String(g.episodeId)))fail('회차 연결');text(g.direction,2000,'회차 진행');if(g.suggestions!==undefined)array(g.suggestions,3,'추천 답변 방향').forEach(v=>text(v,100,'추천 답변 방향'));return String(g.episodeId);});unique(guides,'회차 진행');
+ const directions=(value:unknown)=>{if(value!==undefined)array(value,3,'추천 답변 방향').forEach(v=>text(v,100,'추천 답변 방향'));};directions(p.suggestions);
+ const guides=array(p.episodeGuides??[],20,'회차 진행').map(v=>{const g=object(v,['episodeId','direction','suggestions'],'회차 진행');if(!episodes.includes(String(g.episodeId)))fail('회차 연결');text(g.direction,2000,'회차 진행');directions(g.suggestions);return String(g.episodeId);});unique(guides,'회차 진행');
  const assets=array(d.assets??[],200,'이미지').map(v=>{const a=object(v,['id','code'],'이미지');requireId(a.id);if(typeof a.code!=='string'||! /^[A-Za-z0-9_-]{1,64}$/.test(a.code))fail('이미지 코드');return a;});
  unique(assets.map(a=>String(a.code)),'이미지 코드');unique(assets.map(a=>String(a.id)),'이미지 자산');
  if(publish){

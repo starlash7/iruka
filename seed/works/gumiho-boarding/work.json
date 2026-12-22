@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "수상한 점을 모른 척하거나 슬쩍 찔러 본다",
+   "연화의 밥상이나 집안일을 거든다",
+   "방망이에게 내기나 장난을 건다"
+  ]
  },
  "assets": []
 }

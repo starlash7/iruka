@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "재료, 불, 순서 가운데 하나를 바꿔 본다",
+   "구스타프나 공주에게 맛을 보여 주고 평을 듣는다",
+   "주방이나 음식에서 이상한 점을 살핀다"
+  ]
  },
  "assets": []
 }
