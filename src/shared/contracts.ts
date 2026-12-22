@@ -81,7 +81,8 @@ export interface PrivateWorkConfig {
   }>;
   endings: Array<{ id: string; title: string; condition: string; text: string; imageUrl: string | null; rule?: EndingRule }>;
   /** Hidden per-episode steering: what happens and when the goal counts as reached. */
-  episodeGuides?: Array<{ episodeId: string; direction: string }>;
+  episodeGuides?: Array<{ episodeId: string; direction: string;
+    /** Up to three directions, in order, for this episode's suggested replies. */ suggestions?: string[] }>;
 }
 /** Creation omits id; editing identifies an owned draft. Publishing is a separate operation. */
 export interface WorkDraftInput {

@@ -30,6 +30,8 @@ export async function createWorld(){
      const chat=await api.startChat({workId,openingId:detail.snapshot.openings[0].id,personaId:null,model:'eval'});
      let sent=0;
      return {id:chat.id,view:()=>api.getChat(chat.id),
+      /** Presses 추천 답변. `answer` sees the model request and writes the JSON array back. */
+      suggest(answer){reply=answer;return api.suggestReplies(chat.id);},
       /** Sends one message the way the chat screen does. `answer` is what the model writes back. */
       async say(content,answer,{key=`${chat.id}:${++sent}`,parentMessageId}={}){
        reply=typeof answer==='function'?answer:()=>answer;
