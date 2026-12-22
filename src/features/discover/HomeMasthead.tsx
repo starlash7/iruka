@@ -8,7 +8,7 @@ const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
 const artOf=(work:PublicWorkDto)=>safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
 
-/** Key-art carousel: the active work fills a wide slide, the next works peek beside it. */
+/** Key-art carousel: the active work fills the whole width, the next covers wait in its corner. */
 export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loading?:boolean}){
  const {href}=useReader();const [index,setIndex]=useState(0);const [failed,setFailed]=useState<string[]>([]);const [paused,setPaused]=useState(false);
  // Official works first, then works with endings; otherwise newest order is kept.
@@ -25,10 +25,9 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   <div className="home-masthead-copy"><span className="home-masthead-label">YOUR NEXT STORY</span><h1>결말까지 가는<br/>이야기</h1><p>당신의 선택이 결말을 바꿔요.</p>
    <a className="home-masthead-link" href="#home-works">이야기 둘러보기<ArrowRight size={18} aria-hidden="true"/></a></div>
  </section>;
- const peeks=Array.from({length:Math.min(3,count-1)},(_,i)=>featured[(current+1+i)%count]);
+ const peeks=Array.from({length:Math.min(4,count-1)},(_,i)=>featured[(current+1+i)%count]);
  const move=(step:number)=>setIndex((current+step+count)%count);
  return <section className="home-masthead" aria-label="추천 작품" aria-roledescription="캐러셀" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
-  {count>2&&<button className="home-masthead-peek home-masthead-peek--prev" onClick={()=>move(-1)} aria-label="이전 작품"><img src={featured[(current-1+count)%count].coverUrl!} alt=""/></button>}
   <div className="home-masthead-stage">
   <div className="home-masthead-track" style={{transform:`translateX(-${current*100}%)`}}>
    {featured.map((item,i)=>{const src=artOf(item);const badge=item.tags.includes(officialTag)?'Iruka ONLY':null;return <a key={item.id} className="home-masthead-slide" href={href(`/works/${encodeURIComponent(item.id)}`)} aria-hidden={i!==current} tabIndex={i===current?0:-1}>
@@ -46,6 +45,6 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   {count>1&&<button className="home-masthead-next" onClick={()=>move(1)} aria-label="다음 작품"><ChevronRight size={20}/></button>}
   {count>1&&<button className="home-masthead-prev" onClick={()=>move(-1)} aria-label="이전 작품 보기"><ChevronLeft size={20}/></button>}
   </div>
-  {peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img src={item.coverUrl!} alt=""/></button>)}
+  {peeks.length>0&&<div className="home-masthead-queue">{peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img src={item.coverUrl!} alt=""/></button>)}</div>}
  </section>;
 }
