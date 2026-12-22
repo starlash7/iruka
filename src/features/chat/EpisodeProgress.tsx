@@ -1,4 +1,4 @@
-import {Flag,GitBranch,ChevronRight} from 'lucide-react';
+import {GitBranch,ChevronRight} from 'lucide-react';
 import type {Episode,StoryStat,StoryStep} from '../../shared/episodes';
 import {storyState} from '../../shared/episodes';
 import type {ReaderMessage} from '../discover/readerApi';
@@ -10,23 +10,16 @@ export function branchStory(episodes:readonly Episode[],stats:readonly StoryStat
  if(preview?.episode||preview?.story)steps.push({episodes:preview.episode?[preview.episode.id]:[],choice:preview.story?.choice??null,stats:preview.story?.stats});
  return storyState(episodes,steps,stats);
 }
-/** Top-of-chat progress: episode (회차) and goal, segment progress, and story stats as chips. */
+/** One quiet line under the title: where the story is. The goal and stats open on tap. */
 export function EpisodeProgress({episodes,stats,state}:{episodes:readonly Episode[];stats:readonly StoryStat[];state:State}){
  if(!episodes.length&&!stats.length)return null;
- const shown=state.awaiting??state.current;
- const number=state.finished?state.total:Math.min(state.index+1,state.total);
- return <section className="chat-episode-bar" aria-label="회차 진행"><div className="chat-episode-inner">
-  {/* A fork skips the other route's episode; the bar still fills up to where the reader is. */}
-  {!!episodes.length&&<div className="chat-episode-head">
-   <span className="chat-episode-number">{state.finished?'완결':`${number}화`}</span>
-   <strong>{state.finished?'이야기를 끝까지 마쳤어요':shown?.title}</strong>
-   {state.awaiting&&<span className="chat-episode-flag">갈림길</span>}
-   <span className="chat-episode-count">{number}/{state.total}</span>
-   <ol className="chat-episode-segments" aria-hidden="true">{episodes.map((episode,index)=><li key={episode.id} className={index<state.index||state.completed.includes(episode.id)?'is-done':episode.id===state.current?.id?'is-current':undefined}/>)}</ol>
-  </div>}
-  {state.current?.goal&&!state.awaiting&&!state.finished&&<p className="chat-episode-goal"><Flag size={13} aria-hidden="true"/>이번 화 목표 · {state.current.goal}</p>}
+ const number=state.finished?state.total:Math.min(state.index+1,state.total),goal=!state.awaiting&&!state.finished&&state.current?.goal;
+ const line=!episodes.length?<span>진행 상황</span>:<><b>{state.finished?'완결':`${number}화`}</b><span>{state.finished?'이야기를 끝까지 마쳤어요':(state.awaiting??state.current)?.title}</span><small>{number}/{state.total}</small></>;
+ if(!goal&&!stats.length)return <p className="chat-progress-line">{line}</p>;
+ return <details className="chat-progress" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false;}}><summary className="chat-progress-line">{line}</summary><div className="chat-progress-panel">
+  {goal&&<p>이번 화 목표<strong>{goal}</strong></p>}
   {!!stats.length&&<ul className="chat-story-stats">{stats.map(stat=>{const value=state.stats[stat.id]??stat.initial;const span=Math.max(1,stat.max-stat.min);return <li key={stat.id}><span>{stat.label}</span><b>{value}</b><i aria-hidden="true"><em style={{width:`${((value-stat.min)/span)*100}%`}}/></i></li>;})}</ul>}
- </div></section>;
+ </div></details>;
 }
 /** Decision point, shown in the story right after the episode that opened it. Picking sends the option's label. */
 export function ChoiceCards({state,disabled,onPick}:{state:State;disabled:boolean;onPick:(label:string)=>void}){

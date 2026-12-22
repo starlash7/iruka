@@ -17,5 +17,6 @@ export function ListenButton({content}:{content:string}){
   audio.onended=play;audio.onerror=()=>{if(player.current===audio)stop('failed');};play();
  }
  const playing=state==='playing';
- return <span className="listen">{state==='failed'&&<span role="alert">음성을 재생하지 못했어요.</span>}<Button variant="secondary" className="listen-button" onClick={()=>playing?stop():start()}>{playing?<Square size={14} aria-hidden="true"/>:<Volume2 size={16} aria-hidden="true"/>}{playing?'멈추기':'AI 음성으로 듣기'}</Button></span>;
+ const label=playing?'멈추기':'AI 음성으로 듣기';
+ return <span className="listen">{state==='failed'&&<span role="alert">재생하지 못했어요</span>}<Button variant="ghost" className={`listen-button${playing?' is-playing':''}`} aria-label={label} title={label} onClick={()=>playing?stop():start()}>{playing?<><Square size={12} fill="currentColor" aria-hidden="true"/>AI 음성</>:<Volume2 size={20} aria-hidden="true"/>}</Button></span>;
 }
