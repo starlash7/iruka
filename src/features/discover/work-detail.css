@@ -239,4 +239,4 @@
 .work-endings li:has(.work-ending-art){border-color:transparent;background:#3a2a33;color:#fff}
 .work-endings li:has(.work-ending-art) :is(svg,strong){color:#fff}
 .is-reached .work-ending-art{filter:none;transform:none}
-.work-endings li:has(.work-ending-art)::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 25%,#1d0f18d9)}
+.work-endings li:has(.work-ending-art)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 20%,#1d0f18e6 75%)}
