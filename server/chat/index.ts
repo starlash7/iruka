@@ -84,8 +84,8 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         for(const text of processed.text.match(/[\s\S]{1,256}/gu)??[])events.push({type:'delta',text});
         for(const image of processed.images)events.push({type:'image',...image});
         for(const status of processed.statuses)events.push({type:'status',status});
-        const ruled=version.config.endings?.some(e=>e.rule);
-        // With ending rules the server decides the ending when the last episode completes; model markers are ignored.
+        // With ending rules, or a single ending after the last episode, the server decides the ending; model markers are ignored.
+        const ruled=version.config.endings?.some(e=>e.rule)||(episodes.length>0&&version.config.endings?.length===1);
         const after=storyState(episodes,[...steps,{choice,episodes:processed.episodes.map(e=>e.episodeId),stats:processed.stats}],storyStats);
         const ending=ruled?(after.finished&&!state.finished?pickEnding(version.config.endings??[],after):null):null;
         for(const item of ruled?(ending?[{endingId:ending.id,title:ending.title}]:[]):processed.endings)events.push({type:'ending',...item});
