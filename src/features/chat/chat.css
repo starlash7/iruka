@@ -146,6 +146,7 @@
 .chat-story-effects .is-down{background:#eef0f6;color:#4a5578}
 .chat-story-effects .is-choice{background:#1d1d24;color:#fff}
 .chat-ending h2{margin:6px 0}
+.chat-ending-text{max-width:34em;margin:12px auto;text-align:left;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;line-height:1.8}
 .chat-ending-count{margin:4px 0 0;font-size:13px;color:var(--reader-muted)}
 .chat-ending-actions{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
 .chat-ending-actions button,.chat-ending-actions a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}

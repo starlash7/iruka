@@ -17,6 +17,9 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 03-private-settings-stay-private | 작가의 비공개 설정이 독자에게 새지 않음 |
 | 04-pearls-charged-once | 성공한 응답에만 펄 차감 |
 | 05-chats-show-work-art | 대화 목록·화면의 작품 그림 |
+| 06-ending-card-shows-text | 본 결말의 글만 보이고 못 본 결말은 숨김 |
+| 07-featured-works-are-written | 먼저 보여줄 세 작품의 원고와 모든 결말 |
+| 08-choice-words-are-not-secret | 이미 보인 선택지 문구는 유출로 막지 않음 |
 
 ## 케이스 추가
 

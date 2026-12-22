@@ -17,7 +17,7 @@ export function applySeedPresentation(draft:StudioDraft,presentation:Presentatio
  return next;
 }
 /** The author's words only: artwork fields that seed presentations own are left out. */
-function writing(draft:StudioDraft){const body=manuscript(draft) as Record<string,unknown>&{publicSnapshot:StudioDraft['publicSnapshot']};const {assets:_assets,coverUrl:_cover,...rest}=body;const {gallery:_gallery,...snapshot}=body.publicSnapshot;return {...rest,publicSnapshot:{...snapshot,characters:snapshot.characters.map(({imageUrl:_i,caption:_c,...c})=>c),openings:snapshot.openings.map(({imageUrl:_i,...o})=>o)}};}
+export function writing(draft:StudioDraft){const body=manuscript(draft) as Record<string,unknown>&{publicSnapshot:StudioDraft['publicSnapshot']};const {assets:_assets,coverUrl:_cover,...rest}=body;const {gallery:_gallery,...snapshot}=body.publicSnapshot;return {...rest,publicSnapshot:{...snapshot,characters:snapshot.characters.map(({imageUrl:_i,caption:_c,...c})=>c),openings:snapshot.openings.map(({imageUrl:_i,...o})=>o)}};}
 function manuscript(draft:StudioDraft){const {id:_id,revision:_revision,assets,...body}=draft;return {...body,assets:assets?.map(item=>item.code).sort()};}
 /** Deliberate local seed enrichment; refuses edited manuscripts and never rewrites old versions. */
 export async function attachSeedArtwork(db:Database,slugs:readonly string[]=seedSlugs){return db.transaction(async tx=>{

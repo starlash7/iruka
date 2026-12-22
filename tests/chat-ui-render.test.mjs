@@ -54,3 +54,13 @@ test('profile menu uses stable original avatar, escapes identity and leaves wall
   assert.equal(html.match(/reader-profile-avatar-\d/)[0],again.match(/reader-profile-avatar-\d/)[0]);
  }finally{await server.close();}
 });
+test('ending card shows the closing passage as escaped text and stays valid without one',async()=>{
+ const server=await createServer({appType:'custom',optimizeDeps:{noDiscovery:true},server:{hmr:false,middlewareMode:true}});
+ try{
+  const {EndingCard}=await server.ssrLoadModule('/src/features/chat/EndingCard.tsx');
+  const {ReaderProvider}=await server.ssrLoadModule('/src/features/discover/ReaderProvider.tsx');
+  const render=text=>renderToStaticMarkup(createElement(ReaderProvider,{api:{},basePath:''},createElement(EndingCard,{workId:'w',title:'새벽의 판결',text})));
+  assert.match(render('첫 줄\n<b>둘째</b>'),/<p class="chat-ending-text">첫 줄\n&lt;b&gt;둘째&lt;\/b&gt;<\/p>/);
+  assert.doesNotMatch(render(undefined),/chat-ending-text/);
+ }finally{await server.close();}
+});

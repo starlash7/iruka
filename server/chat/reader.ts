@@ -11,10 +11,13 @@ import type {ChatListQuery} from './library.ts';
 export function createReaderService(db:Database,safety?:SafetyService) {
   async function getView(userId:string,chatId:string) {
     const {chat,openingId}=await loadChat(db,userId,chatId);
-    const {rows}=await db.query<{title:string;cover_url:string|null;public_snapshot:Record<string,unknown>;ending_count:number}>(
-      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,v.public_snapshot,COALESCE(jsonb_array_length(v.private_config->'endings'),0)::int AS ending_count
+    const {rows}=await db.query<{title:string;cover_url:string|null;public_snapshot:Record<string,unknown>;endings:Array<{id:string;text?:string}>|null}>(
+      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,v.public_snapshot,v.private_config->'endings' AS endings
        FROM chats c JOIN works w ON w.id=c.work_id JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1`,[chatId]);
     const snapshot=projectPublicSnapshot(rows[0].public_snapshot);
+    const endings=rows[0].endings??[];
+    // The author's ending text leaves the server only for an ending this conversation reached.
+    const endingText=(id:string)=>(endings.find(item=>item.id===id)?.text??'').replaceAll('{{user}}',chat.personaSnapshot?.name??'당신').replaceAll('{{char}}',snapshot.characters[0]?.name??'등장인물');
     const messages=(await db.query<MessageRow>('SELECT * FROM messages WHERE chat_id=$1 AND deleted_at IS NULL ORDER BY created_at,id',[chatId])).rows.map(mapMessage);
     const presentations=await getPresentations(db,messages.map(m=>m.id));
     const memories=await createMemoryService(db,safety).listMemories(userId,chatId);
@@ -22,8 +25,8 @@ export function createReaderService(db:Database,safety?:SafetyService) {
     return {chat,title:rows[0].title,coverUrl:rows[0].cover_url??null,bannerUrl:bannerFields(rows[0].public_snapshot).bannerUrl??null,characters:snapshot.characters,messages:messages.map(message=>{
       const presentation=presentations.find(p=>p.messageId===message.id);
       const ending=presentation?.endings[0],episode=presentation?.episodes[0];
-      return {...message,images:presentation?.images??[],status:presentation?.statuses.join('\n')??'',ending:ending?{id:ending.endingId,title:ending.title}:null,episode:episode?{id:episode.episodeId,title:episode.title}:null,story:presentation?.story&&(presentation.story.choice||Object.keys(presentation.story.stats??{}).length)?presentation.story:null};
-    }),memo:memories.filter(m=>m.kind==='pinned').map(m=>m.content).join('\n'),guide:snapshot.playGuide,episodes:snapshot.episodes??[],stats:snapshot.stats??[],endingCount:rows[0].ending_count,
+      return {...message,images:presentation?.images??[],status:presentation?.statuses.join('\n')??'',ending:ending?{id:ending.endingId,title:ending.title,text:endingText(ending.endingId)}:null,episode:episode?{id:episode.episodeId,title:episode.title}:null,story:presentation?.story&&(presentation.story.choice||Object.keys(presentation.story.stats??{}).length)?presentation.story:null};
+    }),memo:memories.filter(m=>m.kind==='pinned').map(m=>m.content).join('\n'),guide:snapshot.playGuide,episodes:snapshot.episodes??[],stats:snapshot.stats??[],endingCount:endings.length,
       suggestedReplies:snapshot.openings.find(o=>o.id===openingId)?.suggestedReplies??[],pendingTurn:pending?{id:pending.id,status:pending.status}:null};
   }
   return {getView,async listChats(userId:string,query:ChatListQuery={}) {
