@@ -17,7 +17,7 @@ export async function createWorld(){
  let reply=()=>'';
  const model={async *stream(input){const text=reply(input);yield {type:'delta',text};yield {type:'usage',inputTokens:10,outputTokens:10};}};
  const product=createProduct({db,model,verifyToken:async token=>({privyDid:`did:privy:${token}`}),safety:{check:async()=>true},
-  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'}});
+  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'},guest:{secret:'eval-only-secret',dailyLimit:5}});
  globalThis.fetch=async(input,init)=>product.handler(new Request(new URL(String(input),'http://eval.local'),init));
 
  return {db,works,workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),

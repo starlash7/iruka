@@ -19,6 +19,7 @@ import {runSummaryJobs} from '../chat/summarize.ts';
 import type {ImageStorage} from '../media/storage.ts';
 import {createLibraryHandler} from '../library/http.ts';
 import {createCommunityHandler,communityPath} from '../community/http.ts';
+import {createGuestService,isGuestRequest,type GuestOptions} from '../guest/index.ts';
 import type {LedgerChain} from '../chain/client.ts';
 import {createPurchaseService} from '../chain/purchases.ts';
 import {createChainKeeper,createProofService} from '../chain/checkpoints.ts';
@@ -34,6 +35,8 @@ export interface ProductOptions extends ChatOptions {
  availableModelIds?:readonly string[];
  /** Explicit local/test fixture policy. Never read grant values from a request. */
  testGrant?:{amount:number;key:string|(()=>string)};
+ /** Trial reading without a login. Omit to require a login for every conversation. */
+ guest?:GuestOptions;
  /** GIWA ledger contract: pearl purchases, checkpoint anchoring and proofs. Omit to keep chain features off. */
  chain?:{client:LedgerChain;checkpointIntervalMs:number;creatorShareBps:number;settleDelayMs?:number};
 }
@@ -45,7 +48,10 @@ export function createProduct(options:ProductOptions) {
  };
  const stream=options.model?createChatService({db,credits,model:options.model},{...options,assets}):createUnavailableServices().stream;
  const discovery=createDiscoveryService({db});
- const shared={db,verifyToken:options.verifyToken};
+ // Only models that can answer now count; a trial is priced for the cheapest one, which the client preselects.
+ const answering=Object.entries(options.models??{}).filter(([id])=>options.availableModelIds?.includes(id)??true).map(([,policy])=>policy.reservedCredits);
+ const guest=options.guest&&options.model&&options.safety&&answering.length?createGuestService({db,verifyToken:options.verifyToken,turnCredits:Math.min(...answering),options:options.guest}):undefined;
+ const shared={db,verifyToken:guest?.verifyToken??options.verifyToken};
  const suggestions=options.model&&options.safety?createSuggestionService({db,model:options.model,safety:options.safety}):undefined;
  const chat=createChatApiHandler({...shared,stream,safety:options.safety,suggestions});
  const studio=createStudioHandler({...shared,imageStorage:options.imageStorage}),discover=createDiscoverHandler(discovery);
@@ -58,9 +64,13 @@ export function createProduct(options:ProductOptions) {
   const path=new URL(request.url).pathname.replace(/\/$/,'');
   try{
    if(path==='/api/models'&&request.method==='GET')return jsonResponse(Object.entries(options.models??{}).map(([id,policy])=>({id,name:options.modelNames?.[id]??(id==='test'?'테스트 모델':id),credits:policy.reservedCredits,available:!!options.model&&!!options.safety&&(options.availableModelIds?.includes(id)??true)})),randomUUID());
+   if(path==='/api/guest'&&request.method==='GET'&&!guest)return jsonResponse({turns:0,available:false},randomUUID());
+   if(guest&&/^\/api\/guest(\/|$)/.test(path))return await guest.handle(request,path,randomUUID());
+   const isGuest=!!guest&&isGuestRequest(request);
+   if(isGuest)await guest.admit(request,path);
    // Local integration grants are idempotent, independent of repeated balance reads.
    // Grant only where the balance is read or spent (balance, history, new turns), not on every authenticated call.
-   if(options.testGrant&&request.headers.has('authorization')&&(path==='/api/me/credits'||path.startsWith('/api/credits/')||(request.method==='POST'&&/^\/api\/chats\/[^/]+\/turns$/.test(path)))){
+   if(options.testGrant&&!isGuest&&request.headers.has('authorization')&&(path==='/api/me/credits'||path.startsWith('/api/credits/')||(request.method==='POST'&&/^\/api\/chats\/[^/]+\/turns$/.test(path)))){
     const identity=await authenticateRequest(request,options.verifyToken);
     const user=await getOrCreateUser(db,identity.privyDid);
     // A login withdrawn in the last 24 hours rejoins without a new free grant.
@@ -78,6 +88,7 @@ export function createProduct(options:ProductOptions) {
  },async maintain(){
   await recoverExpiredTurns(db,credits);
   await db.query("DELETE FROM account_erasures WHERE erased_at<now()-interval '7 days'");
+  await guest?.maintain();
   await keeper?.run().catch(()=>console.error('Ledger keeper failed; retrying next cycle'));
   if(options.runSummaries&&options.model&&options.safety)await runSummaryJobs({db,model:options.model,safety:options.safety});
  }};

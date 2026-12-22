@@ -11,9 +11,9 @@ import {BookOpen,Check,Sparkles,UserRound} from 'lucide-react';
 import {PearlIcon} from '../../ui/PearlIcon';
 export function StartChatSheet({open,onClose,work,authEnabled=false}:{open:boolean;onClose:()=>void;work:PublicWorkDetailDto;authEnabled?:boolean}){
  const [loginPending,setLoginPending]=useState(false);
- return <Modal open={open&&!loginPending} title="이야기 시작하기" onClose={onClose}>{open&&<StartChatAccess authEnabled={authEnabled} onLoginPending={setLoginPending}><StartChatForm work={work}/></StartChatAccess>}</Modal>;
+ return <Modal open={open&&!loginPending} title="이야기 시작하기" onClose={onClose}>{open&&<StartChatAccess authEnabled={authEnabled} onLoginPending={setLoginPending}>{({trialLogin})=><StartChatForm work={work} trialLogin={trialLogin}/>}</StartChatAccess>}</Modal>;
 }
-function StartChatForm({work}:{work:PublicWorkDetailDto}){
+function StartChatForm({work,trialLogin}:{work:PublicWorkDetailDto;trialLogin?:()=>void}){
  const {api,navigate}=useReader();const options=useResource(async()=>{const [personas,models,balance]=await Promise.all([api.listPersonas(),api.getModels(),api.getBalance()]);return {personas,models,balance};},[api]);
  const [opening,setOpening]=useState(()=>{const requested=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('opening');return work.snapshot?.openings.find(item=>item.id===requested)?.id??work.snapshot?.openings[0]?.id??'';});const [persona,setPersona]=useState('');const [model,setModel]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState<Error|null>(null);
  const models=options.data?.models.filter(item=>item.available)??[];const selected=pickModel(models,model);
@@ -34,7 +34,7 @@ function StartChatForm({work}:{work:PublicWorkDetailDto}){
     <label className="start-chip"><Sparkles size={14}/><select aria-label="모델" value={selected?.id??''} onChange={event=>setModel(event.target.value)} disabled={busy||!models.length}>{!models.length&&<option value="">{options.loading?'모델 확인 중':'모델 준비 중'}</option>}{options.data?.models.map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.name}{item.credits!==null?` · ${item.credits}펄`:''}{item.available?'':' (준비 중)'}</option>)}</select></label>
     {options.data&&<span className="start-balance"><PearlIcon size={13}/>{options.data.balance.available.toLocaleString()}</span>}
    </div>
-   {insufficient&&<p className="reader-error" role="alert">펄이 부족해요. 내 펄에서 충전할 수 있어요.</p>}
+   {insufficient&&<p className="reader-error" role="alert">{trialLogin?<>체험이 끝났어요. 로그인하면 계속할 수 있어요. <Button variant="ghost" onClick={trialLogin}>로그인</Button></>:'펄이 부족해요. 내 펄에서 충전할 수 있어요.'}</p>}
    {error&&<ResourceState error={error}/>}
    <Button className="start-cta" disabled={busy||options.loading||!selected||insufficient||!opening} onClick={start}>{busy?'시작하는 중…':noModel?'대화 기능 준비 중':'이 상황으로 시작'}</Button>
    <p className="chat-ai-notice">{noModel?'곧 이야기를 시작할 수 있어요. 대화 응답은 AI가 생성해요.':'대화 응답은 AI가 생성해요.'}</p>

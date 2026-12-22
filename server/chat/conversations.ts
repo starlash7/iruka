@@ -2,10 +2,30 @@ import {getPresentations} from './presentations.ts';
 import {requireChatDatabase} from './database.ts';
 import type {Database} from '../db/index.ts';
 import {createChat} from '../core/chats.ts';
+import type {MessageDto} from '../../src/shared/contracts.ts';
 import {ApiError} from '../core/errors.ts';
 import {requireText} from '../core/http.ts';
 import {loadChat,loadPath,loadVersion,assertIdle,selectLeaf,insertMessage} from './repository.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
+/** Writes one path of a chat as a new chat with its art, story state and memo. Ownership is checked by the callers. */
+async function copyPath(tx:Database,{chatId,path,openingId,toUserId,branchFrom}:{chatId:string;path:MessageDto[];openingId:string|null;toUserId:string;branchFrom:string|null}):Promise<string>{
+  const {rows}=await tx.query<{id:string}>(`INSERT INTO chats(user_id,work_id,work_version_id,persona_id,persona_snapshot)
+    SELECT $2,work_id,work_version_id,CASE WHEN user_id=$2 THEN persona_id END,persona_snapshot FROM chats WHERE id=$1 RETURNING id`,[chatId,toUserId]);
+  const id=rows[0].id;await tx.query('INSERT INTO chat_state(chat_id,opening_id,branch_from_message_id) VALUES($1,$2,$3)',[id,openingId,branchFrom]);
+  let parent:string|null=null;
+  for(const message of path){
+    parent=(await insertMessage(tx,id,parent,message.role,message.content)).id;
+    await tx.query('INSERT INTO chat_message_presentations(message_id,images,statuses,endings,episodes,story) SELECT $1,images,statuses,endings,episodes,story FROM chat_message_presentations WHERE message_id=$2',[parent,message.id]);
+  }
+  await selectLeaf(tx,id,parent);
+  await tx.query("INSERT INTO chat_memories(chat_id,kind,content) SELECT $1,kind,content FROM chat_memories WHERE chat_id=$2 AND kind='pinned'",[id,chatId]);
+  return id;
+}
+/** Copies the path being read into another account (a chat's owner never changes). */
+export async function copyChat(tx:Database,{fromUserId,chatId,messageId,toUserId}:{fromUserId:string;chatId:string;messageId:string;toUserId:string}):Promise<string>{
+  const {openingId}=await loadChat(tx,fromUserId,chatId,true);await assertIdle(tx,chatId);
+  return copyPath(tx,{chatId,path:await loadPath(tx,chatId,messageId),openingId,toUserId,branchFrom:null});
+}
 export function createConversationService(db:Database,safety?:SafetyService) {
   requireChatDatabase(db);
   async function getChat(userId:string,chatId:string) {
@@ -57,16 +77,7 @@ export function createConversationService(db:Database,safety?:SafetyService) {
     async branchChat(userId:string,chatId:string,messageId:string) {
       return db.transaction(async tx=>{
         const {openingId}=await loadChat(tx,userId,chatId,true);await assertIdle(tx,chatId);const path=await loadPath(tx,chatId,messageId);
-        const {rows}=await tx.query<{id:string}>(`INSERT INTO chats(user_id,work_id,work_version_id,persona_id,persona_snapshot)
-          SELECT user_id,work_id,work_version_id,persona_id,persona_snapshot FROM chats WHERE id=$1 AND user_id=$2 RETURNING id`,[chatId,userId]);
-        const id=rows[0].id;await tx.query('INSERT INTO chat_state(chat_id,opening_id,branch_from_message_id) VALUES($1,$2,$3)',[id,openingId,messageId]);
-        let parent:string|null=null;
-        for(const message of path){
-          parent=(await insertMessage(tx,id,parent,message.role,message.content)).id;
-          await tx.query('INSERT INTO chat_message_presentations(message_id,images,statuses,endings,episodes,story) SELECT $1,images,statuses,endings,episodes,story FROM chat_message_presentations WHERE message_id=$2',[parent,message.id]);
-        }
-        await selectLeaf(tx,id,parent);
-        await tx.query("INSERT INTO chat_memories(chat_id,kind,content) SELECT $1,kind,content FROM chat_memories WHERE chat_id=$2 AND kind='pinned'",[id,chatId]);
+        const id=await copyPath(tx,{chatId,path,openingId,toUserId:userId,branchFrom:messageId});
         return getChat(userId,id);
       });
     },

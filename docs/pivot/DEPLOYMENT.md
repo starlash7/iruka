@@ -29,6 +29,7 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `ANTHROPIC_API_KEY` | 아니오 | Claude Haiku/Sonnet/Opus 5.5 |
 | `GEMINI_API_KEY`, `GEMINI_FLASH_MODEL`, `GEMINI_PRO_MODEL` | 아니오 | Gemini. 모델 id(`gemini-…`)를 넣은 항목만 열린다 |
 | `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함 |
+| `GUEST_DAILY_TRIALS` | 아니오 | 기본 0(꺼짐). 로그인 없는 체험을 한국 시간 하루에 몇 개까지 새로 열지 정한다. `API_PROXY_SECRET`이 있어야 켜진다([결정](../../decisions/2026-12-22-guest-trial.md)) |
 | `IRUKA_LEDGER_ADDRESS` | GIWA 연동 시 | 배포한 `IrukaLedger` 주소. 없으면 충전·앵커링·검증이 꺼진다 |
 | `CHAIN_KEEPER_KEY` | GIWA 연동 시 | 체크포인트를 기록하는 키퍼 키. 테스트넷 ETH가 조금 필요하다. 없으면 충전 확인만 되고 앵커링은 멈춘다 |
 | `CHECKPOINT_INTERVAL_MS`·`CREATOR_SHARE_BPS` | 선택 | 기본 1시간·50% |
