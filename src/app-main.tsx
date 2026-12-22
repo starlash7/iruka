@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { privyConfig } from "./privyConfig";
 import "./styles.css";
+import "./ui/touch-targets.css";
 
 export function renderApplication(root: HTMLElement) {
   const privyAppId = import.meta.env.VITE_PRIVY_APP_ID?.trim();

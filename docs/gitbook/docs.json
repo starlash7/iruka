@@ -50,7 +50,7 @@
         ]
       },
       {
-        "group": "계정과 크레딧",
+        "group": "계정과 펄",
         "pages": [
           "account/login",
           "account/credits"

@@ -1,0 +1,19 @@
+/* Touch screens get 44px targets (design.md); mouse pointers keep the compact sizes set by each component.
+   !important because those component rules load in varying order and specificity. */
+@media (pointer: coarse) {
+  :is(.reader-credits, .home-tags a, .reader-chips a, .reader-chips button, .reader-card-tags a, .discovery-filter-tag,
+    .home-shelf-heading :is(a, button), .home-shelves button,
+    .work-section-nav a, .work-favorite button, .work-favorite-button, .work-action-error button,
+    .work-comment-form-bar button, .work-comment-login, .work-comments-more, .start-chip, .start-chip select, .ui-modal-close,
+    .my-profile-stats a, .profile-withdraw-link,
+    .chat-model-select, .chat-send, .chat-assist, .chat-suggestions button, .chat-message-tools button,
+    .chat-ending-actions :is(button, a), .chat-composer .reader-state button) {
+    min-height: 44px !important;
+  }
+  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .footer-column a, .home-shelf-heading button, .ui-modal-close, .chat-assist, .chat-message-tools button) {
+    min-width: 44px !important;
+  }
+  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .discovery-filter-tag) { display: inline-flex; align-items: center; justify-content: center; }
+  /* The taller hit area overlaps the existing gap, so messages do not move apart. */
+  .chat-message .chat-message-tools { margin-block: 6px -12px !important; }
+}
