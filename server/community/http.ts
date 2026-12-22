@@ -6,7 +6,7 @@ import {ApiError} from '../core/errors.ts';
 import {jsonResponse,errorResponse,readJson,requireId} from '../core/http.ts';
 import {createCommunityService} from './index.ts';
 
-export const communityPath=/^\/api\/(works\/[^/]+\/(comments(\/[^/]+)?|endings)|studio\/works\/[^/]+\/insights|me\/notifications(\/read)?)$/;
+export const communityPath=/^\/api\/(works\/[^/]+\/(comments(\/[^/]+)?|endings)|studio\/works\/[^/]+\/insights|studio\/insights|me\/notifications(\/read)?)$/;
 /** Work comments (public read, signed-in write) and the signed-in user's notifications. */
 export function createCommunityHandler({db,verifyToken}:{db:Database;verifyToken:TokenVerifier}){
  const community=createCommunityService(db);
@@ -28,6 +28,7 @@ export function createCommunityHandler({db,verifyToken}:{db:Database;verifyToken
    }
    const insights=/^\/api\/studio\/works\/([^/]+)\/insights$/.exec(path);
    if(insights&&method==='GET')return jsonResponse(await community.workInsights(requireId(insights[1]),await viewer(request)),requestId);
+   if(path==='/api/studio/insights'&&method==='GET')return jsonResponse(await community.ownerInsights(await viewer(request)),requestId);
    const endings=/^\/api\/works\/([^/]+)\/endings$/.exec(path);
    if(endings&&method==='GET')return jsonResponse(await community.endingCollection(requireId(endings[1]),request.headers.has('authorization')?await viewer(request):null),requestId);
    if(path==='/api/me/notifications'&&method==='GET')return jsonResponse(await community.listNotifications(await viewer(request)),requestId);

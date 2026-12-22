@@ -23,6 +23,7 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 09-every-seed-is-written | 시드 작품 전체의 원고와 모든 갈림길 |
 | 10-shared-links-show-the-work | 작품별 공유 미리보기와 사이트맵 |
 | 11-author-steers-suggestions | 작가가 회차마다 정한 추천 답변 방향 |
+| 12-creator-sees-where-readers-stop | 작품 전체의 시작·결말·멈춘 회차 집계 |
 
 ## 케이스 추가
 
