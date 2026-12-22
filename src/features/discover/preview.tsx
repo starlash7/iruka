@@ -6,6 +6,7 @@ import {privyConfig} from '../../privyConfig';
 import {AuthActions} from '../../AuthActions';
 import {createRoot} from 'react-dom/client';
 import '../../styles.css';
+import '../../ui/touch-targets.css';
 import {ReaderProvider} from './ReaderProvider';
 import {createDevelopmentApi} from './__fixtures__/createDevelopmentApi';
 import HomePage from './HomePage';
