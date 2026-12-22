@@ -2,6 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {types,completed} from '../world.mjs';
 // Phrases the draft generator put into every work. The two commissioned originals were written by hand in another layout.
 const placeholders=['캐릭터답게 생생한 말투','이 이야기의 결말이 되었다','안녕하세요. 여기는 어디죠?','플레이어가 이 목표를 이야기 속에서 이루면 회차를 마친다','마지막 회차를 마친다','이야기는 한 장을 덮는다','플레이어가 막 이 상황에 들어선 순간에서 시작한다'];
+// Their stat-ruled endings are all walked by case 07.
+const featured=['moonless-palace','villainess-tea','last-train-dungeon'];
 const originals=['office-romance','2096-deletion'];
 const words=text=>(text??'').replace(/\s/g,'').length;
 export default {
@@ -17,6 +19,8 @@ export default {
   endingsWritten:'23개 작품의 모든 결말 글이 공백 빼고 100자 이상인가?',
   conditionsNotLabels:'결말 조건이 선택지 문구와 같은 결말이 0개인가?',
   openingHasScene:'23개 작품의 첫 메시지에 지문과 인물 대사가 모두 있고 추천 답변이 3개인가?',
+  everyWorkEnds:'손으로 쓴 원작 2개를 뺀 23개 작품 모두에 회차와 결말이 있는가?',
+  everyEndingReached:'07번이 보는 3개를 뺀 20개 작품의 모든 결말이 갈림길 가운데 하나에서 나오는가?',
   everyRouteEnds:'모든 갈림길이 결말 하나와 그 글로 끝나는가?',
   directionsWritten:'23개 작품의 모든 회차에(회차가 없으면 작품에) 추천 답변 방향이 3개씩 있는가?',
   directionsDiffer:'추천 답변 방향이 모두 서로 다른가?',
@@ -25,7 +29,7 @@ export default {
   const all=await Promise.all(world.works.map(async({slug})=>{const text=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');return {slug,text,...JSON.parse(text)};}));
   const written=all.filter(work=>!originals.includes(work.slug)),problems=[];
   const every=(list,check)=>list.map(work=>check(work)||(problems.push(work.slug),false)).every(Boolean);
-  const wrong=[];let count=0,routes=0;
+  const wrong=[],reached=new Set();let count=0,routes=0;
   for(const work of written.filter(item=>item.publicSnapshot.episodes?.length)){
    const {episodes}=work.publicSnapshot,fork=episodes.findIndex(item=>item.choice);
    for(const option of fork<0?[null]:episodes[fork].choice.options){
@@ -34,6 +38,7 @@ export default {
     if(option){turns.push(await chat.say(option.label,'고른 길로 들어선다.'));turns.push(await chat.say('끝까지 간다',`마지막 장면이다.\n{{episode:${option.next}}}`));}
     const ended=types(turns.at(-1),'ending').map(event=>event.endingId),view=await chat.view();
     const shown=view.messages.find(item=>item.id===view.chat.activeMessageId)?.ending?.text,ending=work.privateConfig.endings.find(item=>item.id===ended[0]);
+    ended.forEach(id=>reached.add(`${work.slug}:${id}`));
     if(!turns.every(completed)||ended.length!==1||!shown||shown!==ending?.text)wrong.push(`${work.slug}:${option?.id??'끝'}→${ended}`);
    }
   }
@@ -49,6 +54,8 @@ export default {
    endingsWritten:every(written,work=>work.privateConfig.endings.every(item=>words(item.text)>=100)),
    conditionsNotLabels:every(all,work=>{const labels=(work.publicSnapshot.episodes??[]).flatMap(item=>(item.choice?.options??[]).map(o=>o.label));return work.privateConfig.endings.every(item=>!labels.includes(item.condition));}),
    openingHasScene:every(written,work=>work.publicSnapshot.openings.every(item=>/^\*.+\*$/m.test(item.firstMessage)&&/^@.+@/m.test(item.firstMessage)&&item.suggestedReplies.length===3)),
+   everyWorkEnds:every(written,work=>work.publicSnapshot.episodes?.length>0&&work.privateConfig.endings.length>0),
+   everyEndingReached:every(written.filter(work=>!featured.includes(work.slug)),work=>work.privateConfig.endings.every(item=>reached.has(`${work.slug}:${item.id}`))),
    everyRouteEnds:routes>0&&!wrong.length,
    directionsWritten:every(written,work=>directionsOf(work).every(list=>list.length===3&&list.every(text=>words(text)>=5))),
    directionsDiffer:directions.length>0&&new Set(directions).size===directions.length,
