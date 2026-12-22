@@ -31,6 +31,9 @@
 .pearl-package-amount {display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
 .pearl-package-price {font-size:13px;color:var(--reader-muted);}
 .pearl-shop-wallet {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.pearl-shop-wallet .ui-button {display:inline-flex;align-items:center;gap:8px;font-size:14px;}
+.credit-error {margin-bottom:20px;}
+.reader .entry-verify {font-size:12px;}
 .pearl-shop-wallet p {margin:0;font-size:14px;}
 .pearl-shop-status {margin:14px 0 0;font-size:13px;}
 .pearl-shop-status a {display:inline-flex;align-items:center;gap:3px;color:#c4006a;font-weight:600;}

@@ -16,12 +16,13 @@ export function EpisodeProgress({episodes,stats,state}:{episodes:readonly Episod
  const shown=state.awaiting??state.current;
  const number=state.finished?state.total:Math.min(state.index+1,state.total);
  return <section className="chat-episode-bar" aria-label="회차 진행"><div className="chat-episode-inner">
+  {/* A fork skips the other route's episode; the bar still fills up to where the reader is. */}
   {!!episodes.length&&<div className="chat-episode-head">
    <span className="chat-episode-number">{state.finished?'완결':`${number}화`}</span>
    <strong>{state.finished?'이야기를 끝까지 마쳤어요':shown?.title}</strong>
    {state.awaiting&&<span className="chat-episode-flag">갈림길</span>}
    <span className="chat-episode-count">{number}/{state.total}</span>
-   <ol className="chat-episode-segments" aria-hidden="true">{episodes.map(episode=><li key={episode.id} className={state.completed.includes(episode.id)?'is-done':episode.id===state.current?.id?'is-current':undefined}/>)}</ol>
+   <ol className="chat-episode-segments" aria-hidden="true">{episodes.map((episode,index)=><li key={episode.id} className={index<state.index||state.completed.includes(episode.id)?'is-done':episode.id===state.current?.id?'is-current':undefined}/>)}</ol>
   </div>}
   {state.current?.goal&&!state.awaiting&&!state.finished&&<p className="chat-episode-goal"><Flag size={13} aria-hidden="true"/>이번 화 목표 · {state.current.goal}</p>}
   {!!stats.length&&<ul className="chat-story-stats">{stats.map(stat=>{const value=state.stats[stat.id]??stat.initial;const span=Math.max(1,stat.max-stat.min);return <li key={stat.id}><span>{stat.label}</span><b>{value}</b><i aria-hidden="true"><em style={{width:`${((value-stat.min)/span)*100}%`}}/></i></li>;})}</ul>}

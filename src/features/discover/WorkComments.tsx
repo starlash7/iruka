@@ -22,7 +22,7 @@ function CommentThread({workId,identity,ready,login}:{workId:string;identity:str
   catch(error){setError(error instanceof Error?error.message:'댓글을 불러오지 못했어요.');}
   finally{setLoading(false);}
  }
- useEffect(()=>{void load();},[api,workId]);// eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(ready)void load();},[api,workId,ready]);// eslint-disable-line react-hooks/exhaustive-deps
  async function submit(event:FormEvent){
   event.preventDefault();if(busy||!body.trim())return;setBusy(true);setFormError('');
   try{const item=await api.addComment(workId,body);setItems(current=>[item,...current]);setTotal(value=>value+1);setBody('');}

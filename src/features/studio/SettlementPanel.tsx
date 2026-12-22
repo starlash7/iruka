@@ -30,9 +30,9 @@ export function SettlementPanel({enabled}:{enabled:boolean}){
   <ul className="studio-settlement-list">{data.items.map(item=>{const state=checks[key(item)];return <li key={`${item.createdAt}-${item.workId}`}>
    <div><strong>{item.title}</strong><time dateTime={item.createdAt}>{new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date(item.createdAt))}</time></div>
    <div className="studio-settlement-value"><span>사용 {format(item.spent)} · 몫 <b>{format(item.share)}</b></span>
-    {item.status!=='anchored'||!item.proof?<span className="entry-verify entry-verify--pending">GIWA 기록 대기</span>:
-     state==='ok'?<a className="entry-verify entry-verify--ok" href={item.proof.checkpoint.explorerUrl} target="_blank" rel="noreferrer"><ShieldCheck size={12}/>체인 검증 완료<ExternalLink size={11}/></a>:
-     <button className={`entry-verify${state==='fail'?' entry-verify--fail':''}`} disabled={state==='checking'} onClick={()=>void check(item)}><ShieldCheck size={12}/>{state==='checking'?'검증 중…':state==='fail'?'검증 실패 · 다시 시도':'GIWA 검증'}</button>}
+    {item.status!=='anchored'||!item.proof?<span className="entry-verify entry-verify--pending">기록 대기</span>:
+     state==='ok'?<a className="entry-verify entry-verify--ok" href={item.proof.checkpoint.explorerUrl} target="_blank" rel="noreferrer"><ShieldCheck size={12}/>기록 확인됨<ExternalLink size={11}/></a>:
+     <button className={`entry-verify${state==='fail'?' entry-verify--fail':''}`} disabled={state==='checking'} onClick={()=>void check(item)}><ShieldCheck size={12}/>{state==='checking'?'확인 중…':state==='fail'?'확인 실패 · 다시 시도':'기록 확인'}</button>}
    </div>
   </li>;})}</ul>}
  </section>;

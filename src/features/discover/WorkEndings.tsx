@@ -7,11 +7,12 @@ import type {EndingCollection} from './readerApi';
 /** Ending slots for this work: reached endings by title, the rest locked as ???. */
 export function WorkEndings({workId,count,authEnabled}:{workId:string;count:number;authEnabled:boolean}){
  if(count<1)return null;
- return <section className="reader-detail-section" id="work-endings"><ReaderSession enabled={authEnabled}>{session=><Slots key={session.identity??'guest'} workId={workId} count={count} signedIn={!!session.identity}/>}</ReaderSession></section>;
+ return <section className="reader-detail-section" id="work-endings"><ReaderSession enabled={authEnabled}>{session=><Slots key={session.identity??'guest'} workId={workId} count={count} ready={session.ready} signedIn={!!session.identity}/>}</ReaderSession></section>;
 }
-function Slots({workId,count,signedIn}:{workId:string;count:number;signedIn:boolean}){
+function Slots({workId,count,ready,signedIn}:{workId:string;count:number;ready:boolean;signedIn:boolean}){
  const {api}=useReader();const [data,setData]=useState<EndingCollection|null>(null);
- useEffect(()=>{let active=true;api.getEndings(workId).then(value=>{if(active)setData(value);}).catch(()=>{});return()=>{active=false;};},[api,workId]);
+ // Before the login is known the answer would be thrown away and asked again.
+ useEffect(()=>{if(!ready)return;let active=true;api.getEndings(workId).then(value=>{if(active)setData(value);}).catch(()=>{});return()=>{active=false;};},[api,workId,ready]);
  const slots=data?.endings??Array.from({length:count},(_,n)=>({id:String(n),title:null,reached:false}));
  return <>
   <h2>엔딩 모음 <span className="work-episodes-count">{data?.reached??0} / {data?.total??count}</span></h2>
