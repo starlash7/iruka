@@ -24,7 +24,7 @@ export default function HomePage(_props:RoutePageProps){
   <h1 className="home-sr-only">Iruka 작품 탐색</h1>
   <HomeMasthead works={works.data??[]} loading={works.loading&&!works.data}/>
   <nav className="home-browse-nav" aria-label="작품 탐색"><a href={href('/')} aria-current="page"><Compass size={18}/>발견</a><a href={href('/search')}><Search size={18}/>전체 작품</a></nav>
-  <div className="home-tags" aria-label="장르와 태그"><a aria-current="page" href={href('/')}>전체</a>{tags.map(tag=><a key={tag} href={href(`/tags/${encodeURIComponent(tag)}`)}><GenreFace tag={tag}/>{tag}</a>)}</div>
+  <div className="home-tags" aria-label="장르와 태그"><a className="genre-tile genre-tile--all" aria-current="page" href={href('/')}>전체</a>{tags.map(tag=><a key={tag} className="genre-tile" href={href(`/tags/${encodeURIComponent(tag)}`)}><GenreFace tag={tag} size={92}/><span>{tag}</span></a>)}</div>
   <div className="home-continue"><ChatList hideWhenSignedOut/></div>
   {works.loading?<WorkGridLoading/>:works.error?<ResourceState error={works.error} retry={works.reload}/>:shelves.length?<HomeShelves shelves={shelves}/>:<ResourceState empty="공개된 작품이 아직 없어요."/>}
  </div></ReaderLayout>;

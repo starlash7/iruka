@@ -42,10 +42,10 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
 
  return <ReaderLayout active="work">
   <div className="reader-content discovery-page work-page">
-   <a className="reader-back" href={href('/')}>← 작품 탐색</a>
-   {state.loading||state.error?<><h1>작품 상세</h1><ResourceState {...state} retry={state.reload}/></>:work&&<>
+   {state.loading||state.error?<><a className="reader-back" href={href('/')}>← 작품 탐색</a><h1>작품 상세</h1><ResourceState {...state} retry={state.reload}/></>:work&&<>
     <section className="work-hero">
-     {work.coverUrl&&<div className="work-hero-backdrop" aria-hidden="true"><img src={work.coverUrl} alt=""/></div>}
+     {(work.bannerUrl||work.coverUrl)&&<div className={`work-hero-backdrop ${work.bannerUrl?'':'work-hero-backdrop--cover'}`} aria-hidden="true"><img src={work.bannerUrl??work.coverUrl!} alt="" fetchPriority="high"/></div>}
+     <a className="reader-back" href={href('/')}>← 작품 탐색</a>
      <div className="work-hero-cover"><WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/></div>
      <div className="work-overview">
       <h1>{work.title}</h1>

@@ -75,7 +75,7 @@
 .reader-mobile-nav,.reader-mobile-continue {display:none;}
 .reader-recommend {margin-top:40px;padding-top:28px;border-top:1px solid var(--reader-line);}
 .reader-back {display:inline-block;padding:8px 0 24px;color:var(--reader-muted)!important;}
-.reader-work-detail {display:grid;grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:36px;align-items:center;}
+
 .reader-detail-cover {aspect-ratio:3/4;border-radius:22px;overflow:hidden;}
 .reader-eyebrow {color:var(--reader-action);font-size:14px;font-weight:600;}
 .reader-tagline {font-size:18px;}
@@ -95,8 +95,8 @@
 .reader-balance {font-variant-numeric:tabular-nums;color:var(--reader-action)!important;font-size:14px;}
 @media(min-width:1360px){.reader-work-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
 @media(max-width:1050px){.reader-layout{grid-template-columns:200px minmax(0,1fr)}.reader-content{padding:28px 24px 70px}.reader-work-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.reader-top{padding:0 24px}}
-@media(max-width:800px){.reader-layout{display:block}.reader-sidebar{display:none}.reader-top{height:64px;padding:0 20px}.reader-content{padding:24px 20px 100px}.reader-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--reader-line);padding:8px 8px max(8px,env(safe-area-inset-bottom))}.reader-mobile-nav a{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:48px;min-width:60px;font-size:11px}.reader-mobile-continue{display:block;margin:24px 0}.reader-mobile-continue .reader-chat-list ul{display:flex;gap:16px;overflow:auto}.reader-mobile-continue li{min-width:200px;max-width:240px}.reader-work-detail{gap:24px;grid-template-columns:180px minmax(0,1fr)}}
-@media(max-width:480px){.reader h1{font-size:24px}.reader-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.reader-content{padding:22px 16px 100px}.reader-search{gap:8px;padding-left:12px}.reader-search .ui-button{padding:8px 16px}.reader-search>svg{display:none}.reader-work-detail{grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:start}.reader-work-detail h1{font-size:22px}.reader-work-detail .reader-chips{flex-wrap:wrap;margin:12px 0;gap:4px}.reader-work-detail .reader-chips a{padding:4px 10px;min-height:32px;font-size:12px}.reader-tagline{font-size:14px}.reader-detail-section{padding:24px 0}.reader-top nav{gap:22px}}
+@media(max-width:800px){.reader-layout{display:block}.reader-sidebar{display:none}.reader-top{height:64px;padding:0 20px}.reader-content{padding:24px 20px 100px}.reader-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--reader-line);padding:8px 8px max(8px,env(safe-area-inset-bottom))}.reader-mobile-nav a{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:48px;min-width:60px;font-size:11px}.reader-mobile-continue{display:block;margin:24px 0}.reader-mobile-continue .reader-chat-list ul{display:flex;gap:16px;overflow:auto}.reader-mobile-continue li{min-width:200px;max-width:240px}}
+@media(max-width:480px){.reader h1{font-size:24px}.reader-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.reader-content{padding:22px 16px 100px}.reader-search{gap:8px;padding-left:12px}.reader-search .ui-button{padding:8px 16px}.reader-search>svg{display:none}.reader-tagline{font-size:14px}.reader-detail-section{padding:24px 0}.reader-top nav{gap:22px}}
 @media(prefers-reduced-motion:reduce){.reader *{animation:none!important;scroll-behavior:auto!important;}}
 
 .reader .ui-modal{--ink:var(--reader-ink);--line:var(--reader-line);--surface:var(--reader-surface);}
@@ -226,3 +226,11 @@
 .notice-loading{display:flex;align-items:center;gap:8px;color:var(--reader-muted);padding:24px 0}
 .notice-error{color:#c2264f}
 @media(max-width:800px){.reader-top-actions{gap:6px}}
+
+/* --bleed pulls a banner from the content column out to both edges of the page area. */
+.reader-content{--rail:224px;--side:40px;--column:1240px;--bleed:calc(min(0px,(var(--column) - 100vw + var(--rail))/2) - var(--side))}
+.reader-content.work-page{--column:1000px}
+.reader-main{overflow-x:clip}
+@media(max-width:1050px){.reader-content{--rail:200px;--side:24px}}
+@media(max-width:800px){.reader-content{--rail:0px}}
+@media(max-width:480px){.reader-content{--side:16px}}

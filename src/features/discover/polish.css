@@ -8,9 +8,9 @@
 .reader .reader-card-tags a,.reader .shelf-card [class*="supporting"]{color:var(--iruka-tag)}
 .reader .shelf-card-cover{border-radius:14px}
 /* Chips: one size; selected = pink tint, idle = white with hairline */
-.reader .home-tags a,.reader .reader-chips a,.reader .reader-chips button,.reader .discovery-filter-tag,.reader .discovery-type-filter a{min-height:var(--iruka-chip-h);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #eee;background:#fff;color:#5e5560;display:inline-flex;align-items:center}
-.reader .home-tags a:hover,.reader .reader-chips a:hover,.reader .reader-chips button:hover{background:#fff5f8;border-color:#f3c6d6;color:#c2185b}
-.reader .home-tags a[aria-current],.reader .reader-chips .is-selected,.reader .reader-chips [aria-pressed=true],.reader .reader-chips [aria-current],.reader .discovery-filter-tag{background:#ffe3ee;border-color:#ffe3ee;color:#c2185b}
+.reader .reader-chips a,.reader .reader-chips button,.reader .discovery-filter-tag,.reader .discovery-type-filter a{min-height:var(--iruka-chip-h);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #eee;background:#fff;color:#5e5560;display:inline-flex;align-items:center}
+.reader .reader-chips a:hover,.reader .reader-chips button:hover{background:#fff5f8;border-color:#f3c6d6;color:#c2185b}
+.reader .reader-chips .is-selected,.reader .reader-chips [aria-pressed=true],.reader .reader-chips [aria-current],.reader .discovery-filter-tag{background:#ffe3ee;border-color:#ffe3ee;color:#c2185b}
 /* Work-detail hashtags stay plain text links (not chips) */
 .reader .work-overview .reader-chips a{border:0;background:none;padding:6px 4px;min-height:32px;color:var(--iruka-tag);font-weight:600}
 .reader .work-overview .reader-chips a:hover{background:none;color:#c2185b}
@@ -23,6 +23,5 @@
 @media(prefers-reduced-motion:reduce){.work-cover-img{transition:none;}}
 
 .genre-face{flex:none;border-radius:50%;object-fit:cover;background:#fff0f5}
-.reader .home-tags a:has(.genre-face){gap:8px;padding-left:6px}
 .collection-heading:has(>.genre-face){justify-content:flex-start}
 .collection-heading>.genre-face{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffc4da}

@@ -12,7 +12,8 @@ export default {
   writesStayLimited:'1분에 30번을 넘는 쓰기 요청은 여전히 막히는가?',
  },
  async run(world){
-  const works=await world.reader('case-14').api.listWorks(),shelves=buildHomeShelves({works,only:[],ranking:[]});
+  // Seeds share one creation time, so their order is random; a fixed order keeps this answer the same every run.
+  const works=(await world.reader('case-14').api.listWorks()).sort((a,b)=>a.title.localeCompare(b.title,'ko')),shelves=buildHomeShelves({works,only:[],ranking:[]});
   const tagged=shelves.filter(shelf=>shelf.tag),fronts=shelves.map(shelf=>shelf.works.slice(0,3).map(work=>work.id).join());
   const clock=0,guard=createRequestGuard({},()=>clock);let refused=0;
   for(let view=0;view<10;view++){
