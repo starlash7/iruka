@@ -28,7 +28,7 @@ export function AccountWalletPanel({
     <article className="account-wallet-panel">
       <header className="account-wallet-heading">
         <span aria-hidden="true">
-          <img alt="" src="/assets/iruka-icon-wallet.png" />
+          <img alt="" src="/assets/iruka-icon-wallet.webp" />
         </span>
         <h2>{copy.wallet}</h2>
       </header>

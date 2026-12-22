@@ -1,6 +1,6 @@
 /* Approved Iruka brand tint; artwork and custom profile photos retain their colors. */
 :root {--iruka-brand-tint:hue-rotate(112deg) saturate(.65);}
-:is(.reader,.app-shell) :is(.reader-brand-name,.reader-account-ocean,.account-profile-cover,.account-nav-icon,.account-wallet-heading img,.restored-collection h2 img) {filter:var(--iruka-brand-tint);}
+:is(.reader,.app-shell) :is(.reader-brand-name,.reader-account-ocean,.account-profile-cover,.account-nav-icon) {filter:var(--iruka-brand-tint);}
 .reader .account-profile-hero {background:#f5d5e2;border-color:#f1d8e3;box-shadow:0 12px 32px #b96d9012;}
 .reader .account-profile-shade {background:linear-gradient(0deg,#8b365f26,transparent 65%);}
 .reader .account-profile-nav {background:#8d466cb8;}

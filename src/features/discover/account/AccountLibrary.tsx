@@ -13,7 +13,7 @@ export function AccountLibrary(){
  const [tab,setTab]=useState<'works'|'chats'>('works');
  const items=state.data??[];
  return <section className="restored-collection" id="account-inventory">
-  <h2><img src="/assets/iruka-icon-inventory.png" alt=""/>작품·대화 보관함</h2>
+  <h2><img src="/assets/iruka-icon-inventory.webp" alt=""/>작품·대화 보관함</h2>
   <div className="account-library-tabs" role="group" aria-label="보관함 보기">
    <button type="button" aria-pressed={tab==='works'} onClick={()=>setTab('works')}>대화한 작품</button>
    <button type="button" aria-pressed={tab==='chats'} onClick={()=>setTab('chats')}>내 대화</button>

@@ -7,7 +7,7 @@ export function SiteFooter() {
   <div className="footer-brand">
    <a className="footer-brand-link" href={href('/')} aria-label="Iruka 홈">
     <img src="/brand/iruka-logomark.svg" alt="" width="36" height="36"/>
-    <img className="footer-wordmark" src="/brand/iruka-wordmark.png" alt="Iruka" width="108" height="34"/>
+    <img className="footer-wordmark" src="/brand/iruka-wordmark-small.webp" alt="Iruka" width="108" height="34"/>
    </a>
    <p>2026 Iruka Labs, Inc. All rights reserved.</p>
   </div>

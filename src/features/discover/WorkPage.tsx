@@ -70,7 +70,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
     <nav className="work-section-nav" aria-label="작품 정보">{sections.map(section=><a key={section.id} href={`#${section.id}`}>{section.label}</a>)}</nav>
     <WorkPresentation work={work}/>
     <WorkStoryMap workId={work.id} episodes={work.snapshot?.episodes??[]} authEnabled={authEnabled}/>
-    {work.publishedVersionId&&<WorkEndings workId={work.id} count={work.endingCount} authEnabled={authEnabled}/>}
+    {work.publishedVersionId&&<WorkEndings workId={work.id} count={work.endingCount} coverUrl={work.coverUrl} authEnabled={authEnabled}/>}
     {work.publishedVersionId&&<WorkComments workId={work.id} authEnabled={authEnabled}/>}
     <StartChatSheet open={starting} onClose={closeStart} work={work} authEnabled={authEnabled}/>
    </>}

@@ -21,3 +21,8 @@
 .work-cover-img.is-loaded{opacity:1;}
 .shelf-card-cover,.reader-cover{background:#f7e8ee;}
 @media(prefers-reduced-motion:reduce){.work-cover-img{transition:none;}}
+
+.genre-face{flex:none;border-radius:50%;object-fit:cover;background:#fff0f5}
+.reader .home-tags a:has(.genre-face){gap:8px;padding-left:6px}
+.collection-heading:has(>.genre-face){justify-content:flex-start}
+.collection-heading>.genre-face{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffc4da}
