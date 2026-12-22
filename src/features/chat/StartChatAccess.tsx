@@ -3,7 +3,7 @@ import {usePrivy} from '@privy-io/react-auth';
 import {Button} from '../../ui';
 import {useReader} from '../discover/ReaderProvider';
 import {useReaderLogin} from '../discover/useReaderLogin';
-import {loadGuestTrial,startGuestTrial,type GuestTrial} from '../auth/guestSession';
+import {loadGuestTrial,readGuest,startGuestTrial,type GuestTrial} from '../auth/guestSession';
 
 /** `trialLogin` is set while reading without a login: the way out when the trial runs out. */
 type Render=(access:{trialLogin?:()=>void})=>ReactNode;
@@ -30,7 +30,8 @@ function AuthenticatedStart({children,onLoginPending}:{children:Render;onLoginPe
   catch(error){setError(error instanceof Error?error.message:'체험을 시작하지 못했어요.');}
   setStarting(false);
  }
- if(!ready||(authenticated&&!user)||(signedOut&&!trial))return <p role="status">로그인 확인 중…</p>;
+ // The login never waits for the trial check; only a browser already holding a pass does.
+ if(!ready||(authenticated&&!user)||(signedOut&&!trial&&readGuest()))return <p role="status">로그인 확인 중…</p>;
  if(authenticated)return <>{children({})}</>;
  if(trial?.state==='active')return <>{children({trialLogin:login})}</>;
  return <SignedOutStart turns={trial?.state==='offer'?trial.turns:0} starting={starting} error={error} onLogin={login} onTry={()=>void tryFirst()}/>;
