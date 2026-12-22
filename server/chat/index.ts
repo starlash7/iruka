@@ -9,7 +9,7 @@ import {assemblePrompt} from './promptAssembler.ts';
 import {postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
-import {getPresentations} from './presentations.ts';
+import {getStorySteps} from './presentations.ts';
 import {storyState,pickEnding,type StoryStep} from '../../src/shared/episodes.ts';
 export interface ChatPolicy {
   maxContextTokens:number;maxOutputCharacters:number;reservedCredits:number;
@@ -49,7 +49,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:m.content}));
         const {rows:memories}=await db.query<{content:string}>(`SELECT content FROM chat_memories WHERE chat_id=$1 AND (kind='pinned' OR anchor_id=ANY($2::uuid[])) ORDER BY (kind='pinned') DESC,created_at DESC LIMIT 10`,[input.chatId,path.map(m=>m.id)]);
         const episodes=version.snapshot.episodes??[],storyStats=version.snapshot.stats??[];
-        const steps:StoryStep[]=episodes.length||storyStats.length?(await getPresentations(db,path.map(m=>m.id))).map(p=>({episodes:p.episodes.map(e=>e.episodeId),choice:p.story.choice,stats:p.story.stats})):[];
+        const steps:StoryStep[]=episodes.length||storyStats.length?await getStorySteps(db,path.map(m=>m.id)):[];
         let state=storyState(episodes,steps,storyStats);
         // A decision point is answered by sending one option's label as the message (regeneration keeps it).
         const option=state.awaiting?.choice?.options.find(o=>o.label.trim()===input.body.content.trim());
