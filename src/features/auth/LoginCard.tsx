@@ -17,7 +17,7 @@ export function LoginCard({disabled=false,busy,message,error,onGoogle}:Props){
    <p>이야기의 다음 장에,<br/>당신이 있어요.</p>
   </div>
   <div className="login-form-panel">
-   <a className="login-brand" href={href('/')} aria-label="Iruka 홈"><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark.png" alt="Iruka" width="112" height="35"/></a>
+   <a className="login-brand" href={href('/')} aria-label="Iruka 홈"><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark-small.webp" alt="Iruka" width="112" height="35"/></a>
    <h2 className="login-title">나만의 이야기를 시작해요</h2>
    <p className="login-lead">마음에 든 작품을 고르고,<br/>당신의 선택으로 결말까지 이어가세요.</p>
    {message&&<Banner status="info" title={message}/>}

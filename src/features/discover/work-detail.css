@@ -205,8 +205,8 @@
 .work-episodes>li>span{flex:none;min-width:38px;padding:2px 0;border-radius:999px;background:#ffe8f1;color:#ff2d7a;font-size:12px;font-weight:800;text-align:center}
 .work-episodes strong{font-size:14px}
 .work-episodes p{margin:3px 0 0;font-size:13px;color:var(--reader-muted)}
-.work-endings{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.work-endings li{display:grid;gap:4px;justify-items:start;padding:14px;border-radius:14px;border:1px dashed #e3d4dc;background:#fbf8fa;color:var(--reader-muted)}
+.work-endings{list-style:none;margin:0;padding:0;border-radius:0;background:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.work-endings li{position:relative;isolation:isolate;overflow:hidden;min-height:150px;align-content:end;display:grid;gap:4px;justify-items:start;padding:14px;border-radius:14px;border:1px dashed #e3d4dc;background:#fbf8fa;color:var(--reader-muted)}
 .work-endings li svg{color:#c9b6c0}
 .work-endings li span{font-size:11px;font-weight:700;letter-spacing:.04em}
 .work-endings li strong{font-size:14px;color:#9a8a93}
@@ -233,3 +233,10 @@
 .work-guide .reader-prose{max-width:none}
 /* The hero isolates its stacking context, so the fixed start bar can only rise above later sections with the hero itself. */
 @media(max-width:700px){.work-page .work-hero{z-index:20;}}
+
+/* Ending slots wear the work's own cover: blurred while locked, clear once reached. */
+.work-ending-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:blur(5px) brightness(.72);transform:scale(1.15)}
+.work-endings li:has(.work-ending-art){border-color:transparent;background:#3a2a33;color:#fff}
+.work-endings li:has(.work-ending-art) :is(svg,strong){color:#fff}
+.is-reached .work-ending-art{filter:none;transform:none}
+.work-endings li:has(.work-ending-art)::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 25%,#1d0f18d9)}

@@ -33,4 +33,4 @@ function StudioList({authEnabled}:{authEnabled:boolean}) {
  </Page>;
 }
 
-function StudioEmpty({title,description}:{title:string;description:string}){return <div className="studio-empty" role="status"><StateArtwork/><h2>{title}</h2><p>{description}</p></div>;}
+function StudioEmpty({title,description}:{title:string;description:string}){return <div className="studio-empty" role="status"><StateArtwork kind="studio"/><h2>{title}</h2><p>{description}</p></div>;}

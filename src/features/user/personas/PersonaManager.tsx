@@ -69,7 +69,7 @@ export function PersonaManager({client}: {client: PersonaClient}) {
     <p role="status" className="persona-notice">{notice}</p>
     {loading && <p role="status">불러오는 중…</p>}
     {loadError && <div><p role="alert">{loadError}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>다시 시도</Button></div>}
-    {!loading && !loadError && !personas.length && <div className="reader-state reader-state--empty"><StateArtwork kind="conversations"/><h2>이야기 속 나를 만들어 보세요</h2><p>아직 페르소나가 없어요. 이름과 소개를 저장하면 새 대화에서 선택할 수 있어요.</p></div>}
+    {!loading && !loadError && !personas.length && <div className="reader-state reader-state--empty"><StateArtwork kind="account"/><h2>이야기 속 나를 만들어 보세요</h2><p>아직 페르소나가 없어요. 이름과 소개를 저장하면 새 대화에서 선택할 수 있어요.</p></div>}
     {!loading && !loadError && <ul className="persona-list">{personas.map(persona => <li key={persona.id} className="persona-card">
       <h2>{persona.name}</h2><p className="persona-description">{persona.description || '소개 없음'}</p>
       <div className="persona-actions">

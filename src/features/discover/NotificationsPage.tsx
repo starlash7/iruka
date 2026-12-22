@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {Bell,Heart,MessageCircle,Link2,Coins} from 'lucide-react';
 import {CollectionHeading} from './CollectionHeading';
 import {ReaderSession} from './ReaderSession';
+import {ResourceState} from './ResourceState';
 import {SignInNotice} from './SignInNotice';
 import {useReader} from './ReaderProvider';
 import type {NotificationItem} from './readerApi';
@@ -23,7 +24,7 @@ function Notifications(){
  useEffect(()=>{void load();},[api]);// eslint-disable-line react-hooks/exhaustive-deps
  if(error)return <p role="alert" className="notice-error">{error}<button type="button" onClick={()=>void load()}>다시 시도</button></p>;
  if(!items)return <p className="notice-loading">알림을 불러오는 중이에요.</p>;
- if(!items.length)return <p className="notice-empty"><Bell size={20} aria-hidden="true"/>아직 알림이 없어요.</p>;
+ if(!items.length)return <ResourceState empty="아직 알림이 없어요."/>;
  const target=(item:NotificationItem)=>item.kind==='purchase'?href('/credits'):item.kind==='settlement'?href('/studio'):item.workId?href(`/works/${encodeURIComponent(item.workId)}${item.kind==='comment'?'#work-comments':''}`):href('/');
  return <ul className="notice-list">{items.map(item=>{const Icon=icons[item.kind]??Bell;return <li key={item.id} className={item.read?undefined:'is-unread'}>
   <a href={target(item)}><span className={`notice-icon notice-icon--${item.kind}`}><Icon size={17} aria-hidden="true"/></span><span className="notice-body"><span>{item.body}</span><time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time></span></a>

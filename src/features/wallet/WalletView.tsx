@@ -23,7 +23,7 @@ export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMo
    <dl className="credit-balance"><div><dt><PearlIcon size={18}/>보유 펄</dt><dd>{balance.available.toLocaleString('ko-KR')}</dd></div></dl>
    {shop}
    <section aria-labelledby="credit-history-title"><h2 id="credit-history-title">사용 내역</h2>
-    {entries.length===0?<div className="reader-state reader-state--empty"><StateArtwork/><p>아직 내역이 없어요.</p></div>:<ul className="credit-history">{entries.map(entry=><li key={entry.id}>
+    {entries.length===0?<div className="reader-state reader-state--empty"><StateArtwork kind="pearls"/><p>아직 내역이 없어요.</p></div>:<ul className="credit-history">{entries.map(entry=><li key={entry.id}>
      <div><strong>{labelFor(entry.kind)}</strong><time dateTime={entry.createdAt}>{new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date(entry.createdAt))}</time></div>
      <div className="credit-entry-value"><strong>{entry.amount>0?'+':''}{entry.amount.toLocaleString('ko-KR')}</strong>{renderVerify?.(entry)}</div>
     </li>)}</ul>}

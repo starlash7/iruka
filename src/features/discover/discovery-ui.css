@@ -50,3 +50,5 @@
 .reader-work-creator {display:block;font-size:12px;color:var(--reader-muted);overflow-wrap:anywhere;}
 .discovery-grid .reader-cover {aspect-ratio:2/3;}
 .discovery-grid .reader-cover img {object-fit:contain;background:var(--reader-selected);}
+
+.reader-state+.discovery-filter-tag{margin-top:14px}

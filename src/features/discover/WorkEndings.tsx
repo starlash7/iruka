@@ -5,11 +5,11 @@ import {useReader} from './ReaderProvider';
 import type {EndingCollection} from './readerApi';
 
 /** Ending slots for this work: reached endings by title, the rest locked as ???. */
-export function WorkEndings({workId,count,authEnabled}:{workId:string;count:number;authEnabled:boolean}){
+export function WorkEndings({workId,count,coverUrl,authEnabled}:{coverUrl?:string|null;workId:string;count:number;authEnabled:boolean}){
  if(count<1)return null;
- return <section className="reader-detail-section" id="work-endings"><ReaderSession enabled={authEnabled}>{session=><Slots key={session.identity??'guest'} workId={workId} count={count} ready={session.ready} signedIn={!!session.identity}/>}</ReaderSession></section>;
+ return <section className="reader-detail-section" id="work-endings"><ReaderSession enabled={authEnabled}>{session=><Slots key={session.identity??'guest'} workId={workId} count={count} coverUrl={coverUrl} ready={session.ready} signedIn={!!session.identity}/>}</ReaderSession></section>;
 }
-function Slots({workId,count,ready,signedIn}:{workId:string;count:number;ready:boolean;signedIn:boolean}){
+function Slots({workId,count,coverUrl,ready,signedIn}:{coverUrl?:string|null;workId:string;count:number;ready:boolean;signedIn:boolean}){
  const {api}=useReader();const [data,setData]=useState<EndingCollection|null>(null);
  // Before the login is known the answer would be thrown away and asked again.
  useEffect(()=>{if(!ready)return;let active=true;api.getEndings(workId).then(value=>{if(active)setData(value);}).catch(()=>{});return()=>{active=false;};},[api,workId,ready]);
@@ -17,6 +17,7 @@ function Slots({workId,count,ready,signedIn}:{workId:string;count:number;ready:b
  return <>
   <h2>엔딩 모음 <span className="work-episodes-count">{data?.reached??0} / {data?.total??count}</span></h2>
   <ul className="work-endings">{slots.map((slot,index)=><li key={slot.id} className={slot.reached?'is-reached':undefined}>
+   {coverUrl&&<img className="work-ending-art" src={coverUrl} alt="" loading="lazy"/>}
    {slot.reached?<Trophy size={18} aria-hidden="true"/>:<Lock size={18} aria-hidden="true"/>}
    <span>엔딩 {index+1}</span><strong>{slot.reached?slot.title:'???'}</strong>
   </li>)}</ul>
