@@ -2,4 +2,8 @@ User-agent: *
 Content-Signal: ai-train=no, search=yes, ai-input=no
 Allow: /
 Disallow: /api/
+# Public work data and art, so search engines and messengers can render a work page.
+Allow: /api/works
+Allow: /api/discover/
+Allow: /api/studio/media/
 Sitemap: https://playiruka.space/sitemap.xml

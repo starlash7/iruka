@@ -28,6 +28,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
  const startButton=useRef<HTMLButtonElement|null>(null);
  function closeStart(){setStarting(false);requestAnimationFrame(()=>startButton.current?.focus());}
  const work=state.data;
+ useEffect(()=>{if(!work)return;document.title=`${work.title} | Iruka`;return()=>{document.title='Iruka';};},[work]);
  const sections=[
   {id:'work-introduction',label:'작품 소개',visible:true},
   {id:'work-characters',label:'등장인물',visible:!!work?.snapshot?.characters.length},
