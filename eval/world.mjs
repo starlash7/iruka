@@ -20,7 +20,7 @@ export async function createWorld(){
   models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'}});
  globalThis.fetch=async(input,init)=>product.handler(new Request(new URL(String(input),'http://eval.local'),init));
 
- return {works,workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
+ return {db,works,workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
   /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */
   reader(name){
    const api=createReaderApi({getAccessToken:async()=>name});
