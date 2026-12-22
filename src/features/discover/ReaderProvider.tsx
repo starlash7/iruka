@@ -1,9 +1,9 @@
 import {createContext,useContext,useMemo,type ReactNode} from 'react';
-import {getAccessToken} from '@privy-io/react-auth';
+import {getReaderToken} from '../auth/guestSession';
 import {createReaderApi,type ReaderApi} from './readerApi';
 export interface ReaderEnvironment {api:ReaderApi;development:boolean;href:(path:string)=>string;navigate:(path:string)=>void}
 const Context=createContext<ReaderEnvironment|null>(null);
-const api=createReaderApi({getAccessToken:async()=>import.meta.env.VITE_PRIVY_APP_ID?.trim()?getAccessToken():null});
+const api=createReaderApi({getAccessToken:async()=>import.meta.env.VITE_PRIVY_APP_ID?.trim()?getReaderToken():null});
 function getReaderHref(path:string){
  if(typeof window==='undefined')return path;
  const network=new URLSearchParams(window.location.search).get('network');

@@ -24,6 +24,7 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 10-shared-links-show-the-work | 작품별 공유 미리보기와 사이트맵 |
 | 11-author-steers-suggestions | 작가가 회차마다 정한 추천 답변 방향 |
 | 12-creator-sees-where-readers-stop | 작품 전체의 시작·결말·멈춘 회차 집계 |
+| 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
 
 ## 케이스 추가
 

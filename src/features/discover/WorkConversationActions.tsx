@@ -6,7 +6,7 @@ import {useResource} from './useResource';
 
 type Props={workId:string;published:boolean;authEnabled:boolean;onStart:(button:HTMLButtonElement)=>void};
 export function WorkConversationActions(props:Props){
- return <ReaderSession enabled={props.authEnabled}>{({identity})=>identity?<ConversationButtons key={`${identity}:${props.workId}`} {...props}/>:<NewConversation {...props}/>}</ReaderSession>;
+ return <ReaderSession enabled={props.authEnabled}>{({identity,guest})=>identity||guest?<ConversationButtons key={`${identity??'guest'}:${props.workId}`} {...props}/>:<NewConversation {...props}/>}</ReaderSession>;
 }
 function NewConversation({published,onStart,hasPrevious=false}:Props&{hasPrevious?:boolean}){
  return <Button variant={hasPrevious?'secondary':'primary'} onClick={event=>{event.currentTarget.focus();onStart(event.currentTarget);}} disabled={!published} aria-describedby={!published?'work-start-unavailable':undefined}><MessageCircle size={18} aria-hidden="true"/>{hasPrevious?'새 대화':'대화 시작'}</Button>;
