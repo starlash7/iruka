@@ -2,7 +2,7 @@
 
 `npm start`(server/main.ts)는 API와 빌드된 화면(`dist`)을 Node 프로세스 하나로 서빙한다.
 SSE 응답과 백그라운드 작업 때문에 상시 실행되는 Node 호스트(컨테이너·VM)를 전제로 한다.
-Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, Vercel `middleware.ts`가 `/api/*`를 `API_ORIGIN`(Railway 주소)로 넘기면서 `API_PROXY_SECRET` 헤더와 호출자 IP를 붙이고, API는 이 헤더가 없는 요청을 거절한다(`/healthz`만 예외). 그래서 Railway 주소로 직접 호출해 요청 제한을 우회할 수 없다. 두 서비스 모두 `main` 푸시로 자동 배포된다.
+Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, Vercel `middleware.ts`가 `/api/*`를 `API_ORIGIN`(Railway 주소)로 넘기면서 `API_PROXY_SECRET` 헤더와 호출자 IP를 붙이고, API는 이 헤더가 없는 요청을 거절한다(`/healthz`만 예외). 그래서 Railway 주소로 직접 호출해 요청 제한을 우회할 수 없다. 두 서비스 모두 `main` 푸시로 자동 배포된다. Vercel은 GitHub 검사 `node`가 통과해야 운영 주소에 반영하고(2026-12-21 설정), Railway는 아직 검사를 기다리지 않는다.
 
 ## 순서
 

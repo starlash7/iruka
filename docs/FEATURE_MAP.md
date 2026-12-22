@@ -1,15 +1,13 @@
 # Iruka Feature Map
 
 현재 범위: [CURRENT_SCOPE](pivot/CURRENT_SCOPE.md). 한국어 AI 캐릭터·스토리
-플랫폼의 A–D 통합 단계. [통합 상태](pivot/INTEGRATION.md)를 함께 확인한다.
-후속 모델·스튜디오·페르소나·탐색 담당의 소유권과 공통 요청은
-[다음 통합 계획](../plans/integration-next.md)을 따른다. 이전 A–D 이름과 구분한다.
+플랫폼이다.
 
 | 파일 | 역할 |
 |---|---|
 | src/main.tsx | 브랜드 자료 hash 진입점과 앱 lazy 로드 |
-| src/app-main.tsx, privyConfig.ts | Google/이메일/지갑 인증 provider, 자동 지갑 생성 off |
-| src/features/auth/** | Google 우선 공통 로그인, 이메일 OTP·선택적 지갑, 안전한 작품 복귀 |
+| src/app-main.tsx, privyConfig.ts | Google 인증 provider, 선택적 지갑 연결, 자동 지갑 생성 off |
+| src/features/auth/** | Google 전용 공통 로그인, 안전한 작품 복귀 |
 | src/AuthActions.tsx, PrivyAuthActions.tsx, AccountView.tsx | 지갑에 의존하지 않는 로그인·계정 상태 |
 | src/App.tsx, src/routes | 공통 셸과 기능별 라우트(찜 보관함 포함) |
 | src/features | 채팅, 스튜디오, 탐색/사용자, 크레딧 화면 |

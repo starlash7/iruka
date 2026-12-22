@@ -24,7 +24,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 - 화면을 바꾸면 모바일과 데스크톱에서 넘침, 겹침, 버튼 눌림을 본다. 예전에 소개 이미지가 모바일 시작 버튼을 덮은 적이 있다.
 
 ## 배포와 비밀값
-- main에 push하면 검사 결과와 상관없이 Vercel(화면)과 Railway(API)에 바로 배포된다. 그래서 main push는 사용자가 요청했을 때만, 완료 기준을 통과한 뒤에 한다. 그 외에는 브랜치에서 draft PR까지만 만든다.
+- main에 push하면 Vercel(화면)은 CI가 통과한 뒤에, Railway(API)는 CI를 기다리지 않고 바로 배포된다. 깨진 API가 그대로 나갈 수 있으므로 main push는 사용자가 요청했을 때만, 완료 기준을 통과한 뒤에 한다. 그 외에는 브랜치에서 draft PR까지만 만든다.
 - 유료 API 호출과 운영 DB 변경은 돈과 실제 사용자 데이터가 걸리므로 요청이 있을 때만 한다.
 - 비밀값은 커밋하거나 대화로 받지 않는다. 운영 지갑 키는 운영자 컴퓨터와 Railway에만 둔다.
 
