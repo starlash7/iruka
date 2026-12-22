@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "점장답게 편의점의 상식을 가르친다",
+   "제알이나 레나에게 진심을 슬쩍 묻는다",
+   "엉뚱한 규칙이나 내기를 하나 제안한다"
+  ]
  },
  "assets": []
 }

@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "손님의 사연을 더 물어본다",
+   "어울리는 꽃을 골라 이유를 말한다",
+   "점장의 수상한 점을 놀리거나 모른 척해 준다"
+  ]
  },
  "assets": []
 }

@@ -79,6 +79,8 @@ export interface PrivateWorkConfig {
     id: string; category: string; keywords: string[]; content: string;
     hidden: boolean; priority: number; alwaysOn: boolean;
   }>;
+  /** Up to three directions for suggested replies in a work without episodes; episodes carry their own. */
+  suggestions?: string[];
   endings: Array<{ id: string; title: string; condition: string; text: string; imageUrl: string | null; rule?: EndingRule }>;
   /** Hidden per-episode steering: what happens and when the goal counts as reached. */
   episodeGuides?: Array<{ episodeId: string; direction: string;

@@ -67,7 +67,12 @@
   ],
   "openingContexts": [],
   "lorebook": [],
-  "endings": []
+  "endings": [],
+  "suggestions": [
+   "오늘 있었던 일을 조금 털어놓는다",
+   "미오나 노아에게 궁금한 것을 묻는다",
+   "음료 재료를 고르거나 이름을 붙여 본다"
+  ]
  },
  "assets": []
 }
