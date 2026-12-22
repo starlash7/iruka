@@ -188,3 +188,8 @@
 .studio-bar i{height:8px;border-radius:999px;background:#f6dbe6;overflow:hidden}
 .studio-bar em{display:block;height:100%;background:#ff2d7a}
 .studio-bar b{text-align:right}
+.studio-overview{width:100%;margin:12px 0;border-collapse:collapse;font-size:12.5px;word-break:keep-all}
+.studio-overview th,.studio-overview td{padding:8px 5px;text-align:right;border-bottom:1px solid #f6dbe6}
+.studio-overview th:first-child,.studio-overview th:last-child,.studio-overview td:last-child{text-align:left}
+.studio-overview th:not(:first-child):not(:last-child){white-space:nowrap}
+.studio-overview th:last-child,.studio-overview td:last-child{padding-left:14px}

@@ -9,6 +9,7 @@ import {StoredImage} from './ImageField';
 import {BookOpen,Plus,ArrowUpRight} from 'lucide-react';
 import {StateArtwork} from '../../ui/StateArtwork';
 import {SettlementPanel} from './SettlementPanel';
+import {InsightsOverview} from './InsightsOverview';
 import '../wallet/wallet.css';
 export default function StudioPage({authEnabled=false}:RoutePageProps) {
  return <StudioSession enabled={authEnabled}>{identity=><StudioList key={identity} authEnabled={authEnabled}/>}</StudioSession>;
@@ -23,7 +24,7 @@ function StudioList({authEnabled}:{authEnabled:boolean}) {
  async function createWork(){setCreating(true);setError('');try{const work=await client.save(makeDraft());window.location.assign(`/studio/${work.work.id}`);}catch(e){setError((e as Error).message);setCreating(false);}}
  return <Page className="studio-list-page" title="내 작품" description="상상한 세계를 한 장면씩 완성해 보세요." actions={<Button disabled={!authEnabled||creating||loading} onClick={createWork}><Plus size={18}/>{creating?'만드는 중…':'새 작품'}</Button>}>
   {error&&<p role="alert">{error}</p>}{loading&&<p role="status">불러오는 중…</p>}
-  {!loading&&works.some(work=>work.published)&&<SettlementPanel enabled={authEnabled}/>}
+  {!loading&&works.some(work=>work.published)&&<><InsightsOverview enabled={authEnabled}/><SettlementPanel enabled={authEnabled}/></>}
   {!loading&&!error&&!works.length&&<StudioEmpty title="첫 작품을 만들어 보세요" description="캐릭터 또는 스토리로 시작할 수 있어요."/>}
   <div className="studio-list-controls"><div className="studio-status-filter" aria-label="작품 상태">{[['all','전체'],['published','발행됨'],['draft','초안']].map(([value,label])=><Button key={value} variant="ghost" aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</Button>)}</div><label className="studio-field">내 작품 검색<input type="search" value={query} maxLength={100} placeholder="작품 이름" onChange={event=>setQuery(event.target.value)}/></label></div>
   {!loading&&!error&&!!works.length&&!visible.length&&<StudioEmpty title="조건에 맞는 작품이 없어요" description="검색어나 작품 상태를 바꿔 보세요."/>}

@@ -7,6 +7,7 @@ export interface NotificationDto {id:string;kind:string;workId:string|null;body:
 const publicWork="w.visibility='public' AND EXISTS(SELECT 1 FROM work_versions v WHERE v.work_id=w.id AND v.published_at IS NOT NULL)";
 const commentGapSeconds=15;
 
+export interface OwnerInsight {id:string;title:string;started:number;talked:number;finished:number;stops:number[]}
 export function createCommunityService(db:Database){
  return {
   async listComments(workId:string,viewerId:string|null,offset=0):Promise<{comments:CommentDto[];total:number}>{
@@ -65,6 +66,25 @@ export function createCommunityService(db:Database){
     episodes:await count(`SELECT e->>'episodeId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.episodes) e WHERE')} GROUP BY 1`),
     options:await count(`SELECT p.story->'choice'->>'optionId' AS id,count(DISTINCT c.id)::text AS n ${base} AND p.story->'choice'->>'optionId' IS NOT NULL GROUP BY 1`),
     endings:await count(`SELECT e->>'endingId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.endings) e WHERE')} GROUP BY 1`)};
+  },
+  /** Every published work of one creator: conversations opened, talked in and finished, and where the rest stopped
+   * (`stops[n]` = conversations left after finishing n episodes). Counts only; no reader or message leaves here. */
+  async ownerInsights(userId:string):Promise<OwnerInsight[]>{
+   const {rows}=await db.query<{id:string;title:string;chat_id:string|null;talked:boolean;finished:boolean;episodes:number}>(`SELECT w.id,w.title,c.id AS chat_id,
+      EXISTS(SELECT 1 FROM messages m WHERE m.chat_id=c.id AND m.role='user' AND m.deleted_at IS NULL) AS talked,
+      EXISTS(SELECT 1 FROM messages m JOIN chat_message_presentations p ON p.message_id=m.id WHERE m.chat_id=c.id AND m.deleted_at IS NULL AND p.endings<>'[]'::jsonb) AS finished,
+      (SELECT count(DISTINCT e->>'episodeId')::int FROM messages m JOIN chat_message_presentations p ON p.message_id=m.id CROSS JOIN LATERAL jsonb_array_elements(p.episodes) e WHERE m.chat_id=c.id AND m.deleted_at IS NULL) AS episodes
+     FROM works w LEFT JOIN (chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL) ON c.work_id=w.id
+     WHERE w.owner_id=$1 AND EXISTS(SELECT 1 FROM work_versions v WHERE v.work_id=w.id AND v.published_at IS NOT NULL) ORDER BY w.created_at,w.id`,[userId]);
+   const works=new Map<string,OwnerInsight>();
+   for(const row of rows){
+    const work=works.get(row.id)??{id:row.id,title:row.title,started:0,talked:0,finished:0,stops:[]};works.set(row.id,work);
+    if(!row.chat_id)continue;
+    work.started++;if(row.talked)work.talked++;
+    if(row.finished)work.finished++;
+    else if(row.talked){while(work.stops.length<=row.episodes)work.stops.push(0);work.stops[row.episodes]++;}
+   }
+   return [...works.values()].sort((a,b)=>b.started-a.started);
   },
   async listNotifications(userId:string):Promise<{items:NotificationDto[];unread:number}>{
    const {rows}=await db.query<{id:string;kind:string;work_id:string|null;body:string;created_at:Date;read_at:Date|null}>('SELECT id,kind,work_id,body,created_at,read_at FROM notifications WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 50',[userId]);
