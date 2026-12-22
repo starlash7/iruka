@@ -32,3 +32,11 @@ npm run build
 - [디자인](design.md)
 - [운영과 배포](docs/pivot/DEPLOYMENT.md)
 - [Feature map](docs/FEATURE_MAP.md)
+
+## 음성과 움직이는 표지
+
+파일을 넣으면 켜지고, 없으면 화면에 아무것도 나오지 않는다. 아래 명령은 외부 호출이 없어 비용이 들지 않는다.
+
+1. `npm run media:index`로 녹음할 대사 목록 `.context/recordings.csv`를 만든다.
+2. 음성은 목록의 파일 이름 그대로 `public/voices/`에, 표지 영상은 `banner.jpg` 옆에 `banner.mp4`로 넣는다. 상업 이용이 허용된 합성 음성만 쓴다.
+3. `npm run media:index`를 다시 실행하고 함께 커밋한다. 첫 장면의 모든 줄이 있어야 듣기 버튼이 나온다.

@@ -3,6 +3,7 @@ import {ArrowRight,ChevronLeft,ChevronRight} from 'lucide-react';
 import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
 import {isNewWork} from './ShelfCard';
+import {MotionArt} from '../media/MotionArt';
 
 const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
@@ -32,6 +33,7 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   <div className="home-masthead-track" style={{transform:`translateX(-${current*100}%)`}}>
    {featured.map((item,i)=>{const src=artOf(item);const badge=item.tags.includes(officialTag)?'Iruka ONLY':null;return <a key={item.id} className="home-masthead-slide" href={href(`/works/${encodeURIComponent(item.id)}`)} aria-hidden={i!==current} tabIndex={i===current?0:-1}>
     <img className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''}`} src={src} alt="" decoding="async" fetchPriority={i===0?'high':'auto'} loading={i===0?'eager':'lazy'} onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>
+    {i===current&&<MotionArt image={src} className="home-masthead-art"/>}
     <span className="home-masthead-shade"/>
     <span className="home-masthead-copy">
      {(badge||isNewWork(item))&&<span className="home-masthead-badges">{badge&&<span className="home-masthead-badge">{badge}</span>}{isNewWork(item)&&<span className="work-new-badge work-new-badge--inline">NEW</span>}</span>}

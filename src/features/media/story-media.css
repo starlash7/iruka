@@ -17,3 +17,7 @@
 .story-line {display:block;min-height:1em;}
 .story-speaker {display:block;font-size:14px;color:var(--reader-action,#684652);margin:10px 0 4px;}
 .story-line em {font-style:normal;color:var(--reader-muted,#716a76);}
+.motion-art{opacity:0;transition:opacity .4s;pointer-events:none}
+.motion-art.is-playing{opacity:1}
+.listen{display:inline-flex;align-items:center;gap:8px;font-size:12px}
+.chat-header .listen-button.is-playing{display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;background:#ff2d7a;color:#fff;font-size:12.5px;font-weight:700}

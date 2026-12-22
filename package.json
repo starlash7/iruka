@@ -16,6 +16,7 @@
     "typecheck:server": "tsc -p tsconfig.server.json",
     "setup:local": "node scripts/setup-local.mjs",
     "env:check": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/check-environment.ts",
+    "media:index": "node --experimental-strip-types scripts/media/index.ts",
     "style:compare": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/style/compare-styles.ts",
     "start": "node --experimental-strip-types server/main.ts"
   },

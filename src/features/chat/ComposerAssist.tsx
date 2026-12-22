@@ -21,7 +21,7 @@ export function SuggestionChips({suggestions,disabled,onPick}:{suggestions:Sugge
 /** 상황 묘사 wraps an action in *…* (story narration markup); 추천 답변 asks the chosen model for reply ideas. */
 export function AssistButtons({suggestions,canSuggest,disabled,onNarration}:{suggestions:Suggestions;canSuggest:boolean;disabled:boolean;onNarration:()=>void}){
  return <>
-  <Button type="button" variant="ghost" className="chat-assist" aria-label="상황 묘사" title="행동·상황을 *로 감싸 지문으로 써요" disabled={disabled} onClick={onNarration}>*</Button>
-  <Button type="button" variant="ghost" className="chat-assist" disabled={disabled||!canSuggest||suggestions.loading} onClick={suggestions.request}><Lightbulb size={15}/>{suggestions.loading?'만드는 중…':'추천 답변'}</Button>
+  <Button type="button" variant="ghost" className="chat-assist chat-assist--narration" aria-label="상황 묘사" title="행동·상황을 *로 감싸 지문으로 써요" disabled={disabled} onClick={onNarration}>*</Button>
+  <Button type="button" variant="ghost" className="chat-assist" aria-label={suggestions.loading?'추천 답변 만드는 중':'추천 답변'} title="추천 답변" aria-busy={suggestions.loading} disabled={disabled||!canSuggest||suggestions.loading} onClick={suggestions.request}><Lightbulb size={20}/></Button>
  </>;
 }

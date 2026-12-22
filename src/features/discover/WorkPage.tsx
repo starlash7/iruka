@@ -8,6 +8,7 @@ import {ReaderLayout} from './ReaderLayout';
 import {useReader} from './ReaderProvider';
 import {useResource} from './useResource';
 import {ResourceState} from './ResourceState';
+import {MotionArt} from '../media/MotionArt';
 import {WorkCover} from './WorkGrid';
 import {StartChatSheet} from '../chat/StartChatSheet';
 import {WorkConversationActions} from './WorkConversationActions';
@@ -44,7 +45,7 @@ export default function WorkPage({params,authEnabled=false}:RoutePageProps){
   <div className="reader-content discovery-page work-page">
    {state.loading||state.error?<><a className="reader-back" href={href('/')}>← 작품 탐색</a><h1>작품 상세</h1><ResourceState {...state} retry={state.reload}/></>:work&&<>
     <section className="work-hero">
-     {(work.bannerUrl||work.coverUrl)&&<div className={`work-hero-backdrop ${work.bannerUrl?'':'work-hero-backdrop--cover'}`} aria-hidden="true"><img src={work.bannerUrl??work.coverUrl!} alt="" fetchPriority="high"/></div>}
+     {(work.bannerUrl||work.coverUrl)&&<div className={`work-hero-backdrop ${work.bannerUrl?'':'work-hero-backdrop--cover'}`} aria-hidden="true"><img src={work.bannerUrl??work.coverUrl!} alt="" fetchPriority="high"/><MotionArt image={work.bannerUrl??work.coverUrl!}/></div>}
      <a className="reader-back" href={href('/')}>← 작품 탐색</a>
      <div className="work-hero-cover"><WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title}/></div>
      <div className="work-overview">
