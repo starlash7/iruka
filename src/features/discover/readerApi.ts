@@ -4,7 +4,7 @@ import type {Episode,StoryStat,StoryStep} from '../../shared/episodes.ts';
 export interface WorkQuery {query?:string;tag?:string;mode?:string;offset?:number;endings?:boolean}
 export interface ChatSummary {chat:ChatDto;title:string;preview:string;coverUrl:string|null;folderId?:string|null;updatedAt?:string}
 export interface ChatQuery {workId?:string;folderId?:string;offset?:number;limit?:number}
-export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string}|null;episode?:{id:string;title:string}|null;story?:StoryStep|null}
+export interface ReaderMessage extends MessageDto {images?:{url:string;alt:string}[];status?:string;ending?:{id:string;title:string;/** The author's closing passage; absent on older servers. */text?:string}|null;episode?:{id:string;title:string}|null;story?:StoryStep|null}
 export interface ChatView {chat:ChatDto;title:string;coverUrl?:string|null;bannerUrl?:string|null;characters?:Array<{id:string;name:string;imageUrl:string|null;caption?:string}>;messages:ReaderMessage[];memo:string;guide:string;suggestedReplies:string[];pendingTurn?:{id:string;status:string}|null;episodes?:Episode[];stats?:StoryStat[];endingCount?:number}
 export interface CommentItem {id:string;body:string;authorName:string;createdAt:string;mine:boolean;canHide:boolean}
 export interface NotificationItem {id:string;kind:'comment'|'favorite'|'purchase'|'settlement';workId:string|null;body:string;createdAt:string;read:boolean}

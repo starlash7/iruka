@@ -1,4 +1,4 @@
-const normalize=(text:string)=>text.normalize('NFKC').replace(/[\s\p{Cf}]+/gu,'').toLowerCase();
+export const normalize=(text:string)=>text.normalize('NFKC').replace(/[\s\p{Cf}]+/gu,'').toLowerCase();
 /** Exact/long-fragment copying defense only; paraphrase and encoded extraction need model evaluation. */
 export function containsPrivateOutput(text:string,privateTexts:readonly string[]):boolean {
  const output=normalize(text),fragments=new Set<string>();

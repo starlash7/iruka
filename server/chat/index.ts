@@ -69,7 +69,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
           await db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[input.chatId,anchor]);
         }
         const output=await generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model);
-        const privateTexts=getPrivateTexts(version.config);
+        const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
         const processed=postprocessOutput(output.text,{assets,endings:version.config.endings,episode,stats:storyStats,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
         // The reply that answers a decision opens the chosen route; it never closes that route at once.

@@ -5,6 +5,9 @@ import { createTestDatabase } from './helpers/db.ts';
 import { migrateStudio } from '../server/studio/migrate.ts';
 import { importSeedWorks, seedSlugs } from '../scripts/seed/importWorks.ts';
 import { validateDraft } from '../server/studio/validate.ts';
+import { createHash } from 'node:crypto';
+import { createStudioService } from '../server/studio/index.ts';
+import { updateSeedWorks } from '../scripts/seed/updateWorks.ts';
 import { getPublicWork } from '../server/core/works.ts';
 test('real manuscript seeds validate, import once and keep private fields out of public responses', async () => {
     const db = await createTestDatabase();
@@ -27,6 +30,39 @@ test('real manuscript seeds validate, import once and keep private fields out of
             const pub = JSON.stringify(await getPublicWork(db, row.id));
             assert.doesNotMatch(pub, /systemPrompt|hiddenContext|openingContexts|condition|privateConfig|CL12|M-Y 남성|초기 모듈 감사/);
         }
+    }
+    finally {
+        await db.close();
+    }
+});
+test('a rewritten seed is published as a new version, and a manuscript edited in the studio is never overwritten', async () => {
+    const db = await createTestDatabase();
+    try {
+        await migrateStudio(db);
+        const slug = 'villainess-tea', source = await readFile(`seed/works/${slug}/work.json`, 'utf8');
+        const id = (await importSeedWorks(db)).find(x => x.slug === slug).id;
+        const owner = (await db.query('SELECT owner_id FROM works WHERE id=$1', [id])).rows[0].owner_id;
+        const service = createStudioService({ db, officialUserIds: [owner] });
+        // Put the database back to "an older manuscript was imported".
+        const old = JSON.stringify({ ...JSON.parse(source), description: '예전 소개' });
+        const store = async text => {
+            const work = await service.getWork(owner, id);
+            const saved = await service.saveDraft(owner, { ...JSON.parse(text), id, revision: work.revision, assets: work.draft.assets });
+            await service.publishVersion(owner, id, saved.revision);
+        };
+        await store(old);
+        await db.query('UPDATE studio_seed_imports SET source_hash=$2 WHERE slug=$1', [slug, createHash('sha256').update(old).digest('hex')]);
+        const versions = async () => (await db.query('SELECT id FROM work_versions WHERE work_id=$1', [id])).rows.length;
+        const before = await versions();
+        await assert.rejects(updateSeedWorks(db, [slug], async () => source), /이전 원고/);
+        await store(JSON.stringify({ ...JSON.parse(old), description: '작가가 고친 소개' }));
+        await assert.rejects(updateSeedWorks(db, [slug], async () => old), /덮어쓰지 않아요/);
+        await store(old);
+        assert.deepEqual(await updateSeedWorks(db, [slug], async () => old), [{ slug, id, changed: true }]);
+        assert.equal(await versions(), before + 3);
+        assert.equal((await getPublicWork(db, id)).description, JSON.parse(source).description);
+        assert.deepEqual(await updateSeedWorks(db, [slug], async () => old), [{ slug, id, changed: false }]);
+        assert.ok((await importSeedWorks(db)).every(x => !x.created));
     }
     finally {
         await db.close();
