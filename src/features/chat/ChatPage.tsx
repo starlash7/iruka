@@ -32,6 +32,8 @@ export function ChatRoom({params,trialLogin}:RoutePageProps&{trialLogin?:()=>voi
  const hits=session.view?findMessages(getMessageBranch(session.view.messages,session.view.chat.activeMessageId),query):[];
  const hitIndex=hits.length?hit%hits.length:0;
  function closeSearch(){setSearchOpen(false);setQuery('');setHit(0);searchButton.current?.focus();}
+ const title=session.view?.title;
+ useEffect(()=>{if(title)document.title=`${title} | Iruka`;},[title]);
  const selected=pickModel(models.data,model);
  const story=session.view?branchStory(session.view.episodes??[],session.view.stats??[],getMessageBranch(session.view.messages,session.view.chat.activeMessageId),session.preview):null;
  const suggestions=useReplySuggestions(api,params.chatId,selected?.available?selected.id:null,session.view?.chat.activeMessageId??null);

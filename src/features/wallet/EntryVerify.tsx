@@ -9,7 +9,7 @@ type State={state:'idle'}|{state:'checking'}|{state:'verified';url:string}|{stat
 /** Per-entry GIWA proof: anchored entries can be checked in the browser against the on-chain root. */
 export function EntryVerify({entry,request}:{entry:CreditHistoryEntry;request:Request}){
  const [status,setStatus]=useState<State>({state:'idle'});
- if(entry.verification!=='anchored')return <span className="entry-verify entry-verify--pending">GIWA 기록 대기</span>;
+ if(entry.verification!=='anchored')return <span className="entry-verify entry-verify--pending">기록 대기</span>;
  async function verify(){
   setStatus({state:'checking'});
   try{
@@ -18,7 +18,7 @@ export function EntryVerify({entry,request}:{entry:CreditHistoryEntry;request:Re
    setStatus(data.items.length&&results.every(Boolean)?{state:'verified',url:data.items[0].checkpoint.explorerUrl}:{state:'failed'});
   }catch{setStatus({state:'failed'});}
  }
- if(status.state==='verified')return <a className="entry-verify entry-verify--ok" href={status.url} target="_blank" rel="noreferrer"><ShieldCheck size={12}/>체인 검증 완료<ExternalLink size={11}/></a>;
- if(status.state==='failed')return <button className="entry-verify entry-verify--fail" onClick={()=>void verify()}>검증 실패 · 다시 시도</button>;
- return <button className="entry-verify" disabled={status.state==='checking'} onClick={()=>void verify()}><ShieldCheck size={12}/>{status.state==='checking'?'검증 중…':'GIWA 검증'}</button>;
+ if(status.state==='verified')return <a className="entry-verify entry-verify--ok" href={status.url} target="_blank" rel="noreferrer"><ShieldCheck size={12}/>기록 확인됨<ExternalLink size={11}/></a>;
+ if(status.state==='failed')return <button className="entry-verify entry-verify--fail" onClick={()=>void verify()}>확인 실패 · 다시 시도</button>;
+ return <button className="entry-verify" disabled={status.state==='checking'} onClick={()=>void verify()}><ShieldCheck size={12}/>{status.state==='checking'?'확인 중…':'기록 확인'}</button>;
 }

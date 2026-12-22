@@ -21,6 +21,8 @@ export const routes = [
   { id: 'credits', path: '/credits', owner: 'D' },
 ] as const;
 
+export type RouteId=typeof routes[number]['id'];
+
 export function matchRoute(pathname: string) {
   const segments = pathname.replace(/\/$/, '').split('/');
   for (const route of routes) {

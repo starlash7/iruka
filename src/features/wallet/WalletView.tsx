@@ -18,7 +18,7 @@ export interface WalletViewProps {
 export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMore,shop,renderVerify}:WalletViewProps) {
  return <Page className="credit-page" title="내 펄" description="이야기를 이어가는 데 쓴 펄을 확인하세요." actions={<Button variant="secondary" disabled={busy} onClick={onRefresh}><RefreshCw size={16}/>새로고침</Button>}>
   {busy&&<p role="status">불러오는 중…</p>}
-  {error&&<p role="alert">{error}</p>}
+  {error&&<div className="credit-error" role="alert"><p>{error}</p><Button variant="secondary" disabled={busy} onClick={onRefresh}>다시 시도</Button></div>}
   {balance&&<>
    <dl className="credit-balance"><div><dt><PearlIcon size={18}/>보유 펄</dt><dd>{balance.available.toLocaleString('ko-KR')}</dd></div></dl>
    {shop}

@@ -25,6 +25,7 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 11-author-steers-suggestions | 작가가 회차마다 정한 추천 답변 방향 |
 | 12-creator-sees-where-readers-stop | 작품 전체의 시작·결말·멈춘 회차 집계 |
 | 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
+| 14-browsing-stays-fresh | 홈 줄 구성과 같은 와이파이에서의 요청 한도 |
 
 ## 케이스 추가
 

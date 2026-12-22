@@ -37,8 +37,8 @@ export function PearlShop({shop,request,onPaid}:{shop:PackagesDto;request:Reques
   }
  }
  return <section className="pearl-shop" aria-labelledby="pearl-shop-title">
-  <div className="pearl-shop-head"><h2 id="pearl-shop-title">펄 충전</h2><span>GIWA Sepolia 결제 · 결제 기록은 체인에 남아요</span></div>
-  {!wallet?<div className="pearl-shop-wallet"><p>충전하려면 GIWA 지갑을 연결해 주세요.</p><Button variant="secondary" onClick={()=>linkWallet()}><Wallet size={16}/>지갑 연결</Button></div>:
+  <div className="pearl-shop-head"><h2 id="pearl-shop-title">펄 충전</h2><span>테스트용 코인으로 결제해요 · 기록은 공개 장부에 남아요</span></div>
+  {!wallet?<div className="pearl-shop-wallet"><p>충전하려면 지갑을 연결해 주세요.</p><Button variant="secondary" onClick={()=>linkWallet()}><Wallet size={16}/>지갑 연결</Button></div>:
   <ul className="pearl-packages">{shop.packages.map(item=><li key={item.id}>
    <span className="pearl-package-amount"><PearlIcon size={18}/>{item.pearls.toLocaleString('ko-KR')}</span>
    <span className="pearl-package-price">{item.label}</span>

@@ -52,6 +52,8 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
  const publicClient=createApiClient({...options,getAccessToken:async()=>null});
  const read=async<T,>(path:string,init?:RequestInit)=>(await client.request<T>(path,init)).data;
  const readPublic=async<T,>(path:string)=>(await publicClient.request<T>(path)).data;
+ // Two parts of a work page need the endings at the same moment; they share one answer.
+ const endings=new Map<string,Promise<EndingCollection>>();
  const json=(method:string,body:unknown):RequestInit=>({method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const chatPath=(id:string)=>`/api/chats/${encodeURIComponent(id)}`;
  return {
@@ -72,7 +74,7 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
   removeComment:async(workId,commentId)=>{await read(`/api/works/${encodeURIComponent(workId)}/comments/${encodeURIComponent(commentId)}`,{method:'DELETE'});},
   listNotifications:()=>read('/api/me/notifications'),
   readNotifications:async()=>{await read('/api/me/notifications/read',json('POST',{}));},
-  getEndings:workId=>read(`/api/works/${encodeURIComponent(workId)}/endings`),
+  getEndings:workId=>{let pending=endings.get(workId);if(!pending){pending=read<EndingCollection>(`/api/works/${encodeURIComponent(workId)}/endings`).finally(()=>endings.delete(workId));endings.set(workId,pending);}return pending;},
   listPersonas:()=>read('/api/me/personas'),getModels:()=>read('/api/models'),getBalance:()=>read('/api/me/credits'),deleteAccount:()=>read('/api/me',json('DELETE',{confirm:'탈퇴'})),
   startChat:async input=>(await read<{chat:ChatDto}>('/api/chats',json('POST',input))).chat,getChat:id=>read(`${chatPath(id)}/view`),
   saveMemo:async(id,memo)=>{await read(`${chatPath(id)}/memo`,json('PUT',{memo}));},

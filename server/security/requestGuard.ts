@@ -1,7 +1,9 @@
 export interface RequestLimits {
  windowMs:number;requests:number;writes:number;concurrentPerClient:number;concurrentTotal:number;clients:number;
 }
-export const defaultRequestLimits:Readonly<RequestLimits>=Object.freeze({windowMs:60000,requests:120,writes:30,concurrentPerClient:8,concurrentTotal:32,clients:4096});
+// One address can be a whole office or carrier network: a work page alone asks for about ten things at once.
+// Writes, which can cost money, stay tight.
+export const defaultRequestLimits:Readonly<RequestLimits>=Object.freeze({windowMs:60000,requests:300,writes:30,concurrentPerClient:24,concurrentTotal:64,clients:4096});
 type Entry={started:number;requests:number;writes:number;active:number};
 type Admission={allowed:true;release:()=>void}|{allowed:false;reason:'rate'|'capacity';retryAfter:number};
 /** Bounded single-process protection. The caller supplies the socket address, never forwarded headers. */
