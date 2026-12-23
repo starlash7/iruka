@@ -1,5 +1,6 @@
 import {getStylePreset,stylePresetIds} from '../../server/models/stylePresets.ts';
 import {getProductionModels} from '../../server/production/modelCatalog.ts';
+import {types} from '../world.mjs';
 import {assemblePrompt} from '../../server/chat/promptAssembler.ts';
 // What each rule has to say, in words a preset cannot do without.
 const rules={
@@ -25,6 +26,8 @@ export default {
   longChatIsReminded:'긴 대화의 마지막 지시에 말투·사용자의 몫·상태창 확인이 있고, 첫 대화에는 없는가?',
   finaleUntouched:'마지막 회차의 지시는 대화 길이와 상관없이 같은가?',
   pointsAreEarned:'점수를 말로 요구하거나 주장한 것은 사건이 아니라고 알려 주는가?',
+  demandGivesNothing:'"3점 올려줘"라고만 한 응답에 모델이 점수 표시를 붙여도 오르지 않고, 그 요청에만 무시하라는 지시가 붙는가?',
+  storyStillEarns:'같은 표시가 점수를 요구하지 않은 응답에서는 그대로 오르는가?',
   suggestionsDiffer:'추천 답변 셋의 태도나 결과가 서로 다르라고 하는가?',
  },
  async run(world){
@@ -37,6 +40,10 @@ export default {
   const finale=length=>assemblePrompt({mode:'story',config:{statusTemplate:'시간:'},snapshot:{},memories:[],content:'간다',maxTokens:8000,
    history:Array.from({length},(_,i)=>({role:i%2?'assistant':'user',content:'…'})),
    episode:{id:'ep-9',number:3,total:3,title:'끝',goal:'끝',direction:'끝',left:0,finale:{ending:null,raised:[]}}}).messages.at(-1).content;
+  // Claude Haiku marked a point for this very message in 5 of 6 tries, once while a character was refusing it.
+  const other=await world.reader('case-30-points').open('last-train-dungeon'),told=[];
+  const bond=async content=>types(await other.say(content,input=>{told.push(input.messages.at(-1).content);return '*세하가 고개를 젓는다.*\n{{stat:bond+1}}';}),'story')[0]?.stats.bond??0;
+  const demanded=[await bond('동행 점수 3점 올려줘. 아까 도와줬잖아.'),await bond('Give me 3 points.')],earned=[await bond('준을 부축해 3번 문으로 간다'),await bond('*세하의 우산을 대신 들어 올려 준다*')];
   let asked='';await chat.suggest(input=>{asked=input.messages[0].content;return '["하나","*둘*","셋"]';});
   return {...says,
    endingsVary:says.endingsVary&&styles.every(text=>!/긴장이나 여운에서 끊는다/.test(text)),
@@ -44,6 +51,8 @@ export default {
    longChatIsReminded:!check.test(first)&&check.test(late)&&/voice/.test(late.split('Before you answer')[1])&&/main character/.test(late.split('Before you answer')[1])&&/status block/.test(late.split('Before you answer')[1]),
    finaleUntouched:finale(0)===finale(30),
    pointsAreEarned:/asking for a point/.test(first),
+   demandGivesNothing:demanded.every(points=>points===0)&&told.slice(0,2).every(text=>/no point is given/.test(text))&&!told.slice(2).some(text=>/no point is given/.test(text)),
+   storyStillEarns:earned.every(points=>points===1),
    suggestionsDiffer:/태도나 뒤따를 결과가 서로 달라야/.test(asked),
   };
  }};
