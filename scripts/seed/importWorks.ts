@@ -4,7 +4,7 @@ import type {Database} from '../../server/db/index.ts';
 import {createStudioService} from '../../server/studio/index.ts';
 import {validateDraft} from '../../server/studio/validate.ts';
 import {ApiError} from '../../server/core/errors.ts';
-export const seedSlugs=['office-romance','2096-deletion','moonless-palace','academy-last-seat','cafe-moonlight','last-train-dungeon','villainess-tea','school-ghost-club','idol-debut-90days','dragon-roommate','star-ship-cadet','wuxia-tea-house','summer-island-letter','demon-king-parttime','clockwork-detective','regressor-swordmaster','pirate-apprentice','zombie-apartment','vampire-florist','gumiho-boarding','basketball-last-summer','royal-chef','rewind-photo-studio','tower-contractor','gyeongseong-detective'];
+export const seedSlugs=['office-romance','2096-deletion','moonless-palace','academy-last-seat','cafe-moonlight','last-train-dungeon','last-train-dungeon-en','villainess-tea','school-ghost-club','idol-debut-90days','dragon-roommate','star-ship-cadet','wuxia-tea-house','summer-island-letter','demon-king-parttime','clockwork-detective','regressor-swordmaster','pirate-apprentice','zombie-apartment','vampire-florist','gumiho-boarding','basketball-last-summer','royal-chef','rewind-photo-studio','tower-contractor','gyeongseong-detective'];
 /** Platform account that owns the original seed works; the only official (Iruka ONLY) account today. */
 export const seedAccountDid='did:privy:local-studio-seed';
 /** Called only by the local CLI or isolated tests. No storage/network operations. */

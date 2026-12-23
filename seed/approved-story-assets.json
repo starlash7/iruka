@@ -545,6 +545,22 @@
       "role": "banner"
     },
     {
+      "slug": "last-train-dungeon-en",
+      "url": "/stories/last-train-dungeon-en/cover.jpg",
+      "source": "git 47f9f2b public/stories/last-train-dungeon/cover.jpg",
+      "sha256": "754f40f1546afaeb3723adc68fc7cc16772f17ba37285877d35b51aa2b36f26d",
+      "bytes": 469524,
+      "role": "cover"
+    },
+    {
+      "slug": "last-train-dungeon-en",
+      "url": "/stories/last-train-dungeon-en/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/last-train-dungeon/banner.jpg",
+      "sha256": "bf92eebe9b92c1f43597dfa0d7c57ceeaf0ad04c36e795b7d82db31e252e908f",
+      "bytes": 424906,
+      "role": "banner"
+    },
+    {
       "slug": "villainess-tea",
       "url": "/stories/villainess-tea/banner.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/banner.jpg",

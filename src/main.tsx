@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrandKitView } from "./BrandKitView";
 import "./brand-kit.css";
+import "./pretendard.css";
 import "./styles.css";
 
 const root = document.getElementById("root");
