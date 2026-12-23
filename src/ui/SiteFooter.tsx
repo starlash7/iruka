@@ -13,7 +13,7 @@ export function SiteFooter() {
   </div>
   <nav className="footer-column" aria-label="서비스">
    <h2>서비스</h2>
-   <a href={href('/')}>작품 탐색</a><a href={href('/studio')}>작품 만들기</a><a href={href('/chats')}>내 대화</a>
+   <a href={href('/')}>작품 탐색</a><a href={href('/studio')}>작품 만들기</a><a href={href('/chats')}>내 대화</a><a href={href('/ledger')}>공개 장부</a>
   </nav>
   <nav className="footer-column" aria-label="문의">
    <h2>고객지원</h2><a href="mailto:support@unittx.io">문의하기</a>

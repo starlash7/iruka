@@ -50,3 +50,6 @@
 .pearl-assets button[aria-pressed=true] {border-color:#ff2d7a;background:#fff0f5;color:#c4006a;}
 .pearl-assets a,.pearl-assets-fill {display:inline-flex;align-items:center;gap:3px;min-height:44px;margin-left:auto;padding:0 4px;border:0;background:none;color:#c4006a;font-size:13px;font-weight:600;cursor:pointer;}
 .pearl-assets button:disabled {opacity:.6;cursor:default;}
+.ledger-notes {margin:0 0 20px;padding:16px 20px 16px 36px;border:1px solid #f1dce6;border-radius:18px;background:#fff8fb;font-size:13.5px;line-height:1.7;word-break:keep-all;}
+.ledger-contract {font-size:13px;color:var(--reader-muted);}
+.ledger-contract a,.credit-history time a {display:inline-flex;align-items:center;gap:3px;color:#a0406e;}

@@ -44,6 +44,9 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 30-replies-follow-the-writing-rules | 모든 모델이 받는 집필 규칙과 긴 대화 끝의 확인 |
 | 31-studio-points-out-weak-settings | AI가 놓칠 설정을 스튜디오가 발행 전에 짚어 줌 |
 | 32-ending-can-be-shared-as-a-picture | 결말을 흘리지 않는 공유 그림, 기기별 공유 방법 |
+| 33-reader-returns-to-the-fork | 결말 뒤 갈림길로 돌아가 다른 결말까지 가고, 처음 결말도 남음 |
+| 34-creator-fixes-where-readers-stop | 독자가 멈춘 회차와 그 회차를 고치는 버튼 |
+| 35-anyone-can-check-the-ledger | 로그인 없이 보는 공개 장부와 체인 대조 |
 
 ## 케이스 추가
 

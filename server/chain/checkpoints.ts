@@ -101,6 +101,7 @@ export function createChainKeeper({db,chain,intervalMs,creatorShareBps,settleDel
 
 export interface ProofItem {leaf:LedgerLeaf;leafHash:Hex;proof:Hex[];checkpoint:CheckpointProof}
 export interface SettlementProofItem {leaf:SettlementLeaf;leafHash:Hex;proof:Hex[];checkpoint:CheckpointProof}
+export interface PublicLedger {chainId:number;contract:Hex;explorerUrl:string;total:number;checkpoints:Array<CheckpointProof&{leafCount:number;createdAt:string}>}
 export interface CheckpointProof {index:number;fromSeq:string;toSeq:string;root:Hex;txHash:Hex;blockNumber:string;explorerUrl:string}
 const claimBatch=40,claimMinutes=10;
 const settlementSource='FROM creator_settlements s JOIN works w ON w.id=s.work_id JOIN ledger_checkpoints c ON c.id=s.checkpoint_id WHERE s.creator_id=$1 AND c.chain_id=$2 AND c.contract=$3';
@@ -119,6 +120,12 @@ export function createProofService({db,chain}:{db:Database;chain:LedgerChain}){
  return {
   async anchoredThrough():Promise<string>{
    return (await db.query<{to_seq:string|null}>("SELECT max(to_seq)::text AS to_seq FROM ledger_checkpoints WHERE status='anchored' AND chain_id=$1 AND contract=$2",deployment)).rows[0].to_seq??'0';
+  },
+  /** The public list: what the contract stores for our newest checkpoints. Nothing here says who used pearls, on what, or what is still owed. */
+  async publicLedger():Promise<PublicLedger>{
+   const {rows}=await db.query<CheckpointRow&{total:string}>(`SELECT ${anchoredColumns},count(*) OVER ()::text AS total FROM ledger_checkpoints WHERE status='anchored' AND chain_id=$1 AND contract=$2 ORDER BY chain_index DESC LIMIT 20`,deployment);
+   return {chainId:chain.chainId,contract:chain.contract,explorerUrl:chain.explorerUrl,total:Number(rows[0]?.total??0),
+    checkpoints:rows.map(row=>({...describe(row),leafCount:row.leaf_count,createdAt:new Date(row.created_at).toISOString()}))};
   },
   async entryProofs(userId:string,entryId:string):Promise<ProofItem[]>{
    const {rows}=await db.query<{seq:string}>(`SELECT l.seq::text FROM credit_ledger l WHERE l.user_id=$1 AND (l.id::text=$2 OR l.turn_request_id=(

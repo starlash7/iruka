@@ -11,6 +11,7 @@ import StudioPage from '../features/studio/StudioPage';
 import EditorPage from '../features/studio/EditorPage';
 import PersonasPage from '../features/user/PersonasPage';
 import CreditsPage from '../features/wallet/index';
+import LedgerPage from '../features/wallet/LedgerPage';
 import AccountPage from '../features/user/AccountPage';
 import LoginPage from '../features/auth/LoginPage';
 import FavoritesPage from '../features/discover/FavoritesPage';
@@ -31,6 +32,7 @@ export const routePages: Record<typeof routes[number]['id'], ComponentType<Route
   editor: EditorPage,
   personas: PersonasPage,
   credits: CreditsPage,
+  ledger: LedgerPage,
   account: AccountPage,
   login: LoginPage,
 };

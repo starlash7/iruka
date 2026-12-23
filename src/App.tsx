@@ -6,7 +6,7 @@ import {useReader} from './features/discover/ReaderProvider';
 import {ReaderLayout} from './features/discover/ReaderLayout';
 
 /** Browser tab names. Work and chat pages replace theirs with the work's title once it loads. */
-const titles:Partial<Record<RouteId,string>>={ranking:'랭킹',search:'작품 탐색',chats:'내 대화',chat:'대화',favorites:'찜한 작품',notifications:'알림',studio:'내 작품',editor:'작품 만들기',login:'로그인',account:'내 계정',personas:'페르소나',credits:'내 펄'};
+const titles:Partial<Record<RouteId,string>>={ranking:'랭킹',search:'작품 탐색',chats:'내 대화',chat:'대화',favorites:'찜한 작품',notifications:'알림',studio:'내 작품',editor:'작품 만들기',login:'로그인',account:'내 계정',personas:'페르소나',credits:'내 펄',ledger:'공개 장부'};
 export default function App({ authEnabled = false }: { authEnabled?: boolean }) {
   const {href}=useReader();
   const route = matchRoute(window.location.pathname);
@@ -17,7 +17,7 @@ export default function App({ authEnabled = false }: { authEnabled?: boolean }) 
     <a className="skip-link" href="#main">본문으로 건너뛰기</a>
     <main id="main" tabIndex={-1}><RoutePage params={route.params} authEnabled={authEnabled}/></main>
   </>;
-  const active = route?.id==='login'?'login':route?.id==='favorites'?'favorites':route?.id==='notifications'?'notifications':route?.id==='credits'?'credits':route?.id==='personas'?'personas':route && ['studio', 'editor'].includes(route.id) ? 'studio' : 'account';
+  const active = route?.id==='login'?'login':route?.id==='favorites'?'favorites':route?.id==='notifications'?'notifications':route?.id==='credits'?'credits':route?.id==='ledger'?'none':route?.id==='personas'?'personas':route && ['studio', 'editor'].includes(route.id) ? 'studio' : 'account';
   return <>
     <a className="skip-link" href="#main">본문으로 건너뛰기</a>
     <main id="main" tabIndex={-1}>
