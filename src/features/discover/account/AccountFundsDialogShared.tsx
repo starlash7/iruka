@@ -1,12 +1,12 @@
 import { activeDeployment } from "./activeDeployment.ts";
 import { Check, ChevronLeft, ExternalLink, X } from "lucide-react";
 import type { AccountCopy } from "./AccountPage";
-import type { GiwaTransferReceipt } from "./giwaTransfer";
+import type { BnbTransferReceipt } from "./bnbTransfer";
 
 export type FundsDialogState =
   | { status: "idle" }
   | { status: "pending" }
-  | ({ status: "complete" } & GiwaTransferReceipt)
+  | ({ status: "complete" } & BnbTransferReceipt)
   | { status: "error" };
 
 export function FundsDialogHeader({

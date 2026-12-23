@@ -5,10 +5,10 @@ import { createServer } from "vite";
 const walletAddress = "0x0000000000000000000000000000000000000001";
 const transactionHash = `0x${"44".repeat(32)}`;
 
-let clearPendingGiwaTransfer;
-let createPendingGiwaTransfer;
-let getPendingGiwaTransfer;
-let savePendingGiwaTransfer;
+let clearPendingBnbTransfer;
+let createPendingBnbTransfer;
+let getPendingBnbTransfer;
+let savePendingBnbTransfer;
 let server;
 
 function createStorage() {
@@ -23,17 +23,17 @@ function createStorage() {
 before(async () => {
   server = await createServer({
     appType: "custom",
-    cacheDir: ".context/restored-giwa-pending-transfer.test",
+    cacheDir: ".context/account-bnb-pending-transfer.test",
     optimizeDeps: { noDiscovery: true },
     server: { hmr: false, middlewareMode: true }
   });
 
   ({
-    clearPendingGiwaTransfer,
-    createPendingGiwaTransfer,
-    getPendingGiwaTransfer,
-    savePendingGiwaTransfer
-  } = await server.ssrLoadModule("/src/features/discover/account/giwaPendingTransfer.ts"));
+    clearPendingBnbTransfer,
+    createPendingBnbTransfer,
+    getPendingBnbTransfer,
+    savePendingBnbTransfer
+  } = await server.ssrLoadModule("/src/features/discover/account/bnbPendingTransfer.ts"));
 });
 
 after(async () => {
@@ -42,31 +42,31 @@ after(async () => {
 
 test("persists an account transfer by sender until its receipt is confirmed", () => {
   const storage = createStorage();
-  const pending = createPendingGiwaTransfer({
+  const pending = createPendingBnbTransfer({
     direction: "withdraw",
     transactionHash,
     walletAddress
   });
 
-  savePendingGiwaTransfer(storage, pending);
+  savePendingBnbTransfer(storage, pending);
 
-  assert.deepEqual(getPendingGiwaTransfer(storage, walletAddress), pending);
+  assert.deepEqual(getPendingBnbTransfer(storage, walletAddress), pending);
 });
 
 test("does not clear a newer account transfer with an older hash", () => {
   const storage = createStorage();
-  const pending = createPendingGiwaTransfer({
+  const pending = createPendingBnbTransfer({
     direction: "deposit",
     transactionHash,
     walletAddress
   });
-  savePendingGiwaTransfer(storage, pending);
+  savePendingBnbTransfer(storage, pending);
 
-  clearPendingGiwaTransfer(storage, walletAddress, `0x${"55".repeat(32)}`);
-  assert.deepEqual(getPendingGiwaTransfer(storage, walletAddress), pending);
+  clearPendingBnbTransfer(storage, walletAddress, `0x${"55".repeat(32)}`);
+  assert.deepEqual(getPendingBnbTransfer(storage, walletAddress), pending);
 
-  clearPendingGiwaTransfer(storage, walletAddress, transactionHash);
-  assert.equal(getPendingGiwaTransfer(storage, walletAddress), undefined);
+  clearPendingBnbTransfer(storage, walletAddress, transactionHash);
+  assert.equal(getPendingBnbTransfer(storage, walletAddress), undefined);
 });
 
 test("storage restrictions do not interrupt a submitted account transfer", () => {
@@ -81,21 +81,21 @@ test("storage restrictions do not interrupt a submitted account transfer", () =>
       throw new DOMException("Blocked", "SecurityError");
     }
   };
-  const pending = createPendingGiwaTransfer({
+  const pending = createPendingBnbTransfer({
     direction: "deposit",
     transactionHash,
     walletAddress
   });
 
   assert.equal(
-    getPendingGiwaTransfer(restrictedStorage, walletAddress),
+    getPendingBnbTransfer(restrictedStorage, walletAddress),
     undefined
   );
   assert.doesNotThrow(() =>
-    savePendingGiwaTransfer(restrictedStorage, pending)
+    savePendingBnbTransfer(restrictedStorage, pending)
   );
   assert.doesNotThrow(() =>
-    clearPendingGiwaTransfer(restrictedStorage, walletAddress, transactionHash)
+    clearPendingBnbTransfer(restrictedStorage, walletAddress, transactionHash)
   );
 });
 
@@ -103,7 +103,7 @@ test("denied browser storage getter does not crash transfer restoration", () => 
   const previousWindow = globalThis.window;
   globalThis.window = { get localStorage() { throw new DOMException("Blocked", "SecurityError"); } };
   try {
-    assert.equal(getPendingGiwaTransfer(undefined, walletAddress), undefined);
-    assert.doesNotThrow(() => clearPendingGiwaTransfer(undefined, walletAddress));
+    assert.equal(getPendingBnbTransfer(undefined, walletAddress), undefined);
+    assert.doesNotThrow(() => clearPendingBnbTransfer(undefined, walletAddress));
   } finally { globalThis.window = previousWindow; }
 });

@@ -37,7 +37,7 @@ export interface ProductOptions extends ChatOptions {
  testGrant?:{amount:number;key:string|(()=>string)};
  /** Trial reading without a login. Omit to require a login for every conversation. */
  guest?:GuestOptions;
- /** GIWA ledger contract: pearl purchases, checkpoint anchoring and proofs. Omit to keep chain features off. */
+ /** BNB Smart Chain ledger contract: pearl purchases, checkpoint anchoring, proofs and creator claims. Omit to keep chain features off. */
  chain?:{client:LedgerChain;checkpointIntervalMs:number;creatorShareBps:number;settleDelayMs?:number};
 }
 export function createProduct(options:ProductOptions) {

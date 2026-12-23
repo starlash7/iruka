@@ -3,7 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_PRIVY_APP_ID?: string;
   readonly VITE_PRIVY_CLIENT_ID?: string;
-  readonly VITE_GIWA_RPC_URL?: string;
+  readonly VITE_BNB_RPC_URL?: string;
 }
 
 interface ImportMeta {

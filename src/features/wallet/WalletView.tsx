@@ -12,7 +12,7 @@ const labelFor=(kind:CreditHistoryEntry['kind'])=>kind==='turn'?'대화':kind===
 export interface WalletViewProps {
  balance?:CreditBalanceDto; entries:CreditHistoryEntry[];busy:boolean;error?:string;nextCursor?:string|null;
  onRefresh:()=>void;onMore:()=>void;
- /** GIWA purchase panel and per-entry proof check; both stay hidden until the chain is configured. */
+ /** Purchase panel and per-entry proof check; both stay hidden until the chain is configured. */
  shop?:ReactNode;renderVerify?:(entry:CreditHistoryEntry)=>ReactNode;
 }
 export function WalletView({balance,entries,busy,error,nextCursor,onRefresh,onMore,shop,renderVerify}:WalletViewProps) {

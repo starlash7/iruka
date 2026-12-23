@@ -51,10 +51,9 @@ test('brand assets and every Brand Kit CSS token remain available', async () => 
     for (const ext of ['png', 'svg']) assert.ok((await readFile(new URL(`../public/brand/${name}.${ext}`, import.meta.url))).length > 0);
   }
 });
-test('only the preserved GIWA definition is available for later chain work', async () => {
-  const { giwaSepolia } = await import('../src/giwaChain.ts');
-  assert.equal(giwaSepolia.id, 91342);
-  assert.equal(giwaSepolia.testnet, true);
-  // New server infrastructure is authorized in Wave 02; GIWA remains inactive.
-  assert.equal((await read('src/app-main.tsx')).includes('giwaSepolia'), false);
+test('the only chain the browser knows is BNB testnet', async () => {
+  const { bnbTestnet } = await import('../src/bnbChain.ts');
+  assert.equal(bnbTestnet.id, 97);
+  assert.equal(bnbTestnet.testnet, true);
+  assert.equal((await read('src/app-main.tsx')).includes('bnbTestnet'), false);
 });

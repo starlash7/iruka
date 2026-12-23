@@ -6,8 +6,8 @@
 | 파일 | 역할 |
 |---|---|
 | src/main.tsx | 브랜드 자료 hash 진입점과 앱 lazy 로드 |
-| src/app-main.tsx, privyConfig.ts | Google 인증 provider, 선택적 지갑 연결, 자동 지갑 생성 off |
-| src/features/auth/** | Google 전용 공통 로그인, 안전한 작품 복귀 |
+| src/app-main.tsx, privyConfig.ts | Google·지갑 인증 provider, 자동 지갑 생성 off |
+| src/features/auth/** | Google·지갑 공통 로그인, 안전한 작품 복귀 |
 | src/AuthActions.tsx, PrivyAuthActions.tsx, AccountView.tsx | 지갑에 의존하지 않는 로그인·계정 상태 |
 | src/App.tsx, src/routes | 공통 셸과 기능별 라우트(찜 보관함 포함) |
 | src/features | 채팅, 스튜디오, 탐색/사용자, 크레딧 화면 |
@@ -49,7 +49,7 @@
 | scripts/dev.mjs, migrate.ts | Vite/API 함께 실행, 실제 DB 마이그레이션 |
 | tests/core-* | DB/인증/권한/API/SSE/UI/멱등성 검증 |
 | src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
-| src/giwaChain.ts | 독립 GIWA 정의. `activeDeployment.ts`를 거쳐 독자 화면 헤더의 체인 선택기에서 로드됨 |
+| src/bnbChain.ts | BNB Smart Chain 테스트넷 정의. 충전, 기록 확인, 정산 수령이 쓴다 |
 | docs/archive/tcg | 과거 자료; 현행 제품 규칙 아님 |
 
 패키지/env/lockfile, 공통 파일은 단일 공통 담당이 조율한다. 파일 소유권·공개 함수·

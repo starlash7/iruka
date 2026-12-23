@@ -6,10 +6,10 @@ import {AccountAddFundsDialog} from './AccountAddFundsDialog';
 import {AccountWithdrawDialog} from './AccountWithdrawDialog';
 import {accountCopy as copy} from './accountCopy';
 import type {AccountBalance} from './AccountPage';
-import type {GiwaWallet} from './walletTypes';
-import {formatGiwaNativeBalance,getGiwaNativeBalance} from './giwaBalance';
-import {clearPendingGiwaTransfer,createPendingGiwaTransfer,getPendingGiwaTransfer,savePendingGiwaTransfer,type PendingGiwaTransfer} from './giwaPendingTransfer';
-import {GiwaTransferRevertedError,sendGiwaNativeTransfer,waitForGiwaNativeTransfer} from './giwaTransfer';
+import type {BnbWallet} from './walletTypes';
+import {formatBnbNativeBalance,getBnbNativeBalance} from './bnbBalance';
+import {clearPendingBnbTransfer,createPendingBnbTransfer,getPendingBnbTransfer,savePendingBnbTransfer,type PendingBnbTransfer} from './bnbPendingTransfer';
+import {BnbTransferRevertedError,sendBnbNativeTransfer,waitForBnbNativeTransfer} from './bnbTransfer';
 import {setTransferBusy} from './transferActivity';
 import {AccountLibrary} from './AccountLibrary';
 import './restored-account.css';
@@ -32,7 +32,7 @@ export function RestoredWallet(){
  return <div className="restored-account" id="account-overview">{!ready?<WalletLoading/>:wallet?<WalletPanel key={wallet.address} wallet={wallet} externalWallet={external} onConnectExternalWallet={()=>connectWallet()}/>:<section className="account-wallet-panel"><h2>Iruka Wallet</h2><button className="iruka-action-button" disabled={creating} onClick={async()=>{setCreating(true);setError('');try{await createWallet();}catch{setError('지갑을 만들지 못했어요. 다시 시도해 주세요.');}finally{setCreating(false);}}}>{creating?'지갑 만드는 중…':'Iruka 지갑 만들기'}</button><button className="iruka-secondary-button" onClick={()=>linkWallet()}>기존 지갑 연결</button></section>}{error&&<p role="alert">{error}</p>}<AccountLibrary/></div>;
 }
 export function createAccountBalanceLoader(
-  readBalance: (address: string) => Promise<bigint> = getGiwaNativeBalance
+  readBalance: (address: string) => Promise<bigint> = getBnbNativeBalance
 ) {
   let requestGeneration = 0;
 
@@ -46,7 +46,7 @@ export function createAccountBalanceLoader(
     try {
       const nextBalance = await readBalance(address);
       if (requestId !== requestGeneration) return;
-      setBalance({ label: formatGiwaNativeBalance(nextBalance), status: "ready" });
+      setBalance({ label: formatBnbNativeBalance(nextBalance), status: "ready" });
     } catch {
       if (requestId !== requestGeneration) return;
       setBalance({ status: "error" });
@@ -54,16 +54,16 @@ export function createAccountBalanceLoader(
   };
 }
 
-function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:GiwaWallet;externalWallet?:GiwaWallet;onConnectExternalWallet:()=>void}){
+function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:BnbWallet;externalWallet?:BnbWallet;onConnectExternalWallet:()=>void}){
   const walletAddress = wallet.address;
   const [balance, setBalance] = useState<AccountBalance>({ status: "loading" });
   const [copied, setCopied] = useState(false);
   const [fundsDialog, setFundsDialog] = useState<"add" | "withdraw">();
-  const [pendingTransfer, setPendingTransfer] = useState<PendingGiwaTransfer>();
+  const [pendingTransfer, setPendingTransfer] = useState<PendingBnbTransfer>();
   const [isTransferBusy, setIsTransferBusy] = useState(false);
   const localTransferLock = useRef(false);
   const transferBusyRef = localTransferLock;
-  const pendingTransferRef = useRef<PendingGiwaTransfer | undefined>(undefined);
+  const pendingTransferRef = useRef<PendingBnbTransfer | undefined>(undefined);
   const walletAddressRef = useRef(walletAddress);
   walletAddressRef.current = walletAddress;
   const loadLatestBalance = useMemo(() => createAccountBalanceLoader(), []);
@@ -82,7 +82,7 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
   useEffect(() => {
     const storedTransfer = pendingTransfer?.walletAddress.toLowerCase() === walletAddress.toLowerCase()
       ? pendingTransfer
-      : getPendingGiwaTransfer(undefined, walletAddress);
+      : getPendingBnbTransfer(undefined, walletAddress);
     pendingTransferRef.current = storedTransfer;
     setPendingTransfer(storedTransfer);
     if (!storedTransfer) return;
@@ -92,16 +92,16 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
     let retryTimer: number | undefined;
     async function confirmTransfer() {
       try {
-        await waitForGiwaNativeTransfer(transactionHash);
+        await waitForBnbNativeTransfer(transactionHash);
         if (!active) return;
-        clearPendingGiwaTransfer(undefined, walletAddress, transactionHash);
+        clearPendingBnbTransfer(undefined, walletAddress, transactionHash);
         pendingTransferRef.current = undefined;
         setPendingTransfer(undefined);
         void loadBalance();
       } catch (error) {
         if (!active) return;
-        if (error instanceof GiwaTransferRevertedError) {
-          clearPendingGiwaTransfer(undefined, walletAddress, transactionHash);
+        if (error instanceof BnbTransferRevertedError) {
+          clearPendingBnbTransfer(undefined, walletAddress, transactionHash);
           pendingTransferRef.current = undefined;
           setPendingTransfer(undefined);
         } else {
@@ -120,7 +120,7 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
   useEffect(() => {
     function refreshBalance() {
       void loadBalance();
-      const storedTransfer = getPendingGiwaTransfer(undefined, walletAddress);
+      const storedTransfer = getPendingBnbTransfer(undefined, walletAddress);
       if (storedTransfer && storedTransfer.transactionHash !== pendingTransferRef.current?.transactionHash) {
         pendingTransferRef.current = storedTransfer;
         setPendingTransfer(storedTransfer);
@@ -140,19 +140,19 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
     }
   }
 
-  async function transferGiwaFunds(
-    direction: PendingGiwaTransfer["direction"],
-    sender: GiwaWallet,
+  async function transferBnbFunds(
+    direction: PendingBnbTransfer["direction"],
+    sender: BnbWallet,
     destination: string,
     amount: string
   ) {
-    const storedTransfer = getPendingGiwaTransfer(undefined, walletAddress);
+    const storedTransfer = getPendingBnbTransfer(undefined, walletAddress);
     if (storedTransfer) {
       pendingTransferRef.current = storedTransfer;
       setPendingTransfer(storedTransfer);
     }
     if (transferBusyRef.current || pendingTransferRef.current) {
-      throw new Error("A GIWA transfer is already confirming");
+      throw new Error("A BNB transfer is already confirming");
     }
 
     transferBusyRef.current = true;
@@ -160,24 +160,24 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
     setTransferBusy(true);
 
     try {
-      const receipt = await sendGiwaNativeTransfer(
+      const receipt = await sendBnbNativeTransfer(
         sender,
         destination,
         amount,
         {
           onSubmitted: (transactionHash) => {
-            const transfer = createPendingGiwaTransfer({
+            const transfer = createPendingBnbTransfer({
               direction,
               transactionHash,
               walletAddress
             });
             pendingTransferRef.current = transfer;
-            savePendingGiwaTransfer(undefined, transfer);
+            savePendingBnbTransfer(undefined, transfer);
             setPendingTransfer(transfer);
           }
         }
       );
-      clearPendingGiwaTransfer(
+      clearPendingBnbTransfer(
         undefined,
         walletAddress,
         receipt.transactionHash
@@ -186,13 +186,13 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
       setPendingTransfer(undefined);
       return receipt;
     } catch (error) {
-      if (error instanceof GiwaTransferRevertedError) {
-        const transfer = getPendingGiwaTransfer(
+      if (error instanceof BnbTransferRevertedError) {
+        const transfer = getPendingBnbTransfer(
           undefined,
           walletAddress
         );
         if (transfer) {
-          clearPendingGiwaTransfer(
+          clearPendingBnbTransfer(
             undefined,
             transfer.walletAddress,
             transfer.transactionHash
@@ -213,8 +213,8 @@ function WalletPanel({wallet,externalWallet,onConnectExternalWallet}:{wallet:Giw
  const locked=isTransferBusy||Boolean(pendingTransfer);
  return <>
   <AccountWalletPanel address={walletAddress} balance={balance} copied={copied} copy={copy} onCopyAddress={()=>void copyAddress()} onAddFunds={()=>setFundsDialog('add')} onRetryBalance={()=>void loadBalance()} onWithdraw={()=>setFundsDialog('withdraw')} transferPending={locked}/>
-  <AccountAddFundsDialog address={walletAddress} balance={balance} copied={copied} copy={copy} externalWalletAddress={externalWallet?.address} onClose={()=>setFundsDialog(undefined)} onConnectWallet={()=>{flushSync(()=>setFundsDialog(undefined));onConnectExternalWallet();}} onCopyAddress={()=>void copyAddress()} onTransfer={amount=>externalWallet?transferGiwaFunds('deposit',externalWallet,walletAddress,amount):Promise.reject(new Error('No connected wallet'))} onTransferComplete={()=>void loadBalance()} open={fundsDialog==='add'}/>
+  <AccountAddFundsDialog address={walletAddress} balance={balance} copied={copied} copy={copy} externalWalletAddress={externalWallet?.address} onClose={()=>setFundsDialog(undefined)} onConnectWallet={()=>{flushSync(()=>setFundsDialog(undefined));onConnectExternalWallet();}} onCopyAddress={()=>void copyAddress()} onTransfer={amount=>externalWallet?transferBnbFunds('deposit',externalWallet,walletAddress,amount):Promise.reject(new Error('No connected wallet'))} onTransferComplete={()=>void loadBalance()} open={fundsDialog==='add'}/>
   
-  <AccountWithdrawDialog balance={balance} copy={copy} onClose={()=>setFundsDialog(undefined)} onTransfer={(destination,amount)=>transferGiwaFunds('withdraw',wallet,destination,amount)} onTransferComplete={()=>void loadBalance()} open={fundsDialog==='withdraw'}/>
+  <AccountWithdrawDialog balance={balance} copy={copy} onClose={()=>setFundsDialog(undefined)} onTransfer={(destination,amount)=>transferBnbFunds('withdraw',wallet,destination,amount)} onTransferComplete={()=>void loadBalance()} open={fundsDialog==='withdraw'}/>
  </>;
 }

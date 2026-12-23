@@ -2,11 +2,11 @@ import {useState} from 'react';
 import {ExternalLink,ShieldCheck} from 'lucide-react';
 import type {Hex} from 'viem';
 import type {CreditHistoryEntry} from '../../../server/credits/index';
-import {verifyEntry,type EntryProof} from './giwaLedger';
+import {verifyEntry,type EntryProof} from './chainLedger';
 
 type Request=<T>(path:string,init?:RequestInit)=>Promise<{data:T}>;
 type State={state:'idle'}|{state:'checking'}|{state:'verified';url:string}|{state:'failed'};
-/** Per-entry GIWA proof: anchored entries can be checked in the browser against the on-chain root. */
+/** Per-entry on-chain proof: anchored entries can be checked in the browser against the on-chain root. */
 export function EntryVerify({entry,request}:{entry:CreditHistoryEntry;request:Request}){
  const [status,setStatus]=useState<State>({state:'idle'});
  if(entry.verification!=='anchored')return <span className="entry-verify entry-verify--pending">기록 대기</span>;

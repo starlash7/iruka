@@ -47,7 +47,7 @@ export function AccountView({
         </>
       ) : (
         <>
-          <p>Google · 이메일로 로그인</p>
+          <p>Google 또는 지갑으로 로그인</p>
           <button className="iruka-action-button" onClick={onLogin} type="button">로그인</button>
         </>
       )}

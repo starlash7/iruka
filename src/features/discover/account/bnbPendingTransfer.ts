@@ -1,12 +1,12 @@
 import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
-import { activeChain as giwaSepolia, getDeploymentStorageKey } from "./activeDeployment.ts";
+import { activeChain as bnbTestnet, getDeploymentStorageKey } from "./activeDeployment.ts";
 
 type PendingTransferStorage = Pick<
   Storage,
   "getItem" | "removeItem" | "setItem"
 >;
 
-export type PendingGiwaTransfer = {
+export type PendingBnbTransfer = {
   chainId: number;
   direction: "deposit" | "withdraw";
   submittedAt: string;
@@ -14,8 +14,8 @@ export type PendingGiwaTransfer = {
   walletAddress: Address;
 };
 
-type CreatePendingGiwaTransferInput = Pick<
-  PendingGiwaTransfer,
+type CreatePendingBnbTransferInput = Pick<
+  PendingBnbTransfer,
   "direction" | "transactionHash"
 > & {
   walletAddress: string;
@@ -29,14 +29,14 @@ function isTransactionHash(value: unknown): value is Hex {
   return typeof value === "string" && isHex(value) && value.length === 66;
 }
 
-function isPendingGiwaTransfer(
+function isPendingBnbTransfer(
   value: unknown
-): value is PendingGiwaTransfer {
+): value is PendingBnbTransfer {
   if (!value || typeof value !== "object") return false;
-  const transfer = value as Partial<PendingGiwaTransfer>;
+  const transfer = value as Partial<PendingBnbTransfer>;
 
   return (
-    transfer.chainId === giwaSepolia.id
+    transfer.chainId === bnbTestnet.id
     && (transfer.direction === "deposit" || transfer.direction === "withdraw")
     && typeof transfer.submittedAt === "string"
     && isAddress(transfer.walletAddress ?? "")
@@ -44,27 +44,27 @@ function isPendingGiwaTransfer(
   );
 }
 
-export function createPendingGiwaTransfer(
-  input: CreatePendingGiwaTransferInput
-): PendingGiwaTransfer {
+export function createPendingBnbTransfer(
+  input: CreatePendingBnbTransferInput
+): PendingBnbTransfer {
   if (
     !isAddress(input.walletAddress)
     || !isTransactionHash(input.transactionHash)
   ) {
-    throw new TypeError("Invalid GIWA transfer submission");
+    throw new TypeError("Invalid BNB transfer submission");
   }
 
   return {
     ...input,
-    chainId: giwaSepolia.id,
+    chainId: bnbTestnet.id,
     submittedAt: new Date().toISOString(),
     walletAddress: getAddress(input.walletAddress)
   };
 }
 
-export function savePendingGiwaTransfer(
+export function savePendingBnbTransfer(
   storage: PendingTransferStorage | undefined,
-  transfer: PendingGiwaTransfer
+  transfer: PendingBnbTransfer
 ) {
   try {
     (storage ?? window.localStorage).setItem(
@@ -76,7 +76,7 @@ export function savePendingGiwaTransfer(
   }
 }
 
-export function getPendingGiwaTransfer(
+export function getPendingBnbTransfer(
   storage: PendingTransferStorage | undefined,
   walletAddress: string
 ) {
@@ -88,7 +88,7 @@ export function getPendingGiwaTransfer(
     if (!storedValue) return undefined;
     const transfer: unknown = JSON.parse(storedValue);
     if (
-      !isPendingGiwaTransfer(transfer)
+      !isPendingBnbTransfer(transfer)
       || transfer.walletAddress.toLowerCase() !== walletAddress.toLowerCase()
     ) {
       try {
@@ -109,12 +109,12 @@ export function getPendingGiwaTransfer(
   }
 }
 
-export function clearPendingGiwaTransfer(
+export function clearPendingBnbTransfer(
   storage: PendingTransferStorage | undefined,
   walletAddress: string,
   transactionHash?: Hex
 ) {
-  const transfer = getPendingGiwaTransfer(storage, walletAddress);
+  const transfer = getPendingBnbTransfer(storage, walletAddress);
   if (
     !transfer
     || (

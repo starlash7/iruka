@@ -10,7 +10,7 @@ import type {createPurchaseService} from '../chain/purchases.ts'
 import type {createProofService} from '../chain/checkpoints.ts'
 
 export interface CreditsChain {chain:LedgerChain;purchases:ReturnType<typeof createPurchaseService>;proofs:ReturnType<typeof createProofService>}
-const unavailable=()=>new ApiError('SERVICE_UNAVAILABLE','GIWA 연결을 준비하고 있어요.')
+const unavailable=()=>new ApiError('SERVICE_UNAVAILABLE','충전과 정산을 준비하고 있어요.')
 
 /** Integration owner mounts this handler for /api/credits/*; authentication is never optional. */
 export function createCreditsHandler({db,verifyToken,credits,onchain}:{db:Database;verifyToken:TokenVerifier;credits:TestCreditsService;onchain?:CreditsChain}) {
@@ -33,7 +33,9 @@ export function createCreditsHandler({db,verifyToken,credits,onchain}:{db:Databa
    if(!onchain&&/^\/api\/credits\/(orders|proofs|settlements)(\/|$)/.test(path))throw unavailable()
    if(!onchain)throw new ApiError('NOT_FOUND','경로를 찾을 수 없어요.')
    if(request.method==='POST'&&path==='/api/credits/orders')
-    return jsonResponse(await onchain.purchases.createOrder(user.id,(await readJson(request)).packageId),requestId)
+    {const {packageId,asset}=await readJson(request);return jsonResponse(await onchain.purchases.createOrder(user.id,packageId,asset),requestId)}
+   if(request.method==='POST'&&path==='/api/credits/settlements/claim')
+    return jsonResponse(await onchain.proofs.claim(user.id,(await readJson(request)).wallet),requestId)
    const confirm=/^\/api\/credits\/orders\/(0x[0-9a-f]{64})\/confirm$/.exec(path)
    if(request.method==='POST'&&confirm)
     return jsonResponse(await onchain.purchases.confirmOrder(user.id,confirm[1],(await readJson(request)).txHash),requestId)
@@ -43,7 +45,7 @@ export function createCreditsHandler({db,verifyToken,credits,onchain}:{db:Databa
     return jsonResponse({chainId:onchain.chain.chainId,contract:onchain.chain.contract,items:await onchain.proofs.entryProofs(user.id,entry)},requestId)
    }
    if(request.method==='GET'&&path==='/api/credits/settlements')
-    return jsonResponse({chainId:onchain.chain.chainId,contract:onchain.chain.contract,...await onchain.proofs.settlements(user.id)},requestId)
+    return jsonResponse({chainId:onchain.chain.chainId,contract:onchain.chain.contract,explorerUrl:onchain.chain.explorerUrl,...await onchain.proofs.settlements(user.id)},requestId)
    throw new ApiError('NOT_FOUND','경로를 찾을 수 없어요.')
   } catch(error) {return errorResponse(error,requestId)}
  }

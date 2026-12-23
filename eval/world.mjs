@@ -3,24 +3,29 @@ import {migrateProductDatabase} from '../server/product/migrate.ts';
 import {createProduct} from '../server/product/index.ts';
 import {createReaderApi} from '../src/features/discover/readerApi.ts';
 import {importSeedWorks} from '../scripts/seed/importWorks.ts';
+import {createFakeChain} from './fakeChain.mjs';
 import {attachSeedArtwork} from '../scripts/seed/attachArtwork.ts';
 
 export const startingPearls=30;
 
 /**
- * The real API, database, seed works and browser client. Only two things are replaced:
- * the paid model answers from a script, and the login token is taken at face value.
+ * The real API, database, seed works and browser client. Only three things are replaced:
+ * the paid model answers from a script, the login token is taken at face value, and the chain is eval/fakeChain.mjs.
  */
 export async function createWorld(){
  const db=await openDatabase();await migrateProductDatabase(db);
  const works=await importSeedWorks(db);await attachSeedArtwork(db);
- let reply=()=>'';
+ const chain=createFakeChain();let reply=()=>'';
  const model={async *stream(input){const text=reply(input);yield {type:'delta',text};yield {type:'usage',inputTokens:10,outputTokens:10};}};
  const product=createProduct({db,model,verifyToken:async token=>({privyDid:`did:privy:${token}`}),safety:{check:async()=>true},
-  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'},guest:{secret:'eval-only-secret',dailyLimit:5}});
+  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'},guest:{secret:'eval-only-secret',dailyLimit:5},
+  chain:{client:chain,checkpointIntervalMs:0,creatorShareBps:5000,settleDelayMs:0}});
  globalThis.fetch=async(input,init)=>product.handler(new Request(new URL(String(input),'http://eval.local'),init));
 
- return {db,works,workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
+ /** Any API call as a signed-in user, for screens that do not go through the reader client. */
+ const call=async(name,path,body)=>{const response=await product.handler(new Request(`http://eval.local${path}`,{method:body?'POST':'GET',headers:{authorization:`Bearer ${name}`,'content-type':'application/json'},body:body&&JSON.stringify(body)}));return {status:response.status,data:(await response.json()).data};};
+
+ return {db,works,chain,call,maintain:()=>product.maintain(),workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
   /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */
   reader(name){
    const api=createReaderApi({getAccessToken:async()=>name});

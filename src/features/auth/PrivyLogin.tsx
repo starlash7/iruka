@@ -1,14 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
-import {useLoginWithOAuth,usePrivy} from '@privy-io/react-auth';
+import {useLogin,useLoginWithOAuth,usePrivy} from '@privy-io/react-auth';
 import {LoginCard} from './LoginCard';
 import {safeLoginReturn} from './loginRedirect';
 
-type Busy='google'|null;
+type Busy='google'|'wallet'|null;
 export function PrivyLogin(){
  const {ready,authenticated,user}=usePrivy();
  const [error,setError]=useState(''),[busy,setBusy]=useState<Busy>(null);
  const pending=useRef(false),initiated=useRef(false),returned=useRef(false);
  const oauth=useLoginWithOAuth({onError:()=>{pending.current=false;setBusy(null);setError('Google 로그인이 취소되었거나 연결하지 못했어요. 다시 시도해 주세요.');}});
+ // Privy's own window lists the wallets and asks for the signature. Closing it is not an error.
+ const {login}=useLogin({onError:code=>{pending.current=false;setBusy(null);if(code!=='exited_auth_flow')setError('지갑으로 로그인하지 못했어요. 다시 시도해 주세요.');}});
  useEffect(()=>{
   if(!ready||!authenticated||!user||returned.current)return;
   if(window.location.pathname!=='/login'&&!initiated.current)return;
@@ -21,5 +23,9 @@ export function PrivyLogin(){
   if(pending.current||disabled)return;pending.current=true;initiated.current=true;setBusy('google');setError('');
   try{await oauth.initOAuth({provider:'google'});}catch{pending.current=false;setBusy(null);setError('Google에 연결하지 못했어요. 다시 시도해 주세요.');}
  }
- return <LoginCard disabled={disabled} busy={busy??(oauth.loading?'google':null)} message={!ready?'로그인 준비 중…':authenticated?'내 이야기로 이동 중…':undefined} error={error||undefined} onGoogle={()=>void google()}/>;
+ function wallet(){
+  if(pending.current||disabled)return;pending.current=true;initiated.current=true;setBusy('wallet');setError('');
+  login({loginMethods:['wallet'],walletChainType:'ethereum-only'});
+ }
+ return <LoginCard disabled={disabled} busy={busy??(oauth.loading?'google':null)} message={!ready?'로그인 준비 중…':authenticated?'내 이야기로 이동 중…':undefined} error={error||undefined} onGoogle={()=>void google()} onWallet={wallet}/>;
 }

@@ -8,38 +8,38 @@ import {
   zeroAddress,
   type Hex
 } from "viem";
-import { activeChain as giwaSepolia } from "./activeDeployment.ts";
-import type { GiwaWallet } from "./walletTypes";
+import { activeChain as bnbTestnet } from "./activeDeployment.ts";
+import type { BnbWallet } from "./walletTypes";
 
-type GiwaTransfer = {
+type BnbTransfer = {
   from: string;
   to: string;
   value: Hex;
 };
 
-export type GiwaTransferReceipt = {
+export type BnbTransferReceipt = {
   explorerUrl: string;
   transactionHash: Hex;
 };
 
-type GiwaTransferOptions = {
+type BnbTransferOptions = {
   onSubmitted?: (transactionHash: Hex) => void;
 };
 
-export class GiwaTransferRevertedError extends Error {
+export class BnbTransferRevertedError extends Error {
   constructor() {
-    super("GIWA transfer reverted");
-    this.name = "GiwaTransferRevertedError";
+    super("BNB transfer reverted");
+    this.name = "BnbTransferRevertedError";
   }
 }
 
 const publicClient = createPublicClient({
-  chain: giwaSepolia,
+  chain: bnbTestnet,
   pollingInterval: 500,
-  transport: http(giwaSepolia.rpcUrls.default.http[0])
+  transport: http(bnbTestnet.rpcUrls.default.http[0])
 });
 
-export function parseGiwaTransferAmount(amount: string) {
+export function parseBnbTransferAmount(amount: string) {
   try {
     const normalized = amount.trim();
     if (!/^(?:\d+(?:\.\d{0,18})?|\.\d{1,18})$/.test(normalized)) throw new Error();
@@ -51,23 +51,23 @@ export function parseGiwaTransferAmount(amount: string) {
   }
 }
 
-export function getGiwaTransferInputState(destination: string, amount: string) {
+export function getBnbTransferInputState(destination: string, amount: string) {
   if (!isAddress(destination.trim()) || destination.trim().toLowerCase() === zeroAddress) {
     return "recipient";
   }
   try {
-    parseGiwaTransferAmount(amount);
+    parseBnbTransferAmount(amount);
     return "ready";
   } catch {
     return "amount";
   }
 }
 
-export function createGiwaTransfer(
+export function createBnbTransfer(
   from: string,
   to: string,
   amount: string
-): GiwaTransfer {
+): BnbTransfer {
   if (!isAddress(from) || !isAddress(to)) {
     throw new TypeError("Enter a valid address");
   }
@@ -84,42 +84,42 @@ export function createGiwaTransfer(
   return {
     from: sender,
     to: recipient,
-    value: toHex(parseGiwaTransferAmount(amount))
+    value: toHex(parseBnbTransferAmount(amount))
   };
 }
 
-export function getSuccessfulGiwaTransferHash(receipt: {
+export function getSuccessfulBnbTransferHash(receipt: {
   status: "success" | "reverted";
   transactionHash: Hex;
 }, replacementReason?: "repriced" | "cancelled" | "replaced") {
   if (receipt.status !== "success" || (replacementReason && replacementReason !== "repriced")) {
-    throw new GiwaTransferRevertedError();
+    throw new BnbTransferRevertedError();
   }
   return receipt.transactionHash;
 }
 
-export async function waitForGiwaNativeTransfer(transactionHash: Hex) {
+export async function waitForBnbNativeTransfer(transactionHash: Hex) {
   let replacementReason: "repriced" | "cancelled" | "replaced" | undefined;
   const receipt = await publicClient.waitForTransactionReceipt({
     hash: transactionHash,
     onReplaced: ({reason}) => { if (replacementReason !== "cancelled" && replacementReason !== "replaced") replacementReason = reason; }
   });
-  const confirmedTransactionHash = getSuccessfulGiwaTransferHash(receipt, replacementReason);
+  const confirmedTransactionHash = getSuccessfulBnbTransferHash(receipt, replacementReason);
 
   return {
-    explorerUrl: `${giwaSepolia.blockExplorers.default.url}/tx/${confirmedTransactionHash}`,
+    explorerUrl: `${bnbTestnet.blockExplorers.default.url}/tx/${confirmedTransactionHash}`,
     transactionHash: confirmedTransactionHash
   };
 }
 
-export async function sendGiwaNativeTransfer(
-  wallet: GiwaWallet,
+export async function sendBnbNativeTransfer(
+  wallet: BnbWallet,
   destination: string,
   amount: string,
-  options: GiwaTransferOptions = {}
-): Promise<GiwaTransferReceipt> {
-  const transaction = createGiwaTransfer(wallet.address, destination, amount);
-  await wallet.switchChain(giwaSepolia.id);
+  options: BnbTransferOptions = {}
+): Promise<BnbTransferReceipt> {
+  const transaction = createBnbTransfer(wallet.address, destination, amount);
+  await wallet.switchChain(bnbTestnet.id);
   const provider = await wallet.getEthereumProvider();
   const result = await provider.request({
     method: "eth_sendTransaction",
@@ -132,5 +132,5 @@ export async function sendGiwaNativeTransfer(
 
   const transactionHash = result as Hex;
   options.onSubmitted?.(transactionHash);
-  return waitForGiwaNativeTransfer(transactionHash);
+  return waitForBnbNativeTransfer(transactionHash);
 }

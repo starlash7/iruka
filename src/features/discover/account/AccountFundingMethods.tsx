@@ -23,11 +23,10 @@ export function AccountFundingMethods({
         </span>
         <span className="account-funding-method-copy">
           <strong>{copy.transferCrypto}</strong>
-          <small>{copy.giwaSepolia} · {copy.testEth}</small>
+          <small>{copy.bnbTestnet} · {copy.nativeSymbol}</small>
         </span>
         <span className="account-funding-method-marks">
-          <AccountAssetMark kind={activeDeployment.id === "monad" ? "monad-token" : "ethereum"} />
-          {activeDeployment.id === "giwa" ? <AccountAssetMark kind="giwa" /> : null}
+          <AccountAssetMark kind={activeDeployment.id === "monad" ? "monad-token" : "bnb"} />
           <ChevronRight size={18} />
         </span>
       </button>

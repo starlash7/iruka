@@ -1,10 +1,10 @@
 import { getSelectedNetwork, type NetworkId } from "./networkSelection.ts";
 import { defineChain } from "viem";
-import { getGiwaRpcUrl, giwaSepolia } from "../../../giwaChain.ts";
+import { getBnbRpcUrl, bnbTestnet } from "../../../bnbChain.ts";
 
 export type DeploymentEnvironment = {
   VITE_IRUKA_DEPLOYMENT?: string;
-  VITE_GIWA_RPC_URL?: string;
+  VITE_BNB_RPC_URL?: string;
   VITE_MONAD_RPC_URL?: string;
 };
 
@@ -21,13 +21,11 @@ function getMonadRpcUrl(value?: string) {
 }
 
 export function getDeployment(env: DeploymentEnvironment = {}, selectedNetwork?: NetworkId) {
-  const id = selectedNetwork ?? env.VITE_IRUKA_DEPLOYMENT ?? "giwa";
-  if (id !== "giwa" && id !== "monad") {
-    throw new Error(`Unknown Iruka deployment: ${id}`);
-  }
+  // An environment still naming a retired network must not take the login screen down with it.
+  const id = (selectedNetwork ?? env.VITE_IRUKA_DEPLOYMENT) === "monad" ? "monad" : "bnb";
   const rpcUrl = id === "monad"
     ? getMonadRpcUrl(env.VITE_MONAD_RPC_URL)
-    : getGiwaRpcUrl(env.VITE_GIWA_RPC_URL);
+    : getBnbRpcUrl(env.VITE_BNB_RPC_URL);
   const chain = id === "monad" ? defineChain({
     id: 10143,
     name: "Monad Testnet",
@@ -35,19 +33,19 @@ export function getDeployment(env: DeploymentEnvironment = {}, selectedNetwork?:
     rpcUrls: { default: { http: [rpcUrl] } },
     blockExplorers: { default: { name: "MonadVision", url: "https://testnet.monadvision.com" } },
     testnet: true
-  }) : defineChain({ ...giwaSepolia, rpcUrls: { default: { http: [rpcUrl] } } });
+  }) : defineChain({ ...bnbTestnet, rpcUrls: { default: { http: [rpcUrl] } } });
 
   return {
     id,
     chain,
     rpcUrl,
-    faucetUrl: id === "monad" ? "https://faucet.monad.xyz" : "https://faucet.giwa.io"
+    faucetUrl: id === "monad" ? "https://faucet.monad.xyz" : "https://www.bnbchain.org/en/testnet-faucet"
   } as const;
 }
 
 const deploymentEnvironment = import.meta.env ?? {};
 export const supportedDeployments = [
-  getDeployment(deploymentEnvironment, "giwa"),
+  getDeployment(deploymentEnvironment, "bnb"),
   getDeployment(deploymentEnvironment, "monad")
 ];
 export const activeDeployment = getDeployment(
@@ -61,7 +59,7 @@ export function getDeploymentStorageKey(
   walletAddress: string
 ) {
   const namespace = surface === "collection"
-    ? activeDeployment.id === "giwa" ? "collection" : "collection:monad"
+    ? activeDeployment.id === "bnb" ? "collection" : "collection:monad"
     : `${activeDeployment.id}-${surface}`;
   return `iruka:${namespace}:${activeChain.id}:${walletAddress.toLowerCase()}`;
 }

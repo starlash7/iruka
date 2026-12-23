@@ -26,7 +26,7 @@ export function AccountAssetField({
 }: AccountAssetFieldProps) {
   const options: AccountAssetOption[] = type === "token"
     ? [
-        { available: true, id: "eth", kind: activeDeployment.id === "monad" ? "monad-token" : "ethereum", label: copy.testEth },
+        { available: true, id: "native", kind: activeDeployment.id === "monad" ? "monad-token" : "bnb", label: copy.nativeSymbol },
         { available: false, id: "usdc", kind: "usdc", label: "USDC" },
         { available: false, id: "usdt", kind: "usdt", label: "USDT" }
       ]
@@ -34,8 +34,8 @@ export function AccountAssetField({
         {
           available: true,
           id: activeDeployment.id,
-          kind: activeDeployment.id === "monad" ? "monad" : "giwa",
-          label: copy.giwaSepolia
+          kind: activeDeployment.id === "monad" ? "monad" : "bnb",
+          label: copy.bnbTestnet
         },
         {
           available: false,
