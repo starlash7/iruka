@@ -13,7 +13,9 @@ export default {
  criteria:{
   oneFont:'글꼴이 Pretendard 하나이고, 지갑 주소처럼 글자 폭이 같아야 하는 곳만 고정폭인가?',
   fourWeights:'굵기가 400, 500, 600, 700뿐이고, 700은 20px 이상 제목에만 쓰는가?',
-  tenSizes:'글자 크기가 정한 열 가지 안에 있고 12.5px 같은 중간값이 없는가?',
+  smallTitles:'20px보다 작은 제목(h2)이 기본값 700을 물려받지 않고 굵기를 따로 낮추는가?',
+  buttonWeight:'화면의 버튼 초기화(font:inherit)가 버튼 굵기 600을 지우지 않는가?',
+  tenSizes:'글자 크기가 정한 열 가지 안에 있고 12.5px 같은 중간값이 없고, 크기를 적지 않은 작은 글씨(small)도 그 안의 값인가?',
   fourLineHeights:'줄 간격이 1, 1.3, 1.5, 1.7 안에 있는가?',
   oneSpacing:'인증 코드 칸 말고는 자간을 따로 주지 않는가?',
   fewTextColors:'직접 적은 글자색이 열두 가지를 넘지 않는가?',
@@ -29,10 +31,17 @@ export default {
   const wrong={};
   const all=(name,key,fits)=>{wrong[name]=rules.flatMap(rule=>rule.read(key).filter(value=>!fits(value,rule)).map(value=>`${rule.where} → ${value}`));return wrong[name].length===0;};
   const pixels=value=>[...value.matchAll(/([\d.]+)px/g)].map(item=>Number(item[1])),largest=rule=>Math.max(0,...rule.read('font-size').flatMap(pixels));
+  // An h2 is 700 by default, so one drawn smaller has to say its own weight, or have a broader rule for the same heading say it.
+  const headings=rules.filter(rule=>!rule.where.includes(':where(b,')).flatMap(rule=>rule.where.slice(rule.where.indexOf(' ')+1).split(/\s*,\s*/).filter(selector=>/(^|[\s>+~])h2$/.test(selector)).map(selector=>({selector,where:rule.where,size:largest(rule),weight:Number(rule.read('font-weight').at(-1)??0)})));
+  wrong.smallTitles=headings.filter(item=>item.size>0&&item.size<20&&!headings.some(other=>other.weight>0&&other.weight<700&&(other.selector===item.selector||item.selector.endsWith(` ${other.selector}`)))).map(item=>item.where);
+  const small=rules.find(rule=>rule.where.endsWith(':where(small)'));
   const result={
    oneFont:all('oneFont','font-family',value=>/^Pretendard|^ui-monospace|^var\(--font-body|^inherit$/.test(value))&&!rules.some(rule=>/Avenir|Trebuchet/.test(rule.body)),
    fourWeights:all('fourWeights','font-weight',(value,rule)=>weights.includes(Number(value))&&(Number(value)<700||largest(rule)>=20)),
-   tenSizes:all('tenSizes','font-size',(value,rule)=>display.test(rule.where)||/^(0|inherit|var\(--chat-font-size,16px\))$/.test(value)||value.startsWith('clamp(')||sizes.includes(Number(/^([\d.]+)px$/.exec(value)?.[1]))),
+   smallTitles:wrong.smallTitles.length===0,
+   // ".reader button { font: inherit }" outranks ".ui-button", so the reader rule has to carry the weight itself.
+   buttonWeight:rules.some(rule=>rule.where.endsWith(' .reader .ui-button')&&rule.read('font-weight').includes('600')),
+   tenSizes:sizes.includes(small?largest(small):0)&&all('tenSizes','font-size',(value,rule)=>display.test(rule.where)||/^(0|inherit|var\(--chat-font-size,16px\))$/.test(value)||value.startsWith('clamp(')||sizes.includes(Number(/^([\d.]+)px$/.exec(value)?.[1]))),
    fourLineHeights:all('fourLineHeights','line-height',value=>value.startsWith('var(--chat-line-height')||lines.includes(Number(value))),
    oneSpacing:all('oneSpacing','letter-spacing',(value,rule)=>rule.where.includes('login-code')),
    fewTextColors:new Set(rules.flatMap(rule=>rule.read('color')).filter(value=>/^#[\da-f]{3,6}$/i.test(value)).map(value=>value.toLowerCase())).size<=12,

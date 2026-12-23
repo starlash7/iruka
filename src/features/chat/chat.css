@@ -22,7 +22,7 @@
 .chat-status p {white-space:pre-wrap;}
 .chat-latest {position:absolute;bottom:14px;left:50%;transform:translateX(-50%)!important;}
 .chat-settings {position:absolute;top:74px;right:16px;width:min(360px,calc(100% - 32px));max-height:65%;overflow:auto;background:white;border:1px solid var(--reader-line);border-radius:18px;padding:20px;z-index:3;box-shadow:0 8px 30px #50304412;}
-.chat-settings h2 {font-size:16px;}
+.chat-settings h2 {font-size:16px;font-weight:600;}
 .chat-composer {flex-shrink:0;padding:12px max(24px,calc((100% - 740px)/2)) 20px;background:var(--reader-bg);border-top:1px solid var(--reader-line);}
 .chat-composer form {display:flex;gap:10px;background:white;border:1px solid var(--reader-line);border-radius:18px;padding:10px;align-items:flex-end;}
 .chat-composer textarea {resize:vertical;min-height:52px;max-height:160px;flex:1;min-width:0;border:0;background:transparent;color:var(--reader-ink);padding:5px;line-height:1.7;}
@@ -43,7 +43,7 @@
 .chat-reading select,.chat-reading input {width:100%;min-height:44px;}
 .chat-reading p {font-size:12px;}
 .chat-suggestions {margin:4px 0 10px;}
-.chat-suggestions .ui-button {font-size:13px;}
+.reader .chat-suggestions .ui-button {font-size:13px;font-weight:500;}
 @media(max-width:800px){.reader--chat .reader-mobile-nav{display:none}.chat-header{padding:10px 12px;gap:8px}.chat-header .ui-button{padding:8px 12px;font-size:13px}.chat-messages{padding:24px 20px}.chat-composer{padding:8px 16px max(12px,env(safe-area-inset-bottom))}.chat-room{min-height:0}.reader--chat .reader-main{min-height:0}.chat-message--user{margin-left:12%}.chat-composer .reader-state{padding:8px}.chat-composer .reader-state .ui-button{min-height:36px}}
 
 .chat-composer form:focus-within{border-color:var(--reader-action);box-shadow:0 0 0 4px var(--reader-selected)}
@@ -96,7 +96,7 @@
 
 .chat-episode-complete{margin:16px 0;padding:18px;border-radius:18px;text-align:center;background:linear-gradient(135deg,#fff0f6,#ffe1ec);border:1px solid #ffc4da}
 .chat-episode-complete span{font-size:12px;font-weight:600;color:#ff2d7a}
-.chat-episode-complete h2{margin:4px 0 6px;font-size:18px}
+.chat-episode-complete h2{margin:4px 0 6px;font-size:18px;font-weight:600}
 .chat-episode-complete p{margin:0;font-size:13px;color:var(--reader-muted)}
 .chat-choice{margin:0 0 10px;padding:14px;border-radius:18px;background:#1d1d24;color:#fff}
 .chat-choice p{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:14px;font-weight:600}

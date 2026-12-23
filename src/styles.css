@@ -84,6 +84,7 @@ dd:where(:not([data-astryx-theme] *)) { margin: 6px 0 0; overflow-wrap: anywhere
 body { line-height: 1.5; }
 /* Emphasis and headings are semibold everywhere; only titles of 20px and up are bold (design.md). */
 :where(b, strong, th, h1, h2, h3, h4, h5, h6) { font-weight: 600; }
+:where(small) { font-size: 12px; }
 :is(button, input, textarea, select):where(:not([data-astryx-theme] *)) { font: inherit; }
 :is(h1, h2, h3, p):where(:not([data-astryx-theme] *)) { overflow-wrap: anywhere; }
 h2:where(:not([data-astryx-theme] *)) { font-size: 20px; font-weight: 700; line-height: 1.5; }
