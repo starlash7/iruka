@@ -23,6 +23,15 @@ test('Claude request moves system text out of messages and returns text with tok
  assert.deepEqual(body.messages,[{role:'assistant',content:'Selected branch only'},{role:'user',content:'Continue'}]);assert.equal(body.max_tokens,100);assert.equal(body.tools,undefined);
  assert.equal(result.filter(e=>e.type==='delta').map(e=>e.text).join(''),'안녕하세요');assert.deepEqual(result.at(-1),{type:'usage',inputTokens:40,outputTokens:8});
 });
+test('Claude keeps the direction for this turn after the reader\'s message; every other provider still gets it',async()=>{
+ const direction='This is the last reply of this episode.',messages=[{role:'system',content:'Platform'},{role:'user',content:'Story'},{role:'assistant',content:'Scene'},{role:'user',content:'Now'},{role:'user',content:'Go'},{role:'system',content:direction}];
+ const sent=async(provider,modelId,frames,named)=>{let body;const r=runtime(provider,modelId,async(_,init)=>{body=JSON.parse(init.body);return sse(frames,named);});await collect(r.model.stream({...input(),messages}));return body;};
+ const claude=await sent('anthropic','claude-haiku-5-5',claudeFrames(),true);
+ assert.equal(claude.system,'Platform');
+ assert.deepEqual(claude.messages,[{role:'user',content:'Story'},{role:'assistant',content:'Scene'},{role:'user',content:'Now\n\nGo'},{role:'system',content:direction}]);
+ const gemini=await sent('gemini','gemini-2.5-flash',geminiFrames(),false);
+ assert.deepEqual(gemini.systemInstruction,{parts:[{text:`Platform\n\n${direction}`}]});assert.deepEqual(gemini.contents.map(c=>c.role),['user','model','user']);
+});
 test('Gemini request uses systemInstruction and model role and counts thinking tokens as output',async()=>{
  let request;const r=runtime('gemini','gemini-2.5-flash',async(url,init)=>{request={url,init};return sse(geminiFrames(),false);});
  const result=await collect(r.model.stream(input()));
@@ -35,9 +44,17 @@ for(const [provider,modelId,response] of [
  ['anthropic','claude-sonnet-5-5',()=>sse(claudeFrames('max_tokens'),true)],['anthropic','claude-sonnet-5-5',()=>sse([...claudeFrames().slice(0,4),{type:'error',error:{message:'PROVIDER_SECRET'}}],true)],
  ['anthropic','claude-sonnet-5-5',()=>sse(claudeFrames().slice(0,-1),true)],['gemini','gemini-2.5-flash',()=>sse(geminiFrames('SAFETY'),false)],
  ['gemini','gemini-2.5-flash',()=>sse(geminiFrames().slice(0,1),false)],['gemini','gemini-2.5-flash',()=>sse([{promptFeedback:{blockReason:'SAFETY'}}],false)],
-])test(`${provider} incomplete, blocked or failed streams fail closed without provider detail`,async()=>{
- const r=runtime(provider,modelId,async()=>response());
+])test(`${provider} incomplete, blocked or failed streams fail closed without provider detail or a second request`,async()=>{
+ let calls=0;const r=runtime(provider,modelId,async()=>{calls++;return response();});
  await assert.rejects(collect(r.model.stream(input())),error=>error.code==='SERVICE_UNAVAILABLE'&&!JSON.stringify(error).includes('PROVIDER_SECRET'));
+ assert.equal(calls,1);
+});
+test('Claude is asked once more when it ends its turn without any text',async()=>{
+ const silent=claudeFrames().filter(frame=>!frame.type.startsWith('content_block')),ask=async(...answers)=>{let calls=0;const r=runtime('anthropic','claude-haiku-5-5',async()=>sse(answers[calls++],true));
+  return {events:await collect(r.model.stream(input())).catch(error=>error.code),calls};};
+ const second=await ask(silent,claudeFrames());
+ assert.equal(second.events.filter(e=>e.type==='delta').map(e=>e.text).join(''),'안녕하세요');assert.equal(second.events.filter(e=>e.type==='usage').length,1);assert.equal(second.calls,2);
+ assert.deepEqual(await ask(silent,silent,claudeFrames()),{events:'SERVICE_UNAVAILABLE',calls:2});
 });
 test('provider and model ids are validated before any transport',()=>{
  let calls=0;const fetch=async()=>{calls++;};

@@ -6,13 +6,15 @@ export interface AnthropicSettings {
   apiKey:string;modelId:string;timeoutMs:number;maxOutputTokens:number;
   maxOutputCharacters:number;safety:SafetyService;fetch:typeof globalThis.fetch;
 }
-/** System messages become the top-level system prompt; adjacent same-role turns are joined. */
+/** System messages become the top-level system prompt, except one right after the reader's last message: Claude 5.5 reads
+ * it in place as the direction for this turn. Adjacent same-role turns are joined. */
 export function toAnthropicMessages(input:ModelMessage[]){
-  const system=input.filter(m=>m.role==='system').map(m=>m.content).join('\n\n');
-  const messages:Array<{role:'user'|'assistant';content:string}>=[];
-  for(const m of input){if(m.role==='system')continue;const last=messages.at(-1);
+  const direction=input.at(-1)?.role==='system'&&input.at(-2)?.role==='user'?input.at(-1)!:null,rest=direction?input.slice(0,-1):input;
+  const system=rest.filter(m=>m.role==='system').map(m=>m.content).join('\n\n');
+  const messages:ModelMessage[]=[];
+  for(const m of rest){if(m.role==='system')continue;const last=messages.at(-1);
     if(last?.role===m.role)last.content+=`\n\n${m.content}`;else messages.push({role:m.role,content:m.content});}
-  return {system,messages};
+  return {system,messages:direction?[...messages,direction]:messages};
 }
 /** Low effort keeps the wait and the cost of a chat turn small; thinking still counts toward max_tokens.
  * Internal constructor; initialize through createModelRuntime to validate configuration. */

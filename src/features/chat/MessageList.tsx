@@ -21,6 +21,8 @@ export function MessageList({messages,activeId,preview,busy,actionsDisabled=fals
  const opening=branch.length<2&&!busy&&!preview.text;
  useEffect(()=>{if(opening)return;if(follow.current)scrollToLatest();else setBelow(true);},[activeId,preview.text,preview.images.length]);
  useEffect(()=>{if(busy)scrollToLatest();},[busy]);
+ // Suggestions and longer drafts make the composer taller; the last line stays in view when that shrinks this list.
+ useEffect(()=>{const el=viewport.current;if(opening||!el)return;const observer=new ResizeObserver(()=>{if(follow.current)scrollToLatest();});observer.observe(el);return()=>observer.disconnect();},[opening]);
  useEffect(()=>{if(searchId){const element=Array.from(viewport.current?.querySelectorAll<HTMLElement>('[data-message-id]')??[]).find(item=>item.dataset.messageId===searchId);element?.scrollIntoView({block:'nearest'});follow.current=false;}},[searchId,search]);
  return <div className="chat-scroll-wrap"><div className="chat-messages" ref={viewport} tabIndex={0} aria-label="대화 내용" onScroll={()=>{const el=viewport.current;if(el){follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<90;if(follow.current)setBelow(false);}}}>
   {!branch.length&&!busy&&<div className="reader-state">첫 메시지를 보내 이야기를 시작하세요.</div>}

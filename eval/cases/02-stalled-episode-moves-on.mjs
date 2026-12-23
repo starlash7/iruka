@@ -11,7 +11,7 @@ export default {
  },
  async run(world){
   const chat=await world.reader('case-02').open('last-train-dungeon'),turns=[];let system='';
-  for(let i=1;i<=7;i++)turns.push(await chat.say(`${i}번째 칸을 살핀다`,({messages})=>{system=messages[0].content;return '세하가 앞장선다.';}));
+  for(let i=1;i<=7;i++)turns.push(await chat.say(`${i}번째 칸을 살핀다`,({messages})=>{system=messages.filter(message=>message.role==='system').map(message=>message.content).join('\n');return '세하가 앞장선다.';}));
   return {
    everyTurnCompletes:turns.every(completed),
    noEarlyClose:turns.slice(0,5).every(turn=>!types(turn,'episode').length),

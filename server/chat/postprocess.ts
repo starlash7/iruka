@@ -6,9 +6,34 @@ export function isSafeImageUrl(value:string):boolean {
   if(/^\/api\/studio\/media\/[0-9a-f-]{36}\/[0-9a-f]{64}$/.test(value))return true;
   try {const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
 }
-export function postprocessOutput(raw:string, options:{personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>}={}) {
+/** Takes the author's status lines off the end of a reply that wrote them without a status block. */
+function takeLooseStatus(text:string,template=''){
+  const labels=[...template.matchAll(/^\s*([^\n:]{1,40}?)\s*:/gm)].map(match=>`${match[1]}:`),lines=text.split('\n');
+  const bare=(line:string)=>line.replace(/^[\s*]+|[\s*]+$/g,'');
+  let start=lines.length;while(start&&(!bare(lines[start-1])||labels.some(label=>bare(lines[start-1]).startsWith(label))))start--;
+  const found=lines.slice(start).map(bare).filter(Boolean);
+  // One such line can be part of the story, such as a note someone reads aloud.
+  return found.length>=Math.min(2,labels.length)&&found.length?{text:lines.slice(0,start).join('\n').trim(),status:found.join('\n')}:{text,status:''};
+}
+/** Numbers that a status window shows on a line of their own, by label: `Ticket Pieces: 2` or `Ticket Pieces: 2 / 3`. */
+export const getShownCounts=(statuses:string[])=>new Map([...statuses.join('\n').matchAll(/^\s*(.+?)\s*:\s*(\d{1,4})\s*(?:\/\s*\d+)?\s*$/gm)].map(([,label,count])=>[label,Number(count)]));
+const words=(text:string)=>text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[];
+const share=(part:string[],whole:string[])=>part.filter(word=>whole.includes(word)).length/part.length;
+/** From the first letter of a sentence up to the first letter of the next one. */
+const sentence=/[\p{L}\p{N}][^.!?…\n]*[^\p{L}\p{N}]*/gu;
+/** Takes an epilogue's first lines off the end of the scene that leads into them, because the ending card shows them right below,
+ * and tells which epilogue that was. Sentence by sentence: models also shorten, reword or reorder what they copy, or join it to the paragraph before. */
+function dropEpilogue(text:string,epilogues:Array<{id:string;firstLines:string}>):{text:string;epilogue:string|null} {
+  const like=(part:string[],{firstLines}:{firstLines:string})=>Math.max(share(part,words(firstLines)),...(firstLines.match(sentence)??[]).map(words).filter(line=>line.length>3).map(line=>share(line,part)));
+  const parts=[...text.matchAll(sentence)];
+  let kept=parts.length;while(kept&&epilogues.some(item=>like(words(parts[kept-1][0]),item)>=0.7))kept--;
+  if(!kept||kept===parts.length)return {text,epilogue:null};
+  const cut=parts[kept].index,copy=words(text.slice(cut)),scene=text.slice(0,cut).replace(/\n[^\p{L}\p{N}]*$/u,'').trimEnd(),line=scene.slice(scene.lastIndexOf('\n')+1);
+  return {text:(line.match(/\*/g)?.length??0)%2?`${scene}*`:scene,epilogue:epilogues.reduce((best,item)=>like(copy,item)>like(copy,best)?item:best).id};
+}
+export function postprocessOutput(raw:string, options:{statusTemplate?:string;personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>;/** How the endings a finale may lead into begin. */epilogues?:Array<{id:string;firstLines:string}>}={}) {
   const images:Array<{url:string;alt:string}>=[],statuses:string[]=[],endings:Array<{endingId:string;title:string}>=[],episodes:Array<{episodeId:string;title:string}>=[],stats:Record<string,number>={};
-  let text=raw.replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
+  const text=raw.replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
     const asset=options.assets?.find(a=>a.code===code);
     if(asset&&isSafeImageUrl(asset.url))images.push({url:asset.url,alt:asset.alt}); return '';
   }).replace(/```status\s*\n?([\s\S]*?)```/g,(_,status:string)=>{statuses.push(status.trim());return '';})
@@ -24,6 +49,7 @@ export function postprocessOutput(raw:string, options:{personaName?:string;chara
       if(options.stats?.some(s=>s.id===id))stats[id]=(stats[id]??0)+Number(delta);return '';
     }).replaceAll('{{user}}',options.personaName??'사용자').replaceAll('{{char}}',options.characterName??'등장인물');
   // Never expose incomplete/unknown control markers, including a truncated status block.
-  text=text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').trim();
-  return {text,images,statuses,endings,episodes,stats};
+  const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
+  if(story.status&&!statuses.length)statuses.push(story.status);
+  return {...dropEpilogue(story.text,options.epilogues??[]),images,statuses,endings,episodes,stats};
 }

@@ -5,11 +5,11 @@ import {requireText,requireId} from '../core/http.ts';
 import {requireChatDatabase} from './database.ts';
 import {claimTurn,settleTurn,type EventPayload} from './turnLifecycle.ts';
 import {loadVersion} from './repository.ts';
-import {assemblePrompt} from './promptAssembler.ts';
-import {postprocessOutput,type ChatAsset} from './postprocess.ts';
+import {assemblePrompt,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
+import {getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
-import {getStorySteps} from './presentations.ts';
+import {getPresentations,toStorySteps} from './presentations.ts';
 import {storyState,pickEnding,type StoryStep} from '../../src/shared/episodes.ts';
 export interface ChatPolicy {
   maxContextTokens:number;maxOutputCharacters:number;reservedCredits:number;
@@ -46,36 +46,71 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
       try {
         const version=await loadVersion(db,input.chatId),assets=await options.assets?.(claim.chat.workVersionId)??[];
         const path=claim.path,reuseUser=path.at(-1)?.role==='user';
-        const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:m.content}));
+        const presentations=await getPresentations(db,path.map(m=>m.id));
+        // Status windows are stored apart from the text. The model gets its own back, or it forgets the time and stops writing them.
+        const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:[m.content,...(presentations.find(p=>p.messageId===m.id)?.statuses??[]).map(status=>`\`\`\`status\n${status}\n\`\`\``)].join('\n\n')}));
         const {rows:memories}=await db.query<{content:string}>(`SELECT content FROM chat_memories WHERE chat_id=$1 AND (kind='pinned' OR anchor_id=ANY($2::uuid[])) ORDER BY (kind='pinned') DESC,created_at DESC LIMIT 10`,[input.chatId,path.map(m=>m.id)]);
         const episodes=version.snapshot.episodes??[],storyStats=version.snapshot.stats??[];
-        const steps:StoryStep[]=episodes.length||storyStats.length?await getStorySteps(db,path.map(m=>m.id)):[];
+        const steps=episodes.length||storyStats.length?toStorySteps(presentations):[];
         let state=storyState(episodes,steps,storyStats);
         // A decision point is answered by sending one option's label as the message (regeneration keeps it).
         const option=state.awaiting?.choice?.options.find(o=>o.label.trim()===input.body.content.trim());
         const choice=option&&state.awaiting?{episodeId:state.awaiting.id,optionId:option.id}:null;
         if(choice)state=storyState(episodes,[...steps,{choice}],storyStats);
         const active=state.awaiting?null:state.current;
-        // Replies since the story last advanced, so a stalled episode can be wrapped up instead of looping.
+        const endings=version.config.endings??[];
+        // With ending rules, or a single ending after the last episode, the server decides the ending; model markers are ignored.
+        const ruled=endings.some(e=>e.rule)||(episodes.length>0&&endings.length===1);
+        /** The counts after a reply that records this step, whether it finishes the story, and the ending the server then shows. */
+        const settle=(step:StoryStep)=>{
+          const after=storyState(episodes,[...steps,{...step,choice}],storyStats),finished=after.finished&&!state.finished;
+          return {finished,stats:after.stats,ending:finished&&ruled?pickEnding(endings,after):null};
+        };
+        // Replies since the story last advanced, so a stalled episode is wrapped up instead of looping.
         let turns=0;for(let i=steps.length-1;i>=0&&!(steps[i].episodes?.length||steps[i].choice);i--)turns++;
-        const episode=active?{id:active.id,number:state.index+1,total:state.total,title:active.title,goal:active.goal,direction:version.config.episodeGuides?.find(g=>g.episodeId===active.id)?.direction??'',turns}:null;
+        let episode:EpisodeTurn|null=null;
+        if(active){
+          const close=settle({episodes:[active.id]});
+          episode={id:active.id,number:state.index+1,total:state.total,title:active.title,goal:active.goal,direction:version.config.episodeGuides?.find(g=>g.episodeId===active.id)?.direction??'',
+            opens:!!choice||(!turns&&!steps.at(-1)?.choice),left:choice?maxEpisodeReplies:Math.max(0,maxEpisodeReplies-1-turns),
+            decision:active.choice?.options.length?{prompt:active.choice.prompt,options:active.choice.options.map(o=>o.label)}:null,
+            finale:close.finished?{ending:close.ending?.id??null,raised:storyStats.flatMap(({id:stat})=>{
+              const next=settle({episodes:[active.id],stats:{[stat]:1}}).ending;
+              return next&&next.id!==close.ending?.id?[{stat,ending:next.id}]:[];
+            })}:null};
+        }
+        const reached=state.finished&&ruled?pickEnding(endings,state):null;
         const story=episodes.length||storyStats.length?{stats:storyStats.map(s=>({id:s.id,label:s.label,value:state.stats[s.id],min:s.min,max:s.max,marker:`{{stat:${s.id}+1}} / {{stat:${s.id}-1}}`})),
           ...(choice?{readerChose:option!.label}:{}),...(state.awaiting?{decisionPending:{prompt:state.awaiting.choice!.prompt,options:state.awaiting.choice!.options.map(o=>o.label),rule:'Do not advance the plot; keep the scene at this decision.'}}:{}),
-          ...(state.finished?{finished:true}:{})}:undefined;
+          // The card is not a message, so a reader who keeps talking after it needs the model to know what it said.
+          ...(state.finished?{finished:true,...(reached?{ending:{title:reached.title,text:reached.text}}:{})}:{})}:undefined;
         const prompt=assemblePrompt({episode,story,...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
         if(prompt.omitted.length&&path.length){
           // Anchor only to the retained selected path, never sibling timestamps.
           const anchor=path[Math.min(prompt.omitted.length-1,path.length-1)].id;
           await db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[input.chatId,anchor]);
         }
-        const output=await generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model);
+        const generate=()=>generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model),finale=episode?.finale;
+        let output=await generate();
+        // Without its closing line, the last reply of a story is mostly the model explaining why it will not write it. Nobody can answer that, so ask once more.
+        if(finale&&episode?.left===0&&!output.text.includes(`{{episode:${episode.id}}}`))output=await generate();
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
-        const processed=postprocessOutput(output.text,{assets,endings:version.config.endings,episode,stats:storyStats,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        // A scene that leads into the ending one more point would bring has earned that point, even when the model forgets to mark it.
+        const earned=finale?.raised.find(item=>item.ending===processed.epilogue);
+        if(earned)processed.stats[earned.stat]??=1;
+        // So has one that a status window shows, because that is the count the reader sees. A scene that has led into its ending stays with it.
+        if(!processed.epilogue||processed.epilogue!==finale?.ending){
+          const {stats:counted}=settle({stats:processed.stats}),shown=getShownCounts(processed.statuses);
+          for(const {id,label} of storyStats){const ahead=(shown.get(label.trim())??0)-counted[id];if(ahead>0)processed.stats[id]=(processed.stats[id]??0)+Math.min(3,ahead);}
+        }
         // The reply that answers a decision opens the chosen route; it never closes that route at once.
         if(choice)processed.episodes.length=0;
-        // Safety net for models that skip the marker: an episode that has run six replies closes with this one.
-        if(episode&&!processed.episodes.length&&episode.turns+1>=6)processed.episodes.push({episodeId:episode.id,title:episode.title});
+        // Nor does a point that changes the ending: the next reply gets to lead into the new one.
+        if(episode?.left&&episode.finale?.ending&&settle({episodes:[episode.id],stats:processed.stats}).ending?.id!==episode.finale.ending)processed.episodes.length=0;
+        // Safety net for models that skip the marker: the episode's last reply closes it.
+        if(episode?.left===0&&!processed.episodes.length)processed.episodes.push({episodeId:episode.id,title:episode.title});
         await requireSafeText(options.safety,JSON.stringify(processed),'output',privateTexts);
         if(!processed.text&&!processed.images.length&&!processed.statuses.length&&!processed.endings.length&&!processed.episodes.length&&!Object.keys(processed.stats).length)throw new ApiError('INVALID_REQUEST','빈 응답을 받았어요.');
         const actualCredits=policy.actualCredits(output.usage);
@@ -84,10 +119,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         for(const text of processed.text.match(/[\s\S]{1,256}/gu)??[])events.push({type:'delta',text});
         for(const image of processed.images)events.push({type:'image',...image});
         for(const status of processed.statuses)events.push({type:'status',status});
-        // With ending rules, or a single ending after the last episode, the server decides the ending; model markers are ignored.
-        const ruled=version.config.endings?.some(e=>e.rule)||(episodes.length>0&&version.config.endings?.length===1);
-        const after=storyState(episodes,[...steps,{choice,episodes:processed.episodes.map(e=>e.episodeId),stats:processed.stats}],storyStats);
-        const ending=ruled?(after.finished&&!state.finished?pickEnding(version.config.endings??[],after):null):null;
+        const {ending}=settle({episodes:processed.episodes.map(e=>e.episodeId),stats:processed.stats});
         for(const item of ruled?(ending?[{endingId:ending.id,title:ending.title}]:[]):processed.endings)events.push({type:'ending',...item});
         for(const item of processed.episodes)events.push({type:'episode',...item});
         if(choice||Object.keys(processed.stats).length)events.push({type:'story',choice,stats:processed.stats});
