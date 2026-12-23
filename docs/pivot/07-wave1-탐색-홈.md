@@ -30,7 +30,7 @@ touch: `server/discover/**`, `api/discover/**`, `api/works/**`, `api/cron/rankin
 
 ## 금지 (모든 태스크 공통)
 - `main` 브랜치에 push·merge 금지. 작업 브랜치 `pivot/<태스크번호>-<이름>`에서만 커밋하고, PR은 draft로만 열어요.
-- 배포 금지(Vercel deploy, `vercel --prod`, 컨트랙트 메인넷 배포 금지. GIWA Sepolia 배포도 사용자 승인 전 금지).
+- 배포 금지(Vercel deploy, `vercel --prod`, 컨트랙트 메인넷 배포 금지. 테스트넷 배포도 사용자 승인 전 금지).
 - 유료 API 호출 금지: LLM·임베딩·PG·본인인증은 `mock` 어댑터로만 테스트. 실제 키 필요 시 멈추고 사용자에게 물어요.
 - 비밀값을 코드·커밋·로그에 쓰지 말고 `.env.example` 플레이스홀더만 추가.
 - 자기 범위 밖 파일 수정 금지. 꼭 필요하면 PR 설명에 "다른 태스크 요청 사항"으로 적고 수정은 하지 않아요.

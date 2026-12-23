@@ -1,5 +1,5 @@
 import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
-import { activeChain as bnbTestnet, getDeploymentStorageKey } from "./activeDeployment.ts";
+import { activeChain as bnbTestnet, getTransferStorageKey } from "./activeDeployment.ts";
 
 type PendingTransferStorage = Pick<
   Storage,
@@ -22,7 +22,7 @@ type CreatePendingBnbTransferInput = Pick<
 };
 
 function getPendingTransferKey(walletAddress: string) {
-  return getDeploymentStorageKey("transfer", walletAddress);
+  return getTransferStorageKey(walletAddress);
 }
 
 function isTransactionHash(value: unknown): value is Hex {

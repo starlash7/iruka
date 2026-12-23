@@ -1,10 +1,40 @@
-# Iruka
+# 이루카 Iruka
 
-끝이 있는 이야기와 공식 작품관(Iruka ONLY)을 내세우는 한국어 스토리 채팅 서비스입니다. [playiruka.space](https://playiruka.space)
+<a href="https://playiruka.space"><img src="docs/assets/readme-screens.webp" alt="내 선택으로 결말까지 가는 이야기. 홈, 작품 소개, 갈림길, 엔딩 공유 화면"></a>
 
-화면은 React/Vite(Vercel), API는 Node와 PostgreSQL(Railway)입니다. 로그인은 Privy로 구글과 지갑을 쓰고, 펄 충전·장부 기록·작가 정산은 BNB Smart Chain 테스트넷에서 합니다.
+이루카는 **끝이 있는 한국어 스토리 채팅**입니다. 캐릭터와 대화하며 회차를 넘기고, 갈림길에서 고르고, 내가 고른 결말에 닿습니다.
 
-## 로컬 실행
+**[playiruka.space](https://playiruka.space)에서 읽기**
+
+## 이루카가 다른 점
+
+AI 채팅은 대개 끝없이 이어집니다. 이루카는 이야기를 **끝까지 읽는 경험**을 만듭니다.
+
+| | |
+|---|---|
+| **끝이 있습니다** | 회차마다 목표가 있고, 이야기가 늘어지면 다음 장면으로 넘어갑니다. 마지막에는 작가가 쓴 결말이 기다립니다. |
+| **선택이 결말을 바꿉니다** | 갈림길에서 고른 길, 쌓인 신뢰와 단서에 따라 다른 결말에 닿습니다. |
+| **다시 읽을 이유가 있습니다** | 결말을 본 뒤 갈림길로 돌아가 다른 길을 고릅니다. 본 결말은 엔딩 모음에 남습니다. |
+| **결말을 흘리지 않습니다** | 읽기 전에는 엔딩이 몇 개인지만 보입니다. 공유 그림에도 결말의 내용은 담기지 않습니다. |
+| **직접 다듬은 작품이 있습니다** | 공식 작품관 **Iruka ONLY**의 작품은 원고, 그림, 결말까지 이루카가 다듬습니다. |
+
+## 읽는 사람에게
+
+- 말풍선마다 누가 말하는지 그림으로 보이고, 장소·시간·관계 같은 상태가 이야기와 함께 바뀝니다.
+- 무슨 말을 할지 막히면 장면에 맞는 추천 답변을 고릅니다. 직접 써도 됩니다.
+- 마음에 들지 않는 답은 다시 받고, 원하는 장면에서 새 갈래를 엽니다.
+- 매일 무료로 받는 펄로 대화합니다. 실패한 답에는 펄을 쓰지 않습니다.
+
+## 쓰는 사람에게
+
+- 등장인물, 시작 상황, 회차, 갈림길, 결말을 스튜디오에서 만듭니다. 코드는 필요 없습니다.
+- AI가 놓치기 쉬운 설정을 발행 전에 짚어 줍니다.
+- 독자가 어느 회차에서 멈췄는지 보고, 그 회차로 바로 가서 고칩니다.
+- 비공개 설정과 결말 조건은 독자에게 보이지 않습니다.
+
+## 개발
+
+화면은 React와 Vite, 서버는 Node와 PostgreSQL입니다.
 
 ```sh
 nvm use
@@ -14,29 +44,6 @@ npm run db:migrate
 npm run dev
 ```
 
-`.env.local`에 `VITE_PRIVY_APP_ID`, `PRIVY_APP_ID`, `PRIVY_VERIFICATION_KEY`를 넣고 Privy 대시보드에서 Google, 지갑(External wallets)과 로컬 origin을 켜세요.
-값이 없어도 앱은 실행되지만 로그인할 수 없습니다. 자세한 설정은 [로컬 설정](docs/pivot/LOCAL_SETUP.md)에 있습니다.
+로그인까지 쓰려면 [로컬 설정](docs/pivot/LOCAL_SETUP.md)을 따르세요. 바꾼 뒤에는 `npm run eval`, `npm test`, `npm run build`를 모두 통과해야 합니다.
 
-## 검사
-
-```sh
-npm run eval
-npm test
-npm run build
-```
-
-## 문서
-
-- [작업 규칙](AGENTS.md)
-- [현재 범위](docs/pivot/CURRENT_SCOPE.md)
-- [디자인](design.md)
-- [운영과 배포](docs/pivot/DEPLOYMENT.md)
-- [Feature map](docs/FEATURE_MAP.md)
-
-## 음성과 움직이는 표지
-
-파일을 넣으면 켜지고, 없으면 화면에 아무것도 나오지 않는다. 아래 명령은 외부 호출이 없어 비용이 들지 않는다.
-
-1. `npm run media:index`로 녹음할 대사 목록 `.context/recordings.csv`를 만든다.
-2. 음성은 목록의 파일 이름 그대로 `public/voices/`에, 표지 영상은 `banner.jpg` 옆에 `banner.mp4`로 넣는다. 상업 이용이 허용된 합성 음성만 쓴다.
-3. `npm run media:index`를 다시 실행하고 함께 커밋한다. 첫 장면의 모든 줄이 있어야 듣기 버튼이 나온다.
+[작업 규칙](AGENTS.md) · [현재 범위](docs/pivot/CURRENT_SCOPE.md) · [디자인](design.md) · [운영과 배포](docs/pivot/DEPLOYMENT.md) · [기능 지도](docs/FEATURE_MAP.md) · [검사 기준](eval/README.md)

@@ -35,4 +35,4 @@
 A 연결 방법과 공통 담당 변경 요청: `server/credits/README.md`.
 
 전달: 구현 커밋 `19b79f2`, [draft PR #10](https://github.com/starlash7/iruka/pull/10).
-현재 브랜치 `starlash7/giwa`, base `main`, draft 상태를 gh pr view로 확인했다.
+현재 브랜치, base `main`, draft 상태를 gh pr view로 확인했다.

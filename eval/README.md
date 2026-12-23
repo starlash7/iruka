@@ -51,6 +51,9 @@ npm run eval:safe     # 같은 케이스를 샌드박스 안에서. AI나 남이
 | 33-reader-returns-to-the-fork | 결말 뒤 갈림길로 돌아가 다른 결말까지 가고, 처음 결말도 남음 |
 | 34-creator-fixes-where-readers-stop | 독자가 멈춘 회차와 그 회차를 고치는 버튼 |
 | 35-anyone-can-check-the-ledger | 로그인 없이 보는 공개 장부와 체인 대조 |
+| 36-screen-follows-until-the-reader-looks-up | 읽는 자리를 지키는 자동 스크롤, 제목부터 보이는 결말 |
+| 37-type-follows-one-scale | 모든 화면의 글자 크기·굵기·모서리 규칙 |
+| 38-introduces-the-stories | 떠난 네트워크의 흔적이 없고 README가 이야기부터 소개 |
 
 ## 케이스 추가
 

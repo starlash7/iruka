@@ -14,7 +14,7 @@ AccountView는 순수 표시, PrivyAuthActions는 SDK 어댑터, AuthActions는
 ## 보존과 제거
 기존 import 그래프는 .context/pre-pivot-imports.json에 기록했다.
 App/entry → 구매/리빌/계정 지갑 → 체인/스토리지 및 api → Keeper → manifest의
-참조 묶음을 함께 제거한다. 브랜드 화면/에셋과 GIWA 체인 정의는 독립 보존한다.
+참조 묶음을 함께 제거한다. 브랜드 화면/에셋과 체인 정의는 독립 보존한다.
 과거 문서/영수증은 archive로 이동하고 Git 이력으로 삭제 코드를 복구할 수 있다.
 
 ## 검증

@@ -16,7 +16,7 @@
 ## 파일 소유권
 공통 담당: package/lock/env/config, server/core, server/app, server/dev, src/shared, src/routes, migrations, 테스트 하네스, docs.
 이번 보조 구현: DB 담당은 server/db + migrations + tests/core-db만, UI 담당은 src/ui + src/features 빈 페이지 + src/routes + App/styles + tests/core-ui만. 공유 파일은 루트 담당만 수정한다.
-후속 A: server/chat, api/chat, src/features/chat. B: server/studio, src/features/studio, scripts/seed. C: server/discovery, src/features/discovery/user. D: server/credits, server/giwa, src/features/credits, contracts. 공통 계약/패키지는 공통 담당에게 변경 요청한다.
+후속 A: server/chat, api/chat, src/features/chat. B: server/studio, src/features/studio, scripts/seed. C: server/discovery, src/features/discovery/user. D: server/credits, server/chain, src/features/credits, contracts. 공통 계약/패키지는 공통 담당에게 변경 요청한다.
 
 ## 검증
 독립 DB 마이그레이션/제약, 유효·만료·위조 인증, 사용자 경계, 공개 비밀 누출, HTTP/SSE 실제 연결, 모든 빈 라우트, UI desktop/mobile, npm test/build. 실제 Google OAuth/OTP는 자격 증명 없이 완료했다고 주장하지 않는다.

@@ -1,4 +1,4 @@
--- GIWA on-chain ledger: pearl purchases paid on chain, Merkle checkpoints of the ledger, and
+-- On-chain ledger: pearl purchases paid on chain, Merkle checkpoints of the ledger, and
 -- creator settlement records anchored with each checkpoint. No personal data goes on chain.
 DO $$
 DECLARE c record;

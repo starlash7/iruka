@@ -47,7 +47,7 @@
 - GET `/api/models`: {id,name,credits:number|null,available:boolean}[] 서버 정본.
 - GET `/api/me/credits`: 기존 {available,reserved}. usage로 잔액을 추정하지 않고 완료/중단 뒤 재조회.
 - 테스트 정책 미정이면 가격을 임의 표시하지 말고 null. 실제 사용 가능 모델과 부족 판단은 서버에서 재검사.
-- 무료 정책/예약/차감/복구 및 GIWA는 D 소유. 이번 UI fixture 잔액은 실제 지급/차감 증거 아님.
+- 무료 정책/예약/차감/복구 및 온체인은 D 소유. 이번 UI fixture 잔액은 실제 지급/차감 증거 아님.
 
 ## 개발 검토
 `npm run dev:web -- --port 5193` 후 `/src/features/discover/preview.html`.

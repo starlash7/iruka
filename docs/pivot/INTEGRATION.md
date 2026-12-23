@@ -2,7 +2,7 @@
 
 Scope: compose the existing branches on the current workspace branch; no main
 merge, deployment, paid model call or chain write. Preserve later brand/account
-changes. GIWA anchoring remains deferred as recorded by D.
+changes. On-chain anchoring remains deferred as recorded by D.
 
 ## Checklist
 - [x] Register studio/chat migrations and compose authenticated API handlers.
@@ -52,7 +52,7 @@ No real LLM provider has been connected by this integration.
 
 Verify real Privy Google/email/wallet sign-in and sign-out, remote PostgreSQL
 concurrency, actual model adapter/usage pricing, production safety moderation,
-asset storage, deployment API hosting and durable recovery worker. GIWA ledger
+asset storage, deployment API hosting and durable recovery worker. On-chain ledger
 anchoring is deferred; it is not implemented by these credits changes.
 
 No actual OAuth/OTP, remote PostgreSQL concurrency or real LLM quality is claimed

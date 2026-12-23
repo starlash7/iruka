@@ -18,7 +18,7 @@
 - [x] docs/gitbook/reading/{discovery,modes,conversations,persona-memory}.mdx 작성.
 - [x] docs/gitbook/creating/{studio,visibility,worldbuilding,publishing}.mdx 작성.
 - [x] docs/gitbook/account/{login,credits}.mdx 작성.
-- [x] docs/gitbook/technical/{architecture,giwa}.mdx 및 roadmap.mdx 작성.
+- [x] docs/gitbook/technical/architecture.mdx 및 roadmap.mdx 작성.
 - [x] docs/gitbook/docs.json 메뉴·핑크 색상·리디렉션, images 로고 동기화. style.css로 모바일 표 셀 너비 수정.
 - [x] Mintlify validate/broken-links 및 전체 라우트·검색/아카이브 분리 검사. 실제 검색 결과는 CLI 로그인 요구로 미검증 기록.
 - [x] 로컬 desktop/mobile 내비게이션·표·코드 표시 및 스크린샷 확인.

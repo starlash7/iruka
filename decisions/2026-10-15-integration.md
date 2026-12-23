@@ -4,7 +4,7 @@
 - Story-led works, Korean white/pink UI; retain character chat and internal mode.
 - Privy DID authorizes data; optional approved wallets are not chat prerequisites.
 - Credits already implemented; production grant/rate policy not decided.
-- GIWA anchoring deferred. No deployment, main merge or paid model calls.
+- On-chain anchoring deferred. No deployment, main merge or paid model calls.
 - Docs b7f750e reviewed/merged; repository text updated, remote access/deployment unchanged.
 
 ## Owner inputs still required

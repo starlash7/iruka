@@ -18,7 +18,7 @@ One owner (primary agent), sequential changes to shared files.
   app-main.tsx, styles.css; add src/privyConfig.ts. Keep main/brand-kit entry and assets.
   `/` and `/account` render auth boundary, unknown path renders 404 and home link.
 - [x] Remove unreachable product modules, legacy API/server/scripts/contracts and tests
-  after checking recorded imports. Preserve src/giwaChain.ts as unused future config.
+  after checking recorded imports. Preserve src/chain.ts as unused future config.
 - [x] Remove unused direct dependencies and refresh lock; simplify Vite/Vercel/CI/env,
   retain security headers/least-privilege CI; add SPA fallback for direct navigation.
 - [x] Rewrite AGENTS/CLAUDE/design/sprint/FEATURE_MAP/README/gitbook for latest scope;

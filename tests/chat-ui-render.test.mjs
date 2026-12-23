@@ -49,7 +49,7 @@ test('profile menu uses stable original avatar, escapes identity and leaves wall
   const props={identity:'did:privy:test',name:'<script>bad</script>',onLogout(){}};
   const html=renderToStaticMarkup(createElement(ReaderProfileMenu,props));
   assert.match(html,/profile-idol-sprite|reader-profile-avatar-/);
-  assert.doesNotMatch(html,/지갑|GIWA|Sepolia/);assert.match(html,/aria-expanded="false"/);assert.doesNotMatch(html,/<script>/);
+  assert.doesNotMatch(html,/지갑|Sepolia|테스트넷/);assert.match(html,/aria-expanded="false"/);assert.doesNotMatch(html,/<script>/);
   const again=renderToStaticMarkup(createElement(ReaderProfileMenu,props));
   assert.equal(html.match(/reader-profile-avatar-\d/)[0],again.match(/reader-profile-avatar-\d/)[0]);
  }finally{await server.close();}

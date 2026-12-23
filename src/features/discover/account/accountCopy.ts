@@ -1,4 +1,4 @@
-import {activeDeployment} from "./activeDeployment";
+import {activeChain} from "./activeDeployment";
 import type {AccountCopy} from "./AccountPage";
 export const accountCopy:AccountCopy = {
       addFunds: "충전",
@@ -19,16 +19,16 @@ export const accountCopy:AccountCopy = {
       enterAmount: "금액을 입력해 주세요",
       enterRecipient: "받을 주소를 입력해 주세요",
       ethereum: "Ethereum",
-      faucet: activeDeployment.id === "monad" ? "Monad Faucet 열기" : "BNB Faucet 열기",
+      faucet: "BNB Faucet 열기",
       fromConnectedWallet: "연결 지갑에서 보내기",
-      bnbTestnet: activeDeployment.chain.name,
+      bnbTestnet: activeChain.name,
       loadingBalance: "잔액 불러오는 중",
       networkFee: "네트워크 수수료",
       receiveChain: "받을 체인",
       receiveToken: "받을 토큰",
       retry: "다시 시도",
       shownInWallet: "지갑에서 확인",
-      nativeSymbol: activeDeployment.chain.nativeCurrency.symbol,
+      nativeSymbol: activeChain.nativeCurrency.symbol,
       token: "토큰",
       transfer: "보내기",
       transferComplete: "전송 완료",
