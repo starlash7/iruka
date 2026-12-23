@@ -26,11 +26,19 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 12-creator-sees-where-readers-stop | 작품 전체의 시작·결말·멈춘 회차 집계 |
 | 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
 | 14-browsing-stays-fresh | 홈 줄 구성과 같은 와이파이에서의 요청 한도 |
+| 15-screens-use-our-own-art | 빈 화면과 장르 그림이 우리 작품에서 나오고 가벼움 |
+| 16-screens-lead-with-art | 홈 줄마다 다른 배치, 모든 작품의 큰 배너 |
+| 17-chat-shows-who-speaks | 지금 말하는 캐릭터의 그림 |
+| 18-voice-and-motion-wait-for-files | 음성과 움직이는 표지는 파일이 있을 때만 |
+| 19-chat-shows-only-the-story | 대화 화면에는 이야기와 입력창만 |
 | 20-pay-and-claim-on-chain | BNB·USDT 충전, 유료 펄만 세는 정산, 한 번만 지급, 구글·지갑 로그인 |
 | 21-anyone-can-pay-an-order | Flap 볼트나 스마트 지갑이 대신 낸 주문도 인정, 흉내 낸 기록은 거절 |
 | 22-english-reader-can-finish | 영어 작품의 원고, 네 결말, 영어 응답 지시 |
 | 23-home-opens-light | 화면 크기별 그림, 나눈 글꼴, 막힌 안내 링크 없음 |
-| 24-claude-answers-the-reader | 기본 모델이 Claude이고 속생각은 숨기며 본문은 끝까지 온다 |
+| 24-claude-answers-the-reader | 기본 모델이 Claude이고 속생각은 숨기며, 본문 없이 끝난 답은 한 번 더 묻는다 |
+| 25-last-scene-leads-to-the-ending | 마지막 화는 남은 응답 수와 뒤에 뜰 결말을 알고 쓴다 |
+| 26-status-stays-in-its-box | 상태창 글이 이야기 본문에 섞이지 않음 |
+| 27-suggestions-are-ready-to-send | 추천 답변은 끊기지 않은 독자의 말이고 장면의 언어로 나옴 |
 
 ## 케이스 추가
 

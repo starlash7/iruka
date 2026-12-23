@@ -6,9 +6,18 @@ export function isSafeImageUrl(value:string):boolean {
   if(/^\/api\/studio\/media\/[0-9a-f-]{36}\/[0-9a-f]{64}$/.test(value))return true;
   try {const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
 }
-export function postprocessOutput(raw:string, options:{personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>}={}) {
+/** Takes the author's status lines off the end of a reply that wrote them without a status block. */
+function takeLooseStatus(text:string,template=''){
+  const labels=[...template.matchAll(/^\s*([^\n:]{1,40}?)\s*:/gm)].map(match=>`${match[1]}:`),lines=text.split('\n');
+  const bare=(line:string)=>line.replace(/^[\s*]+|[\s*]+$/g,'');
+  let start=lines.length;while(start&&(!bare(lines[start-1])||labels.some(label=>bare(lines[start-1]).startsWith(label))))start--;
+  const found=lines.slice(start).map(bare).filter(Boolean);
+  // One such line can be part of the story, such as a note someone reads aloud.
+  return found.length>=Math.min(2,labels.length)&&found.length?{text:lines.slice(0,start).join('\n').trim(),status:found.join('\n')}:{text,status:''};
+}
+export function postprocessOutput(raw:string, options:{statusTemplate?:string;personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>}={}) {
   const images:Array<{url:string;alt:string}>=[],statuses:string[]=[],endings:Array<{endingId:string;title:string}>=[],episodes:Array<{episodeId:string;title:string}>=[],stats:Record<string,number>={};
-  let text=raw.replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
+  const text=raw.replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
     const asset=options.assets?.find(a=>a.code===code);
     if(asset&&isSafeImageUrl(asset.url))images.push({url:asset.url,alt:asset.alt}); return '';
   }).replace(/```status\s*\n?([\s\S]*?)```/g,(_,status:string)=>{statuses.push(status.trim());return '';})
@@ -24,6 +33,7 @@ export function postprocessOutput(raw:string, options:{personaName?:string;chara
       if(options.stats?.some(s=>s.id===id))stats[id]=(stats[id]??0)+Number(delta);return '';
     }).replaceAll('{{user}}',options.personaName??'사용자').replaceAll('{{char}}',options.characterName??'등장인물');
   // Never expose incomplete/unknown control markers, including a truncated status block.
-  text=text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').trim();
-  return {text,images,statuses,endings,episodes,stats};
+  const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
+  if(story.status&&!statuses.length)statuses.push(story.status);
+  return {text:story.text,images,statuses,endings,episodes,stats};
 }

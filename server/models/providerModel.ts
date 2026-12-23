@@ -24,16 +24,20 @@ export function createProviderModel(settings:ProviderModelSettings):ModelService
       if(new TextEncoder().encode(request.body).byteLength>2097152)throw Error('Model request too large');
       await awaitWithSignal(requireSafeText(settings.safety,input.map(m=>m.content).join('\n'),'input'),signal);
       signal.throwIfAborted();
-      const pending=settings.fetch(request.url,{method:'POST',redirect:'error',signal,
-        headers:{...request.headers,'content-type':'application/json',accept:'text/event-stream'},body:request.body,
-      }).then(value=>{if(signal.aborted)void value.body?.cancel().catch(()=>{});return value;});
-      response=await awaitWithSignal(pending,signal);
-      if(!response.ok||!response.headers.get('content-type')?.toLowerCase().startsWith('text/event-stream')||!response.body)throw Error('Provider request failed');
-      let output='';
-      for await(const event of settings.readStream(response.body,signal,settings.maxOutputCharacters)){
-        if(event.type==='delta')output+=event.text;
-        else await awaitWithSignal(requireSafeText(settings.safety,output,'output'),signal);
-        signal.throwIfAborted();yield event;
+      // Claude sometimes ends its turn after thinking, with no text. Nothing has been sent on by then, so it is asked once more.
+      for(let output='',asked=0;!output;){
+        if(++asked>2)throw Error('Empty provider response');
+        const pending=settings.fetch(request.url,{method:'POST',redirect:'error',signal,
+          headers:{...request.headers,'content-type':'application/json',accept:'text/event-stream'},body:request.body,
+        }).then(value=>{if(signal.aborted)void value.body?.cancel().catch(()=>{});return value;});
+        response=await awaitWithSignal(pending,signal);
+        if(!response.ok||!response.headers.get('content-type')?.toLowerCase().startsWith('text/event-stream')||!response.body)throw Error('Provider request failed');
+        for await(const event of settings.readStream(response.body,signal,settings.maxOutputCharacters)){
+          if(event.type==='delta')output+=event.text;
+          else if(!output)break;
+          else await awaitWithSignal(requireSafeText(settings.safety,output,'output'),signal);
+          signal.throwIfAborted();yield event;
+        }
       }
     }catch(error){
       if(external.aborted)throw new DOMException('Model request cancelled','AbortError');

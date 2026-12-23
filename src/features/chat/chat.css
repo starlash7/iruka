@@ -46,7 +46,7 @@
 .chat-reading select,.chat-reading input {width:100%;min-height:44px;}
 .chat-reading p {font-size:12px;}
 .chat-suggestions {margin:4px 0 10px;}
-.chat-suggestions .ui-button {font-size:13px;white-space:nowrap;}
+.chat-suggestions .ui-button {font-size:13px;}
 @media(max-width:800px){.reader--chat .reader-mobile-nav{display:none}.chat-header{padding:10px 12px;gap:8px}.chat-header .ui-button{padding:8px 12px;font-size:13px}.chat-messages{padding:24px 20px}.chat-composer{padding:8px 16px max(12px,env(safe-area-inset-bottom))}.chat-room{min-height:0}.reader--chat .reader-main{min-height:0}.chat-message--user{margin-left:12%}.chat-composer .reader-state{padding:8px}.chat-composer .reader-state .ui-button{min-height:36px}}
 
 .chat-composer form:focus-within{border-color:var(--reader-action);box-shadow:0 0 0 4px var(--reader-selected)}
@@ -90,6 +90,8 @@
 @media(hover:none){.chat-message:not(:last-of-type) .chat-message-tools{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.chat-message .chat-message-tools{transition:none}}
 .chat-composer>.chat-suggestions{margin:0 0 8px;flex-wrap:wrap}
+/* A suggestion is a whole sentence, so it wraps inside its chip instead of running off the screen. */
+.chat-composer>.chat-suggestions .ui-button{max-width:100%;border-radius:22px;white-space:normal;text-align:left;line-height:1.45}
 .chat-status>summary {display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;}
 .chat-status>summary::-webkit-details-marker {display:none;}
 .chat-status-chevron {color:#c0b2ba;transition:transform .2s ease;}
@@ -268,7 +270,7 @@ summary.chat-progress-line::before{content:'';position:absolute;inset:-24px -8px
 .chat-composer .chat-composer-box .chat-send{order:2;flex:none;min-width:68px;min-height:40px;border-radius:999px;font-size:13px}
 .chat-composer .chat-composer-box .chat-send:disabled{background:#f1e6eb;color:#a8939d}
 .chat-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:800px){.chat-composer>.chat-suggestions{flex-wrap:nowrap;margin-inline:-12px;padding-inline:12px;overflow-x:auto;scrollbar-width:none}.chat-composer>.chat-suggestions .ui-button{flex:none}}
+@media(max-width:800px){.chat-composer>.chat-suggestions{flex-wrap:nowrap;margin-inline:-12px;padding-inline:12px;overflow-x:auto;scrollbar-width:none}.chat-composer>.chat-suggestions .ui-button{flex:none;max-width:78vw}}
 @media(prefers-reduced-motion:reduce){.chat-composer .chat-composer-box .chat-assist[aria-busy=true]{animation:none;opacity:.5}}
 /* The big portrait already shows who speaks. */
 @media(min-width:1200px){
