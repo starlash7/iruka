@@ -1,14 +1,17 @@
 import {readFile} from 'node:fs/promises';
+import {createServer} from 'vite';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 
 /** Records what is written on the card. Every letter counts as a full square, wider than any real letter. */
 function recorder(){
- const texts=[],images=[];let align='left';
+ const texts=[],images=[],bars=[];let align='left',box=null;
  const ctx={font:'',fillStyle:'',textBaseline:'',globalAlpha:1,
   set textAlign(value){align=value;},get textAlign(){return align;},
   measureText:text=>({width:[...text].length*Number(/(\d+)px/.exec(ctx.font)[1])}),
   fillText(text,x,y){const width=ctx.measureText(text).width;texts.push({text,left:align==='right'?x-width:align==='center'?x-width/2:x,right:align==='right'?x:align==='center'?x+width/2:x+width,y});},
-  drawImage(...args){images.push(args);},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},roundRect(){},fill(){},save(){},restore(){},clip(){}};
- return {ctx,texts,images,all:()=>texts.map(item=>item.text).join('\n')};
+  drawImage(...args){images.push(args);},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},roundRect(x,y,width,height){box={x,y,width,height};},fill(){bars.push({...box,color:ctx.fillStyle});},save(){},restore(){},clip(){}};
+ return {ctx,texts,images,bars,all:()=>texts.map(item=>item.text).join('\n')};
 }
 export default {
  title:'도착한 결말을 그림 한 장으로 나눌 수 있고, 그 그림이 결말을 흘리지 않는다',
@@ -19,6 +22,11 @@ export default {
   keepsTheStorySecret:'그림과 공유 글에 결말 글, 결말 조건, 못 본 결말 제목이 없는가?',
   longTitlesStayInside:'띄어쓰기 없는 80자 제목도 모든 글자가 그림 안에 있고 서로 겹치지 않는가?',
   worksWithoutArt:'작품 그림이 없어도 같은 글이 그려지는가?',
+  countsAtAGlance:'그림의 칸 수가 전체 엔딩 수와 같고, 본 만큼만 채워지는가?',
+  noEmptyHalf:'작품 그림이 없어도 글 없이 비어 있는 면이 그림 높이의 40%를 넘지 않는가?',
+  oneMainButton:'결말 카드의 가장 진한 버튼이 하나뿐인가? 갈림길이 있으면 돌아가기, 없으면 엔딩 공유인가?',
+  showsItBeforeSending:'공유 창에 보낼 그림이 먼저 보이고, 공유·저장·링크 복사가 한곳에 있는가?',
+  worksWithoutPicture:'그림을 못 만들었거나 공유 기능이 없는 기기에는 쓸 수 있는 버튼만 보이는가?',
   sendsThePicture:'그림을 받을 수 있는 기기에는 PNG 파일과 작품 링크를 함께 보내는가?',
   sendsTheLinkInstead:'그림을 못 받거나 못 만든 기기에는 글과 링크를 보내는가?',
   copiesWithoutShareSheet:'공유 기능이 없으면 글과 링크를 복사하고 복사됐다고 알리는가?',
@@ -45,12 +53,28 @@ export default {
   const picture=await share({share:true,files:true},png),noFiles=await share({share:true},png),noImage=await share({share:true,files:true},null),desktop=await share({},png),closed=await share({share:true,files:true,closed:true},png);
   const secrets=[...endings.flatMap(item=>[item.text,item.condition]),...endings.filter(item=>item.id!==ending.id).map(item=>item.title)].filter(Boolean);
   const shown=`${full.all()}\n${picture.sent[0]?.text}\n${desktop.copied[0]}`;
+  const server=await createServer({appType:'custom',logLevel:'error',optimizeDeps:{noDiscovery:true},server:{hmr:false,middlewareMode:true}});
+  let withFork,withoutFork,ready,failed,noSheet;
+  try{
+   const {EndingCard}=await server.ssrLoadModule('/src/features/chat/EndingCard.tsx'),{ReaderProvider}=await server.ssrLoadModule('/src/features/discover/ReaderProvider.tsx'),{EndingShareOptions}=await server.ssrLoadModule('/src/features/chat/EndingShare.tsx');
+   const cardHtml=props=>renderToStaticMarkup(createElement(ReaderProvider,{api:{},basePath:''},createElement(EndingCard,{workId:'w',title:ending.title,workTitle:view.title,...props})));
+   const sheet=props=>renderToStaticMarkup(createElement(EndingShareOptions,{title:ending.title,image:{file:png,url:'blob:picture'},failed:false,canShare:true,onShare(){},onCopy:async()=>true,...props}));
+   withFork=cardHtml({onReturn(){}});withoutFork=cardHtml({});ready=sheet({});failed=sheet({image:null,failed:true});noSheet=sheet({canShare:false});
+  }finally{await server.close();}
+  const main=html=>[...html.matchAll(/<(button|a)[^>]*class="[^"]*is-main[^"]*"[^>]*>(.*?)<\/\1>/g)].map(item=>item[2].replace(/<[^>]*>/g,''));
+  const segments=picture=>{const row=picture.bars.filter(item=>item.height<=20);return {total:row.length,filled:row.filter(item=>item.color===row[0].color).length,colors:new Set(row.map(item=>item.color)).size};};
+  const drawn=segments(full),emptiest=picture=>{const edges=[0,...picture.texts.map(item=>item.y),cardHeight].sort((a,b)=>a-b);return Math.max(...edges.slice(1).map((y,index)=>y-edges[index]));};
   const plain=sent=>sent.length===1&&!sent[0].files&&sent[0].url===url&&sent[0].text.includes(ending.title);
   return {
    showsWhatWasReached:full.texts.some(item=>item.text===ending.title)&&full.all().includes(view.title)&&collection.reached===1&&full.all().includes(`${collection.reached} / ${collection.total}`)&&full.all().includes('playiruka.space')&&full.images.length===2,
    keepsTheStorySecret:secrets.length>6&&secrets.every(text=>!shown.includes(text)),
    longTitlesStayInside:long.texts.every(item=>item.left>=0&&item.right<=cardWidth&&item.y<=cardHeight)&&rows.every((y,index)=>!index||y-rows[index-1]>=30)&&long.all().includes('…'),
    worksWithoutArt:bare.images.length===0&&full.texts.every(item=>bare.all().includes(item.text)),
+   countsAtAGlance:drawn.total===collection.total&&drawn.filled===collection.reached&&drawn.colors===2,
+   noEmptyHalf:emptiest(bare)<=cardHeight*.4,
+   oneMainButton:main(withFork).join()==='갈림길로 돌아가기'&&main(withoutFork).join()==='엔딩 공유'&&withFork.includes('엔딩 공유'),
+   showsItBeforeSending:/<img[^>]*src="blob:picture"/.test(ready)&&['공유하기','이미지 저장','링크 복사'].every(label=>ready.includes(label))&&main(ready).join()==='공유하기',
+   worksWithoutPicture:!failed.includes('이미지 저장')&&!failed.includes('<img')&&failed.includes('공유하기')&&failed.includes('링크 복사')&&!noSheet.includes('공유하기')&&main(noSheet).join()==='이미지 저장',
    sendsThePicture:picture.sent.length===1&&picture.sent[0].files[0]===png&&picture.sent[0].url===url&&picture.result==='shared',
    sendsTheLinkInstead:plain(noFiles.sent)&&plain(noImage.sent),
    copiesWithoutShareSheet:desktop.result==='copied'&&desktop.copied[0].endsWith(url),

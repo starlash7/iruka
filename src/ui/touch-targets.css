@@ -7,7 +7,7 @@
     .work-comment-form-bar button, .work-comment-login, .work-comments-more, .start-chip, .start-chip select, .ui-modal-close,
     button.entry-verify, .ledger-contract a, .my-profile-stats a, .profile-withdraw-link,
     .chat-model-select, .chat-send, .chat-assist, .chat-suggestions button, .chat-message-tools button,
-    .chat-ending-actions :is(button, a), .chat-composer .reader-state button) {
+    .chat-composer .reader-state button) {
     min-height: 44px !important;
   }
   :is(.home-tags a, .reader-chips a, .reader-card-tags a, .footer-column a, .home-shelf-heading button, .ui-modal-close, .chat-assist, .chat-message-tools button) {

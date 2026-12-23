@@ -222,11 +222,16 @@
 @media(max-width:700px){.work-page .work-hero{z-index:20;}}
 
 /* Ending slots wear the work's own cover: blurred while locked, clear once reached. */
-.work-ending-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:blur(5px) brightness(.72);transform:scale(1.15)}
+.work-ending-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 4%;filter:blur(5px) brightness(.72);transform:scale(1.15)}
 .work-endings li:has(.work-ending-art){border-color:transparent;background:#3a2a33;color:#fff}
 .work-endings li:has(.work-ending-art) :is(svg,strong){color:#fff}
-.is-reached .work-ending-art{filter:none;transform:none}
-.work-endings li:has(.work-ending-art)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 20%,#1d0f18e6 75%)}
+.is-reached .work-ending-art{filter:none;transform:scale(1.3);transform-origin:50% 12%}
+/* Reached endings show the picture; the badge sits in the corner so it never covers a face. */
+.work-endings li:has(.work-ending-art){aspect-ratio:4/5}
+.work-endings li:has(.work-ending-art)>svg{position:absolute;top:10px;right:10px;box-sizing:content-box;padding:7px;border-radius:999px;background:#0006}
+.work-endings li.is-reached:has(.work-ending-art){box-shadow:0 0 0 2px #ff2d7a}
+.work-endings li.is-reached:has(.work-ending-art)>svg{background:#ff2d7a}
+.work-endings li:has(.work-ending-art)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 45%,#1d0f18e6 92%)}
 
 .work-introduction-images:empty{display:none}
 /* Key-art hero: the banner runs edge to edge and the title sits on it. */

@@ -11,3 +11,7 @@ export function saveReading(storage:Pick<Storage,'setItem'>,value:Reading){try{s
 export function visibleLine(line:string){const parsed=parseStoryLine(line);return parsed.kind==='dialogue'?`${parsed.speaker} ${parsed.text}`:parsed.text;}
 export function literalPattern(query:string){return query.trim()?new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu'):null;}
 export function findMessages<T extends {id:string;content:string}>(messages:T[],query:string){const pattern=literalPattern(query);return pattern?messages.filter(message=>pattern.test(message.content.split('\n').map(visibleLine).join('\n'))).map(message=>message.id):[];}
+/** Whether the screen keeps showing the newest line. Only the reader moving up stops it: a scroll can be reported after the text has already grown. */
+export function followsLatest(following:boolean,{top,previousTop,fromBottom}:{top:number;previousTop:number;fromBottom:number}):boolean{
+ return fromBottom<90||(following&&top>=previousTop);
+}
