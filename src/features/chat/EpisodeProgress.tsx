@@ -10,6 +10,10 @@ export function branchStory(episodes:readonly Episode[],stats:readonly StoryStat
  if(preview?.episode||preview?.story)steps.push({episodes:preview.episode?[preview.episode.id]:[],choice:preview.story?.choice??null,stats:preview.story?.stats});
  return storyState(episodes,steps,stats);
 }
+/** The scene a reader goes back to before their last decision; null when this path had none. The reply that opened a route follows the reader's pick. */
+export function lastFork(branch:readonly ReaderMessage[]):string|null{const at=branch.map(message=>!!message.story?.choice).lastIndexOf(true);return at<2?null:branch[at-2].id;}
+/** Options this conversation has already followed from one decision, on any path. */
+export function readOptions(messages:readonly ReaderMessage[],episodeId?:string):string[]{return messages.flatMap(({story})=>story?.choice&&story.choice.episodeId===episodeId?[story.choice.optionId]:[]);}
 /** One quiet line under the title: where the story is. The goal and stats open on tap. */
 export function EpisodeProgress({episodes,stats,state}:{episodes:readonly Episode[];stats:readonly StoryStat[];state:State}){
  if(!episodes.length&&!stats.length)return null;
@@ -22,12 +26,12 @@ export function EpisodeProgress({episodes,stats,state}:{episodes:readonly Episod
  </div></details>;
 }
 /** Decision point, shown in the story right after the episode that opened it. Picking sends the option's label. */
-export function ChoiceCards({state,disabled,onPick}:{state:State;disabled:boolean;onPick:(label:string)=>void}){
+export function ChoiceCards({state,read=[],disabled,onPick}:{state:State;read?:readonly string[];disabled:boolean;onPick:(label:string)=>void}){
  const choice=state.awaiting?.choice;if(!choice)return null;
  return <section className="chat-choice" aria-label="갈림길 선택">
   <p className="chat-choice-kicker"><GitBranch size={14} aria-hidden="true"/>갈림길</p>
   <h2>{choice.prompt||'어떻게 할까요?'}</h2>
-  <div>{choice.options.map(option=><button type="button" key={option.id} disabled={disabled} onClick={()=>onPick(option.label)}><span>{option.label}</span><ChevronRight size={18} aria-hidden="true"/></button>)}</div>
+  <div>{choice.options.map(option=><button type="button" key={option.id} disabled={disabled} onClick={()=>onPick(option.label)}><span>{option.label}{read.includes(option.id)&&<em>읽은 길</em>}</span><ChevronRight size={18} aria-hidden="true"/></button>)}</div>
   <small>직접 다른 행동을 써도 되지만, 이야기는 선택해야 다음 화로 넘어가요.</small>
  </section>;
 }

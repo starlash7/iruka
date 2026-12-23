@@ -6,4 +6,8 @@ export function getMessageBranch<T extends Node>(messages:readonly T[],activeId:
   const message=byId.get(id);if(!message)throw new Error('대화 메시지를 다시 불러와 주세요.');branch.unshift(message);id=message.parentMessageId;}
  return branch;
 }
+/** Where a path was left: its newest message. Without this, picking an earlier path would cut it off at the message picked. */
+export function latestLeaf<T extends Node>(messages:readonly T[],id:string):string{
+ for(;;){const next=messages.filter(item=>item.parentMessageId===id).at(-1);if(!next)return id;id=next.id;}
+}
 export function getSiblingMessages<T extends Node>(messages:readonly T[],message:T):T[]{return messages.filter(item=>item.parentMessageId===message.parentMessageId);}
