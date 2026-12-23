@@ -11,7 +11,8 @@ export interface LedgerChain {
  commitCheckpoint(input:{fromSeq:bigint;toSeq:bigint;root:Hex;leafCount:number}):Promise<Hex>;
  /** Null while the transaction is not yet mined/confirmed. Throws when it reverted. */
  readCheckpointReceipt(txHash:Hex):Promise<{index:number;blockNumber:bigint}|null>;
- readPurchase(txHash:Hex):Promise<PurchaseEvent|null>;
+ /** The payment for this order. Whoever sent the transaction may have paid several orders in it. */
+ readPurchase(txHash:Hex,orderId:Hex):Promise<PurchaseEvent|null>;
  /** Signs that this creator chose this wallet. Amounts are never signed: the contract reads them from anchored leaves. */
  signClaim(input:ClaimRequest):Promise<Hex>;
  readClaimed(leaves:readonly Hex[]):Promise<readonly boolean[]>;
@@ -26,10 +27,10 @@ export function createLedgerChain(config:ChainConfig):LedgerChain{
   const receipt=await client.getTransactionReceipt({hash}).catch(()=>null);
   if(!receipt)return null;
   if(receipt.status!=='success')throw new Error('transaction reverted');
-  if(receipt.to?.toLowerCase()!==config.contract.toLowerCase())throw new Error('transaction targets another contract');
   if(config.confirmations>0&&(await client.getBlockNumber({cacheTime:0}))-receipt.blockNumber+1n<BigInt(config.confirmations))return null;
   return receipt;
  }
+ // Events come only from our contract, so who called it does not matter: a story vault or a smart wallet may pay too.
  function events(receipt:NonNullable<Awaited<ReturnType<typeof confirmedReceipt>>>){
   return receipt.logs.filter(log=>log.address.toLowerCase()===config.contract.toLowerCase()).flatMap(log=>{
    try{return [decodeEventLog({abi:irukaLedgerAbi,data:log.data,topics:log.topics})];}catch{return [];}
@@ -46,9 +47,9 @@ export function createLedgerChain(config:ChainConfig):LedgerChain{
    if(!event)throw new Error('checkpoint event missing');
    return {index:Number((event.args as {index:bigint}).index),blockNumber:receipt.blockNumber};
   },
-  async readPurchase(txHash){
+  async readPurchase(txHash,orderId){
    const receipt=await confirmedReceipt(txHash);if(!receipt)return null;
-   const event=events(receipt).find(item=>item.eventName==='PearlPurchased');
+   const event=events(receipt).find(item=>item.eventName==='PearlPurchased'&&(item.args as {orderId:Hex}).orderId.toLowerCase()===orderId.toLowerCase());
    if(!event)throw new Error('purchase event missing');
    const args=event.args as {orderId:Hex;payer:string;token:Hex;value:bigint};
    return {orderId:args.orderId,payer:args.payer,asset:args.token===zeroAddress?'BNB':'USDT',value:args.value,blockNumber:receipt.blockNumber};
