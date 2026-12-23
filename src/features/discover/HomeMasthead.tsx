@@ -4,6 +4,7 @@ import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
 import {isNewWork} from './ShelfCard';
 import {MotionArt} from '../media/MotionArt';
+import {storyArt} from '../media/storyArt';
 
 const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
@@ -32,7 +33,7 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   <div className="home-masthead-stage">
   <div className="home-masthead-track" style={{transform:`translateX(-${current*100}%)`}}>
    {featured.map((item,i)=>{const src=artOf(item);const badge=item.tags.includes(officialTag)?'Iruka ONLY':null;return <a key={item.id} className="home-masthead-slide" href={href(`/works/${encodeURIComponent(item.id)}`)} aria-hidden={i!==current} tabIndex={i===current?0:-1}>
-    <img className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''}`} src={src} alt="" decoding="async" fetchPriority={i===0?'high':'auto'} loading={i===0?'eager':'lazy'} onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>
+    <img className={`home-masthead-art ${src===item.coverUrl?'home-masthead-art--cover':''}`} {...storyArt(src)} alt="" decoding="async" fetchPriority={i===0?'high':'auto'} loading={i===0?'eager':'lazy'} onError={()=>{setFailed(items=>[...items,item.id]);setIndex(0);}}/>
     {i===current&&<MotionArt image={src} className="home-masthead-art"/>}
     <span className="home-masthead-shade"/>
     <span className="home-masthead-copy">
@@ -47,6 +48,6 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   {count>1&&<button className="home-masthead-next" onClick={()=>move(1)} aria-label="다음 작품"><ChevronRight size={20}/></button>}
   {count>1&&<button className="home-masthead-prev" onClick={()=>move(-1)} aria-label="이전 작품 보기"><ChevronLeft size={20}/></button>}
   </div>
-  {peeks.length>0&&<div className="home-masthead-queue">{peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img src={item.coverUrl!} alt=""/></button>)}</div>}
+  {peeks.length>0&&<div className="home-masthead-queue">{peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img {...storyArt(item.coverUrl!,100)} alt=""/></button>)}</div>}
  </section>;
 }

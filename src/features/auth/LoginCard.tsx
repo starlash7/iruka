@@ -1,6 +1,7 @@
 import {Banner} from '@astryxdesign/core/Banner';
 import {Wallet} from 'lucide-react';
 import {useReader} from '../discover/ReaderProvider';
+import {storyArt} from '../media/storyArt';
 import {IrukaTheme} from '../../ui/IrukaTheme';
 import './login.css';
 
@@ -14,7 +15,7 @@ export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:
  const blocked=disabled||!!busy;
  return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label="Iruka 로그인">
   <div className="login-story" aria-hidden="true">
-   <div className="login-covers">{covers.map((src,i)=><img key={src} src={src} alt="" className={`login-cover login-cover--${i}`}/>)}</div>
+   <div className="login-covers">{covers.map((src,i)=><img key={src} {...storyArt(src,240)} alt="" className={`login-cover login-cover--${i}`}/>)}</div>
    <p>이야기의 다음 장에,<br/>당신이 있어요.</p>
   </div>
   <div className="login-form-panel">

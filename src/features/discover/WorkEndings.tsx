@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Lock,Trophy} from 'lucide-react';
 import {ReaderSession} from './ReaderSession';
+import {storyArt} from '../media/storyArt';
 import {useReader} from './ReaderProvider';
 import type {EndingCollection} from './readerApi';
 
@@ -17,7 +18,7 @@ function Slots({workId,count,coverUrl,ready,signedIn}:{coverUrl?:string|null;wor
  return <>
   <h2>엔딩 모음 <span className="work-episodes-count">{data?.reached??0} / {data?.total??count}</span></h2>
   <ul className="work-endings">{slots.map((slot,index)=><li key={slot.id} className={slot.reached?'is-reached':undefined}>
-   {coverUrl&&<img className="work-ending-art" src={coverUrl} alt="" loading="lazy"/>}
+   {coverUrl&&<img className="work-ending-art" {...storyArt(coverUrl,240)} alt="" loading="lazy"/>}
    {slot.reached?<Trophy size={18} aria-hidden="true"/>:<Lock size={18} aria-hidden="true"/>}
    <span>엔딩 {index+1}</span><strong>{slot.reached?slot.title:'???'}</strong>
   </li>)}</ul>

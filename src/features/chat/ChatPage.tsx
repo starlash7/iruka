@@ -9,6 +9,7 @@ import {ReaderLayout} from '../discover/ReaderLayout';
 import {useReader} from '../discover/ReaderProvider';
 import {useResource} from '../discover/useResource';
 import {ResourceState} from '../discover/ResourceState';
+import {storyArt} from '../media/storyArt';
 import {useChatSession} from './useChatSession';
 import {MessageList} from './MessageList';
 import {EpisodeProgress,ChoiceCards,branchStory} from './EpisodeProgress';
@@ -63,7 +64,7 @@ export function ChatRoom({params,trialLogin}:RoutePageProps&{trialLogin?:()=>voi
  const art=[session.view?.bannerUrl,session.view?.coverUrl].find(safeArt);
  const speaker=session.view?currentSpeaker([...getMessageBranch(session.view.messages,session.view.chat.activeMessageId).filter(message=>message.role==='assistant').map(message=>message.content),session.preview.text],session.view.characters):null;
  return <ReaderLayout active="chats" chat><div className={`chat-room${art?' chat-room--art':''}${art&&speaker?' chat-room--stage':''}`} style={{'--chat-font-size':`${reading.fontSize}px`,'--chat-line-height':reading.lineHeight} as CSSProperties}>
-  {art&&<div className="chat-backdrop" aria-hidden="true"><img src={art} alt="" decoding="async"/></div>}
+  {art&&<div className="chat-backdrop" aria-hidden="true"><img {...storyArt(art)} alt="" decoding="async"/></div>}
   {art&&speaker&&<aside className="chat-stage" aria-hidden="true" key={speaker.imageUrl}><StoryImage url={speaker.imageUrl!} alt="" zoomable={false}/><strong>{speaker.name}</strong></aside>}
   <header className="chat-header">{trialLogin&&session.view?<a href={href(`/works/${session.view.chat.workId}`)} aria-label="작품으로 돌아가기">←</a>:<a href={href('/chats')} aria-label="내 대화 목록">←</a>}<div className="chat-heading"><h1>{session.view?.title??'대화'}</h1>{session.view&&<EpisodeProgress episodes={session.view.episodes??[]} stats={session.view.stats??[]} state={story!}/>}</div>{opening&&<ListenButton content={opening}/>}<button ref={settingsButton} type="button" className="ui-button ui-button--ghost" aria-label="대화 설정" title="대화 설정" aria-expanded={panel} onClick={()=>setPanel(value=>!value)}><SlidersHorizontal size={20}/></button></header>
   {session.loading&&!session.view?<ResourceState loading loadingText="대화 준비 중"/>:!session.view?<ResourceState error={session.error} retry={session.reload}/>:<>

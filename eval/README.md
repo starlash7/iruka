@@ -27,6 +27,8 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
 | 14-browsing-stays-fresh | 홈 줄 구성과 같은 와이파이에서의 요청 한도 |
 | 20-pay-and-claim-on-chain | BNB·USDT 충전, 유료 펄만 세는 정산, 한 번만 지급, 구글·지갑 로그인 |
+| 22-english-reader-can-finish | 영어 작품의 원고, 네 결말, 영어 응답 지시 |
+| 23-home-opens-light | 화면 크기별 그림, 나눈 글꼴, 막힌 안내 링크 없음 |
 
 ## 케이스 추가
 

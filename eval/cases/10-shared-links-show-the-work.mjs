@@ -6,14 +6,14 @@ export default {
  input:'메신저와 검색엔진처럼 화면 코드를 실행하지 않고 작품 주소와 사이트맵을 연다. 작품 하나는 소개에 HTML 태그를 넣고 하나는 비공개로 돌린다. API가 멈춘 때도 연다.',
  expected:'작품마다 제목·소개·대표 그림·주소가 다르고, 비공개 작품은 어디에도 없으며, API가 멈춰도 화면은 열린다.',
  criteria:{
-  everyWorkHasOwnPreview:'공개 작품 24개 모두 제목, 소개, 대표 그림, 주소가 그 작품의 것인가?',
+  everyWorkHasOwnPreview:'공개 작품 25개 모두 제목, 소개, 대표 그림, 주소가 그 작품의 것인가?',
   onlyOneOfEachTag:'제목·og:title·og:image·canonical이 각각 하나뿐인가?',
   imagesExist:'미리보기 그림 주소가 모두 실제 파일을 가리키는가?',
   htmlEscaped:'작품 소개에 넣은 태그가 실행되는 태그로 들어가지 않는가?',
   secretsAbsent:'미리보기 HTML에 비공개 프롬프트와 결말 글이 없는가?',
   trailingSlashWorks:'주소 끝에 /가 붙어도 같은 미리보기인가?',
   hiddenWorkIsMissing:'비공개 작품과 없는 작품은 404이고 제목이 새지 않으며 검색에서 빠지는가?',
-  sitemapComplete:'사이트맵에 공개 작품 24개가 모두 있고 비공개 작품이 없는가?',
+  sitemapComplete:'사이트맵에 공개 작품 25개가 모두 있고 비공개 작품이 없는가?',
   pageSurvivesApiFailure:'API가 멈춰도 작품 주소가 기본 화면을 200으로 돌려주는가?',
   sitemapFailsLoudly:'API가 멈추면 사이트맵이 빈 목록이 아니라 503인가?',
  },
@@ -41,7 +41,7 @@ export default {
    const sitemap=await open('/sitemap.xml'),listed=[...sitemap.html.matchAll(/<loc>[^<]*\/works\/([^<]+)<\/loc>/g)].map(match=>match[1]).sort();
    apiDown=true;const offline=await open(`/works/${publicWorks[0].id}`),offlineMap=await open('/sitemap.xml');
    return {
-    everyWorkHasOwnPreview:pages.length===24&&pages.every(({work,seed,html,status})=>status===200&&html.includes(`<title>${seed.title} | Iruka</title>`)&&meta(html,'og:title')===seed.title&&meta(html,'og:url')===`${site}/works/${work.id}`&&html.includes(`rel="canonical" href="${site}/works/${work.id}"`)&&(work.slug===tagged||meta(html,'og:description')===meta(html,'description')&&seed.description.replace(/\s+/g,' ').startsWith(meta(html,'og:description').replace(/…$/,'').replaceAll('&quot;','"').replaceAll('&#39;',"'")))),
+    everyWorkHasOwnPreview:pages.length===25&&pages.every(({work,seed,html,status})=>status===200&&html.includes(`<title>${seed.title} | Iruka</title>`)&&meta(html,'og:title')===seed.title&&meta(html,'og:url')===`${site}/works/${work.id}`&&html.includes(`rel="canonical" href="${site}/works/${work.id}"`)&&(work.slug===tagged||meta(html,'og:description')===meta(html,'description')&&seed.description.replace(/\s+/g,' ').startsWith(meta(html,'og:description').replace(/…$/,'').replaceAll('&quot;','"').replaceAll('&#39;',"'")))),
     onlyOneOfEachTag:pages.every(({html})=>[/<title>/g,/og:title"/g,/og:image"/g,/og:url"/g,/rel="canonical"/g,/name="description"/g].every(tag=>count(html,tag)===1)),
     imagesExist:images.every(Boolean),
     htmlEscaped:!attacked.includes('<script>alert')&&attacked.includes('&lt;script&gt;alert(1)&lt;/script&gt; $&amp; 요리'),

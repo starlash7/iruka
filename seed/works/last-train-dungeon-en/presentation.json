@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/last-train-dungeon-en/cover.jpg",
+  "characters": [
+    {
+      "id": "seha",
+      "imageUrl": "/stories/last-train-dungeon/profile-seha.jpg",
+      "caption": "A high-school regular of the dungeon who fights with a lost umbrella"
+    },
+    {
+      "id": "jun",
+      "imageUrl": "/stories/last-train-dungeon/profile-jun.jpg",
+      "caption": "A timid office worker who hands his business card even to monsters"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "Last Train to the Dungeon key art",
+      "imageUrl": "/stories/last-train-dungeon-en/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

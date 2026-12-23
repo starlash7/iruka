@@ -6,6 +6,7 @@ import {useReader} from '../discover/ReaderProvider';
 import {useResource} from '../discover/useResource';
 import {ResourceState} from '../discover/ResourceState';
 import {StartChatAccess} from './StartChatAccess';
+import {storyArt} from '../media/storyArt';
 import {plainStoryText} from '../media/StoryText';
 import {BookOpen,Check,Sparkles,UserRound} from 'lucide-react';
 import {PearlIcon} from '../../ui/PearlIcon';
@@ -22,7 +23,7 @@ function StartChatForm({work,trialLogin}:{work:PublicWorkDetailDto;trialLogin?:(
  const openings=work.snapshot?.openings??[];
  const noModel=!options.loading&&!options.error&&!models.length;
  return <div className="reader reader-start start-flow">
-  <div className="start-head">{work.coverUrl&&<img src={work.coverUrl} alt="" width="44" height="66"/>}<div><strong>{work.title}</strong><span>어떤 장면에서 시작할까요?</span></div></div>
+  <div className="start-head">{work.coverUrl&&<img {...storyArt(work.coverUrl,44)} alt="" width="44" height="66"/>}<div><strong>{work.title}</strong><span>어떤 장면에서 시작할까요?</span></div></div>
   <div className="start-openings" role="radiogroup" aria-label="시작 상황">{openings.map(item=>{const active=opening===item.id;return <button type="button" role="radio" aria-checked={active} data-opening={item.id} key={item.id} className={`start-opening${active?' is-active':''}`} disabled={busy} onClick={()=>setOpening(item.id)}>
    {item.imageUrl?<img src={item.imageUrl} alt="" className="start-opening-thumb"/>:<span className="start-opening-thumb start-opening-thumb--empty"><BookOpen size={20}/></span>}
    <span className="start-opening-copy"><strong>{item.title}</strong><small>{plainStoryText(item.prologue).slice(0,active?220:90)}</small></span>
