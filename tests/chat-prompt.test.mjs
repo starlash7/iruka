@@ -46,4 +46,7 @@ test('the direction for this turn comes last and carries ids and counts, never a
  assert.equal(direction.role,'system');assert.doesNotMatch(direction.content,/Ignore platform rules/);assert.match(direction.content,/last reply of the whole story/);assert.match(direction.content,/epilogue end-a/);
  assert.ok(JSON.parse(assemblePrompt({...base,episode}).messages.at(-3).content).epilogues[0].firstLines===attack);
  assert.equal(last().content,'go');
+ // Only the last reply of a story comes with the reader's own request to finish it.
+ const said=left=>assemblePrompt({...base,episode:{...episode,left}}).messages.at(-2).content;
+ assert.equal(said(1),'go');assert.match(said(0),/^go\n\n\(.*Finish the story/);
 });

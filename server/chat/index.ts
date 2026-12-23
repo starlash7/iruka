@@ -5,8 +5,8 @@ import {requireText,requireId} from '../core/http.ts';
 import {requireChatDatabase} from './database.ts';
 import {claimTurn,settleTurn,type EventPayload} from './turnLifecycle.ts';
 import {loadVersion} from './repository.ts';
-import {assemblePrompt,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
-import {postprocessOutput,type ChatAsset} from './postprocess.ts';
+import {assemblePrompt,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
+import {getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
 import {getPresentations,toStorySteps} from './presentations.ts';
@@ -61,10 +61,10 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const endings=version.config.endings??[];
         // With ending rules, or a single ending after the last episode, the server decides the ending; model markers are ignored.
         const ruled=endings.some(e=>e.rule)||(episodes.length>0&&endings.length===1);
-        /** Whether a reply that records this step finishes the story, and the ending the server then shows. */
+        /** The counts after a reply that records this step, whether it finishes the story, and the ending the server then shows. */
         const settle=(step:StoryStep)=>{
           const after=storyState(episodes,[...steps,{...step,choice}],storyStats),finished=after.finished&&!state.finished;
-          return {finished,ending:finished&&ruled?pickEnding(endings,after):null};
+          return {finished,stats:after.stats,ending:finished&&ruled?pickEnding(endings,after):null};
         };
         // Replies since the story last advanced, so a stalled episode is wrapped up instead of looping.
         let turns=0;for(let i=steps.length-1;i>=0&&!(steps[i].episodes?.length||steps[i].choice);i--)turns++;
@@ -90,10 +90,21 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
           const anchor=path[Math.min(prompt.omitted.length-1,path.length-1)].id;
           await db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[input.chatId,anchor]);
         }
-        const output=await generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model);
+        const generate=()=>generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model),finale=episode?.finale;
+        let output=await generate();
+        // Without its closing line, the last reply of a story is mostly the model explaining why it will not write it. Nobody can answer that, so ask once more.
+        if(finale&&episode?.left===0&&!output.text.includes(`{{episode:${episode.id}}}`))output=await generate();
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
-        const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        // A scene that leads into the ending one more point would bring has earned that point, even when the model forgets to mark it.
+        const earned=finale?.raised.find(item=>item.ending===processed.epilogue);
+        if(earned)processed.stats[earned.stat]??=1;
+        // So has one that a status window shows, because that is the count the reader sees. A scene that has led into its ending stays with it.
+        if(!processed.epilogue||processed.epilogue!==finale?.ending){
+          const {stats:counted}=settle({stats:processed.stats}),shown=getShownCounts(processed.statuses);
+          for(const {id,label} of storyStats){const ahead=(shown.get(label.trim())??0)-counted[id];if(ahead>0)processed.stats[id]=(processed.stats[id]??0)+Math.min(3,ahead);}
+        }
         // The reply that answers a decision opens the chosen route; it never closes that route at once.
         if(choice)processed.episodes.length=0;
         // Nor does a point that changes the ending: the next reply gets to lead into the new one.

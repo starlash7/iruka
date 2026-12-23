@@ -36,9 +36,10 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 22-english-reader-can-finish | 영어 작품의 원고, 네 결말, 영어 응답 지시 |
 | 23-home-opens-light | 화면 크기별 그림, 나눈 글꼴, 막힌 안내 링크 없음 |
 | 24-claude-answers-the-reader | 기본 모델이 Claude이고 속생각은 숨기며, 본문 없이 끝난 답은 한 번 더 묻는다 |
-| 25-last-scene-leads-to-the-ending | 마지막 화는 남은 응답 수와 뒤에 뜰 결말을 알고 쓴다 |
+| 25-last-scene-leads-to-the-ending | 마지막 장면이 매듭지어진 채 뒤에 뜰 결말로 이어지고, 결말 문장을 두 번 보이지 않음 |
 | 26-status-stays-in-its-box | 상태창 글이 이야기 본문에 섞이지 않음 |
 | 27-suggestions-are-ready-to-send | 추천 답변은 끊기지 않은 독자의 말이고 장면의 언어로 나옴 |
+| 28-shown-numbers-are-counted | 상태창에 보인 점수를 서버도 세어 결말과 어긋나지 않음 |
 
 ## 케이스 추가
 

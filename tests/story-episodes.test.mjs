@@ -21,7 +21,7 @@ test('episode progress follows completed ids in author order',()=>{
 
 test('only the current episode marker is accepted and hidden from text',()=>{
  const current={id:'e1',title:'입궁'};
- assert.deepEqual(postprocessOutput('끝 {{episode:e1}}',{episode:current}),{text:'끝',images:[],statuses:[],endings:[],episodes:[{episodeId:'e1',title:'입궁'}],stats:{}});
+ assert.deepEqual(postprocessOutput('끝 {{episode:e1}}',{episode:current}),{text:'끝',epilogue:null,images:[],statuses:[],endings:[],episodes:[{episodeId:'e1',title:'입궁'}],stats:{}});
  assert.deepEqual(postprocessOutput('끝 {{episode:e2}}',{episode:current}).episodes,[]);
  assert.deepEqual(postprocessOutput('끝 {{episode:e1}}').episodes,[]);
 });
