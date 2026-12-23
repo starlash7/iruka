@@ -18,5 +18,7 @@
 - 결제 거래를 보낸 뒤 확인 전에 창을 닫으면 펄이 자동으로 들어오지 않는다(전부터 있던 한계). 메인넷 전에 서버가 주문을 스스로 찾아 확인하게 한다.
 - 메인넷으로 옮길 때 테스트 코인으로 산 펄은 유료 펄에서 빼야 한다. 빼지 않으면 테스트 코인에 실제 돈을 주게 된다.
 
-## 남은 것
-- 운영 지갑에 테스트 BNB, 컨트랙트 배포 승인, Railway `BNB_LEDGER_ADDRESS`. Privy 앱의 지갑 로그인은 이미 켜져 있다(2026-12-23 공개 설정 확인).
+## 배포 (2026-12-23)
+- BNB Smart Chain 테스트넷 `IrukaLedger` 0x939212f30c6a16137bbfae482092750a10b78e13, `TestUSDT` 0x557c3b419a916c2c1ecc201c20cd59ccfeb5dbab. owner·keeper·treasury는 운영 지갑 0x4c7A8e1732880Db7dBa8E142286Af784D44205Af, `creatorBps` 5000.
+- `TestUSDT` 주소는 예전 GIWA `IrukaLedger`와 글자까지 같다. 같은 지갑의 첫 배포라서 그렇고, 다른 체인의 다른 컨트랙트다.
+- Railway `api`의 `BNB_LEDGER_ADDRESS`를 설정했다. 키퍼 키는 GIWA 때와 같다. Privy 앱의 지갑 로그인은 이미 켜져 있다.
