@@ -6,7 +6,7 @@ export const privyConfig: PrivyClientConfig = {
   appearance: {
     accentColor: "#F8C9DA",
     theme: "light",
-    logo: "/brand/iruka-main-logo.png",
+    logo: "/brand/iruka-logo-pink.webp",
     walletChainType: "ethereum-only",
     walletList: ["detected_ethereum_wallets", "binance", "metamask", "okx_wallet", "wallet_connect"]
   },
