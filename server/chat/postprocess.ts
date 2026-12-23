@@ -49,7 +49,8 @@ export function postprocessOutput(raw:string, options:{statusTemplate?:string;pe
       if(options.stats?.some(s=>s.id===id))stats[id]=(stats[id]??0)+Number(delta);return '';
     }).replaceAll('{{user}}',options.personaName??'사용자').replaceAll('{{char}}',options.characterName??'등장인물');
   // Never expose incomplete/unknown control markers, including a truncated status block.
-  const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
+  // Models also put a lone <br> between the scene and its status window.
+  const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/^[ \t]*<\/?br\s*\/?>[ \t]*$/gim,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
   if(story.status&&!statuses.length)statuses.push(story.status);
   return {...dropEpilogue(story.text,options.epilogues??[]),images,statuses,endings,episodes,stats};
 }
