@@ -14,11 +14,12 @@ export function toAnthropicMessages(input:ModelMessage[]){
     if(last?.role===m.role)last.content+=`\n\n${m.content}`;else messages.push({role:m.role,content:m.content});}
   return {system,messages};
 }
-/** Internal constructor; initialize through createModelRuntime to validate configuration. */
+/** Low effort keeps the wait and the cost of a chat turn small; thinking still counts toward max_tokens.
+ * Internal constructor; initialize through createModelRuntime to validate configuration. */
 export function createAnthropicModel(settings:AnthropicSettings):ModelService {
   return createProviderModel({...settings,readStream:readAnthropicStream,buildRequest:input=>{
     const {system,messages}=toAnthropicMessages(input);
     return {url:'https://api.anthropic.com/v1/messages',headers:{'x-api-key':settings.apiKey,'anthropic-version':'2023-06-01'},
-      body:JSON.stringify({model:settings.modelId,max_tokens:settings.maxOutputTokens,stream:true,...(system?{system}:{}),messages})};
+      body:JSON.stringify({model:settings.modelId,max_tokens:settings.maxOutputTokens,stream:true,output_config:{effort:'low'},...(system?{system}:{}),messages})};
   }});
 }

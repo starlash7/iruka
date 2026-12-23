@@ -12,6 +12,8 @@ export function postprocessOutput(raw:string, options:{personaName?:string;chara
     const asset=options.assets?.find(a=>a.code===code);
     if(asset&&isSafeImageUrl(asset.url))images.push({url:asset.url,alt:asset.alt}); return '';
   }).replace(/```status\s*\n?([\s\S]*?)```/g,(_,status:string)=>{statuses.push(status.trim());return '';})
+    // Claude often leaves out the word `status`; a closing block made only of "label: value" lines is the same thing.
+    .replace(/```[ \t]*\n((?:[^\n`:]{1,40}:[^\n`]*\n)+)```(?=\s*(?:\{\{[^{}]*\}\}\s*)*$)/,(_,status:string)=>{statuses.push(status.trim());return '';})
     .replace(/\{\{ending:([^{}]*)\}\}/g,(_,key:string)=>{
       const ending=options.endings?.find(e=>e.id===key);if(ending)endings.push({endingId:ending.id,title:ending.title});return '';
     }).replace(/\{\{episode:([^{}]*)\}\}/g,(_,key:string)=>{
