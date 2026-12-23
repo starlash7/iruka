@@ -12,6 +12,7 @@ export default {
   neighboursDiffer:'붙어 있는 두 줄의 배치가 서로 다른가?',
   enoughLayouts:'홈에 배치가 세 가지 이상 있는가?',
   rankNeedsData:'집계가 없으면 순위 줄이 없고, 있으면 순위 줄 하나만 숫자를 다는가?',
+  thinRankHidden:'집계된 작품이 두 개뿐이면 순위 줄을 숨기고, 세 개부터 보여 주는가?',
   stylesClose:'화면 CSS 파일마다 여는 괄호와 닫는 괄호 수가 같은가?',
   worksHaveBanner:'모든 작품 상세에 쓸 배너 주소와 파일이 있는가?',
  },
@@ -24,6 +25,7 @@ export default {
    neighboursDiffer:differ(quiet)&&differ(busy),
    enoughLayouts:new Set(quiet.map(shelf=>shelf.layout)).size>=3,
    rankNeedsData:!quiet.some(shelf=>shelf.layout==='rank')&&busy.filter(shelf=>shelf.layout==='rank').map(shelf=>shelf.id).join()==='ranking',
+   thinRankHidden:[2,3].map(count=>buildHomeShelves({works,only,ranking:works.slice(0,count)}).some(shelf=>shelf.id==='ranking')).join()==='false,true',
    stylesClose:(await Promise.all((await readdir(styles)).filter(name=>name.endsWith('.css')).map(closes))).every(Boolean),
    worksHaveBanner:(await Promise.all(details.map(work=>work.bannerUrl?exists(work.bannerUrl):false))).every(Boolean),
   };
