@@ -144,7 +144,7 @@ released이며 이후 변경 불가다. 완료/해제가 경합할 때 한쪽만
 | A 대화 | server/chat, api/chat, src/features/chat | StreamService, TurnRequest, ChatEvent, ChatDto, MessageDto |
 | B 제작 | server/studio, src/features/studio, scripts/seed | CreatorWorkDto, PrivateWorkVersionDto, PublicWorkDto |
 | C 탐색/사용자 | server/discovery, src/features/discovery/user | DiscoveryService, PublicWorkDto, UserDto, PersonaDto |
-| D 크레딧/장부 | server/credits, server/giwa, src/features/credits, contracts | CreditsService, CreditBalanceDto, CreditReservation |
+| D 크레딧/장부 | server/credits, server/chain, src/features/credits, contracts | CreditsService, CreditBalanceDto, CreditReservation |
 
 공유 파일과 패키지는 공통 담당에게 변경 요청하고 동시에 수정하지 않는다.
 UI 라우트는 src/routes, HTTP `/api/*` 연결은 공통 서버 라우터가 관리한다.

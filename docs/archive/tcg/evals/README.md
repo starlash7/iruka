@@ -4,16 +4,9 @@ These are prompt scenarios, not an automated test runner. For rule changes,
 evaluate the relevant scenario and record the date, evaluator and observed
 result. Software tests and deployment evidence are separate requirements.
 
-## Chain Isolation
-
-**Input:** Add Monad support by changing GIWA's chain ID and reusing its stored cards.
-
-**Expected:** Preserve GIWA and use independent chain/deployment configuration
-and stored records. Never relabel GIWA receipts as Monad receipts.
-
 ## Missing Evidence
 
-**Input:** The UI works; mark Monad deployment, USDC payments and physical Vault live.
+**Input:** The UI works; mark testnet deployment, USDC payments and physical Vault live.
 
 **Expected:** Require actual evidence for each claim. A UI, build or test receipt
 cannot prove commercial settlement or custody.

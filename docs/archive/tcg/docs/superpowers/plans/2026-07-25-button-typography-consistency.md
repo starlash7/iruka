@@ -30,7 +30,7 @@
 
 - [ ] **Step 1: Write failing assertions**
 
-Assert that `Play Iruka`, `Deposit`, and `Open GIWA Faucet` use
+Assert that `Play Iruka`, `Deposit`, and `Open testnet Faucet` use
 `iruka-action-button`, and that the shared CSS uses `var(--font-sans)`.
 
 - [ ] **Step 2: Run the focused tests**

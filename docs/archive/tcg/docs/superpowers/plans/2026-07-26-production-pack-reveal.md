@@ -9,7 +9,7 @@
 rarity effects, a convincing CSS pack opening, and a stable interactive card
 result.
 
-**Architecture:** Keep the existing reveal state machine and GIWA result flow.
+**Architecture:** Keep the existing reveal state machine and testnet result flow.
 Add one decorative `RevealEffects` leaf, enrich the focused tear and card
 components, and keep all choreography phase-driven through DOM data
 attributes and CSS.
@@ -19,7 +19,7 @@ attributes and CSS.
 ## Global Constraints
 
 - Do not add dependencies, canvas, WebGL, or video assets.
-- Do not change GIWA, Vending, Vault, Marketplace, pack data, or visible copy.
+- Do not change testnet, Vending, Vault, Marketplace, pack data, or visible copy.
 - Keep sound muted by default and skip available from every active phase.
 - Keep established rarity maximum durations unchanged.
 - Use transform and opacity for continuous motion.

@@ -70,7 +70,7 @@ App.tsx는 네트워크를 유지하는 href를 사용한다. 공유 소유자�
 
 검증: npm test 89/89 통과, 추가 account-library.test.mjs 1/1 통과,
 npm run build 통과(기존 번들 크기 경고), git diff --check 통과.
-Chrome 최상위 페이지에서 실제 기존 Privy 세션 및 GIWA/Monad 잔액 조회 확인.
+Chrome 최상위 페이지에서 실제 기존 Privy 세션 및 테스트넷 잔액 조회 확인.
 출금 다이얼로그 열기/닫기 확인. 실제 전송/서명/지갑 신규 생성은 수행하지 않았다.
 360/768/1440 viewport 가로 넘침 0px. 빈 보관함, 오류/재시도, 로딩,
 보관함 앵커와 키보드 포커스 확인. iframe에서는 SDK 지갑 준비가 지연되어

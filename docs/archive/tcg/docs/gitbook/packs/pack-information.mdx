@@ -5,7 +5,7 @@ icon: "percent"
 ---
 
 > **Status: In validation** - The Debut commitment and test Pulls are live on
-> GIWA Sepolia and Monad Testnet. Commercial inventory, pricing, valuation, and redemption
+> testnet. Commercial inventory, pricing, valuation, and redemption
 > eligibility are not live.
 
 Debut is the only live testnet pack. Stage, Encore, and Grail remain visible
@@ -90,14 +90,14 @@ onchain test distribution:
   physical cards.
 - No test position is eligible for physical redemption.
 
-| Field | GIWA Sepolia | Monad Testnet |
+| Field | testnet | testnet |
 | --- | --- | --- |
 | Batch ID | `IRK-GG-2026-001` | `IRK-MON-2026-001` |
 | Chain ID | `91342` | `10143` |
-| Contract | [`0xbB3c...4334`](https://sepolia-explorer.giwa.io/address/0xbb3c833df538d1cfce7457952be102b5be154334) | [`0x51fb…12c0`](https://testnet.monadvision.com/address/0x51fbe474cb6e614dd5a47d3c93486028270212c0) |
+| Contract | `0xbB3c...4334` | `0x51fb…12c0` |
 | Initial supply | 100 committed test positions | 100 committed test positions |
 | Test price | `0.00001` test ETH | `0.00001` test MON |
-| Commitment | [BatchCommitted](https://sepolia-explorer.giwa.io/tx/0x5ac3933f2b5db9ee0ceb73138bbf5b661a1edbd453a6e581f43b29fd80a80e78) | [BatchCommitted](https://testnet.monadvision.com/tx/0x63f63e5b1e85543d4728383e2d4f521d5fac5ed4da7a7c582c1dfbcd4920dd20) |
+| Commitment | BatchCommitted | BatchCommitted |
 | Physical redemption | Not eligible | Not eligible |
 
 Test ETH and test MON have no monetary value. The Vending panel displays the
@@ -150,9 +150,9 @@ data and never guarantees a sale price, return, or future liquidity.
 ## Network Commitment
 
 Before a test Pull, Iruka records the inventory root, odds commitment, and
-draw-seed root on the selected GIWA Sepolia or Monad Testnet contract. A collector request reserves a draw index. The
+draw-seed root on the selected testnet contract. A collector request reserves a draw index. The
 Keeper later proves the committed draw seed and selected inventory membership.
 
 See [Onchain Architecture](/technical/onchain-architecture) for what this
 contract proves and what remains offchain. Actual receipts are published in
-[GIWA Contracts](/technical/giwa-testnet) and [Monad Testnet](/technical/monad-testnet).
+testnet Contracts and testnet.

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Make every GIWA Sepolia pull complete after one collector transaction without
+Make every testnet pull complete after one collector transaction without
 requiring the deployment wallet to manually run `fulfill-pull.mjs`.
 
 ## Architecture
@@ -32,7 +32,7 @@ is rejected, and operator changes emit an onchain event.
 
 Private server seeds remain encrypted at rest. The repository contains only an
 AES-256-GCM encrypted batch manifest; the decryption key and Keeper private key
-are Vercel secrets. The Keeper private key is dedicated to GIWA Sepolia and
+are Vercel secrets. The Keeper private key is dedicated to testnet and
 holds only enough test ETH for fulfillment gas.
 
 ## Failure Handling
@@ -48,7 +48,7 @@ holds only enough test ETH for fulfillment gas.
 
 ## Current Scope
 
-This is a GIWA Sepolia review implementation. It does not claim VRF, mainnet
+This is a testnet review implementation. It does not claim VRF, mainnet
 settlement, production custody, or a production SLA. A managed queue,
 rate-limiting, monitoring, refunds, and audited key management remain required
 before commercial operation.

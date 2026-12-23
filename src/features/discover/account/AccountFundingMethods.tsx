@@ -1,4 +1,3 @@
-import { activeDeployment } from "./activeDeployment.ts";
 import { ArrowDownToLine, Building2, ChevronRight } from "lucide-react";
 import type { AccountCopy } from "./AccountPage";
 import { AccountAssetMark } from "./AccountAssetMark";
@@ -26,7 +25,7 @@ export function AccountFundingMethods({
           <small>{copy.bnbTestnet} · {copy.nativeSymbol}</small>
         </span>
         <span className="account-funding-method-marks">
-          <AccountAssetMark kind={activeDeployment.id === "monad" ? "monad-token" : "bnb"} />
+          <AccountAssetMark kind="bnb" />
           <ChevronRight size={18} />
         </span>
       </button>

@@ -58,7 +58,7 @@ horizontal overflow.
 ## Preserved Behavior
 
 - Existing English and Korean copy.
-- GIWA Sepolia balance loading, success, error, Retry, and focus refresh.
+- testnet balance loading, success, error, Retry, and focus refresh.
 - Deposit dialog, address copying, and official faucet link.
 - Inventory total excluding Sold.
 - Zero Listed and Shipping states remain hidden.

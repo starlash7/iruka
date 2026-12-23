@@ -4,7 +4,7 @@ description: "Follow the Iruka collector journey from pack discovery to physical
 icon: "route"
 ---
 
-> **Status: Live testnet flow** - Vending, GIWA Sepolia and Monad Testnet Pull requests,
+> **Status: Live testnet flow** - Vending, testnet Pull requests,
 > Keeper fulfillment, and Reveal are available. Physical Vault operations, commercial
 > Marketplace settlement, and Redemption are not live.
 
@@ -25,7 +25,7 @@ review the eligible card pool and published odds. A production pack must also
 show the inventory snapshot, remaining supply, value methodology, and physical
 redemption status before purchase.
 
-Debut has separate GIWA Sepolia and Monad Testnet batches. The header selects
+Debut has separate testnet batches. The header selects
 the network; price, remaining supply and receipts come from that deployment. Stage, Encore, and Grail
 remain **Coming soon**.
 
@@ -71,12 +71,12 @@ through Privy. Each signed-in account receives a user-controlled Iruka Wallet
 on EVM, including accounts that use MetaMask or another external wallet to sign
 in.
 
-The Iruka Wallet submits the Pull on the selected GIWA Sepolia or Monad Testnet
+The Iruka Wallet submits the Pull on the selected testnet
 deployment. An external wallet is optional
 and remains separate: it can fund the Iruka Wallet or receive a same-chain
 withdrawal.
 
-Add funds and Withdraw transfer test ETH on GIWA Sepolia or test MON on Monad
+Add funds and Withdraw transfer test ETH on testnet or test MON on testnet
 Testnet, between addresses on that same network. They are not fiat funding,
 cross-chain routing, or a bridge. Switching networks reloads the app with
 separate pending requests, transfers and collections; it does not move assets.
@@ -89,7 +89,7 @@ commercial USDC payments.
 | --- | --- |
 | Account and Iruka Wallet | Live |
 | Debut pack discovery and odds | Live testnet fixture |
-| Request, Keeper fulfillment, and receipt | Live independently on GIWA Sepolia and Monad Testnet |
+| Request, Keeper fulfillment, and receipt | Live independently on testnet |
 | Pack Reveal and account inventory result | Live |
 | Physical verification and Vault intake | In validation |
 | Fixed-price Marketplace settlement | Planned |
@@ -109,4 +109,4 @@ See [Packs and Odds](/packs/pack-information) for the pack model,
 [Vault and Custody](/product/vault) for physical states, and
 [Onchain Architecture](/technical/onchain-architecture) for the shared testnet
 responsibility boundary. Deployment evidence is published in
-[GIWA Contracts](/technical/giwa-testnet) and [Monad Testnet](/technical/monad-testnet).
+testnet Contracts and testnet.

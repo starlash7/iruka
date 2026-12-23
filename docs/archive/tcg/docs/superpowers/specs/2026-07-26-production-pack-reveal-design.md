@@ -58,7 +58,7 @@ Quick opening and skip retain their current behavior.
 - The overlay locks document scrolling and restores it on unmount.
 - Decorative effects never receive pointer events or accessibility focus.
 - Mobile uses fewer visible particles and a centered result composition.
-- Existing GIWA receipt and inventory verification behavior is unchanged.
+- Existing testnet receipt and inventory verification behavior is unchanged.
 
 ## Acceptance
 

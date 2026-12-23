@@ -125,18 +125,6 @@
       "destination": "/product-transition"
     },
     {
-      "source": "/technical/giwa",
-      "destination": "/technical/onchain"
-    },
-    {
-      "source": "/technical/giwa-testnet",
-      "destination": "/product-transition"
-    },
-    {
-      "source": "/technical/monad-testnet",
-      "destination": "/product-transition"
-    },
-    {
       "source": "/technical/onchain-architecture",
       "destination": "/product-transition"
     },

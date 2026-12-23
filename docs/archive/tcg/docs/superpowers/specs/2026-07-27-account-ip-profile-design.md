@@ -10,7 +10,7 @@ system and only real session data.
 
 Account should lead with collector identity and owned IP, not wallet
 infrastructure. Wallet access remains available as a supporting utility
-inside the collection summary because GIWA balance, address copying, Deposit,
+inside the collection summary because testnet balance, address copying, Deposit,
 and sign out are existing product functions.
 
 The Phygitals reference is used for layout hierarchy only. Iruka does not copy

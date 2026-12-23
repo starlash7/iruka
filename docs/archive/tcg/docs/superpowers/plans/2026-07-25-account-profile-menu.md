@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Do not add dependencies or fake volume, rank, membership, or activity data.
-- Preserve Privy authentication, GIWA wallet selection, Account balance, Deposit, and Inventory actions.
+- Preserve Privy authentication, testnet wallet selection, Account balance, Deposit, and Inventory actions.
 - Use only current collection state for Account KPI values.
 - Use existing Iruka tokens, English/Korean copy, and responsive breakpoints.
 - Do not run the release build for this normal UI change.
@@ -49,7 +49,7 @@
 - Create: `src/profile-menu.css`
 
 **Interfaces:**
-- Consumes: Privy identity, connected GIWA wallet, locale, and current Account callback.
+- Consumes: Privy identity, connected testnet wallet, locale, and current Account callback.
 - Produces: circular avatar trigger and an accessible Account/Settings/Sign out menu.
 
 - [ ] Write failing source and render tests for the avatar, menu actions, locale settings, and authenticated language-toggle placement.

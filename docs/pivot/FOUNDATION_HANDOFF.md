@@ -55,7 +55,7 @@ postgres 드라이버를 쓴다. 공유/운영 DB를 로컬 테스트 URL로 사
 | A 채팅 서버 | server/chat/**, src/features/chat/**, tests/chat-* | StreamService.streamTurn; begin/finishTurnRequest; CreditsService; ChatPage default export |
 | B 스튜디오·시드 | server/studio/**, src/features/studio/**, scripts/seed/**, tests/studio-* | CreatorWorkDto; immutable work_versions; StudioPage/EditorPage default export |
 | C 탐색·사용자 프론트 | server/discovery/**, src/features/discovery/**, src/features/user/**, tests/discovery-* | PublicWorkDto/DiscoveryService; createApiClient; 기존 AuthActions 사용 |
-| D 테스트 크레딧·GIWA | server/credits/**, server/giwa/**, src/features/credits/**, contracts/**, tests/credits-* | CreditsService, free ledger, CreditsPage default export |
+| D 테스트 크레딧·온체인 | server/credits/**, server/chain/**, src/features/credits/**, contracts/**, tests/credits-* | CreditsService, free ledger, CreditsPage default export |
 
 페이지 인자는 `RoutePageProps {params: Readonly<Record<string,string>>; authEnabled?: boolean}`.
 라우트 등록은 공통 `src/routes`에서만 한다. A–D는 해당 feature 파일의 default export를 유지한다.
@@ -101,7 +101,7 @@ Pretendard는 공식 v1.3.9 WOFF2+OFL을 자체 호스팅한다. A–D는 packag
 실제 Google OAuth/이메일 OTP 완료는 Privy dashboard 설정 및 실제 계정으로 별도 확인해야 한다.
 서버 검증은 로컬 ES256 키로 정상·만료·위조·issuer/audience/subject를 검증했다. 외부 인증 성공 증거는 아니다.
 로컬 PGlite는 PostgreSQL WASM 단일 프로세스다. 원격 PostgreSQL 접속/다중 연결 부하/운영 권한 검증은 미실행.
-실제 모델 호출·스토리지·무료 정책·GIWA 앵커 계약/체크포인트·운영 복구는 A–D 후속이다.
+실제 모델 호출·스토리지·무료 정책·온체인 앵커 계약/체크포인트·운영 복구는 A–D 후속이다.
 실제 배포, 유료 API 호출, 체인 쓰기, main 직접 push/merge는 실행하지 않는다.
 
 참조: [Privy access token](https://docs.privy.io/authentication/user-authentication/access-tokens),

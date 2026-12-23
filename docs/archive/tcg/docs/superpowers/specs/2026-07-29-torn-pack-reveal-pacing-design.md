@@ -10,7 +10,7 @@ to build anticipation.
 
 This change affects only the pack-opening gesture, post-film pacing, and the
 matching reveal documentation and tests. It does not change the selected
-card, odds, wallet login, GIWA transaction, receipt, Vault, Sell, or Ship
+card, odds, wallet login, testnet transaction, receipt, Vault, Sell, or Ship
 behavior.
 
 ## Opening Gesture

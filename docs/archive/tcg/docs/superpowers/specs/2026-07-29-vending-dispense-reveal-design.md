@@ -21,7 +21,7 @@ vending slot -> pack drops -> top seal opens -> card rises -> full card -> resul
 ```
 
 The receipt metaphor is removed from the reveal. A transaction receipt remains
-available only in Summary when a real GIWA transaction exists.
+available only in Summary when a real testnet transaction exists.
 
 ## Approaches Considered
 
@@ -146,7 +146,7 @@ field, or unrelated decorative copy appears during this sequence.
 - `revealMachine`: pure state order, drag threshold, and timing constants.
 - `revealSequenceAnimation`: one scoped GSAP timeline and cleanup.
 
-The existing Privy, GIWA pull, card result, Vault, Sell, Ship, and Explorer
+The existing Privy, testnet pull, card result, Vault, Sell, Ship, and Explorer
 receipt behavior does not change.
 
 ## Acceptance Criteria
@@ -159,5 +159,5 @@ receipt behavior does not change.
 - Rarity and name appear in sequence without covering the card image.
 - The full card photo is uncropped before Summary.
 - No main surfaces overlap at supported desktop and mobile sizes.
-- Local fixture and GIWA pulls use the same reveal.
-- Existing Summary actions and real GIWA receipts remain intact.
+- Local fixture and testnet pulls use the same reveal.
+- Existing Summary actions and real testnet receipts remain intact.

@@ -125,7 +125,7 @@ Run the same focused test command. Expected: all tests pass.
 Run:
 
 ```bash
-node --test --test-concurrency=1 tests/account-navigation.test.mjs tests/account-view.test.mjs tests/auth-actions.test.mjs tests/giwa-balance.test.mjs tests/responsive-layout.test.mjs
+node --test --test-concurrency=1 tests/account-navigation.test.mjs tests/account-view.test.mjs tests/auth-actions.test.mjs tests/testnet-balance.test.mjs tests/responsive-layout.test.mjs
 npx tsc --noEmit --pretty false
 git diff --check
 ```

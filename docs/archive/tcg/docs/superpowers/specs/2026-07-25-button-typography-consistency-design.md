@@ -6,7 +6,7 @@ Unify only the primary calls to action in the intro and Account surfaces:
 
 - `Play Iruka`
 - `Deposit`
-- `Open GIWA Faucet`
+- `Open testnet Faucet`
 
 Secondary actions such as copy, refresh, close, language selection, and sign out
 keep their existing semantic treatment.

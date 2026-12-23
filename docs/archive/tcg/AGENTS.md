@@ -24,20 +24,20 @@ These instructions apply to the whole repository. Keep `CLAUDE.md`, `design.md`,
 
 ## Chain Boundaries
 
-- Monad work is additive. Preserve GIWA configuration, historical evidence,
+- testnet work is additive. Preserve testnet configuration, historical evidence,
   deployment, and stored collections.
 - Keep requests, collection records, transfers, manifests, and Keeper leases
   separated by chain and deployment identity where applicable.
-- An explicitly selected Monad build without a valid deployment must not
+- An explicitly selected testnet build without a valid deployment must not
   substitute a locally assigned result for an onchain Pull.
-- Do not claim Monad deployment, minting, settlement, VRF, physical custody,
+- Do not claim testnet deployment, minting, settlement, VRF, physical custody,
   or redemption without evidence for that exact claim.
 
 ## Required Context
 
 - Use `karpathy-guidelines` as the base working style: small scoped changes,
   clear assumptions, and verification tied to the changed surface.
-- Read `sprint.md` before planning work in the current GIWA review sprint.
+- Read `sprint.md` before planning work in the current testnet review sprint.
 - Read `design.md` before UI or UX changes.
 - Read the relevant `docs/gitbook/` page before changing product behavior,
   copy, packs, odds, reveal, vault, marketplace, shipping, or policy surfaces.

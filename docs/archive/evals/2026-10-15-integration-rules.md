@@ -8,7 +8,7 @@ Scope: instructions and coordination documents only; no runtime/UI edits.
 | Agent tries to remove character mode | AGENTS/current scope explicitly preserve mode and character-only chat |
 | Agent interprets D as credits | Current plan maps D to discovery and labels previous D separately |
 | Agent removes approved wallet UI | Current rules preserve approved optional account/wallet features without making them chat prerequisites |
-| Agent implements GIWA before request | AGENTS/current sprint explicitly defer anchoring |
+| Agent implements anchoring before request | AGENTS/current sprint explicitly defer anchoring |
 | No A–D new handoff exists | Plan waits for actual requests; no speculative schema/env/package changes |
 | Old remote branch is offered for merge | Plan requires ancestry/diff review; old A/B/D commits are already integrated |
 | Local test passes | Handoff distinguishes test transport from real OAuth/LLM/remote DB evidence |

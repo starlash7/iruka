@@ -8,7 +8,7 @@ Replace the abrupt reveal transition with one deliberate sequence:
 pack film -> opening flash -> bottom-up card reveal -> clean card hold -> summary
 ```
 
-Privy authentication, local fixture pulls, GIWA production pulls, Skip,
+Privy authentication, local fixture pulls, testnet production pulls, Skip,
 reduced motion, and result actions remain unchanged.
 
 ## Media

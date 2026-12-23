@@ -42,7 +42,7 @@ then holds before the card enters at 2.8s.
 ## Scope
 
 - Change the pure reveal timeline and overlay quick-mode selection.
-- Keep the existing CSS pack, rarity effects, card, sound, GIWA receipt, Vault,
+- Keep the existing CSS pack, rarity effects, card, sound, testnet receipt, Vault,
   Sell, and Ship behavior.
 - Add no dependency, video, visible explanatory copy, or new persistence key.
 

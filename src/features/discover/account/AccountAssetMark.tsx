@@ -1,6 +1,4 @@
 export type AccountAssetMarkKind =
-  | "monad"
-  | "monad-token"
   | "ethereum"
   | "bnb"
   | "upbit"
@@ -9,8 +7,6 @@ export type AccountAssetMarkKind =
 
 /** BNB has no picture here: we do not ship a logo we have no permission for. */
 const markSources: Record<Exclude<AccountAssetMarkKind, "bnb">, string> = {
-  monad: "/assets/wallet-monad.svg",
-  "monad-token": "/assets/wallet-mon.svg",
   ethereum: "/assets/wallet-ethereum.png",
   upbit: "/assets/wallet-upbit.png",
   usdc: "/assets/wallet-usdc.png",

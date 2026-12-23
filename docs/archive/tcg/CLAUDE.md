@@ -28,6 +28,6 @@
 
 ## 5. Current Sprint
 
-- Read `sprint.md` before planning or implementing current GIWA review work.
+- Read `sprint.md` before planning or implementing current testnet review work.
 - Higher-priority repository rules and the relevant `docs/gitbook/` page
   override `sprint.md` when instructions conflict.

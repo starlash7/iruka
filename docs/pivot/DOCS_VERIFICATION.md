@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 공개 탐색·검색·최근 7일 성공 대화 이용자 랭킹 | server/discover/index.ts, src/features/discover | discover-api.test.mjs, product-integration.test.mjs |
 | Privy DID/JWT 및 소유권 | server/core/auth.ts, accounts.ts, chats.ts | core-auth.test.mjs, core-api.test.mjs, product-integration.test.mjs |
-| 선택적 지갑·자동 생성 off | src/privyConfig.ts, PrivyAuthActions.tsx, discover/account/RestoredWallet.tsx; reader-brand-wallet.md | privy-adapter.test.mjs, pivot-account.test.mjs, restored-giwa-*.test.mjs; 실제 송금은 수행하지 않음 |
+| 선택적 지갑·자동 생성 off | src/privyConfig.ts, PrivyAuthActions.tsx, discover/account/RestoredWallet.tsx; reader-brand-wallet.md | privy-adapter.test.mjs, pivot-account.test.mjs; 실제 송금은 수행하지 않음 |
 | 정해진 모델 응답·100/1 개발값 | server/product/localPolicy.ts, index.ts | product-integration.test.mjs |
 | 재생성·선택·편집·분기·메모 | server/chat/conversations.ts, reader.ts, memory.ts; src/features/chat | chat-api.test.mjs, chat-memory.test.mjs, product-integration.test.mjs |
 | 페르소나 선택/복사, 관리 화면 미완성 | server/core/chats.ts, src/features/chat/StartChatSheet.tsx, user/PersonasPage.tsx | core-db.test.mjs 및 화면 원문 확인 |
@@ -24,7 +24,7 @@
 | 미리보기와 미업로드 이미지 슬롯 | src/features/studio/Preview.tsx, AssetFields.tsx; server/studio/index.ts | studio-ui.test.mjs, studio-http.test.mjs |
 | 공개 화이트리스트·원문 반복 검사 한계 | server/core/publicSnapshot.ts, chat/privateSettings.ts, safety.ts, index.ts | discover-api.test.mjs, chat-runtime.test.mjs, chat-prompt.test.mjs |
 | 지급·예약·정산·반환·멱등성·복구 | server/credits/index.ts, ledger.ts; chat/turnLifecycle.ts, recovery.ts | credits-service.test.mjs (50개 동시 요청), chat-runtime.test.mjs, product-integration.test.mjs |
-| GIWA 보류·운영 미검증 | docs/pivot/INTEGRATION.md, CURRENT_SCOPE.md, server/credits/index.ts의 unverified | 새 체인 호출/영수증 없음 |
+| 온체인 보류·운영 미검증 | docs/pivot/INTEGRATION.md, CURRENT_SCOPE.md, server/credits/index.ts의 unverified | 새 체인 호출/영수증 없음 |
 
 ## 명령과 결과
 

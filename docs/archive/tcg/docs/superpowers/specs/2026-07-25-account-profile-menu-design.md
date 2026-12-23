@@ -7,7 +7,7 @@ wallet address in the header with a familiar avatar menu.
 
 ## Account Layout
 
-- Keep the existing identity, GIWA network, wallet address, balance, Deposit,
+- Keep the existing identity, testnet network, wallet address, balance, Deposit,
   and Inventory behavior.
 - Use the Iruka logo as the temporary profile image until user-uploaded avatars
   exist.
@@ -25,7 +25,7 @@ wallet address in the header with a familiar avatar menu.
 ## Header Profile Menu
 
 - Replace the connected wallet-address button with a 42px circular Iruka avatar.
-- Clicking the avatar opens a right-aligned menu with identity, GIWA network,
+- Clicking the avatar opens a right-aligned menu with identity, testnet network,
   Account, Settings, and Sign out.
 - Account opens the existing protected Account view.
 - Settings reveals the existing English/Korean preference inside the menu.

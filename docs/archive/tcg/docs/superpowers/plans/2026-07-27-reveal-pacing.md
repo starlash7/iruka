@@ -18,7 +18,7 @@ through every active phase.
 ## Global Constraints
 
 - Add no dependency or video.
-- Do not change GIWA pull results, receipt handling, result actions, or copy.
+- Do not change testnet pull results, receipt handling, result actions, or copy.
 - Charging remains at or below 500ms.
 - Common remains at 1.5s, Rare and Epic at 3.0s, Legendary and Iruka at 4.5s.
 - Reduced-motion keeps its existing short fallback.

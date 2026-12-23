@@ -28,10 +28,10 @@ test('the settlement leaf is the one the contract computes',()=>{
 test('no package pays creators more than their part of its USDT price',()=>{
  for(const item of pearlPackages)assert.ok(BigInt(item.pearls)*pearlValue<=item.prices.USDT,item.id);
 });
-test('only BNB testnet is configured, and the retired GIWA address never turns payments on',()=>{
+test('only BNB testnet is configured, and an address from a retired network never turns payments on',()=>{
  const address=`0x${'ab'.repeat(20)}`;
  assert.equal(readChainConfig({IRUKA_LEDGER_ADDRESS:address}),undefined);
- assert.equal(readChainConfig({BNB_LEDGER_ADDRESS:address,GIWA_CHAIN_ID:'91342'}).chainId,97);
+ assert.equal(readChainConfig({BNB_LEDGER_ADDRESS:address,CHAIN_ID:'91342'}).chainId,97);
  assert.throws(()=>readChainConfig({BNB_LEDGER_ADDRESS:'nope'}),/BNB_LEDGER_ADDRESS/);
 });
 

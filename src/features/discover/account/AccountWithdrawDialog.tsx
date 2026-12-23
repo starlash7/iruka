@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { activeDeployment } from "./activeDeployment.ts";
+import { activeChain } from "./activeDeployment.ts";
 import { useEffect, useState, type FormEvent } from "react";
 import { AccountAssetField } from "./AccountAssetField";
 import type { AccountBalance, AccountCopy } from "./AccountPage";
@@ -116,7 +116,7 @@ export function AccountWithdrawDialog({
                   required
                   value={amount}
                 />
-                <span>{activeDeployment.chain.nativeCurrency.symbol}</span>
+                <span>{activeChain.nativeCurrency.symbol}</span>
               </div>
             </label>
 
@@ -141,7 +141,7 @@ export function AccountWithdrawDialog({
             <dl className="account-transfer-summary">
               <div>
                 <dt>{copy.youWillReceive}</dt>
-                <dd>{trimmedAmount ? `${trimmedAmount} ${activeDeployment.chain.nativeCurrency.symbol}` : "—"}</dd>
+                <dd>{trimmedAmount ? `${trimmedAmount} ${activeChain.nativeCurrency.symbol}` : "—"}</dd>
               </div>
               <div>
                 <dt>{copy.networkFee}</dt>
