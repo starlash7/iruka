@@ -52,7 +52,7 @@ export function SettlementView({data,claim}:{data:Settlements;claim:React.ReactN
   setChecks(value=>({...value,[key(item)]:ok?'ok':'fail'}));
  }
  return <section className="studio-settlement" aria-labelledby="studio-settlement-title">
-  <div className="studio-settlement-head"><h2 id="studio-settlement-title">정산</h2><span>독자가 충전한 펄을 내 작품에 쓰면 절반이 내 몫이에요 · 무료 펄은 빼고 계산해요</span></div>
+  <div className="studio-settlement-head"><h2 id="studio-settlement-title">정산</h2><span>독자가 충전한 펄을 내 작품에 쓰면 절반이 내 몫이에요 · 무료 펄은 빼고 계산해요 · <a href="/ledger">공개 장부</a></span></div>
   <dl className="studio-settlement-totals">
    <div className="studio-settlement-claim"><dt>받을 정산</dt><dd>{formatCoin(data.claimable)} <small>USDT</small></dd>{claim}</div>
    <div><dt>받은 정산</dt><dd>{formatCoin(data.claimed)} <small>USDT</small></dd></div>

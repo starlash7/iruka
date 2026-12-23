@@ -2,7 +2,7 @@ import {createPublicClient,encodeFunctionData,formatUnits,http,toHex,type Hex} f
 import {bnbTestnet} from '../../bnbChain';
 import {irukaLedgerAbi} from '../../shared/irukaLedgerAbi';
 import {testUsdtAbi} from '../../shared/testUsdtAbi';
-import {hashLedgerLeaf,hashSettlementLeaf,verifyMerkleProof,type LedgerLeaf,type SettlementLeaf} from '../../shared/ledgerProof';
+import {hashLedgerLeaf,hashSettlementLeaf,sameCheckpoint,verifyMerkleProof,type LedgerLeaf,type SettlementLeaf} from '../../shared/ledgerProof';
 import type {BnbWallet} from '../discover/account/walletTypes';
 
 export type PayAsset='BNB'|'USDT';
@@ -10,6 +10,7 @@ export interface PearlPackageDto {id:string;pearls:number;prices:Record<PayAsset
 export interface PackagesDto {available:boolean;chainId?:number;contract?:Hex;explorerUrl?:string;packages:PearlPackageDto[]}
 export interface OrderDto {orderId:Hex;contract:Hex;chainId:number;asset:PayAsset;valueWei:string;pearls:number;status:'pending'|'paid';txHash:Hex|null}
 export interface CheckpointProof {index:number;fromSeq:string;toSeq:string;root:Hex;txHash:Hex;blockNumber:string;explorerUrl:string}
+export interface PublicLedger {chainId:number;contract:Hex;explorerUrl:string;total:number;checkpoints:Array<CheckpointProof&{leafCount:number;createdAt:string}>}
 export interface EntryProof {leaf:LedgerLeaf;leafHash:Hex;proof:Hex[];checkpoint:CheckpointProof}
 export interface SettlementProof {leaf:SettlementLeaf;leafHash:Hex;proof:Hex[];checkpoint:CheckpointProof}
 export interface ClaimDto {contract:Hex;chainId:number;creatorTag:Hex;wallet:Hex;deadline:string;total:string;signature:Hex;items:SettlementProof[]}
@@ -59,10 +60,14 @@ export async function claimSettlements(wallet:BnbWallet,claim:ClaimDto,onSubmitt
    spent:BigInt(leaf.spent),paidSpent:BigInt(leaf.paidSpent),payout:BigInt(leaf.payout),proof}))]})},onSubmitted);
 }
 
+const readCheckpoint=(contract:Hex,index:number)=>client.readContract({address:contract,abi:irukaLedgerAbi,functionName:'checkpoint',args:[BigInt(index)]});
+/** Anyone's check: the browser asks the chain itself, not our server, what this checkpoint says. */
+export const verifyCheckpoint=async(contract:Hex,item:PublicLedger['checkpoints'][number])=>sameCheckpoint(item,await readCheckpoint(contract,item.index));
+
 /** Verifies in the browser: the leaf hashes to what the server says, the proof reaches the root, and the contract stores that root. */
 export async function verifyOnChain(contract:Hex,item:{leafHash:Hex;proof:Hex[];checkpoint:CheckpointProof},leafHash:Hex):Promise<boolean>{
  if(leafHash.toLowerCase()!==item.leafHash.toLowerCase()||!verifyMerkleProof(leafHash,item.proof,item.checkpoint.root))return false;
- const stored=await client.readContract({address:contract,abi:irukaLedgerAbi,functionName:'checkpoint',args:[BigInt(item.checkpoint.index)]});
+ const stored=await readCheckpoint(contract,item.checkpoint.index);
  return stored.root.toLowerCase()===item.checkpoint.root.toLowerCase()&&stored.toSeq.toString()===item.checkpoint.toSeq;
 }
 export const verifyEntry=(contract:Hex,item:EntryProof)=>verifyOnChain(contract,item,hashLedgerLeaf(item.leaf));

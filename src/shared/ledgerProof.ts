@@ -12,6 +12,10 @@ export interface SettlementLeaf {
   /** What the creator can claim, in the smallest USDT unit. */
   payout: string;
 }
+/** One checkpoint as our server lists it, against what the contract stores under the same index. */
+export function sameCheckpoint(shown:{fromSeq:string;toSeq:string;root:string;leafCount:number},stored:{fromSeq:bigint;toSeq:bigint;root:string;leafCount:number}):boolean {
+  return shown.root.toLowerCase() === stored.root.toLowerCase() && BigInt(shown.fromSeq) === stored.fromSeq && BigInt(shown.toSeq) === stored.toSeq && shown.leafCount === stored.leafCount;
+}
 export const zeroTag: Hex = `0x${'0'.repeat(64)}`;
 const tag = (domain: string, id: string): Hex => keccak256(stringToHex(`iruka:${domain}:${id}`));
 export const userTag = (userId: string) => tag('user', userId);

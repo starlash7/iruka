@@ -5,7 +5,7 @@
     .home-shelf-heading :is(a, button), .home-shelves button,
     .work-section-nav a, .work-favorite button, .work-favorite-button, .work-action-error button,
     .work-comment-form-bar button, .work-comment-login, .work-comments-more, .start-chip, .start-chip select, .ui-modal-close,
-    .my-profile-stats a, .profile-withdraw-link,
+    button.entry-verify, .ledger-contract a, .my-profile-stats a, .profile-withdraw-link,
     .chat-model-select, .chat-send, .chat-assist, .chat-suggestions button, .chat-message-tools button,
     .chat-ending-actions :is(button, a), .chat-composer .reader-state button) {
     min-height: 44px !important;

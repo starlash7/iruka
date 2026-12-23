@@ -18,6 +18,7 @@ import {recoverExpiredTurns} from '../chat/recovery.ts';
 import {runSummaryJobs} from '../chat/summarize.ts';
 import type {ImageStorage} from '../media/storage.ts';
 import {createLibraryHandler} from '../library/http.ts';
+import {ApiError} from '../core/errors.ts';
 import {createCommunityHandler,communityPath} from '../community/http.ts';
 import {createGuestService,isGuestRequest,type GuestOptions} from '../guest/index.ts';
 import type {LedgerChain} from '../chain/client.ts';
@@ -81,6 +82,10 @@ export function createProduct(options:ProductOptions) {
    if(communityPath.test(path))return community(request);
    if(path.startsWith('/api/studio/'))return studio(request);
    if(path==='/api/works'||path.startsWith('/api/works/')||path.startsWith('/api/discover/'))return discover(request);
+   if(path==='/api/ledger'&&request.method==='GET'){
+    if(!onchain)throw new ApiError('SERVICE_UNAVAILABLE','장부 기록을 준비하고 있어요.');
+    return jsonResponse(await onchain.proofs.publicLedger(),randomUUID());
+   }
    if(path.startsWith('/api/credits/'))return creditHandler(request);
    if(/^\/api\/me\/(chat-folders|favorites)(\/|$)/.test(path))return library(request);
    return core(request);
