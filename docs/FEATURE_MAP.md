@@ -31,7 +31,7 @@
 | src/themes/iruka, src/astryx-themes.ts, src/ui/IrukaTheme.tsx | Astryx Iruka 테마(생성 산출물 포함)와 전환 화면 경계. 전환 순서는 plans/astryx-migration.md |
 | src/ui/NotFoundState.tsx | Astryx로 전환한 404 화면 |
 | server/models/catalog.ts, server/product/modelRuntime.ts | 대화별 모델 선택: 모델 id별 어댑터·정책·표시 이름, 목록 밖 id 거절, 요약 모델 지정 |
-| src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·결말 있는 이야기·이번 주 대화·신작·태그 줄, 작품 없는 줄 숨김 |
+| src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·이번 주 대화(3작품부터)·신작·태그 줄, 작품 없는 줄 숨김 |
 | server/studio (officialUserIds), src/shared/contracts.ts (officialTag) | Iruka ONLY 태그는 지정된 공식 계정만 사용 |
 | server/models/stylePresets.ts, styleComparison.ts, scripts/style/compare-styles.ts | 모델별 문체 프리셋과 원본 작품 장면의 모델·문체 비교 보고서(`npm run style:compare`) |
 | src/features/media/storyLine.ts, discover/searchHref.ts | 대사(`@이름@`, `**이름**`)·지문 표기 해석 하나를 작품 상세·대화·검색이 공유 / 검색 주소(검색어·태그·유형·결말 필터) |

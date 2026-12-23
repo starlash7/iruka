@@ -24,6 +24,8 @@ test('home uses one header search, branded masthead and public work collection',
  assert.match(html,/home-masthead/);assert.match(html,/illustrations\/story-portal-v1\.jpg/);
  assert.equal((html.match(/role="search"/g)||[]).length,1);
  assert.ok(html.indexOf('role="search"')<html.indexOf('home-masthead'));
+ const browse=html.indexOf('aria-label="작품 탐색"');
+ assert.ok(browse>0&&browse<html.indexOf('home-masthead'),'genres come before the banner');
  assert.match(html,/home-shelves/);assert.doesNotMatch(html,/인기 급상승|만 회|맞춤 추천/);
 });
 test('home shelves show an ending badge only for works with endings and never invent popularity labels',()=>{

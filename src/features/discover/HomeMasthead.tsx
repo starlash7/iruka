@@ -10,7 +10,7 @@ const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
 const artOf=(work:PublicWorkDto)=>safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
 
-/** Key-art carousel: the active work fills the whole width, the next covers wait in its corner. */
+/** Key-art carousel: one work at a time, the next covers wait in its corner. */
 export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loading?:boolean}){
  const {href}=useReader();const [index,setIndex]=useState(0);const [failed,setFailed]=useState<string[]>([]);const [paused,setPaused]=useState(false);
  // Official works first, then works with endings; otherwise newest order is kept.
@@ -48,6 +48,6 @@ export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loadin
   {count>1&&<button className="home-masthead-next" onClick={()=>move(1)} aria-label="다음 작품"><ChevronRight size={20}/></button>}
   {count>1&&<button className="home-masthead-prev" onClick={()=>move(-1)} aria-label="이전 작품 보기"><ChevronLeft size={20}/></button>}
   </div>
-  {peeks.length>0&&<div className="home-masthead-queue">{peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img {...storyArt(item.coverUrl!,100)} alt=""/></button>)}</div>}
+  {peeks.length>0&&<div className="home-masthead-queue">{peeks.map((item,i)=><button key={`${item.id}-${i}`} className="home-masthead-peek" onClick={()=>move(i+1)} aria-label={`${item.title} 보기`}><img {...storyArt(item.coverUrl!,72)} alt=""/></button>)}</div>}
  </section>;
 }
