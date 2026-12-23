@@ -7,7 +7,7 @@ import type {ReaderMessage as MessageDto} from '../discover/readerApi';
 import {getMessageBranch,getSiblingMessages,latestLeaf} from './messageTree';
 import type {StreamPreview} from './useChatSession';
 import {ChatImage} from './ChatImage';
-import {literalPattern} from './reading';
+import {followsLatest,literalPattern} from './reading';
 import {storyArt} from '../media/storyArt';
 import {StoryImage} from '../media/StoryImage';
 import {StatusPanel} from './StatusPanel';
@@ -15,16 +15,23 @@ import {EpisodeComplete,StoryEffects,lastFork} from './EpisodeProgress';
 import {EndingCard} from './EndingCard';
 import type {Episode,StoryStat} from '../../shared/episodes';
 export function MessageList({messages,activeId,preview,busy,actionsDisabled=false,regenerateDisabledReason=null,onAction,onSelect,search='',searchId=null,characters=[],episodes=[],stats=[],workId='',workTitle,after,coverUrl=null}:{coverUrl?:string|null;workId?:string;workTitle?:string;after?:ReactNode;episodes?:Episode[];stats?:StoryStat[];messages:MessageDto[];activeId:string|null;preview:StreamPreview;busy:boolean;actionsDisabled?:boolean;regenerateDisabledReason?:string|null;onAction:(kind:'edit'|'delete'|'regenerate'|'branch',message:MessageDto)=>void;onSelect:(id:string)=>void;search?:string;searchId?:string|null;characters?:Array<{name:string;imageUrl:string|null}>}){
- const viewport=useRef<HTMLDivElement>(null);const follow=useRef(true);const [below,setBelow]=useState(false);const branch=getMessageBranch(messages,activeId);
+ const viewport=useRef<HTMLDivElement>(null);const follow=useRef(true);const top=useRef(0);const [below,setBelow]=useState(false);const branch=getMessageBranch(messages,activeId);
  function scrollToLatest(){viewport.current?.scrollTo({top:viewport.current.scrollHeight,behavior:'instant'});follow.current=true;setBelow(false);}
  // A chat that has only its opening scene starts at the top, so it is read from the beginning.
  const opening=branch.length<2&&!busy&&!preview.text;
- useEffect(()=>{if(opening)return;if(follow.current)scrollToLatest();else setBelow(true);},[activeId,preview.text,preview.images.length]);
+ // A saved ending is read from its title, not from the buttons under it.
+ const endingId=!busy&&!preview.text&&branch.at(-1)?.ending?activeId:null;
+ useEffect(()=>{if(opening||endingId)return;if(follow.current)scrollToLatest();else setBelow(true);},[activeId,preview.text,preview.images.length,!!preview.ending]);
+ useEffect(()=>{
+  const el=viewport.current,card=endingId&&Array.from(el?.querySelectorAll('.chat-ending')??[]).at(-1);if(!el||!card)return;
+  if(!follow.current){setBelow(true);return;}
+  el.scrollTop+=card.getBoundingClientRect().top-el.getBoundingClientRect().top-64;follow.current=false;setBelow(false);
+ },[endingId]);
  useEffect(()=>{if(busy)scrollToLatest();},[busy]);
  // Suggestions and longer drafts make the composer taller; the last line stays in view when that shrinks this list.
  useEffect(()=>{const el=viewport.current;if(opening||!el)return;const observer=new ResizeObserver(()=>{if(follow.current)scrollToLatest();});observer.observe(el);return()=>observer.disconnect();},[opening]);
  useEffect(()=>{if(searchId){const element=Array.from(viewport.current?.querySelectorAll<HTMLElement>('[data-message-id]')??[]).find(item=>item.dataset.messageId===searchId);element?.scrollIntoView({block:'nearest'});follow.current=false;}},[searchId,search]);
- return <div className="chat-scroll-wrap"><div className="chat-messages" ref={viewport} tabIndex={0} aria-label="대화 내용" onScroll={()=>{const el=viewport.current;if(el){follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<90;if(follow.current)setBelow(false);}}}>
+ return <div className="chat-scroll-wrap"><div className="chat-messages" ref={viewport} tabIndex={0} aria-label="대화 내용" onScroll={()=>{const el=viewport.current;if(!el)return;const fromBottom=el.scrollHeight-el.clientHeight-el.scrollTop;follow.current=followsLatest(follow.current,{top:el.scrollTop,previousTop:top.current,fromBottom});top.current=el.scrollTop;if(fromBottom<90)setBelow(false);}}>
   {!branch.length&&!busy&&<div className="reader-state">첫 메시지를 보내 이야기를 시작하세요.</div>}
   {branch.map((message,position)=>{const siblings=getSiblingMessages(messages,message),fork=message.ending?lastFork(branch.slice(0,position+1)):null,go=(step:number)=>onSelect(latestLeaf(messages,siblings[siblings.findIndex(item=>item.id===message.id)+step].id));return <article className={`chat-message chat-message--${message.role}${message.id===searchId?' chat-message--found':''}`} data-message-id={message.id} data-ai-generated={isAiGenerated(message)||undefined} key={message.id}>
    {message.role==='user'&&<div className="chat-speaker">나</div>}<div className="chat-message-content"><Narrative content={message.content} search={search} characters={characters}/></div>
@@ -37,7 +44,7 @@ export function MessageList({messages,activeId,preview,busy,actionsDisabled=fals
   {preview.status&&<StatusPanel text={preview.status} open/>}
   <StoryEffects story={preview.story} stats={stats} episodes={episodes}/>
   {preview.episode&&<EpisodeComplete episodes={episodes} episodeId={preview.episode.id}/>}
-  {preview.ending&&<EndingCard live workId={workId} title={preview.ending.title}/>}
+  {preview.ending&&<EndingCard live workId={workId} title={preview.ending.title} artUrl={safeArt(coverUrl)?coverUrl:null}/>}
  </div>{below&&!search&&<Button className="chat-latest" variant="secondary" onClick={scrollToLatest}>새 응답 ↓</Button>}</div>;
 }
 export function Highlight({text,query}:{text:string;query:string}){const pattern=literalPattern(query);if(!pattern)return <>{text}</>;const parts=[];let start=0;for(const match of text.matchAll(new RegExp(pattern.source,'giu'))){const index=match.index;parts.push(text.slice(start,index),<mark key={index}>{match[0]}</mark>);start=index+match[0].length;}parts.push(text.slice(start));return <>{parts}</>;}

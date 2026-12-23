@@ -1,0 +1,32 @@
+import {useEffect,useState} from 'react';
+import {Check,Download,Link2,Share2} from 'lucide-react';
+import {createEndingImage,shareEnding,type EndingCardInfo} from './endingImage';
+
+type Made={file:File;url:string};
+/** Makes the picture when the sheet opens, so it is ready before a share button is pressed: Safari refuses to share anything made after the tap. */
+export function EndingShare({title,workTitle,collection,artUrl,url}:Omit<EndingCardInfo,'address'>&{artUrl:string|null;url:string}){
+ const [image,setImage]=useState<Made|null>(null);const [failed,setFailed]=useState(false);
+ useEffect(()=>{
+  let active=true,made:string|null=null;
+  void createEndingImage({title,workTitle,collection,address:window.location.host},artUrl).catch(()=>null).then(file=>{
+   if(!active)return;if(!file){setFailed(true);return;}
+   made=URL.createObjectURL(file);setImage({file,url:made});
+  });
+  return()=>{active=false;if(made)URL.revokeObjectURL(made);};
+ },[title,workTitle,collection,artUrl]);
+ const send=(device:Parameters<typeof shareEnding>[1])=>shareEnding({title,workTitle,collection,url,image:image?.file??null},device);
+ return <EndingShareOptions title={title} image={image} failed={failed} canShare={typeof navigator.share==='function'} onShare={()=>void send(navigator)} onCopy={async()=>await send({clipboard:navigator.clipboard})==='copied'}/>;
+}
+export function EndingShareOptions({title,image,failed,canShare,onShare,onCopy}:{title:string;image:Made|null;failed:boolean;canShare:boolean;onShare:()=>void;onCopy:()=>Promise<boolean>}){
+ const [copy,setCopy]=useState<'copied'|'failed'|null>(null);
+ useEffect(()=>{if(!copy)return;const timer=setTimeout(()=>setCopy(null),2000);return()=>clearTimeout(timer);},[copy]);
+ return <div className="ending-share">
+  <div className="ending-share-preview">{image?<img src={image.url} alt={`'${title}' 엔딩 공유 이미지`} width="1080" height="1350"/>:<p role="status">{failed?'이미지를 만들지 못했어요. 링크는 공유할 수 있어요.':'이미지를 만드는 중'}</p>}</div>
+  <div className="ending-buttons">
+   {canShare&&<button type="button" className="is-main is-wide" disabled={!image&&!failed} onClick={onShare}><Share2 size={17} aria-hidden="true"/>공유하기</button>}
+   {image&&<a className={canShare?undefined:'is-main'} href={image.url} download={image.file.name}><Download size={17} aria-hidden="true"/>이미지 저장</a>}
+   <button type="button" className={image?undefined:'is-wide'} onClick={()=>void onCopy().then(done=>setCopy(done?'copied':'failed'))}>{copy==='copied'?<Check size={17} aria-hidden="true"/>:<Link2 size={17} aria-hidden="true"/>}<span aria-live="polite">{copy==='copied'?'복사됨':copy==='failed'?'복사하지 못했어요':'링크 복사'}</span></button>
+  </div>
+  {image&&<small className="ending-share-hint">저장되지 않으면 이미지를 길게 눌러 주세요.</small>}
+ </div>;
+}
