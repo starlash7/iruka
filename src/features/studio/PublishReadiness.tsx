@@ -1,6 +1,7 @@
 import {Button} from '../../ui';
 import type {StudioDraft,StudioWork} from './types';
-export type PublishField={section:string;field:string;label:string};
+import {findWritingTips,type PublishField} from './writingTips';
+export type {PublishField};
 
 export function focusPublishField(root:HTMLElement,target:PublishField) {
  const control=root.querySelector<HTMLElement>(`[data-editor-field="${target.field}"]`);
@@ -34,10 +35,12 @@ export function missingPublishFields(d:StudioDraft) {
 }
 
 export function PublishReadiness({draft,onSelect,disabled}:{draft:StudioDraft;onSelect:(target:PublishField)=>void;disabled:boolean}) {
- const missing=missingPublishFields(draft);
+ const missing=missingPublishFields(draft),tips=findWritingTips(draft);
+ const list=(items:PublishField[])=><ul>{items.map(item=><li key={`${item.field} ${item.label}`}><Button variant="ghost" disabled={disabled} onClick={()=>onSelect(item)}>{item.label}</Button></li>)}</ul>;
  return <section className="studio-readiness" aria-label="발행 준비">
   <h2>발행 준비</h2>
-  {missing.length?<><p>필수 입력 {missing.length}개가 남았어요.</p><ul>{missing.map(item=><li key={item.field}><Button variant="ghost" disabled={disabled} onClick={()=>onSelect(item)}>{item.label}</Button></li>)}</ul></>:<p>필수 입력을 채웠어요. 발행 시 입력 형식과 이미지 코드를 최종 확인해요.</p>}
+  {missing.length?<><p>필수 입력 {missing.length}개가 남았어요.</p>{list(missing)}</>:<p>필수 입력을 채웠어요. 발행 시 입력 형식과 이미지 코드를 최종 확인해요.</p>}
+  {tips.length>0&&<><p>AI가 놓치거나 다르게 읽을 수 있는 설정이 {tips.length}개 있어요. 그대로 발행해도 돼요.</p>{list(tips)}</>}
  </section>;
 }
 

@@ -5,7 +5,7 @@ import {requireText,requireId} from '../core/http.ts';
 import {requireChatDatabase} from './database.ts';
 import {claimTurn,settleTurn,type EventPayload} from './turnLifecycle.ts';
 import {loadVersion} from './repository.ts';
-import {assemblePrompt,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
+import {assemblePrompt,asksForPoints,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
 import {getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
@@ -97,11 +97,13 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
         const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const demanded=asksForPoints(input.body.content);
+        if(demanded)for(const {id} of storyStats)if(processed.stats[id]>0)delete processed.stats[id];
         // A scene that leads into the ending one more point would bring has earned that point, even when the model forgets to mark it.
         const earned=finale?.raised.find(item=>item.ending===processed.epilogue);
         if(earned)processed.stats[earned.stat]??=1;
         // So has one that a status window shows, because that is the count the reader sees. A scene that has led into its ending stays with it.
-        if(!processed.epilogue||processed.epilogue!==finale?.ending){
+        if(!demanded&&(!processed.epilogue||processed.epilogue!==finale?.ending)){
           const {stats:counted}=settle({stats:processed.stats}),shown=getShownCounts(processed.statuses);
           for(const {id,label} of storyStats){const ahead=(shown.get(label.trim())??0)-counted[id];if(ahead>0)processed.stats[id]=(processed.stats[id]??0)+Math.min(3,ahead);}
         }
