@@ -2,16 +2,16 @@ export type AccountAssetMarkKind =
   | "monad"
   | "monad-token"
   | "ethereum"
-  | "giwa"
+  | "bnb"
   | "upbit"
   | "usdc"
   | "usdt";
 
-const markSources: Record<AccountAssetMarkKind, string> = {
+/** BNB has no picture here: we do not ship a logo we have no permission for. */
+const markSources: Record<Exclude<AccountAssetMarkKind, "bnb">, string> = {
   monad: "/assets/wallet-monad.svg",
   "monad-token": "/assets/wallet-mon.svg",
   ethereum: "/assets/wallet-ethereum.png",
-  giwa: "/assets/wallet-giwa.png",
   upbit: "/assets/wallet-upbit.png",
   usdc: "/assets/wallet-usdc.png",
   usdt: "/assets/wallet-usdt.png"
@@ -27,11 +27,11 @@ export function AccountAssetMark({
       aria-hidden="true"
       className={`account-asset-mark account-asset-mark-${kind}`}
     >
-      <img
+      {kind === "bnb" ? "B" : <img
         alt=""
         className="account-asset-logo"
         src={markSources[kind]}
-      />
+      />}
     </span>
   );
 }

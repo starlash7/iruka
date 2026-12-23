@@ -14,7 +14,7 @@ function reservation(turnId:string, rows:LedgerRow[]):CreditReservation {
 export interface CreditHistoryEntry {
  /** 'turn' is one chat turn's net use (hold, charge and refund rows summed); fully refunded turns are omitted. */
  id:string;sequence:string;kind:LedgerRow['kind']|'turn';amount:number;turnId:string|null;createdAt:string;
- /** 'anchored' once the GIWA checkpoint covering this item is confirmed. */
+ /** 'anchored' once the on-chain checkpoint covering this item is confirmed. */
  verification:'unverified'|'anchored';
 }
 export interface CreditHistory {entries:CreditHistoryEntry[];nextCursor:string|null}

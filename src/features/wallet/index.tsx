@@ -9,7 +9,7 @@ import type {CreditHistory} from '../../../server/credits/index'
 import {WalletView} from './WalletView'
 import {PearlShop} from './PearlShop'
 import {EntryVerify} from './EntryVerify'
-import type {PackagesDto} from './giwaLedger'
+import type {PackagesDto} from './chainLedger'
 import {Page} from '../../ui'
 
 export default function WalletPage({authEnabled}:RoutePageProps) {

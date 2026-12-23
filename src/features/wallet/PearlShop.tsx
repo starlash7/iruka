@@ -5,30 +5,35 @@ import type {Hex} from 'viem';
 import {Button} from '../../ui';
 import {PearlIcon} from '../../ui/PearlIcon';
 import {ApiClientError} from '../../shared/apiClient';
-import {payOrder,type OrderDto,type PackagesDto} from './giwaLedger';
+import {formatCoin,getTestUsdt,payOrder,pickWallet,walletError,type OrderDto,type PackagesDto,type PayAsset} from './chainLedger';
 
 type Request=<T>(path:string,init?:RequestInit)=>Promise<{data:T}>;
-type Step={state:'idle'}|{state:'busy';label:string;packageId:string}|{state:'done';pearls:number;url:string}|{state:'error';message:string};
+type Step={state:'idle'}|{state:'filled'}|{state:'busy';label:string;packageId:string}|{state:'done';pearls:number;url:string}|{state:'error';message:string};
 const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 
-/** Buys pearls with GIWA ETH: the server issues an order, the wallet pays the contract, the server credits after reading the event. */
+/** The test network gives BNB away on this page only. */
+const bnbFaucet='https://www.bnbchain.org/en/testnet-faucet';
+/** Buys pearls with BNB or USDT: the server issues an order, the wallet pays the contract, the server credits after reading the event. */
 export function PearlShop({shop,request,onPaid}:{shop:PackagesDto;request:Request;onPaid:()=>void}){
  const {linkWallet}=usePrivy();const {wallets}=useWallets();
- const owned=wallets.filter(wallet=>wallet.type==='ethereum'&&wallet.linked);
- const wallet=owned.find(item=>!item.walletClientType.startsWith('privy'))??owned[0];
+ const wallet=pickWallet(wallets);const [asset,setAsset]=useState<PayAsset>('BNB');
  const [step,setStep]=useState<Step>({state:'idle'});
  async function buy(packageId:string){
   if(!wallet||step.state==='busy')return;
   try{
    setStep({state:'busy',label:'주문 만드는 중…',packageId});
-   const order=(await request<OrderDto>('/api/credits/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({packageId})})).data;
-   setStep({state:'busy',label:'지갑에서 결제를 승인해 주세요',packageId});
-   const txHash=await payOrder(wallet,order,()=>setStep({state:'busy',label:'GIWA에서 거래 확인 중…',packageId}));
+   const order=(await request<OrderDto>('/api/credits/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({packageId,asset})})).data;
+   const txHash=await payOrder(wallet,order,label=>setStep({state:'busy',label,packageId}));
    const confirmed=await confirm(order.orderId,txHash);
    setStep({state:'done',pearls:confirmed.pearls,url:`${shop.explorerUrl}/tx/${txHash}`});onPaid();
   }catch(error){
-   setStep({state:'error',message:error instanceof ApiClientError?error.message:error instanceof Error&&/reject|denied|cancel/i.test(error.message)?'결제를 취소했어요.':'결제를 완료하지 못했어요. 지갑의 GIWA 잔액을 확인해 주세요.'});
+   setStep({state:'error',message:error instanceof ApiClientError?error.message:walletError(error,'결제를 완료하지 못했어요. 지갑 잔액을 확인해 주세요.')});
   }
+ }
+ async function fillUsdt(){
+  if(!wallet||!shop.contract||!shop.chainId||step.state==='busy')return;
+  try{setStep({state:'busy',label:'지갑에서 테스트 USDT 받기를 승인해 주세요',packageId:''});await getTestUsdt(wallet,shop.contract,shop.chainId);setStep({state:'filled'});}
+  catch(error){setStep({state:'error',message:walletError(error,'테스트 USDT를 받지 못했어요. 수수료로 쓸 테스트 BNB가 있는지 확인해 주세요.')});}
  }
  async function confirm(orderId:Hex,txHash:Hex){
   for(let attempt=0;;attempt++){
@@ -38,13 +43,16 @@ export function PearlShop({shop,request,onPaid}:{shop:PackagesDto;request:Reques
  }
  return <section className="pearl-shop" aria-labelledby="pearl-shop-title">
   <div className="pearl-shop-head"><h2 id="pearl-shop-title">펄 충전</h2><span>테스트용 코인으로 결제해요 · 기록은 공개 장부에 남아요</span></div>
-  {!wallet?<div className="pearl-shop-wallet"><p>충전하려면 지갑을 연결해 주세요.</p><Button variant="secondary" onClick={()=>linkWallet()}><Wallet size={16}/>지갑 연결</Button></div>:
+  {!wallet?<div className="pearl-shop-wallet"><p>충전하려면 지갑을 연결해 주세요.</p><Button variant="secondary" onClick={()=>linkWallet()}><Wallet size={16}/>지갑 연결</Button></div>:<>
+  <div className="pearl-assets" role="group" aria-label="결제 코인">{(['BNB','USDT'] as const).map(item=><button key={item} type="button" aria-pressed={asset===item} disabled={step.state==='busy'} onClick={()=>setAsset(item)}>{item}</button>)}
+   {asset==='BNB'?<a href={bnbFaucet} target="_blank" rel="noreferrer">테스트 BNB 받기<ExternalLink size={12}/></a>:<button type="button" className="pearl-assets-fill" disabled={step.state==='busy'} onClick={()=>void fillUsdt()}>테스트 USDT 받기</button>}</div>
   <ul className="pearl-packages">{shop.packages.map(item=><li key={item.id}>
    <span className="pearl-package-amount"><PearlIcon size={18}/>{item.pearls.toLocaleString('ko-KR')}</span>
-   <span className="pearl-package-price">{item.label}</span>
+   <span className="pearl-package-price">{formatCoin(item.prices[asset])} {asset}</span>
    <Button disabled={step.state==='busy'} onClick={()=>void buy(item.id)}>{step.state==='busy'&&step.packageId===item.id?'진행 중…':'충전'}</Button>
-  </li>)}</ul>}
+  </li>)}</ul></>}
   {step.state==='busy'&&<p role="status" className="pearl-shop-status">{step.label}</p>}
+  {step.state==='filled'&&<p role="status" className="pearl-shop-status pearl-shop-status--done">테스트 USDT 100개를 받았어요.</p>}
   {step.state==='done'&&<p role="status" className="pearl-shop-status pearl-shop-status--done">펄 {step.pearls.toLocaleString('ko-KR')}개를 충전했어요. <a href={step.url} target="_blank" rel="noreferrer">거래 보기<ExternalLink size={12}/></a></p>}
   {step.state==='error'&&<p role="alert" className="pearl-shop-status pearl-shop-status--error">{step.message}</p>}
   {wallet&&<p className="pearl-shop-wallet-address">결제 지갑 {wallet.address.slice(0,6)}…{wallet.address.slice(-4)}</p>}

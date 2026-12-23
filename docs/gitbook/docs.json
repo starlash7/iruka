@@ -60,7 +60,7 @@
         "group": "기술과 방향",
         "pages": [
           "technical/architecture",
-          "technical/giwa",
+          "technical/onchain",
           "roadmap"
         ]
       }
@@ -122,6 +122,10 @@
     {
       "source": "/project/why-fandom-collectibles",
       "destination": "/product-transition"
+    },
+    {
+      "source": "/technical/giwa",
+      "destination": "/technical/onchain"
     },
     {
       "source": "/technical/giwa-testnet",

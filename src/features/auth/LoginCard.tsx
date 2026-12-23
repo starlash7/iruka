@@ -1,4 +1,5 @@
 import {Banner} from '@astryxdesign/core/Banner';
+import {Wallet} from 'lucide-react';
 import {useReader} from '../discover/ReaderProvider';
 import {IrukaTheme} from '../../ui/IrukaTheme';
 import './login.css';
@@ -7,8 +8,8 @@ import './login.css';
 const covers=['/stories/villainess-tea/cover.jpg','/stories/last-train-dungeon/cover.jpg','/stories/moonless-palace/cover.jpg'];
 const GoogleMark=()=><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>;
 
-type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;onGoogle?:()=>void};
-export function LoginCard({disabled=false,busy,message,error,onGoogle}:Props){
+type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;onGoogle?:()=>void;onWallet?:()=>void};
+export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:Props){
  const {href}=useReader();
  const blocked=disabled||!!busy;
  return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label="Iruka 로그인">
@@ -22,6 +23,7 @@ export function LoginCard({disabled=false,busy,message,error,onGoogle}:Props){
    <p className="login-lead">마음에 든 작품을 고르고,<br/>당신의 선택으로 결말까지 이어가세요.</p>
    {message&&<Banner status="info" title={message}/>}
    <button type="button" className="login-google" disabled={blocked} aria-busy={busy==='google'} onClick={onGoogle}><GoogleMark/><span>{busy==='google'?'Google로 이동 중…':'Google로 계속하기'}</span></button>
+   <button type="button" className="login-wallet" disabled={blocked} aria-busy={busy==='wallet'} onClick={onWallet}><Wallet size={20} aria-hidden="true"/><span>{busy==='wallet'?'지갑 확인 중…':'지갑으로 계속하기'}</span></button>
    {error&&<Banner status="error" title={error}/>}
    <p className="login-note">처음이라면 로그인과 함께 계정이 만들어져요.</p>
    <a className="login-browse" href={href('/')}>먼저 둘러보기</a>

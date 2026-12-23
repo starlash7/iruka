@@ -162,16 +162,24 @@
 .studio-settlement-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px;}
 .studio-settlement-head h2 {margin:0;font-size:18px;}
 .studio-settlement-head span {font-size:12px;color:var(--reader-muted,#8b8390);}
-.studio-settlement-totals {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;}
+.studio-settlement-totals {display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin:0 0 14px;}
 .studio-settlement-totals div {padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff8fb,#fdf0f5);border:1px solid #f1dce6;}
 .studio-settlement-totals dt {font-size:12px;color:#a0406e;}
 .studio-settlement-totals dd {display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;}
+.studio-settlement-totals small {font-size:12px;font-weight:500;color:var(--reader-muted,#8b8390);}
+.studio-settlement-claim .ui-button {display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:12px 0 6px;}
+.studio-claim-done,.studio-claim-error {margin:8px 0 0;font-size:13px;}
+.studio-claim-done {color:#1d7a4d;}
+.studio-claim-done a {display:inline-flex;align-items:center;gap:3px;color:#c4006a;font-weight:600;}
+.studio-claim-error {color:#c43d3d;}
+@media(max-width:640px){.studio-settlement-totals {grid-template-columns:1fr 1fr;}.studio-settlement-claim {grid-column:1/-1;}}
 .studio-settlement-empty {margin:0;font-size:13px;color:var(--reader-muted,#8b8390);}
 .studio-settlement-list {list-style:none;margin:0;padding:0;}
 .studio-settlement-list li {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
 .studio-settlement-list strong {display:block;font-size:14px;font-weight:600;}
+.studio-settlement-list time span {display:inline-block;}
 .studio-settlement-list time {font-size:11px;color:var(--reader-muted,#8b8390);}
-.studio-settlement-value {display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;}
+.studio-settlement-value {flex:none;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;}
 .studio-help{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--studio-muted,#6b6b78)}
 .studio-subhead{margin:24px 0 4px;font-size:15px}
 .studio-choice{display:grid;gap:10px;margin-top:8px;padding:12px;border-radius:12px;background:#fff5f9;border:1px solid #ffd3e3}

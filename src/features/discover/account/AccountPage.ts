@@ -19,14 +19,14 @@ export type AccountCopy = {
   ethereum: string;
   faucet: string;
   fromConnectedWallet: string;
-  giwaSepolia: string;
+  bnbTestnet: string;
   loadingBalance: string;
   networkFee: string;
   receiveChain: string;
   receiveToken: string;
   retry: string;
   shownInWallet: string;
-  testEth: string;
+  nativeSymbol: string;
   token: string;
   transfer: string;
   transferComplete: string;

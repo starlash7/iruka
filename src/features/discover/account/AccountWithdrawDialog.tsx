@@ -9,7 +9,7 @@ import {
   TransferStatus,
   type FundsDialogState
 } from "./AccountFundsDialogShared";
-import { getGiwaTransferInputState, type GiwaTransferReceipt } from "./giwaTransfer";
+import { getBnbTransferInputState, type BnbTransferReceipt } from "./bnbTransfer";
 import { MarketplaceDialog } from "./MarketplaceDialog";
 
 type AccountWithdrawDialogProps = {
@@ -19,7 +19,7 @@ type AccountWithdrawDialogProps = {
   onTransfer: (
     destination: string,
     amount: string
-  ) => Promise<GiwaTransferReceipt>;
+  ) => Promise<BnbTransferReceipt>;
   onTransferComplete: () => void;
   open: boolean;
 };
@@ -38,7 +38,7 @@ export function AccountWithdrawDialog({
   const balanceLabel = balance.status === "ready" ? balance.label : "—";
   const trimmedAmount = amount.trim();
   const trimmedDestination = destination.trim();
-  const inputState = getGiwaTransferInputState(trimmedDestination, trimmedAmount);
+  const inputState = getBnbTransferInputState(trimmedDestination, trimmedAmount);
   const actionLabel = inputState === "recipient"
     ? copy.enterRecipient
     : inputState === "amount"

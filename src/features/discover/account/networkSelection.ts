@@ -1,12 +1,12 @@
-export type NetworkId = "giwa" | "monad";
+export type NetworkId = "bnb" | "monad";
 
 export function getSelectedNetwork(search: string): NetworkId | undefined {
   const network = new URLSearchParams(search).get("network");
-  return network === "giwa" || network === "monad" ? network : undefined;
+  return network === "bnb" || network === "monad" ? network : undefined;
 }
 
 export function getNetworkUrl(href: string, network: NetworkId) {
-  if (network !== "giwa" && network !== "monad") {
+  if (network !== "bnb" && network !== "monad") {
     throw new Error(`Unknown Iruka network: ${network}`);
   }
   const url = new URL(href);

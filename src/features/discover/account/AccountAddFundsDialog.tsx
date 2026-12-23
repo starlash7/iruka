@@ -3,7 +3,7 @@ import { AccountCryptoDepositPanel } from "./AccountCryptoDepositPanel";
 import { AccountFundingMethods } from "./AccountFundingMethods";
 import { FundsDialogHeader } from "./AccountFundsDialogShared";
 import type { AccountBalance, AccountCopy } from "./AccountPage";
-import type { GiwaTransferReceipt } from "./giwaTransfer";
+import type { BnbTransferReceipt } from "./bnbTransfer";
 import { MarketplaceDialog } from "./MarketplaceDialog";
 
 type AccountAddFundsDialogProps = {
@@ -15,7 +15,7 @@ type AccountAddFundsDialogProps = {
   onClose: () => void;
   onConnectWallet: () => void;
   onCopyAddress: () => void;
-  onTransfer: (amount: string) => Promise<GiwaTransferReceipt>;
+  onTransfer: (amount: string) => Promise<BnbTransferReceipt>;
   onTransferComplete: () => void;
   open: boolean;
 };

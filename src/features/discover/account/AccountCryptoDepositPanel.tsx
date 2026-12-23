@@ -8,9 +8,7 @@ import {
   type FundsDialogState
 } from "./AccountFundsDialogShared";
 import type { AccountCopy } from "./AccountPage";
-import type { GiwaTransferReceipt } from "./giwaTransfer";
-
-export const GIWA_FAUCET_URL = "https://faucet.giwa.io";
+import type { BnbTransferReceipt } from "./bnbTransfer";
 
 type AccountCryptoDepositPanelProps = {
   address: string;
@@ -20,7 +18,7 @@ type AccountCryptoDepositPanelProps = {
   onConnectWallet: () => void;
   onCopyAddress: () => void;
   onDone: () => void;
-  onTransfer: (amount: string) => Promise<GiwaTransferReceipt>;
+  onTransfer: (amount: string) => Promise<BnbTransferReceipt>;
   onTransferComplete: () => void;
 };
 
