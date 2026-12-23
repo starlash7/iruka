@@ -11,6 +11,7 @@ export default {
  criteria:{
   noRetiredNames:'글 파일 어디에도 떠난 두 네트워크의 이름이 없는가?',
   noRetiredFiles:'파일 이름에도 없는가?',
+  noOldProduct:'지운 카드 뽑기 제품의 문서 폴더가 없고, 그곳을 가리키는 글도 없는가?',
   leadsWithEndings:'README의 첫 제목 아래에서 결말이 있는 이야기를 먼저 말하는가?',
   chainStaysOut:'README가 체인, 토큰, 지원 프로그램 이름을 내세우지 않는가?',
   picturesExist:'README의 그림과 문서 링크가 모두 실제 파일인가?',
@@ -18,13 +19,15 @@ export default {
  async run(){
   const files=execFileSync('git',['ls-files','-co','--exclude-standard','-z'],{cwd:root,encoding:'utf8',maxBuffer:1e8}).split('\0').filter(Boolean);
   // Pictures and drawings carry encoded data that can spell anything.
-  const named=await Promise.all(files.filter(name=>/\.(md|mdx|txt|ts|tsx|mjs|js|css|html|json|sql|sol|toml|yml|yaml|tsv|example)$/.test(name)&&name!=='package-lock.json').map(async name=>retired.test(await read(name).catch(()=>''))?name:''));
+  const gone='archive/'+'tcg';let pointing=false;
+  const named=await Promise.all(files.filter(name=>/\.(md|mdx|txt|ts|tsx|mjs|js|css|html|json|sql|sol|toml|yml|yaml|tsv|example)$/.test(name)&&name!=='package-lock.json').map(async name=>{const text=await read(name).catch(()=>'');if(text.includes(gone))pointing=true;return retired.test(text)?name:'';}));
   const left=named.filter(Boolean),readme=await read('README.md'),opening=readme.slice(0,900);
   if(process.env.EVAL_DETAIL)console.log('left',left.join('\n  '));
   const links=[...readme.matchAll(/(?:\]\(|(?:src|href)=")([^)"#]+)/g)].map(item=>item[1]).filter(link=>!/^https?:/.test(link));
   return {
    noRetiredNames:left.length===0,
    noRetiredFiles:files.every(name=>!retired.test(name)),
+   noOldProduct:!pointing&&!files.some(name=>name.includes(gone)),
    leadsWithEndings:/결말/.test(opening),
    chainStaysOut:!/bnb|flap|binance|yzi|테스트넷|블록체인|토큰/i.test(readme),
    picturesExist:links.length>0&&links.every(link=>files.includes(decodeURI(link).replace(/^\.\//,''))),

@@ -43,7 +43,7 @@
 현재 검색 후보는 `seo.indexing: navigable`과 16개 메뉴 페이지다. 이전 제품 전환
 안내는 메뉴 밖 페이지이며 과거 원문은 아예 docs/gitbook 루트 밖이다. 새 본문과
 내부 링크에 과거 영수증·팩 소개를 연결하지 않는다. `/faq`, `/roadmap`은 현행
-페이지로 재작성했고 이전 원문은 기존 TCG archive에 보존되어 있다.
+페이지로 재작성했고 이전 원문은 git 기록에 남아 있다.
 
 `docs.json`의 seo 객체와 robots.txt가 `8ada036`과 동일함을 바이트/JSON 비교했다.
 Mintlify 대시보드 인증/공개 설정을 변경하지 않았다. robots는 접근 제어가 아니다.

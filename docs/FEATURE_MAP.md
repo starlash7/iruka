@@ -55,7 +55,6 @@
 | tests/core-* | DB/인증/권한/API/SSE/UI/멱등성 검증 |
 | src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
 | src/bnbChain.ts | BNB Smart Chain 테스트넷 정의. 충전, 기록 확인, 정산 수령이 쓴다 |
-| docs/archive/tcg | 과거 자료; 현행 제품 규칙 아님 |
 
 패키지/env/lockfile, 공통 파일은 단일 공통 담당이 조율한다. 파일 소유권·공개 함수·
 route export는 [공통 인계](pivot/FOUNDATION_HANDOFF.md), [API](pivot/API_CONTRACT.md),

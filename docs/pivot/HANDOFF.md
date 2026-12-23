@@ -17,7 +17,7 @@
 | 자산 제거 | src/assets의 상품/아이돌/마켓 이미지와 public/assets의 카드·지갑·상품 아이콘 제거. 런타임 import 및 정적 경로 참조가 제거된 후 삭제 |
 | 체인 참고 보존 | src/chain.ts, viem만 보존. 앱/provider에서 체인 RPC를 호출하지 않음. 기존 Keeper lease 패턴은 archive의 비실행 Markdown 참고로 보존 |
 | 의존성 제거 | 직접 @react-three/*, @solana-program/*, @solana/kit, three, gsap, @vercel/blob, border-beam 제거. React/Privy/lucide/viem과 기존 build 도구 유지 |
-| 문서 보존 | 기존 docs 63개 전부 docs/archive/tcg/docs로 바이트 동일 이동. 과거 root rules/README/Foundry config, 의사결정 및 eval 보존. ZIP Markdown 13개 바이트 동일 보관 |
+| 문서 보존 | 기존 docs는 archive로 옮겼다가 2026-12-24에 지웠다(git 기록에만 있음). ZIP Markdown 13개 바이트 동일 보관 |
 | 규칙 갱신 | AGENTS/CLAUDE/design/sprint/FEATURE_MAP/README/Mintlify overview를 최신 범위에 맞춤. 원문과 archive가 현행 지시로 적용되지 않도록 명시 |
 
 삭제 직전 import inventory는 `.context/pre-pivot-imports.json`(198개 원본 코드/테스트 파일),
