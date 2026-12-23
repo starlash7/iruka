@@ -1,6 +1,8 @@
-import type {PrivateWorkConfig} from '../../src/shared/contracts.ts';
+import type {PrivateWorkConfig} from './contracts.ts';
 type Entry = PrivateWorkConfig['lorebook'][number];
 export const estimateTokens = (text: string) => Math.ceil(text.length / 1.5);
+/** Tokens each kind of lore (always on, matched by keyword) may take in one request; what does not fit is left out. */
+export const loreBudget = 1000;
 const normalize = (text: string) => text.normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase();
 /** Literal keywords only: no untrusted regular expression execution. */
 export function selectLorebook(entries: readonly Entry[], recent: readonly string[], budget: number, always = false): Entry[] {
