@@ -31,7 +31,7 @@ export function createPurchaseService({db,chain}:{db:Database;chain:LedgerChain}
    if(!order)throw new ApiError('NOT_FOUND','충전 주문을 찾을 수 없어요.');
    if(order.status==='paid'){if(order.tx_hash!==hash)throw new ApiError('CONFLICT','이미 다른 거래로 결제된 주문이에요.');return toDto(order);}
    let event;
-   try{event=await chain.readPurchase(hash);}catch{throw new ApiError('CONFLICT','이 거래로는 충전을 확인할 수 없어요.');}
+   try{event=await chain.readPurchase(hash,orderId as Hex);}catch{throw new ApiError('CONFLICT','이 거래로는 충전을 확인할 수 없어요.');}
    if(!event)throw new ApiError('CONFLICT','거래가 아직 확정되지 않았어요. 잠시 후 다시 확인해 주세요.');
    if(event.orderId.toLowerCase()!==orderId||event.asset!==order.asset||event.value<BigInt(order.price_wei))throw new ApiError('CONFLICT','결제 금액이나 주문이 일치하지 않아요.');
    return db.transaction(async tx=>{

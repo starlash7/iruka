@@ -27,6 +27,7 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
 | 14-browsing-stays-fresh | 홈 줄 구성과 같은 와이파이에서의 요청 한도 |
 | 20-pay-and-claim-on-chain | BNB·USDT 충전, 유료 펄만 세는 정산, 한 번만 지급, 구글·지갑 로그인 |
+| 21-anyone-can-pay-an-order | Flap 볼트나 스마트 지갑이 대신 낸 주문도 인정, 흉내 낸 기록은 거절 |
 
 ## 케이스 추가
 

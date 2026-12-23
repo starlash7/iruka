@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {createServer} from 'vite';
-import {parseEther} from 'viem';
-import {connect,deployLedger} from '../scripts/chain/deploy.ts';
+import {encodeAbiParameters,parseAbi,parseEther} from 'viem';
+import {connect,deployLedger,deployStoryVaultFactory} from '../scripts/chain/deploy.ts';
 import {importSeedWorks} from '../scripts/seed/importWorks.ts';
 import {createLedgerChain} from '../server/chain/client.ts';
 import {readChainConfig} from '../server/chain/config.ts';
@@ -45,8 +45,19 @@ test('on a local chain: buy with BNB, buy with USDT, chat, anchor, and the creat
   await browser.getTestUsdt(walletOf(reader),deployed.contract,97);
   assert.ok((await buy('USDT')).status==='paid'&&await erc20(deployed.contract)===parseEther('0.5')&&await erc20(treasury)===parseEther('0.5'),'USDT 결제: 1 USDT의 절반은 작가 몫으로 컨트랙트에 남음');
   const plain=await operator.wallet.sendTransaction({to:reader,value:1n});await operator.client.waitForTransactionReceipt({hash:plain});
-  await assert.rejects(createLedgerChain(config).readPurchase(plain),/another contract/);
+  await assert.rejects(createLedgerChain(config).readPurchase(plain,`0x${'0'.repeat(64)}`),/purchase event missing/);
   assert.ok((await call('reader','/api/credits/balance')).available===200,'잔액 200펄');
+
+  // A Flap token's trading tax pays another reader's order. Flap's portal is the only caller the factory accepts, so anvil plays it.
+  const portal='0x027e3704fC5C16522e9393d04C60A3ac5c0d775f',factory=await deployStoryVaultFactory(operator,{ledger:deployed.contract,maxPerOrder:parseEther('0.01')});
+  const vaultAbi=parseAbi(['function newVault(address,address,address,bytes) returns (address)','function sponsor(bytes32,uint256)']);
+  await operator.client.request({method:'anvil_impersonateAccount',params:[portal]});await operator.client.request({method:'anvil_setBalance',params:[portal,'0xde0b6b3a7640000']});
+  const create={address:factory,abi:vaultAbi,functionName:'newVault',account:portal,args:[deployed.usdt,'0x0000000000000000000000000000000000000000',creator,encodeAbiParameters([{type:'string'}],[work.id])]};
+  const {result:vault}=await operator.client.simulateContract(create);await operator.client.waitForTransactionReceipt({hash:await operator.wallet.writeContract(create)});
+  await operator.client.waitForTransactionReceipt({hash:await operator.wallet.sendTransaction({to:vault,value:parseEther('0.002')})});
+  const gift=await call('guest-reader','/api/credits/orders',{packageId:'pearl-100',asset:'BNB'});
+  const giftTx=await operator.wallet.writeContract({address:vault,abi:vaultAbi,functionName:'sponsor',args:[gift.orderId,BigInt(gift.valueWei)]});await operator.client.waitForTransactionReceipt({hash:giftTx});
+  assert.ok((await call('guest-reader',`/api/credits/orders/${gift.orderId}/confirm`,{txHash:giftTx})).status==='paid'&&(await call('guest-reader','/api/credits/balance')).available===100,'Flap 거래세가 독자의 주문을 대신 내면 독자가 100펄을 받음');
 
   const detail=await call('reader',`/api/works/${work.id}`),chat=(await call('reader','/api/chats',{workId:work.id,openingId:(detail.snapshot??detail.work.snapshot).openings[0].id,personaId:null,model:'m'})).chat;
   for(let i=0;i<4;i++){const parentMessageId=(await call('reader',`/api/chats/${chat.id}/view`)).chat.activeMessageId;await (await send('reader',`/api/chats/${chat.id}/turns`,{content:'다음',parentMessageId,model:'m'},{'idempotency-key':`t${i}`})).text();}
