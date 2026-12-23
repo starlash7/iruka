@@ -38,9 +38,9 @@
 }
 
 .account-funds-header > button {
-  color: #526078;
+  color: #716a76;
   border: 1px solid transparent;
-  border-radius: 15px;
+  border-radius: 18px;
   background: #f3f7ff;
   cursor: pointer;
   transition:
@@ -65,8 +65,8 @@
   margin: 0;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .account-funds-title p {
@@ -119,7 +119,7 @@
   height: 42px;
   place-items: center;
   color: var(--account-action);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #edf4ff;
 }
 
@@ -157,11 +157,11 @@
 
 .account-funding-method-marks > svg {
   margin-left: 8px;
-  color: #8d9ab0;
+  color: #978d99;
 }
 
 .account-funding-method-disabled {
-  color: #5e6a7e;
+  color: #716a76;
   background: #f8faff;
   box-shadow: none;
   cursor: not-allowed;

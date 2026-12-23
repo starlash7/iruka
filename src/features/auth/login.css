@@ -1,9 +1,9 @@
 .login-page { max-width: 1000px; margin: 0 auto; }
 .login-wrap { container-type: inline-size; }
-.login-card { display: grid; grid-template-columns: 1.05fr 1fr; overflow: hidden; background: #fff; border: 1px solid #f3e3ea; border-radius: 24px; box-shadow: 0 18px 50px #ff2d7a14; word-break: keep-all; }
+.login-card { display: grid; grid-template-columns: 1.05fr 1fr; overflow: hidden; background: #fff; border: 1px solid #f3e3ea; border-radius: 22px; box-shadow: 0 18px 50px #ff2d7a14; word-break: keep-all; }
 /* Brand panel: pink gradient with three real covers fanned out. */
 .login-story { position: relative; min-height: 460px; overflow: hidden; background: radial-gradient(circle at 20% 15%,#ffd6e5 0,transparent 45%),linear-gradient(150deg,#ff2d7a 0%,#ff6fa3 55%,#ffc2d8 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; }
-.login-story p { position: relative; z-index: 1; margin: 0; color: #fff; font-size: clamp(22px,2.3vw,28px); line-height: 1.45; font-weight: 800; letter-spacing: -.03em; text-shadow: 0 2px 12px #c2185b55; }
+.login-story p { position: relative; z-index: 1; margin: 0; color: #fff; font-size: clamp(22px,2.3vw,28px); line-height: 1.5; font-weight: 700; text-shadow: 0 2px 12px #c2185b55; }
 .login-covers { position: absolute; inset: 28px 0 120px; display: flex; justify-content: center; align-items: center; }
 .login-cover { position: absolute; width: 38%; max-width: 170px; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 14px 30px #8a0f3f55; }
 .login-cover--0 { transform: translateX(-62%) rotate(-10deg); }
@@ -13,13 +13,13 @@
 .login-brand { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin-bottom: 10px; }
 .login-brand img { object-fit: contain; }
 .login-brand img:last-child { filter: var(--iruka-brand-tint); }
-.login-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: #1e1a1d; }
-.login-lead { margin: 0 0 14px; color: #7d6f76; font-size: 15px; line-height: 1.6; }
-.login-google, .login-wallet { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border: 1px solid #e8dde2; border-radius: 14px; background: #fff; color: #1e1a1d; font-size: 16px; font-weight: 700; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; white-space: nowrap; }
+.login-title { margin: 0; font-size: 24px; font-weight: 700; color: #18181b; }
+.login-lead { margin: 0 0 14px; color: #716a76; font-size: 14px; line-height: 1.5; }
+.login-google, .login-wallet { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border: 1px solid #e8dde2; border-radius: 12px; background: #fff; color: #18181b; font-size: 16px; font-weight: 600; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; white-space: nowrap; }
 .login-google:hover:not(:disabled), .login-wallet:hover:not(:disabled) { border-color: #ffb3cd; box-shadow: 0 6px 18px #ff2d7a1f; transform: translateY(-1px); }
 .login-google:disabled, .login-wallet:disabled { opacity: .6; cursor: default; }
-.login-note { margin: 6px 0 0; color: #a3979d; font-size: 13px; }
-.login-browse { align-self: flex-start; color: #ff2d7a; font-size: 14px; font-weight: 700; text-decoration: none; }
+.login-note { margin: 6px 0 0; color: #978d99; font-size: 13px; }
+.login-browse { align-self: flex-start; color: #ff2d7a; font-size: 14px; font-weight: 600; text-decoration: none; }
 .login-browse:hover { text-decoration: underline; text-underline-offset: 3px; }
 .login-code input { letter-spacing: .45em; font-variant-numeric: tabular-nums; }
 @container (max-width: 720px) {
@@ -31,7 +31,7 @@
  .login-form-panel { padding: 26px 22px 24px; }
 }
 .login-card .login-story p { color: #fff; }
-.login-card .login-lead { color: #7d6f76; }
+.login-card .login-lead { color: #716a76; }
 @container (max-width: 720px) {
  .login-story { min-height: 280px; }
  .login-covers { inset: 16px 0 96px; }

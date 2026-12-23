@@ -6,10 +6,10 @@
 .footer-brand-link{display:flex;align-items:center;gap:10px;min-height:44px;}
 .footer-brand-link img{object-fit:contain;flex-shrink:0;}
 .footer-wordmark{filter:var(--iruka-brand-tint);}
-.site-footer .footer-brand p{margin:0;font-size:12px;font-weight:400;line-height:1.6;color:var(--muted);}
+.site-footer .footer-brand p{margin:0;font-size:12px;font-weight:400;line-height:1.5;color:var(--muted);}
 .footer-column{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:0;}
-.site-footer .footer-column h2{margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:0;line-height:1.4;}
-.site-footer .footer-column a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-size:13px;line-height:1.4;font-weight:400;color:var(--muted);overflow-wrap:anywhere;text-decoration:none;}
+.site-footer .footer-column h2{margin:0 0 10px;font-size:14px;font-weight:600;line-height:1.5;}
+.site-footer .footer-column a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-size:13px;line-height:1.5;font-weight:400;color:var(--muted);overflow-wrap:anywhere;text-decoration:none;}
 .site-footer .footer-column a:hover{color:var(--action-ink);text-decoration:underline;text-underline-offset:4px;}
 /* Mouse pointers get compact rows; touch keeps 44px targets. */
 @media(pointer:fine){.site-footer .footer-column a{min-height:30px;}.footer-brand-link{min-height:36px;}}

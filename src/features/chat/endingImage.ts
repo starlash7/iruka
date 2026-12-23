@@ -27,7 +27,7 @@ export function drawEndingCard(ctx:CanvasRenderingContext2D,card:EndingCardInfo,
  ctx.fillStyle=blend(0,cardHeight,'#ffc9dd','#fff0f5');ctx.fillRect(0,0,cardWidth,cardHeight);
  ctx.save();ctx.shadowColor='rgba(194,24,91,.22)';ctx.shadowBlur=60;ctx.shadowOffsetY=18;ctx.fillStyle='#fff';box(edge,edge,cardWidth-edge*2,cardHeight-edge*2,48);ctx.fill();ctx.restore();
 
- ctx.font=font(800,80);const title=wrap(ctx,card.title,2),frameHeight=860-(title.length-1)*96;
+ ctx.font=font(700,80);const title=wrap(ctx,card.title,2),frameHeight=860-(title.length-1)*96;
  ctx.save();box(frame,frame,frameWidth,frameHeight,30);ctx.clip();
  if(art){
   const scale=Math.max(frameWidth/art.width,frameHeight/art.height),width=frameWidth/scale,height=frameHeight/scale;
@@ -37,16 +37,16 @@ export function drawEndingCard(ctx:CanvasRenderingContext2D,card:EndingCardInfo,
   // No picture: the frame becomes a book cover with the work's own title.
   ctx.fillStyle=blend(frameWidth,frameHeight,'#ffa9c8','#ff2d7a');ctx.fillRect(frame,frame,frameWidth,frameHeight);
   ctx.fillStyle='rgba(255,255,255,.16)';box(560,-60,620,620,310);ctx.fill();
-  ctx.font=font(800,104);ctx.fillStyle='#fff';const name=wrap(ctx,card.workTitle,3);let y=frame+frameHeight/2-(name.length-1)*64;
+  ctx.font=font(700,104);ctx.fillStyle='#fff';const name=wrap(ctx,card.workTitle,3);let y=frame+frameHeight/2-(name.length-1)*64;
   for(const line of name){ctx.fillText(line,margin+20,y);y+=128;}
  }
  ctx.restore();
 
  let y=frame+frameHeight+72;
- ctx.font=font(800,34);const count=card.collection?.total?`엔딩 ${card.collection.reached} / ${card.collection.total}`:'엔딩';
+ ctx.font=font(700,34);const count=card.collection?.total?`엔딩 ${card.collection.reached} / ${card.collection.total}`:'엔딩';
  ctx.fillStyle='#e0185f';ctx.textAlign='right';ctx.fillText(count,cardWidth-margin,y);
  ctx.textAlign='left';const room=inner-ctx.measureText(count).width-40;ctx.font=font(600,34);ctx.fillStyle='#684652';ctx.fillText(wrap(ctx,card.workTitle,1,room)[0]??'',margin,y);
- ctx.font=font(800,80);ctx.fillStyle='#18181b';y+=96;
+ ctx.font=font(700,80);ctx.fillStyle='#18181b';y+=96;
  for(const line of title){ctx.fillText(line,margin-3,y);y+=96;}
  if(card.collection?.total){
   const {total,reached}=card.collection,gap=total>12?6:12,width=(inner-gap*(total-1))/total;
@@ -65,7 +65,7 @@ export async function createEndingImage(card:EndingCardInfo,artUrl:string|null):
  const ctx=canvas.getContext('2d');if(!ctx)return null;
  // Only the font pieces these letters need are fetched.
  const letters=`${card.title}${card.workTitle}${card.address}엔딩 0123456789/…`;
- const [art,logo]=await Promise.all([load(artUrl),load('/brand/iruka-logo-pink.webp'),...[600,800].map(weight=>document.fonts.load(font(weight,34),letters).catch(()=>[]))]) as [HTMLImageElement|null,HTMLImageElement|null];
+ const [art,logo]=await Promise.all([load(artUrl),load('/brand/iruka-logo-pink.webp'),...[600,700].map(weight=>document.fonts.load(font(weight,34),letters).catch(()=>[]))]) as [HTMLImageElement|null,HTMLImageElement|null];
  drawEndingCard(ctx,card,{art,logo});
  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
  return blob&&new File([blob],'iruka-ending.png',{type:'image/png'});
