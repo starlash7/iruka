@@ -1,6 +1,7 @@
 import type {Database} from '../db/index.ts';
 import {ApiError} from '../core/errors.ts';
 import {notify} from './notify.ts';
+import {storyState,type Episode,type StoryStep} from '../../src/shared/episodes.ts';
 
 export interface CommentDto {id:string;body:string;authorName:string;createdAt:string;mine:boolean;canHide:boolean}
 export interface NotificationDto {id:string;kind:string;workId:string|null;body:string;createdAt:string;read:boolean}
@@ -54,15 +55,25 @@ export function createCommunityService(db:Database){
      FROM chats c JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL JOIN chat_message_presentations p ON p.message_id=m.id LEFT JOIN LATERAL jsonb_array_elements(p.episodes) ep ON true WHERE c.user_id=$1 AND c.work_id=$2`,[viewerId,workId])).rows[0]:null;
    return {total:endings.length,reached:endings.filter(e=>e.reached).length,endings,visited:{episodes:visited?.episodes??[],options:visited?.options??[]}};
   },
-  /** Creator-only reader insights: plays, episode completions, choice split and endings (distinct conversations). */
+  /** Creator-only reader insights: plays, episode completions, where the rest stopped, choice split and endings (distinct conversations). */
   async workInsights(workId:string,userId:string){
    const work=(await db.query<{owner_id:string}>('SELECT owner_id FROM works WHERE id=$1',[workId])).rows[0];
    if(!work||work.owner_id!==userId)throw new ApiError('NOT_FOUND','작품을 찾을 수 없어요.');
    const base=`FROM chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL JOIN chat_message_presentations p ON p.message_id=m.id WHERE c.work_id=$1`;
    const plays=Number((await db.query<{n:string}>('SELECT count(*)::text AS n FROM chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL WHERE c.work_id=$1',[workId])).rows[0].n);
    const readers=Number((await db.query<{n:string}>('SELECT count(DISTINCT c.user_id)::text AS n FROM chats c WHERE c.work_id=$1',[workId])).rows[0].n);
+   // Each unfinished conversation someone talked in stopped at one episode of the version it was reading. Finishing once is finishing, even when the reader went back to a decision.
+   const stops:Record<string,number>={};
+   const {rows:open}=await db.query<{episodes:Episode[]|null;steps:Array<{episodes:string[];choice:StoryStep['choice']}>|null}>(`SELECT v.public_snapshot->'episodes' AS episodes,
+      jsonb_agg(jsonb_build_object('episodes',(SELECT COALESCE(jsonb_agg(e->>'episodeId'),'[]'::jsonb) FROM jsonb_array_elements(p.episodes) e),'choice',p.story->'choice') ORDER BY m.created_at,m.id) FILTER (WHERE p.message_id IS NOT NULL) AS steps
+     FROM chats c JOIN chat_state s ON s.chat_id=c.id AND s.deleted_at IS NULL JOIN work_versions v ON v.id=c.work_version_id JOIN messages m ON m.chat_id=c.id AND m.deleted_at IS NULL LEFT JOIN chat_message_presentations p ON p.message_id=m.id
+     WHERE c.work_id=$1 GROUP BY c.id,v.id HAVING bool_or(m.role='user') AND NOT COALESCE(bool_or(p.endings<>'[]'::jsonb),false)`,[workId]);
+   for(const {episodes,steps} of open){
+    const state=storyState(episodes??[],steps??[]),at=state.awaiting??state.current;
+    if(at)stops[at.id]=(stops[at.id]??0)+1;
+   }
    const count=async(sql:string)=>Object.fromEntries((await db.query<{id:string;n:string}>(sql,[workId])).rows.map(r=>[r.id,Number(r.n)]));
-   return {plays,readers,
+   return {plays,readers,stops,
     episodes:await count(`SELECT e->>'episodeId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.episodes) e WHERE')} GROUP BY 1`),
     options:await count(`SELECT p.story->'choice'->>'optionId' AS id,count(DISTINCT c.id)::text AS n ${base} AND p.story->'choice'->>'optionId' IS NOT NULL GROUP BY 1`),
     endings:await count(`SELECT e->>'endingId' AS id,count(DISTINCT c.id)::text AS n ${base.replace('WHERE','CROSS JOIN LATERAL jsonb_array_elements(p.endings) e WHERE')} GROUP BY 1`)};
