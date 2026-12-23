@@ -30,6 +30,7 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 21-anyone-can-pay-an-order | Flap 볼트나 스마트 지갑이 대신 낸 주문도 인정, 흉내 낸 기록은 거절 |
 | 22-english-reader-can-finish | 영어 작품의 원고, 네 결말, 영어 응답 지시 |
 | 23-home-opens-light | 화면 크기별 그림, 나눈 글꼴, 막힌 안내 링크 없음 |
+| 24-claude-answers-the-reader | 기본 모델이 Claude이고 속생각은 숨기며 본문은 끝까지 온다 |
 
 ## 케이스 추가
 

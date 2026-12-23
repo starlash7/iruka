@@ -4,10 +4,12 @@ import {getStylePreset} from '../models/stylePresets.ts';
 import {createOpenAIModeration} from './moderation.ts';
 import type {ProductOptions} from '../product/index.ts';
 /** Market-style flat price per turn (1 credit ≈ 10 KRW, like other Korean story-chat platforms): light models ~30,
- * mid ~100, top ~250 KRW. Ordered cheapest first; the first available entry also writes background summaries. */
-const lineup:Array<{id:string;provider:ModelProvider;modelEnv?:string;name:string;credits:number}>=[
- {id:'gpt-5.4-mini',provider:'openai',name:'GPT-5.4 mini',credits:3},
+ * mid ~100, top ~250 KRW. Ordered cheapest first; the first available entry is what readers get by default and also
+ * writes background summaries. `paused` models stay listed but cannot be chosen: OpenAI has had no paid balance since
+ * 2026-12, only its free moderation works. Remove the flag after topping up. */
+const lineup:Array<{id:string;provider:ModelProvider;modelEnv?:string;name:string;credits:number;paused?:true}>=[
  {id:'claude-haiku-5-5',provider:'anthropic',name:'Claude Haiku 5.5',credits:3},
+ {id:'gpt-5.4-mini',provider:'openai',name:'GPT-5.4 mini',credits:3,paused:true},
  {id:'gemini-flash',provider:'gemini',modelEnv:'GEMINI_FLASH_MODEL',name:'Gemini Flash',credits:3},
  {id:'claude-sonnet-5-5',provider:'anthropic',name:'Claude Sonnet 5.5',credits:10},
  {id:'gemini-pro',provider:'gemini',modelEnv:'GEMINI_PRO_MODEL',name:'Gemini Pro',credits:12},
@@ -30,8 +32,8 @@ export function getProductionModels(env:NodeJS.ProcessEnv):Partial<ProductOption
  const safety=createOpenAIModeration(moderationKey),entries:Record<string,ModelEntry>={};
  for(const item of lineup){
   const apiKey=env[keyNames[item.provider]]?.trim(),modelId=item.modelEnv?env[item.modelEnv]?.trim():item.id;
-  if(!apiKey||!modelId)continue;
-  const runtime=createModelRuntime({provider:item.provider,apiKey,modelId,timeoutMs:55000,maxOutputTokens:2000,policy:policyFor(item.credits),safety});
+  if(!apiKey||!modelId||item.paused)continue;
+  const runtime=createModelRuntime({provider:item.provider,apiKey,modelId,timeoutMs:55000,maxOutputTokens:4000,policy:policyFor(item.credits),safety});
   entries[item.id]={name:item.name,model:runtime.model,policy:{...runtime.models[modelId],style:getStylePreset('serial-novel')}};
  }
  const ids=Object.keys(entries);
