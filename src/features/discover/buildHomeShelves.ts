@@ -25,3 +25,12 @@ export function buildHomeShelves({works,only,ranking}:{works:readonly PublicWork
  ];
  return shelves.filter(shelf=>shelf.works.length>=(shelf.layout==='rank'?rankShelfMinimum:1));
 }
+export const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
+const bannerSize=6;
+/** Banner works: official first, then works with endings; otherwise newest order is kept.
+ * Language editions (/stories/name and /stories/name-en) share their art, so only the first one is shown. */
+export function pickBannerWorks(works:readonly PublicWorkDto[],failed:readonly string[]=[]){
+ const rank=(work:PublicWorkDto)=>(work.tags.includes(officialTag)?0:2)+(work.endingCount>0?0:1);
+ const story=(work:PublicWorkDto)=>/^\/stories\/([\w-]+?)(?:-en)?\//.exec(work.coverUrl??'')?.[1]??work.id,seen=new Set<string>();
+ return [...works].sort((a,b)=>rank(a)-rank(b)).filter(work=>work.publishedVersionId&&safeUrl(work.coverUrl)&&!failed.includes(work.id)&&!seen.has(story(work))&&seen.add(story(work))).slice(0,bannerSize);
+}

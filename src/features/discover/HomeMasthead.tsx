@@ -2,20 +2,18 @@ import {useEffect,useState} from 'react';
 import {ArrowRight,ChevronLeft,ChevronRight} from 'lucide-react';
 import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
+import {pickBannerWorks,safeUrl} from './buildHomeShelves';
 import {isNewWork} from './ShelfCard';
 import {MotionArt} from '../media/MotionArt';
 import {storyArt} from '../media/storyArt';
 
-const safeUrl=(url?:string|null)=>!!url&&/^(https?:\/\/|\/[^/])/.test(url);
 const brandArt='/illustrations/story-portal-v1.jpg';
 const artOf=(work:PublicWorkDto)=>safeUrl(work.bannerUrl)?work.bannerUrl!:work.coverUrl!;
 
 /** Key-art carousel: one work at a time, the next covers wait in its corner. */
 export function HomeMasthead({works,loading=false}:{works:PublicWorkDto[];loading?:boolean}){
  const {href}=useReader();const [index,setIndex]=useState(0);const [failed,setFailed]=useState<string[]>([]);const [paused,setPaused]=useState(false);
- // Official works first, then works with endings; otherwise newest order is kept.
- const rank=(work:PublicWorkDto)=>(work.tags.includes(officialTag)?0:2)+(work.endingCount>0?0:1);
- const featured=[...works].sort((a,b)=>rank(a)-rank(b)).filter(work=>work.publishedVersionId&&safeUrl(work.coverUrl)&&!failed.includes(work.id)).slice(0,6);
+ const featured=pickBannerWorks(works,failed);
  const count=featured.length;const current=index<count?index:0;
  useEffect(()=>{
   if(count<2||paused||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
