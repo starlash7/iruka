@@ -20,7 +20,7 @@
 .library-heading {margin-bottom:4px;}
 .library-heading>.ui-button {display:flex;align-items:center;gap:8px;font-size:13px;}
 .reader .library-folders {gap:8px;padding-block:20px;}
-.reader .library-folders .ui-button {font-size:13px;}
+.reader .library-folders .ui-button {font-size:13px;font-weight:500;}
 .reader .library-folders .ui-button[aria-pressed=true] {box-shadow:none;background:#fff0f5;border-color:#e9c5d6;}
 .library-chats>li {padding:18px 20px;border-radius:18px;transition:border-color .15s;}
 .library-chats>li:hover {border-color:#dcb8ca;}
