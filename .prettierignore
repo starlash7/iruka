@@ -1,0 +1,17 @@
+# Written by a tool. Formatting them by hand would only be undone.
+src/themes/iruka/iruka.css
+src/themes/iruka/*.js
+src/themes/iruka/*.d.ts
+src/shared/*Abi.ts
+
+# Checked by hash, or prose whose line breaks carry meaning.
+seed/
+public/
+contracts/
+docs/
+*.md
+*.json
+*.html
+
+dist/
+.context/

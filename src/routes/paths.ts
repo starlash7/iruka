@@ -22,7 +22,7 @@ export const routes = [
   { id: 'ledger', path: '/ledger', owner: 'D' },
 ] as const;
 
-export type RouteId=typeof routes[number]['id'];
+export type RouteId = (typeof routes)[number]['id'];
 
 export function matchRoute(pathname: string) {
   const segments = pathname.replace(/\/$/, '').split('/');
@@ -36,10 +36,19 @@ export function matchRoute(pathname: string) {
       if (part.startsWith(':')) {
         try {
           const value = decodeURIComponent(segments[index]);
-          if (!value || value.includes('/')) { matches = false; break; }
+          if (!value || value.includes('/')) {
+            matches = false;
+            break;
+          }
           params[part.slice(1)] = value;
-        } catch { matches = false; break; }
-      } else if (part !== segments[index]) { matches = false; break; }
+        } catch {
+          matches = false;
+          break;
+        }
+      } else if (part !== segments[index]) {
+        matches = false;
+        break;
+      }
     }
     if (matches) return { ...route, params };
   }

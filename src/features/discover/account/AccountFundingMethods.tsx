@@ -1,10 +1,10 @@
-import { ArrowDownToLine, Building2, ChevronRight } from "lucide-react";
-import type { AccountCopy } from "./AccountPage";
-import { AccountAssetMark } from "./AccountAssetMark";
+import { ArrowDownToLine, Building2, ChevronRight } from 'lucide-react';
+import type { AccountCopy } from './AccountPage';
+import { AccountAssetMark } from './AccountAssetMark';
 
 export function AccountFundingMethods({
   copy,
-  onSelectCrypto
+  onSelectCrypto,
 }: {
   copy: AccountCopy;
   onSelectCrypto: () => void;
@@ -22,7 +22,9 @@ export function AccountFundingMethods({
         </span>
         <span className="account-funding-method-copy">
           <strong>{copy.transferCrypto}</strong>
-          <small>{copy.bnbTestnet} · {copy.nativeSymbol}</small>
+          <small>
+            {copy.bnbTestnet} · {copy.nativeSymbol}
+          </small>
         </span>
         <span className="account-funding-method-marks">
           <AccountAssetMark kind="bnb" />
@@ -40,7 +42,9 @@ export function AccountFundingMethods({
         </span>
         <span className="account-funding-method-copy">
           <strong>{copy.connectExchange}</strong>
-          <small>{copy.upbit} · {copy.comingSoon}</small>
+          <small>
+            {copy.upbit} · {copy.comingSoon}
+          </small>
         </span>
         <span className="account-funding-method-marks">
           <AccountAssetMark kind="upbit" />

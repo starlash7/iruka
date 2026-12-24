@@ -1,27 +1,126 @@
 /* Shared visual language: one card, one chip, one tag color. Loaded after feature styles. */
-.reader{--iruka-chip-h:34px;--iruka-tag:#8a6b78}
+.reader {
+  --iruka-chip-h: 34px;
+  --iruka-tag: #8a6b78;
+}
 /* Cards: cover fills the frame on every grid, same radius and type as home shelves */
-.reader .discovery-grid .reader-cover img{object-fit:cover;background:none}
-.reader .discovery-grid .reader-cover{border-radius:12px;background:#f3edf0}
-.reader .reader-work-copy h3{font-size:16px;font-weight:600;line-height:1.3}
-.reader .reader-work-copy p{font-size:13px;color:#716a76;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.reader .reader-card-tags a,.reader .shelf-card [class*="supporting"]{color:var(--iruka-tag)}
-.reader .shelf-card-cover{border-radius:12px}
+.reader .discovery-grid .reader-cover img {
+  object-fit: cover;
+  background: none;
+}
+.reader .discovery-grid .reader-cover {
+  border-radius: 12px;
+  background: #f3edf0;
+}
+.reader .reader-work-copy h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.reader .reader-work-copy p {
+  font-size: 13px;
+  color: #716a76;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.reader .reader-card-tags a,
+.reader .shelf-card [class*='supporting'] {
+  color: var(--iruka-tag);
+}
+.reader .shelf-card-cover {
+  border-radius: 12px;
+}
 /* Chips: one size; selected = pink tint, idle = white with hairline */
-.reader .reader-chips a,.reader .reader-chips button,.reader .discovery-filter-tag,.reader .discovery-type-filter a{min-height:var(--iruka-chip-h);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid #eee;background:#fff;color:#716a76;display:inline-flex;align-items:center}
-.reader .reader-chips a:hover,.reader .reader-chips button:hover{background:#fff5f8;border-color:#f3c6d6;color:#c2185b}
-.reader .reader-chips .is-selected,.reader .reader-chips [aria-pressed=true],.reader .reader-chips [aria-current],.reader .discovery-filter-tag{background:#ffe3ee;border-color:#ffe3ee;color:#c2185b}
+.reader .reader-chips a,
+.reader .reader-chips button,
+.reader .discovery-filter-tag,
+.reader .discovery-type-filter a {
+  min-height: var(--iruka-chip-h);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #eee;
+  background: #fff;
+  color: #716a76;
+  display: inline-flex;
+  align-items: center;
+}
+.reader .reader-chips a:hover,
+.reader .reader-chips button:hover {
+  background: #fff5f8;
+  border-color: #f3c6d6;
+  color: #c2185b;
+}
+.reader .reader-chips .is-selected,
+.reader .reader-chips [aria-pressed='true'],
+.reader .reader-chips [aria-current],
+.reader .discovery-filter-tag {
+  background: #ffe3ee;
+  border-color: #ffe3ee;
+  color: #c2185b;
+}
 /* Work-detail hashtags stay plain text links (not chips) */
-.reader .work-overview .reader-chips a{border:0;background:none;padding:6px 4px;min-height:32px;color:var(--iruka-tag);font-weight:500}
-.reader .work-overview .reader-chips a:hover{background:none;color:#c2185b}
-.reader .ui-modal .ui-modal-close{min-height:36px;padding:0;background:transparent;color:#716a76}.reader .ui-modal .ui-modal-close:hover{background:#fff0f5;color:#c2185b}
-.reader .start-chip select{appearance:none;-webkit-appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b08a9c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right 2px center/14px no-repeat}
+.reader .work-overview .reader-chips a {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  min-height: 32px;
+  color: var(--iruka-tag);
+  font-weight: 500;
+}
+.reader .work-overview .reader-chips a:hover {
+  background: none;
+  color: #c2185b;
+}
+.reader .ui-modal .ui-modal-close {
+  min-height: 36px;
+  padding: 0;
+  background: transparent;
+  color: #716a76;
+}
+.reader .ui-modal .ui-modal-close:hover {
+  background: #fff0f5;
+  color: #c2185b;
+}
+.reader .start-chip select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 22px;
+  background: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b08a9c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E')
+    right 2px center/14px no-repeat;
+}
 /* Covers fade in once decoded over a soft tint, instead of popping in over an empty box. */
-.work-cover-img{opacity:0;transition:opacity .35s ease;}
-.work-cover-img.is-loaded{opacity:1;}
-.shelf-card-cover,.reader-cover{background:#f7e8ee;}
-@media(prefers-reduced-motion:reduce){.work-cover-img{transition:none;}}
+.work-cover-img {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.work-cover-img.is-loaded {
+  opacity: 1;
+}
+.shelf-card-cover,
+.reader-cover {
+  background: #f7e8ee;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-cover-img {
+    transition: none;
+  }
+}
 
-.genre-face{flex:none;border-radius:50%;object-fit:cover;background:#fff0f5}
-.collection-heading:has(>.genre-face){justify-content:flex-start}
-.collection-heading>.genre-face{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffc4da}
+.genre-face {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff0f5;
+}
+.collection-heading:has(> .genre-face) {
+  justify-content: flex-start;
+}
+.collection-heading > .genre-face {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #ffc4da;
+}

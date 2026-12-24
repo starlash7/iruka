@@ -9,6 +9,7 @@ description: Iruka의 변경이 정말 끝났는지 확인한다. 화면이나 �
 
    ```
    mkdir -p .context
+   npm run format:check
    npm run eval > .context/eval.log 2>&1 & a=$!
    npm run build > .context/build.log 2>&1 & b=$!
    npm run eval:screens > .context/screens.log 2>&1 & c=$!

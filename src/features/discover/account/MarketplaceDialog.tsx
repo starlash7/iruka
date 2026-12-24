@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from 'react';
 
 type MarketplaceDialogProps = {
   children: ReactNode;
@@ -13,7 +13,7 @@ export function MarketplaceDialog({
   className,
   labelId,
   onRequestClose,
-  open
+  open,
 }: MarketplaceDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -25,7 +25,7 @@ export function MarketplaceDialog({
     if (open && !dialog.open) {
       returnFocusRef.current = document.activeElement as HTMLElement | null;
       dialog.showModal();
-      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
       return;
     }
 

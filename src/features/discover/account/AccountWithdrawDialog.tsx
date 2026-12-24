@@ -1,25 +1,22 @@
-import { flushSync } from "react-dom";
-import { activeChain } from "./activeDeployment.ts";
-import { useEffect, useState, type FormEvent } from "react";
-import { AccountAssetField } from "./AccountAssetField";
-import type { AccountBalance, AccountCopy } from "./AccountPage";
+import { flushSync } from 'react-dom';
+import { activeChain } from './activeDeployment.ts';
+import { useEffect, useState, type FormEvent } from 'react';
+import { AccountAssetField } from './AccountAssetField';
+import type { AccountBalance, AccountCopy } from './AccountPage';
 import {
   FundsDialogHeader,
   TransferComplete,
   TransferStatus,
-  type FundsDialogState
-} from "./AccountFundsDialogShared";
-import { getBnbTransferInputState, type BnbTransferReceipt } from "./bnbTransfer";
-import { MarketplaceDialog } from "./MarketplaceDialog";
+  type FundsDialogState,
+} from './AccountFundsDialogShared';
+import { getBnbTransferInputState, type BnbTransferReceipt } from './bnbTransfer';
+import { MarketplaceDialog } from './MarketplaceDialog';
 
 type AccountWithdrawDialogProps = {
   balance: AccountBalance;
   copy: AccountCopy;
   onClose: () => void;
-  onTransfer: (
-    destination: string,
-    amount: string
-  ) => Promise<BnbTransferReceipt>;
+  onTransfer: (destination: string, amount: string) => Promise<BnbTransferReceipt>;
   onTransferComplete: () => void;
   open: boolean;
 };
@@ -30,43 +27,44 @@ export function AccountWithdrawDialog({
   onClose,
   onTransfer,
   onTransferComplete,
-  open
+  open,
 }: AccountWithdrawDialogProps) {
-  const [amount, setAmount] = useState("");
-  const [destination, setDestination] = useState("");
-  const [state, setState] = useState<FundsDialogState>({ status: "idle" });
-  const balanceLabel = balance.status === "ready" ? balance.label : "—";
+  const [amount, setAmount] = useState('');
+  const [destination, setDestination] = useState('');
+  const [state, setState] = useState<FundsDialogState>({ status: 'idle' });
+  const balanceLabel = balance.status === 'ready' ? balance.label : '—';
   const trimmedAmount = amount.trim();
   const trimmedDestination = destination.trim();
   const inputState = getBnbTransferInputState(trimmedDestination, trimmedAmount);
-  const actionLabel = inputState === "recipient"
-    ? copy.enterRecipient
-    : inputState === "amount"
-      ? copy.enterAmount
-      : copy.withdraw;
+  const actionLabel =
+    inputState === 'recipient'
+      ? copy.enterRecipient
+      : inputState === 'amount'
+        ? copy.enterAmount
+        : copy.withdraw;
 
   useEffect(() => {
     if (open) {
-      setDestination("");
+      setDestination('');
       return;
     }
 
-    setAmount("");
-    setState({ status: "idle" });
+    setAmount('');
+    setState({ status: 'idle' });
   }, [open]);
 
   async function submitTransfer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inputState !== "ready" || state.status === "pending") return;
+    if (inputState !== 'ready' || state.status === 'pending') return;
     // Release the native top layer before Privy opens its approval portal.
-    flushSync(() => setState({ status: "pending" }));
+    flushSync(() => setState({ status: 'pending' }));
 
     try {
       const receipt = await onTransfer(trimmedDestination, trimmedAmount);
-      setState({ ...receipt, status: "complete" });
+      setState({ ...receipt, status: 'complete' });
       onTransferComplete();
     } catch {
-      setState({ status: "error" });
+      setState({ status: 'error' });
     }
   }
 
@@ -75,7 +73,7 @@ export function AccountWithdrawDialog({
       className="account-funds-dialog"
       labelId="account-withdraw-title"
       onRequestClose={onClose}
-      open={open && state.status !== "pending"}
+      open={open && state.status !== 'pending'}
     >
       <div className="account-funds-panel">
         <FundsDialogHeader
@@ -85,7 +83,7 @@ export function AccountWithdrawDialog({
           title={copy.withdraw}
           titleId="account-withdraw-title"
         />
-        {state.status === "complete" ? (
+        {state.status === 'complete' ? (
           <TransferComplete
             amount={amount}
             copy={copy}
@@ -97,9 +95,12 @@ export function AccountWithdrawDialog({
             <label className="account-input-field">
               <span>{copy.destination}</span>
               <input
-                disabled={state.status === "pending"}
+                disabled={state.status === 'pending'}
                 data-autofocus
-                onChange={(event) => { setDestination(event.target.value); setState({ status: "idle" }); }}
+                onChange={(event) => {
+                  setDestination(event.target.value);
+                  setState({ status: 'idle' });
+                }}
                 placeholder="0x..."
                 required
                 value={destination}
@@ -109,9 +110,12 @@ export function AccountWithdrawDialog({
               <span>{copy.amount}</span>
               <div className="account-amount-control">
                 <input
-                  disabled={state.status === "pending"}
+                  disabled={state.status === 'pending'}
                   inputMode="decimal"
-                  onChange={(event) => { setAmount(event.target.value); setState({ status: "idle" }); }}
+                  onChange={(event) => {
+                    setAmount(event.target.value);
+                    setState({ status: 'idle' });
+                  }}
                   placeholder="0.00"
                   required
                   value={amount}
@@ -126,22 +130,16 @@ export function AccountWithdrawDialog({
             </div>
 
             <div className="account-asset-grid">
-              <AccountAssetField
-                copy={copy}
-                label={copy.receiveToken}
-                type="token"
-              />
-              <AccountAssetField
-                copy={copy}
-                label={copy.receiveChain}
-                type="chain"
-              />
+              <AccountAssetField copy={copy} label={copy.receiveToken} type="token" />
+              <AccountAssetField copy={copy} label={copy.receiveChain} type="chain" />
             </div>
 
             <dl className="account-transfer-summary">
               <div>
                 <dt>{copy.youWillReceive}</dt>
-                <dd>{trimmedAmount ? `${trimmedAmount} ${activeChain.nativeCurrency.symbol}` : "—"}</dd>
+                <dd>
+                  {trimmedAmount ? `${trimmedAmount} ${activeChain.nativeCurrency.symbol}` : '—'}
+                </dd>
               </div>
               <div>
                 <dt>{copy.networkFee}</dt>
@@ -152,13 +150,10 @@ export function AccountWithdrawDialog({
             <TransferStatus copy={copy} state={state} />
             <button
               className="account-withdraw-submit iruka-action-button"
-              disabled={
-                state.status === "pending" ||
-                inputState !== "ready"
-              }
+              disabled={state.status === 'pending' || inputState !== 'ready'}
               type="submit"
             >
-              {state.status === "pending" ? copy.transferring : actionLabel}
+              {state.status === 'pending' ? copy.transferring : actionLabel}
             </button>
           </form>
         )}

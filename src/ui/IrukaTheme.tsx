@@ -1,4 +1,4 @@
-import {language} from '../shared/language';
+import { language } from '../shared/language';
 import { createContext, useContext, type ReactNode } from 'react';
 import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
@@ -15,9 +15,16 @@ const InsideTheme = createContext(false);
  * 이미 경계 안이면 다시 감싸지 않는다. */
 export function IrukaTheme({ children }: { children: ReactNode }) {
   if (useContext(InsideTheme)) return <>{children}</>;
-  return <InsideTheme.Provider value={true}>
-    <InternationalizationProvider locale={language()==='en'?'en':'ko-KR'} messages={messages}>
-      <Theme theme={themes[defaultThemeSlug]} mode="light">{children}</Theme>
-    </InternationalizationProvider>
-  </InsideTheme.Provider>;
+  return (
+    <InsideTheme.Provider value={true}>
+      <InternationalizationProvider
+        locale={language() === 'en' ? 'en' : 'ko-KR'}
+        messages={messages}
+      >
+        <Theme theme={themes[defaultThemeSlug]} mode="light">
+          {children}
+        </Theme>
+      </InternationalizationProvider>
+    </InsideTheme.Provider>
+  );
 }

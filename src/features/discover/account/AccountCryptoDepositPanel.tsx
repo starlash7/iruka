@@ -1,14 +1,14 @@
-import { activeChain, faucetUrl } from "./activeDeployment.ts";
-import { Copy, ExternalLink, Wallet } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { AccountAssetField } from "./AccountAssetField";
+import { activeChain, faucetUrl } from './activeDeployment.ts';
+import { Copy, ExternalLink, Wallet } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { AccountAssetField } from './AccountAssetField';
 import {
   TransferComplete,
   TransferStatus,
-  type FundsDialogState
-} from "./AccountFundsDialogShared";
-import type { AccountCopy } from "./AccountPage";
-import type { BnbTransferReceipt } from "./bnbTransfer";
+  type FundsDialogState,
+} from './AccountFundsDialogShared';
+import type { AccountCopy } from './AccountPage';
+import type { BnbTransferReceipt } from './bnbTransfer';
 
 type AccountCryptoDepositPanelProps = {
   address: string;
@@ -31,25 +31,25 @@ export function AccountCryptoDepositPanel({
   onCopyAddress,
   onDone,
   onTransfer,
-  onTransferComplete
+  onTransferComplete,
 }: AccountCryptoDepositPanelProps) {
-  const [amount, setAmount] = useState("");
-  const [state, setState] = useState<FundsDialogState>({ status: "idle" });
+  const [amount, setAmount] = useState('');
+  const [state, setState] = useState<FundsDialogState>({ status: 'idle' });
 
   async function submitTransfer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setState({ status: "pending" });
+    setState({ status: 'pending' });
 
     try {
       const receipt = await onTransfer(amount);
-      setState({ ...receipt, status: "complete" });
+      setState({ ...receipt, status: 'complete' });
       onTransferComplete();
     } catch {
-      setState({ status: "error" });
+      setState({ status: 'error' });
     }
   }
 
-  if (state.status === "complete") {
+  if (state.status === 'complete') {
     return (
       <TransferComplete
         amount={amount}
@@ -101,10 +101,10 @@ export function AccountCryptoDepositPanel({
             </label>
             <button
               className="iruka-action-button"
-              disabled={state.status === "pending"}
+              disabled={state.status === 'pending'}
               type="submit"
             >
-              {state.status === "pending" ? copy.transferring : copy.transfer}
+              {state.status === 'pending' ? copy.transferring : copy.transfer}
             </button>
           </form>
         </section>

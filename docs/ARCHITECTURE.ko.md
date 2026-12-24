@@ -12,7 +12,7 @@
 |---|---|---|
 | 화면 | 읽기, 선택, 스튜디오 | `src/` |
 | API | 로그인, 소유권, 요청 제한, 스트리밍 | `api/`, `server/core`, `server/security` |
-| 이야기 엔진 | 이야기 상태, 장면 지시, 출력 검사 | `server/chat` |
+| 이야기 엔진 | 이야기 상태, 장면 지시, 출력 검사 | `server/chat/engine` |
 | 기억 | 지난 장면의 기억과 꺼내 쓰기 | `server/chat/storyMemory.ts`, `memory.ts`, `summarize.ts` |
 | 모델 | 여러 회사의 모델을 한 방식으로 연결 | `server/models` |
 | 데이터 | 작품 버전, 메시지 갈래, 장부 | `server/db`, `migrations`, `supabase/migrations` |
@@ -23,7 +23,7 @@
 
 <img src="assets/readme-engine-ko.webp" alt="이야기 인텔리전스 레이어. 답변마다 파악, 연출, 검사의 세 단계를 거친 뒤 서버가 기록하고 독자에게 보여 준다">
 
-모델에게만 맡기면 지난 일을 잊고, 결말을 서두르고, 작가가 숨긴 것을 흘립니다. 이 층이 모델 앞뒤의 일을 세 단계로 맡습니다. **파악**은 지나온 길을 사실로 바꾸고, **연출**은 이번 답의 할 일과 재료를 주고, **검사**는 무엇을 남기고 보여 줄지 정합니다.
+모델에게만 맡기면 지난 일을 잊고, 결말을 서두르고, 작가가 숨긴 것을 흘립니다. 이 층이 모델 앞뒤의 일을 세 단계로 맡습니다. **[파악](../server/chat/engine/understand.ts)** 단계는 지나온 길을 사실로 바꾸고, **[연출](../server/chat/engine/direct.ts)** 단계는 이번 답의 할 일과 재료를 주고, **[검사](../server/chat/engine/check.ts)** 단계는 무엇을 남기고 보여 줄지 정합니다. [대화 한 번](../server/chat/index.ts)이 이 순서로 부르고, 연출과 검사 사이에 모델이 장면을 씁니다.
 
 ## 메시지에서 장면까지
 

@@ -3,12 +3,12 @@
  * @astryx-theme-record {"themes":{"iruka":"./src/themes"},"defaultThemeSlug":"iruka"}
  */
 
-import {irukaTheme as _astryxTheme0} from "./themes/iruka/iruka.js";
-import "./themes/iruka/iruka.css";
+import { irukaTheme as _astryxTheme0 } from './themes/iruka/iruka.js';
+import './themes/iruka/iruka.css';
 
 export const themes = {
-  "iruka": _astryxTheme0,
+  iruka: _astryxTheme0,
 } as const;
 export type ThemeSlug = keyof typeof themes;
 
-export const defaultThemeSlug: keyof typeof themes = "iruka";
+export const defaultThemeSlug: keyof typeof themes = 'iruka';

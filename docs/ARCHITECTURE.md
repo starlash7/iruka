@@ -12,7 +12,7 @@ This document describes how Iruka runs a story: what happens between a reader's 
 |---|---|---|
 | Client | Reading, choices, studio | `src/` |
 | API | Sign-in, ownership, rate limits, streaming | `api/`, `server/core`, `server/security` |
-| Story engine | Story state, scene brief, output checks | `server/chat` |
+| Story engine | Story state, scene brief, output checks | `server/chat/engine` |
 | Memory | Notes from past scenes, recall | `server/chat/storyMemory.ts`, `memory.ts`, `summarize.ts` |
 | Model layer | One interface over several providers | `server/models` |
 | Data | Work versions, message tree, ledger | `server/db`, `migrations`, `supabase/migrations` |
@@ -23,7 +23,7 @@ One rule shapes the rest: **the model writes prose, the server keeps the facts.*
 
 <img src="assets/readme-engine-en.webp" alt="The story intelligence layer. Each reply passes through three stages, understand, direct and check, before the server keeps it and the reader sees it">
 
-A model on its own forgets, rushes to the end and gives away what the writer meant to hide. This layer does the work around it in three stages. **Understand** turns the path so far into facts. **Direct** gives the reply one job and the material for it. **Check** decides what is kept and shown.
+A model on its own forgets, rushes to the end and gives away what the writer meant to hide. This layer does the work around it in three stages. **[Understand](../server/chat/engine/understand.ts)** turns the path so far into facts. **[Direct](../server/chat/engine/direct.ts)** gives the reply one job and the material for it. **[Check](../server/chat/engine/check.ts)** decides what is kept and shown. [One turn](../server/chat/index.ts) calls them in that order, with the model in between.
 
 ## From message to scene
 

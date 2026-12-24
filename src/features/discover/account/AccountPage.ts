@@ -41,7 +41,4 @@ export type AccountCopy = {
 };
 
 export type AccountBalance =
-  | { status: "loading" }
-  | { label: string; status: "ready" }
-  | { status: "error" };
-
+  { status: 'loading' } | { label: string; status: 'ready' } | { status: 'error' };

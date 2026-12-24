@@ -1,45 +1,39 @@
-import { Check, Copy, Download, X } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, Download, X } from 'lucide-react';
+import { useState } from 'react';
 
 const brandColors = [
-  { name: "Iruka Blue", hex: "#1677FF", usage: "Primary actions and links" },
-  { name: "Ocean Aqua", hex: "#20C7DF", usage: "Accent and motion" },
-  { name: "Iruka Ink", hex: "#101828", usage: "Headlines and key text" },
-  { name: "Ice Sky", hex: "#EAF4FF", usage: "Soft backgrounds" },
-  { name: "Surface", hex: "#FFFFFF", usage: "Cards and clear space" }
+  { name: 'Iruka Blue', hex: '#1677FF', usage: 'Primary actions and links' },
+  { name: 'Ocean Aqua', hex: '#20C7DF', usage: 'Accent and motion' },
+  { name: 'Iruka Ink', hex: '#101828', usage: 'Headlines and key text' },
+  { name: 'Ice Sky', hex: '#EAF4FF', usage: 'Soft backgrounds' },
+  { name: 'Surface', hex: '#FFFFFF', usage: 'Cards and clear space' },
 ] as const;
 
 const brandAssets = [
   {
-    name: "Main logo",
-    baseName: "iruka-main-logo",
-    imageSrc: "/brand/iruka-main-logo.png",
-    alt: "Iruka main logo",
-    previewClass: "brand-kit-asset-preview-main"
+    name: 'Main logo',
+    baseName: 'iruka-main-logo',
+    imageSrc: '/brand/iruka-main-logo.png',
+    alt: 'Iruka main logo',
+    previewClass: 'brand-kit-asset-preview-main',
   },
   {
-    name: "Logomark",
-    baseName: "iruka-logomark",
-    imageSrc: "/brand/iruka-logomark.png",
-    alt: "Iruka logomark",
-    previewClass: "brand-kit-asset-preview-mark"
+    name: 'Logomark',
+    baseName: 'iruka-logomark',
+    imageSrc: '/brand/iruka-logomark.png',
+    alt: 'Iruka logomark',
+    previewClass: 'brand-kit-asset-preview-mark',
   },
   {
-    name: "Wordmark",
-    baseName: "iruka-wordmark",
-    imageSrc: "/brand/iruka-wordmark.png",
-    alt: "Iruka wordmark",
-    previewClass: "brand-kit-asset-preview-wordmark"
-  }
+    name: 'Wordmark',
+    baseName: 'iruka-wordmark',
+    imageSrc: '/brand/iruka-wordmark.png',
+    alt: 'Iruka wordmark',
+    previewClass: 'brand-kit-asset-preview-wordmark',
+  },
 ] as const;
 
-function AssetDownload({
-  baseName,
-  format
-}: {
-  baseName: string;
-  format: "PNG" | "SVG";
-}) {
+function AssetDownload({ baseName, format }: { baseName: string; format: 'PNG' | 'SVG' }) {
   const extension = format.toLowerCase();
   const fileName = `${baseName}.${extension}`;
 
@@ -78,8 +72,8 @@ export function BrandKitView() {
           <p className="brand-kit-eyebrow">IRUKA / BRAND</p>
           <h1 id="brand-kit-title">Iruka brand essentials.</h1>
           <p className="brand-kit-lead">
-            Core logos, colors, and usage rules for the Iruka product. Download
-            the core marks and apply the same visual language across Iruka.
+            Core logos, colors, and usage rules for the Iruka product. Download the core marks and
+            apply the same visual language across Iruka.
           </p>
         </div>
       </header>
@@ -123,10 +117,7 @@ export function BrandKitView() {
         <div className="brand-kit-color-grid">
           {brandColors.map((color) => (
             <article className="brand-kit-color-card" key={color.hex}>
-              <div
-                className="brand-kit-color-swatch"
-                style={{ backgroundColor: color.hex }}
-              />
+              <div className="brand-kit-color-swatch" style={{ backgroundColor: color.hex }} />
               <div className="brand-kit-color-meta">
                 <div>
                   <h3>{color.name}</h3>
@@ -162,20 +153,14 @@ export function BrandKitView() {
 
         <div className="brand-kit-guidance-grid">
           <article>
-            <span
-              aria-hidden="true"
-              className="brand-kit-guidance-icon brand-kit-guidance-icon-do"
-            >
+            <span aria-hidden="true" className="brand-kit-guidance-icon brand-kit-guidance-icon-do">
               <Check size={16} strokeWidth={2.5} />
             </span>
             <h3>Keep clear space</h3>
             <p>Leave breathing room around every side of the mark and wordmark.</p>
           </article>
           <article>
-            <span
-              aria-hidden="true"
-              className="brand-kit-guidance-icon brand-kit-guidance-icon-do"
-            >
+            <span aria-hidden="true" className="brand-kit-guidance-icon brand-kit-guidance-icon-do">
               <Check size={16} strokeWidth={2.5} />
             </span>
             <h3>Keep the artwork</h3>

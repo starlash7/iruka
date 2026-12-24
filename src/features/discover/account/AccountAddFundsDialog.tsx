@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { AccountCryptoDepositPanel } from "./AccountCryptoDepositPanel";
-import { AccountFundingMethods } from "./AccountFundingMethods";
-import { FundsDialogHeader } from "./AccountFundsDialogShared";
-import type { AccountBalance, AccountCopy } from "./AccountPage";
-import type { BnbTransferReceipt } from "./bnbTransfer";
-import { MarketplaceDialog } from "./MarketplaceDialog";
+import { useEffect, useState } from 'react';
+import { AccountCryptoDepositPanel } from './AccountCryptoDepositPanel';
+import { AccountFundingMethods } from './AccountFundingMethods';
+import { FundsDialogHeader } from './AccountFundsDialogShared';
+import type { AccountBalance, AccountCopy } from './AccountPage';
+import type { BnbTransferReceipt } from './bnbTransfer';
+import { MarketplaceDialog } from './MarketplaceDialog';
 
 type AccountAddFundsDialogProps = {
   address: string;
@@ -31,14 +31,14 @@ export function AccountAddFundsDialog({
   onCopyAddress,
   onTransfer,
   onTransferComplete,
-  open
+  open,
 }: AccountAddFundsDialogProps) {
-  const [view, setView] = useState<"methods" | "crypto">("methods");
-  const balanceLabel = balance.status === "ready" ? balance.label : "—";
+  const [view, setView] = useState<'methods' | 'crypto'>('methods');
+  const balanceLabel = balance.status === 'ready' ? balance.label : '—';
 
   useEffect(() => {
     if (open) return;
-    setView("methods");
+    setView('methods');
   }, [open]);
 
   return (
@@ -51,18 +51,15 @@ export function AccountAddFundsDialog({
       <div className="account-funds-panel">
         <FundsDialogHeader
           copy={copy}
-          onBack={view === "crypto" ? () => setView("methods") : undefined}
+          onBack={view === 'crypto' ? () => setView('methods') : undefined}
           onClose={onClose}
           subtitle={`${copy.wallet} · ${balanceLabel}`}
-          title={view === "crypto" ? copy.transferCrypto : copy.addFunds}
+          title={view === 'crypto' ? copy.transferCrypto : copy.addFunds}
           titleId="account-add-funds-title"
         />
 
-        {view === "methods" ? (
-          <AccountFundingMethods
-            copy={copy}
-            onSelectCrypto={() => setView("crypto")}
-          />
+        {view === 'methods' ? (
+          <AccountFundingMethods copy={copy} onSelectCrypto={() => setView('crypto')} />
         ) : (
           <AccountCryptoDepositPanel
             address={address}
