@@ -25,6 +25,8 @@ export default {
     copyKeepsMemory: '대화를 나눠 새로 만든 대화에도 기억이 이어지는가?',
     picksWhatMatters:
       '기억이 한도보다 많으면 지금 장면과 관련된 오래된 기억이 관련 없는 최근 기억보다 먼저 들어가는가?',
+    promisesDoNotCrowdOut:
+      '줄거리의 약속이 한도보다 많이 쌓여도, 독자가 지금 꺼낸 말과 관련된 첫 장면의 사실이 들어가고 최근 관계와 약속도 남는가?',
     brokenRecordRetries: '정리한 답이 형식에 어긋나면 저장하지 않고 다음에 다시 정리하는가?',
   },
   async run(world) {
@@ -97,11 +99,40 @@ export default {
     const back = await texts(chat.id);
     const many = [
       card('fact', '누이', '윤서의 누이는 북쪽 우물 곁에 산다.'),
-      ...Array.from({ length: 40 }, (_, index) =>
+      ...Array.from({ length: 90 }, (_, index) =>
         card('event', '행렬', `${index}번째 등롱 행렬이 지나가고 사람들이 흩어졌다가 다시 모였다.`),
       ),
     ].map((item, index) => ({ ...item, id: String(index) }));
     const picked = recall(many, ['북쪽 우물로 가서 누이를 찾는다']);
+    // Ninety plot promises that share the scene's words, and three things the reader said about themselves long before.
+    const said = [
+        [
+          '당신의 고향은 북쪽 끝 항구 마을이고, 열두 살에 배를 타고 떠나온 뒤로 한 번도 돌아가지 못했다고 윤서에게 말했다.',
+          '내 고향이 어디라고 했지?',
+        ],
+        [
+          '당신은 어릴 때 앓은 열병 때문에 어두운 곳에서는 앞을 거의 보지 못해, 등불이 없으면 혼자 걷기 어렵다고 말했다.',
+          '이렇게 어두운데 내가 앞장서도 될까?',
+        ],
+        [
+          '당신은 세상을 떠난 스승에게 피리를 배웠고, 스승이 남긴 대나무 피리를 늘 품에 넣고 다닌다고 윤서에게 말했다.',
+          '*피리를 꺼낸다* 누구한테 배웠는지 기억해?',
+        ],
+      ],
+      plot = Array.from({ length: 90 }, (_, index) =>
+        card(
+          'promise',
+          '윤서',
+          `윤서는 ${index}번째 등롱이 꺼지면 후원 문 앞에서 당신을 기다렸다가, 궁인들의 눈을 피해 함께 우물가로 가서 누이의 편지를 찾기로 당신과 약속했다.`,
+        ),
+      );
+    const crowded = [
+      ...said.map(([text]) => card('fact', '당신', text)),
+      card('relation', '윤서', '윤서는 당신을 아직 경계한다.'),
+      ...plot,
+    ].map((item, index) => ({ ...item, id: String(index) }));
+    const scene = '윤서가 등롱을 들고 후원 문 앞에서 당신을 기다린다. 등롱이 꺼지면 떠나기로 했다.';
+    const answers = said.map(([, line]) => recall(crowded, [scene, scene, line]));
     const loan = parseNotes(
       JSON.stringify([card('fact', '옥비녀', '당신은 윤서에게 옥비녀를 맡겼다.')]),
       [],
@@ -148,6 +179,12 @@ export default {
         back.some((text) => text.includes('붉은 실')) &&
         !back.some((text) => text.includes('이제 당신을 믿는다')),
       copyKeepsMemory: JSON.stringify(await texts(copy.chat.id)) === JSON.stringify(lastTexts),
+      promisesDoNotCrowdOut: answers.every(
+        (notes, index) =>
+          notes.some((note) => note.text === said[index][0]) &&
+          notes.some((note) => note.kind === 'relation') &&
+          notes.some((note) => note.text === plot.at(-1).text),
+      ),
       picksWhatMatters: picked.length < many.length && picked.some((item) => item.about === '누이'),
       brokenRecordRetries: broken.length === 1 && !afterBroken.length && first.length === 1,
     };
