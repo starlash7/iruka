@@ -16,7 +16,11 @@ export async function readStories(model){
  const world=await createWorld({pearls:200,model,style:getStylePreset('serial-novel')});
  try{return await Promise.all(plans.map(async({slug,language,fact,lines})=>{
   const {publicSnapshot:{title,openings}}=JSON.parse(await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8')),chat=await world.reader(`live-${slug}`).open(slug),turns=[];
-  for(const line of lines){const events=await chat.say(line,'*The lamp burns low.*');turns.push({line,reply:types(events,'delta').map(event=>event.text).join(''),completed:completed(events)});}
+  for(const line of lines){
+   const start=performance.now();let firstMs;
+   const events=await chat.say(line,'*The lamp burns low.*',{seen:event=>{if(event.type==='delta')firstMs??=performance.now()-start;}}),doneMs=performance.now()-start;
+   turns.push({line,reply:types(events,'delta').map(event=>event.text).join(''),completed:completed(events),firstMs:firstMs??doneMs,doneMs});
+  }
   return {title:title??slug,language,fact,opening:openings[0].firstMessage,turns};
  }));}finally{await world.close();}
 }

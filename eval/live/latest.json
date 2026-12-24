@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-24",
+ "writer": "claude-haiku-5-5",
+ "grader": "claude-opus-5-6",
+ "replies": 16,
+ "yes": 10,
+ "questions": 16,
+ "firstWordsSeconds": {
+  "middle": 3.7,
+  "slowest": 10.6
+ },
+ "wholeReplySeconds": {
+  "middle": 3.7,
+  "slowest": 10.6
+ },
+ "writerCalls": 16,
+ "inputPerReply": 7563,
+ "outputPerReply": 642,
+ "dollarsPer1000Replies": 1.08
+}

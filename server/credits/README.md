@@ -70,7 +70,7 @@ terminal 뒤 payload 변경 및 complete/release 경합은 한쪽만 성공한�
 
 ## 온체인 기록, 충전, 정산
 
-`server/chain/`이 담당한다(decisions/2026-12-23-bnb-chain-payments.md). 키퍼가 매시간 정착된 원장 구간
+`server/chain/`이 담당한다(docs/decisions/2026-12-23-bnb-chain-payments.md). 키퍼가 매시간 정착된 원장 구간
 (seq 범위)과 크리에이터 정산을 한 Merkle 트리로 묶어 `IrukaLedger.commitCheckpoint`에 기록한다. 원장은
 append-only라 증명 시 leaf를 다시 계산한다. 충전은 `kind='purchase'`, `bucket='paid'` 행이며
 `purchase:<orderId>` 키로 한 번만 지급된다. 내역의 verification은 앵커된 구간이면 `anchored`다.
@@ -83,4 +83,4 @@ append-only라 증명 시 leaf를 다시 계산한다. 충전은 `kind='purchase
 
 독립 PGlite PostgreSQL 엔진에서 실행한다. 이것은 원격 PostgreSQL의 여러 connection
 부하 테스트나 실제 OAuth/테스트넷 영수증 증거는 아니다. 실제 배포/유료 호출 없음.
-상세 최종 결과는 이 작업의 docs/superpowers/plans/2026-10-14-test-credits.md에 기록한다.
+상세 최종 결과는 이 작업의 docs/archive/superpowers/plans/2026-10-14-test-credits.md에 기록한다.

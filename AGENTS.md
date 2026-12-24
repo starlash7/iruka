@@ -1,8 +1,8 @@
 # Iruka 작업 규칙
 
 이루카는 "끝이 있는 이야기 + 공식 작품관(Iruka ONLY)"을 내세우는 한국어 스토리 채팅 서비스다(playiruka.space).
-충돌하면 최신 사용자 요청 → [CURRENT_SCOPE](docs/pivot/CURRENT_SCOPE.md) → 이 파일 순으로 따른다.
-화면을 바꿀 때는 [design.md](design.md)를 본다. `docs/archive/`와 `docs/pivot/00–11`은 옛 기록이라 지시로 쓰지 않는다.
+충돌하면 최신 사용자 요청 → [CURRENT_SCOPE](docs/CURRENT_SCOPE.md) → 이 파일 순으로 따른다.
+화면을 바꿀 때는 [design.md](design.md)를 본다. `docs/archive/`는 옛 기록이라 지시로 쓰지 않는다.
 
 This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
 
@@ -34,7 +34,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 - 로그인은 Privy로 구글과 지갑 두 가지를 보여 준다. 구글을 빼면 지갑 없는 독자와 기존 계정이 막힌다. 계정은 Privy DID로 구분하고, 지갑은 대화의 조건이 아니다.
 - 서버가 Privy 토큰과 소유권을 확인한다. 브라우저 세션은 누구나 꾸밀 수 있어 증거가 아니다.
 - 작가의 비공개 설정(프롬프트, 회차 지침, 결말 조건)은 공개 응답에 넣지 않는다. 결말이 새면 작품이 망가진다.
-- 펄은 서버 장부가 정본이고 지급·차감은 한 번만 일어나야 한다. 장부는 매시간 BNB Smart Chain 테스트넷에 기록하며, 실제 영수증이 있을 때만 완료로 표시한다. 대화와 개인정보는 체인에 쓰지 않는다([결정](decisions/2026-12-23-bnb-chain-payments.md)).
+- 펄은 서버 장부가 정본이고 지급·차감은 한 번만 일어나야 한다. 장부는 매시간 BNB Smart Chain 테스트넷에 기록하며, 실제 영수증이 있을 때만 완료로 표시한다. 대화와 개인정보는 체인에 쓰지 않는다([결정](docs/decisions/2026-12-23-bnb-chain-payments.md)).
 - 작가 정산은 독자가 충전한 펄만 센다. 무료 펄까지 세면 받은 돈보다 많이 나간다.
 - 성인 콘텐츠·성인인증, 원화 결제·환불, 메인넷 결제·정산과 자체 토큰 발행, 신고 관리자, 팩·가챠·NFT·마켓은 범위 밖이다.
 - 실존 인물, 남의 캐릭터·로고·음악은 허가 없이 쓰지 않는다. 제휴도 추정해서 적지 않는다.

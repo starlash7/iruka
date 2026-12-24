@@ -100,6 +100,22 @@ Messages point to their parent, so a chat is a tree and a path is a walk from on
 
 `npm run eval` runs core behavior against the real API, an in-memory database and the official manuscripts, with scripted model answers. It answers yes or no, for example whether a promise from the first scene still reaches the model once the scene itself no longer fits. `npm run eval:screens` opens the main screens in a real browser at three widths and two languages. How well a real model follows its brief is judged separately: `npm run eval:live` has the live model read two stories and a different model grade them, after that grader has shown it can tell a broken chat from a good one.
 
+## Measurements
+
+One run of `npm run eval:live -- --live` on 2026-12-24. Two official stories, one Korean and one English, eight messages each. Claude Haiku 5.5, the default model, wrote the replies and Claude Opus 5.6 graded them.
+
+| What | Result |
+|---|---|
+| Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
+| Text read and written per reply | 7,563 tokens in, 642 out |
+| Model cost, at list price | $1.08 per 1,000 replies |
+| Replies that arrived complete | 16 of 16, none written twice |
+| Yes-or-no questions passed | 10/16 |
+
+**What failed.** In both stories the model described something the reader had not done, and a sentence or two read stiffly. In the English story the last reply gave the wrong reason for refusing a strawberry tart, although the reader had explained it earlier in the same chat.
+
+**How to read this.** The time runs from the request to the first text at the API, with an in-memory database on a developer's computer. It leaves out the reader's network and the content safety service that production calls. The cost leaves out story memory and suggested replies. The run before the latest prompt changes passed 8/16, but two single runs are too few to call that an improvement. The numbers are saved in [latest.json](../eval/live/latest.json), and a check fails when this page says something else.
+
 ## Known limits
 
 - Recall matches words, not meaning. A scene that describes something without naming it can miss an older note.
