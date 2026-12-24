@@ -1,9 +1,10 @@
+import {t} from '../../../shared/language.ts';
 import {createApiClient, type ApiClientOptions} from '../../../shared/apiClient.ts';
 import type {PersonaDto} from '../../../shared/contracts.ts';
 export type PersonaInput = Pick<PersonaDto, 'name' | 'description'>;
 export function validatePersona(input: PersonaInput): string {
-  if (!input.name.trim() || input.name.length > 50) return '이름은 1~50자로 입력해 주세요.';
-  if (input.description.length > 500) return '소개는 500자 이내로 입력해 주세요.';
+  if (!input.name.trim() || input.name.length > 50) return t('이름은 1~50자로 입력해 주세요.');
+  if (input.description.length > 500) return t('소개는 500자 이내로 입력해 주세요.');
   return '';
 }
 export function createPersonaClient(options: ApiClientOptions) {

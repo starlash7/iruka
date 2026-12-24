@@ -1,3 +1,4 @@
+import {t} from '../../../shared/language.ts';
 import {useCallback,useEffect,useState} from 'react';
 import {getAccessToken} from '@privy-io/react-auth';
 import {createApiClient} from '../../../shared/apiClient';
@@ -23,7 +24,7 @@ export function useProfile(identity?:string){
   return()=>controller.abort();
  },[identity,revision]);
  async function save(profile:ProfileDto){
-  if(!identity)throw new Error('로그인이 필요해요.');
+  if(!identity)throw new Error(t('로그인이 필요해요.'));
   const {data}=await client.request<ProfileDto>('/api/me/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(profile)});
   setState({identity,data,error:'',loading:false});
   window.dispatchEvent(new CustomEvent(eventName,{detail:identity}));

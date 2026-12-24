@@ -1,3 +1,4 @@
+import {locale,t} from '../../shared/language.ts';
 import {createPublicClient,encodeFunctionData,formatUnits,http,toHex,type Hex} from 'viem';
 import {bnbTestnet} from '../../bnbChain';
 import {irukaLedgerAbi} from '../../shared/irukaLedgerAbi';
@@ -19,7 +20,7 @@ const client=createPublicClient({chain:bnbTestnet,transport:http(bnbTestnet.rpcU
 /** BNB and USDT on this chain both use 18 decimals. Rounds down, so it never shows more than there is. */
 export function formatCoin(value:string|bigint):string{
  const [whole,fraction='']=formatUnits(BigInt(value),18).split('.'),short=fraction.slice(0,4).replace(/0+$/,'');
- return BigInt(value)>0n&&whole==='0'&&!short?'0.0001 미만':`${Number(whole).toLocaleString('ko-KR')}${short?`.${short}`:''}`;
+ return BigInt(value)>0n&&whole==='0'&&!short?t('0.0001 미만'):`${Number(whole).toLocaleString(locale())}${short?`.${short}`:''}`;
 }
 
 /** Sends one contract call from the user's wallet and waits until it is mined. */
@@ -27,25 +28,25 @@ async function send(wallet:BnbWallet,chainId:number,call:{to:Hex;data:Hex;value?
  await wallet.switchChain(chainId);
  const provider=await wallet.getEthereumProvider();
  const hash=await provider.request({method:'eth_sendTransaction',params:[{from:wallet.address,to:call.to,data:call.data,value:toHex(call.value??0n)}]} as never);
- if(typeof hash!=='string'||!hash.startsWith('0x'))throw new Error('지갑이 거래를 보내지 않았어요.');
+ if(typeof hash!=='string'||!hash.startsWith('0x'))throw new Error(t('지갑이 거래를 보내지 않았어요.'));
  onSubmitted?.();
  const receipt=await client.waitForTransactionReceipt({hash:hash as Hex});
- if(receipt.status!=='success')throw new Error('거래가 실패했어요.');
+ if(receipt.status!=='success')throw new Error(t('거래가 실패했어요.'));
  return receipt.transactionHash;
 }
 const payToken=(contract:Hex)=>client.readContract({address:contract,abi:irukaLedgerAbi,functionName:'payToken'});
 
 /** Pays a server-issued order. USDT needs a separate approval first, for exactly this amount. */
 export async function payOrder(wallet:BnbWallet,order:OrderDto,onStep:(label:string)=>void):Promise<Hex>{
- const amount=BigInt(order.valueWei),waiting=()=>onStep('BNB Chain에서 거래 확인 중…');
- onStep('지갑에서 결제를 승인해 주세요');
+ const amount=BigInt(order.valueWei),waiting=()=>onStep(t('BNB Chain에서 거래 확인 중…'));
+ onStep(t('지갑에서 결제를 승인해 주세요'));
  if(order.asset==='BNB')return send(wallet,order.chainId,{to:order.contract,value:amount,data:encodeFunctionData({abi:irukaLedgerAbi,functionName:'purchase',args:[order.orderId]})},waiting);
  const token=await payToken(order.contract),owner=wallet.address as Hex;
  if(await client.readContract({address:token,abi:testUsdtAbi,functionName:'balanceOf',args:[owner]})<amount)throw new Error('insufficient USDT');
  if(await client.readContract({address:token,abi:testUsdtAbi,functionName:'allowance',args:[owner,order.contract]})<amount){
-  onStep('지갑에서 USDT 사용을 허용해 주세요 (1/2)');
+  onStep(t('지갑에서 USDT 사용을 허용해 주세요 (1/2)'));
   await send(wallet,order.chainId,{to:token,data:encodeFunctionData({abi:testUsdtAbi,functionName:'approve',args:[order.contract,amount]})},waiting);
-  onStep('지갑에서 결제를 승인해 주세요 (2/2)');
+  onStep(t('지갑에서 결제를 승인해 주세요 (2/2)'));
  }
  return send(wallet,order.chainId,{to:order.contract,data:encodeFunctionData({abi:irukaLedgerAbi,functionName:'purchaseWithToken',args:[order.orderId,amount]})},waiting);
 }
@@ -80,5 +81,5 @@ export function pickWallet<T extends {type:string;linked:boolean;walletClientTyp
 }
 export function walletError(error:unknown,fallback:string):string{
  const text=error instanceof Error?error.message:'';
- return /reject|denied|cancel/i.test(text)?'지갑에서 취소했어요.':/insufficient/i.test(text)?'지갑 잔액이 부족해요.':fallback;
+ return /reject|denied|cancel/i.test(text)?t('지갑에서 취소했어요.'):/insufficient/i.test(text)?t('지갑 잔액이 부족해요.'):fallback;
 }

@@ -1,3 +1,4 @@
+import {t} from '../../shared/language';
 import {useEffect,useState} from 'react';
 import {Check,Download,Link2,Share2} from 'lucide-react';
 import {createEndingImage,shareEnding,type EndingCardInfo} from './endingImage';
@@ -21,12 +22,12 @@ export function EndingShareOptions({title,image,failed,canShare,onShare,onCopy}:
  const [copy,setCopy]=useState<'copied'|'failed'|null>(null);
  useEffect(()=>{if(!copy)return;const timer=setTimeout(()=>setCopy(null),2000);return()=>clearTimeout(timer);},[copy]);
  return <div className="ending-share">
-  <div className="ending-share-preview">{image?<img src={image.url} alt={`'${title}' 엔딩 공유 이미지`} width="1080" height="1350"/>:<p role="status">{failed?'이미지를 만들지 못했어요. 링크는 공유할 수 있어요.':'이미지를 만드는 중'}</p>}</div>
+  <div className="ending-share-preview">{image?<img src={image.url} alt={t('\'{title}\' 엔딩 공유 이미지',{title})} width="1080" height="1350"/>:<p role="status">{failed?t('이미지를 만들지 못했어요. 링크는 공유할 수 있어요.'):t('이미지를 만드는 중')}</p>}</div>
   <div className="ending-buttons">
-   {canShare&&<button type="button" className="is-main is-wide" disabled={!image&&!failed} onClick={onShare}><Share2 size={17} aria-hidden="true"/>공유하기</button>}
-   {image&&<a className={canShare?undefined:'is-main'} href={image.url} download={image.file.name}><Download size={17} aria-hidden="true"/>이미지 저장</a>}
-   <button type="button" className={image?undefined:'is-wide'} onClick={()=>void onCopy().then(done=>setCopy(done?'copied':'failed'))}>{copy==='copied'?<Check size={17} aria-hidden="true"/>:<Link2 size={17} aria-hidden="true"/>}<span aria-live="polite">{copy==='copied'?'복사됨':copy==='failed'?'복사하지 못했어요':'링크 복사'}</span></button>
+   {canShare&&<button type="button" className="is-main is-wide" disabled={!image&&!failed} onClick={onShare}><Share2 size={17} aria-hidden="true"/>{t('공유하기')}</button>}
+   {image&&<a className={canShare?undefined:'is-main'} href={image.url} download={image.file.name}><Download size={17} aria-hidden="true"/>{t('이미지 저장')}</a>}
+   <button type="button" className={image?undefined:'is-wide'} onClick={()=>void onCopy().then(done=>setCopy(done?'copied':'failed'))}>{copy==='copied'?<Check size={17} aria-hidden="true"/>:<Link2 size={17} aria-hidden="true"/>}<span aria-live="polite">{copy==='copied'?t('복사됨'):copy==='failed'?t('복사하지 못했어요'):t('링크 복사')}</span></button>
   </div>
-  {image&&<small className="ending-share-hint">저장되지 않으면 이미지를 길게 눌러 주세요.</small>}
+  {image&&<small className="ending-share-hint">{t('저장되지 않으면 이미지를 길게 눌러 주세요.')}</small>}
  </div>;
 }

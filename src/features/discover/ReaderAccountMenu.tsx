@@ -1,4 +1,6 @@
+import {t} from '../../shared/language';
 import {useEffect,useId,useRef,useState} from 'react';
+import {LanguageSwitch} from '../../ui/LanguageSwitch';
 import {usePrivy} from '@privy-io/react-auth';
 import {LogOut,ChevronDown} from 'lucide-react';
 import {useTransferBusy} from './account/transferActivity';
@@ -11,17 +13,17 @@ import {getDisplayName} from '../user/profile/displayName';
 /** Chain network and wallet linking live only in account settings; the chat header shows the account alone. */
 export function ReaderAccountMenu(){
  const {href}=useReader();
- return <>{import.meta.env.VITE_PRIVY_APP_ID?.trim()?<PrivyReaderAccount/>:<a className="reader-login" href={href('/login')}>로그인</a>}</>;
+ return <>{import.meta.env.VITE_PRIVY_APP_ID?.trim()?<PrivyReaderAccount/>:<a className="reader-login" href={href('/login')}>{t('로그인')}</a>}</>;
 }
 function PrivyReaderAccount(){
  const {href}=useReader();
  const {ready,authenticated,user,logout}=usePrivy();
  const {data:profile}=useProfile(authenticated?user?.id:undefined);
  const [error,setError]=useState('');const [busy,setBusy]=useState(false);
- const login=useReaderLogin({onError:()=>setError('로그인하지 못했어요. 다시 시도해 주세요.')});
- async function signOut(){setBusy(true);setError('');try{await logout();window.location.assign(href('/account'));}catch{setError('로그아웃하지 못했어요. 다시 시도해 주세요.');}finally{setBusy(false);}}
- if(!ready||(authenticated&&!user))return <button className="reader-login" disabled>확인 중</button>;
- if(!authenticated||!user)return <div><button className="reader-login" onClick={login}>로그인</button>{error&&<span role="alert">{error}</span>}</div>;
+ const login=useReaderLogin({onError:()=>setError(t('로그인하지 못했어요. 다시 시도해 주세요.'))});
+ async function signOut(){setBusy(true);setError('');try{await logout();window.location.assign(href('/account'));}catch{setError(t('로그아웃하지 못했어요. 다시 시도해 주세요.'));}finally{setBusy(false);}}
+ if(!ready||(authenticated&&!user))return <button className="reader-login" disabled>{t('확인 중')}</button>;
+ if(!authenticated||!user)return <div><button className="reader-login" onClick={login}>{t('로그인')}</button>{error&&<span role="alert">{error}</span>}</div>;
  return <ReaderProfileMenu identity={user.id} name={getDisplayName(profile?.nickname,user.google?.name)} image={profile?.avatar} error={error} busy={busy} onLogout={()=>void signOut()}/>;
 }
 export function ReaderProfileMenu({identity,name,image,error,busy,onLogout}:{identity:string;name:string;image?:string|null;error?:string;busy?:boolean;onLogout:()=>void}){
@@ -33,13 +35,13 @@ export function ReaderProfileMenu({identity,name,image,error,busy,onLogout}:{ide
  return()=>{window.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',escape);};
  },[open]);
  return <div className="reader-profile" ref={root} onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setOpen(false);}}>
-  <button ref={trigger} className="reader-profile-trigger" aria-label={`내 계정: ${name}`} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)}><ReaderAvatar identity={identity} image={image}/></button>
+  <button ref={trigger} className="reader-profile-trigger" aria-label={t('내 계정: {name}',{name})} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)}><ReaderAvatar identity={identity} image={image}/></button>
   <div className="reader-profile-popover" id={id} hidden={!open}>
    <div className="reader-profile-identity"><ReaderAvatar identity={identity} image={image}/><span><strong>{name}</strong></span></div>
-   <a href={href('/account')}><img src="/assets/iruka-icon-account.webp" alt=""/>내 계정</a>
-   <button aria-expanded={settings} onClick={()=>setSettings(!settings)}><img src="/assets/iruka-icon-settings.webp" alt=""/>설정<ChevronDown size={16}/></button>
-   {settings&&<div className="reader-profile-settings"><a href={href('/favorites')}>찜한 작품</a><a href={href('/personas')}>페르소나 관리</a><a href={href('/credits')}>내 펄</a></div>}
-   <button disabled={busy||transferBusy} onClick={onLogout}><LogOut size={20}/>{busy?'로그아웃 중…':'로그아웃'}</button>
+   <a href={href('/account')}><img src="/assets/iruka-icon-account.webp" alt=""/>{t('내 계정')}</a>
+   <button aria-expanded={settings} onClick={()=>setSettings(!settings)}><img src="/assets/iruka-icon-settings.webp" alt=""/>{t('설정')}<ChevronDown size={16}/></button>
+   {settings&&<div className="reader-profile-settings"><a href={href('/favorites')}>{t('찜한 작품')}</a><a href={href('/personas')}>{t('페르소나 관리')}</a><a href={href('/credits')}>{t('내 펄')}</a><LanguageSwitch/></div>}
+   <button disabled={busy||transferBusy} onClick={onLogout}><LogOut size={20}/>{busy?t('로그아웃 중…'):t('로그아웃')}</button>
    {error&&<p role="alert">{error}</p>}
   </div>
  </div>;

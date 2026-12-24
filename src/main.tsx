@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrandKitView } from "./BrandKitView";
+import { loadLanguage } from "./shared/language";
 import "./brand-kit.css";
 import "./pretendard.css";
 import "./styles.css";
@@ -18,7 +19,8 @@ if (window.location.hash === "#brand-kit") {
     </React.StrictMode>
   );
 } else {
-  void import("./app-main").then(({ renderApplication }) => {
+  // The language comes first: some screens read their labels once, when they load.
+  void loadLanguage().then(() => import("./app-main")).then(({ renderApplication }) => {
     renderApplication(root);
   });
 }

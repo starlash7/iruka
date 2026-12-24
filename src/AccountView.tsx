@@ -1,3 +1,4 @@
+import {t} from './shared/language';
 import type { User } from "@privy-io/react-auth";
 
 import {ReaderAccountArt} from "./features/discover/ReaderIdentity";
@@ -17,7 +18,7 @@ export function AccountView({
   ready, authenticated, user, busy = false, error, onLogin, onLogout, walletPanel
 }: AccountViewProps) {
   if (!ready || (authenticated && !user)) {
-    return <button disabled type="button">계정 확인 중…</button>;
+    return <button disabled type="button">{t('계정 확인 중…')}</button>;
   }
 
   return (
@@ -25,30 +26,30 @@ export function AccountView({
       {!authenticated&&<ReaderAccountArt/>}
       {authenticated && user ? (
         <>
-          <h2>로그인 정보</h2>
+          <h2>{t('로그인 정보')}</h2>
           <dl>
-            <dt>로그인 이름</dt>
-            <dd>{user.google?.name?.trim() || "Iruka 사용자"}</dd>
+            <dt>{t('로그인 이름')}</dt>
+            <dd>{user.google?.name?.trim() || t('Iruka 사용자')}</dd>
             {(user.email?.address || user.google?.email) && (
               <>
-                <dt>이메일</dt>
+                <dt>{t('이메일')}</dt>
                 <dd>{user.email?.address || user.google?.email}</dd>
               </>
             )}
             {user.wallet?.address && !walletPanel && <>
-              <dt>연결된 지갑</dt>
+              <dt>{t('연결된 지갑')}</dt>
               <dd style={{overflowWrap: "anywhere"}}>{user.wallet.address}</dd>
             </>}
           </dl>
           {walletPanel}
           <button className="iruka-secondary-button" disabled={busy} onClick={onLogout} type="button">
-            {busy ? "로그아웃 중…" : "로그아웃"}
+            {busy ? t('로그아웃 중…') : t('로그아웃')}
           </button>
         </>
       ) : (
         <>
-          <p>Google 또는 지갑으로 로그인</p>
-          <button className="iruka-action-button" onClick={onLogin} type="button">로그인</button>
+          <p>{t('Google 또는 지갑으로 로그인')}</p>
+          <button className="iruka-action-button" onClick={onLogin} type="button">{t('로그인')}</button>
         </>
       )}
       {error && <p role="alert">{error}</p>}

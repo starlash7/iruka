@@ -1,3 +1,4 @@
+import {t} from '../../shared/language';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Square,Volume2} from 'lucide-react';
 import {Button} from '../../ui';
@@ -17,6 +18,6 @@ export function ListenButton({content}:{content:string}){
   audio.onended=play;audio.onerror=()=>{if(player.current===audio)stop('failed');};play();
  }
  const playing=state==='playing';
- const label=playing?'멈추기':'AI 음성으로 듣기';
- return <span className="listen">{state==='failed'&&<span role="alert">재생하지 못했어요</span>}<Button variant="ghost" className={`listen-button${playing?' is-playing':''}`} aria-label={label} title={label} onClick={()=>playing?stop():start()}>{playing?<><Square size={12} fill="currentColor" aria-hidden="true"/>AI 음성</>:<Volume2 size={20} aria-hidden="true"/>}</Button></span>;
+ const label=playing?t('멈추기'):t('AI 음성으로 듣기');
+ return <span className="listen">{state==='failed'&&<span role="alert">{t('재생하지 못했어요')}</span>}<Button variant="ghost" className={`listen-button${playing?' is-playing':''}`} aria-label={label} title={label} onClick={()=>playing?stop():start()}>{playing?<><Square size={12} fill="currentColor" aria-hidden="true"/>{t('AI 음성')}</>:<Volume2 size={20} aria-hidden="true"/>}</Button></span>;
 }

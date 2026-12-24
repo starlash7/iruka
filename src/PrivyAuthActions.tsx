@@ -1,3 +1,4 @@
+import {t} from './shared/language';
 import { usePrivy } from "@privy-io/react-auth";
 import { useState } from "react";
 import {LoginAccess} from "./features/auth/LoginAccess";
@@ -17,7 +18,7 @@ export function PrivyAuthActions() {
     try {
       await logout();
     } catch {
-      setError("로그아웃하지 못했어요. 다시 시도해 주세요.");
+      setError(t('로그아웃하지 못했어요. 다시 시도해 주세요.'));
     } finally {
       setBusy(false);
     }

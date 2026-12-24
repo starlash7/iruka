@@ -1,3 +1,4 @@
+import {fromApi,t} from './language.ts';
 import type { ApiEnvelope, ApiErrorEnvelope, ChatEvent, TurnRequest } from './contracts.ts';
 import { parseChatStream } from './stream.ts';
 
@@ -29,25 +30,25 @@ export function createApiClient(options: ApiClientOptions) {
     if (!response.ok) {
       let error: ApiErrorEnvelope;
       try { error = await response.json(); }
-      catch { throw new ApiClientError('INVALID_RESPONSE', '서버 응답을 확인할 수 없습니다.', response.status, ''); }
+      catch { throw new ApiClientError('INVALID_RESPONSE', t('서버 응답을 확인할 수 없습니다.'), response.status, ''); }
       if (!error || typeof error !== 'object' || typeof error.error?.code !== 'string' || typeof error.error?.message !== 'string' || typeof error.requestId !== 'string')
-        throw new ApiClientError('INVALID_RESPONSE', '서버 응답을 확인할 수 없습니다.', response.status, '');
-      throw new ApiClientError(error.error.code, error.error.message, response.status, error.requestId);
+        throw new ApiClientError('INVALID_RESPONSE', t('서버 응답을 확인할 수 없습니다.'), response.status, '');
+      throw new ApiClientError(error.error.code, fromApi(error.error.message, t('요청을 처리하지 못했어요.')), response.status, error.requestId);
     }
     return response;
   };
   return {
     async image(path: string, signal?: AbortSignal): Promise<Blob> {
-      if (!/^\/api\/studio\/media\/[0-9a-f-]+\/[0-9a-f]{64}$/.test(path)) throw new Error('등록 이미지 주소를 확인해 주세요.');
+      if (!/^\/api\/studio\/media\/[0-9a-f-]+\/[0-9a-f]{64}$/.test(path)) throw new Error(t('등록 이미지 주소를 확인해 주세요.'));
       const response = await send(path, {signal});
-      if (!['image/png','image/webp'].includes(response.headers.get('Content-Type')?.split(';')[0]??'')) throw new Error('이미지를 불러오지 못했어요.');
+      if (!['image/png','image/webp'].includes(response.headers.get('Content-Type')?.split(';')[0]??'')) throw new Error(t('이미지를 불러오지 못했어요.'));
       return response.blob();
     },
     async request<T>(path: string, init: RequestInit = {}): Promise<ApiEnvelope<T>> {
       const response = await send(path, init);
       const envelope = await response.json();
       if (!envelope || typeof envelope !== 'object' || typeof envelope.requestId !== 'string' || !('data' in envelope))
-        throw new ApiClientError('INVALID_RESPONSE', '서버 응답을 확인할 수 없습니다.', response.status, '');
+        throw new ApiClientError('INVALID_RESPONSE', t('서버 응답을 확인할 수 없습니다.'), response.status, '');
       return envelope as ApiEnvelope<T>;
     },
     async *streamTurn(chatId: string, body: TurnRequest, options: { idempotencyKey: string; signal?: AbortSignal }): AsyncGenerator<ChatEvent> {

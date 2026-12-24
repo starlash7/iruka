@@ -25,7 +25,7 @@
 
 On Iruka, you become the main character by talking with AI characters. You can say anything, but the story has episodes and forks, and it takes you to one of several endings its writer wrote. Anyone can create and publish a story in the studio.
 
-Iruka started in Korea, so the app's interface is in Korean. *Last Train to the Dungeon*, shown below, can be read in English from start to finish.
+The app is available in English and Korean. Most stories are written in Korean; *Last Train to the Dungeon*, shown below, can be read in English from start to finish.
 
 ## Story structure
 
@@ -42,6 +42,7 @@ The writer sets each episode's goal, the forks, and the rules for each ending. W
 - Regenerate a reply, edit a message, or start a new branch from any scene
 - Suggested replies that fit the scene, and a status panel for place and relationships
 - Personas, a chat library with folders, and text size and line spacing settings
+- English and Korean interface
 
 ### Creating
 
