@@ -55,7 +55,7 @@ npm run eval:live     # 실제 모델의 답을 다른 모델이 채점. 그냥 
 | 26-status-stays-in-its-box | 상태창 글이 이야기 본문에 섞이지 않음 |
 | 27-suggestions-are-ready-to-send | 추천 답변은 끊기지 않은 독자의 말이고 장면의 언어로 나옴 |
 | 28-shown-numbers-are-counted | 상태창에 보인 점수를 서버도 세어 결말과 어긋나지 않음 |
-| 29-last-episode-leaves-the-ending-alone | 「악역 영애」의 지침이 결말의 일을 먼저 쓰게 하지 않고, 릴리는 이안의 비밀을 모름 |
+| 29-last-episode-leaves-the-ending-alone | 여덟 원고(영어판 셋 포함)의 마지막 회차 지침이 결말의 일을 먼저 쓰게 하지 않고, 릴리는 이안의 비밀을 모름 |
 | 30-replies-follow-the-writing-rules | 모든 모델이 받는 집필 규칙과 긴 대화 끝의 확인 |
 | 31-studio-points-out-weak-settings | AI가 놓칠 설정을 스튜디오가 발행 전에 짚어 줌 |
 | 32-ending-can-be-shared-as-a-picture | 결말을 흘리지 않는 공유 그림, 기기별 공유 방법 |
