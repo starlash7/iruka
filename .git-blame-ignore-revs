@@ -1,0 +1,3 @@
+# The commit that only formatted the code. GitHub skips it in blame.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+df12b1ea2f13907d120a3f863c6c0e0414f3c0d6

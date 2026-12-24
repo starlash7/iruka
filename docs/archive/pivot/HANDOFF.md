@@ -117,7 +117,7 @@ C 페르소나의 새 원격 PR도 확인되지 않았다. 로컬 진행 여부�
 크레딧, 앵커링 보류로 통일했다. 과거 Wave 지침은 역사 기록으로 표시했다.
 파일 소유권·검증 순서는 ../../plans/integration-next.md,
 기존 계약·요청 형식은 handoffs/integration.md,
-미해결 입력은 ../../decisions/2026-10-15-integration.md에 기록했다.
+미해결 입력은 ../decisions/2026-10-15-integration.md에 기록했다.
 
 이번 변경은 지침·인계 문서만 포함한다. 앱/API/DB/패키지와 A–D 소유 파일은
 수정하지 않았고 Docs PR도 임의 병합하지 않았다. 메시지 자동 전달은 하지 않았다.
@@ -140,7 +140,7 @@ C 페르소나의 새 원격 PR도 확인되지 않았다. 로컬 진행 여부�
 검색 결과는 CLI 로그인 요구로 미검증. SEO/robots 및 원격 공개/인증 설정을 변경하지 않았다.
 상세 근거·제한: [DOCS_VERIFICATION.md](DOCS_VERIFICATION.md).
 공통 규칙의 옛 블루/인증/지갑/크레딧 범위 모순은
-[Docs 결정 기록](../../decisions/2026-10-15-docs.md)에 통합 담당용으로 남겼다.
+[Docs 결정 기록](../decisions/2026-10-15-docs.md)에 통합 담당용으로 남겼다.
 
 Docs 구현 커밋 `ff07fb3`, [Draft PR #15](https://github.com/starlash7/iruka/pull/15).
 대상은 `starlash7/clone-repo`이며 현재 체크아웃은 `starlash7/iruka-docs`다.

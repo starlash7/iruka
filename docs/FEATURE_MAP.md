@@ -13,6 +13,7 @@
 | src/features | 채팅, 스튜디오, 탐색/사용자, 크레딧 화면 |
 | src/features/user/profile, server/core/profile.ts | 마이페이지 프로필 편집, 서버 저장, 헤더 동기화. 본인 전용 API |
 | server/product | 실제 서비스/마이그레이션 통합, 명시적 로컬 테스트 모델·크레딧 정책 |
+| server/chat/index.ts, server/chat/engine | 대화 한 번의 처리와 이야기 엔진: understand(파악), direct(연출), write(모델 호출), check(검사). 모델에 보내는 지시는 replyDirection.ts와 sceneBrief.ts |
 | server/chat/reader.ts | 소유권 확인된 대화 목록·화면 데이터, 진행 중 요청 상태 |
 | server/chat/library.ts, server/library | 대화 이름·폴더 관리, 본인 찜 API와 소유권 검증 |
 | src/features/chat/ChatLibrary.tsx, LibraryDialog.tsx | 보관함 폴더·대화 관리, 추가 로딩과 오류 복구 |

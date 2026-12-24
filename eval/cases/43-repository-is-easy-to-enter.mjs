@@ -47,6 +47,12 @@ export default {
     countsItsCases: '두 README의 동작 케이스 수가 실제 케이스 파일 수와 같은가?',
     numbersAreMeasured:
       '두 README와 두 아키텍처 문서의 응답 시간, 비용, 채점 결과가 eval/live/latest.json과 같은가?',
+    engineMatchesItsPicture:
+      '이야기 엔진이 그림과 같은 세 단계 파일로 나뉘고, 대화 한 번이 이해, 연출, 검사 순서로 부르며, 두 아키텍처 문서가 세 파일로 이어지는가?',
+    startsWithTheIdea:
+      '두 README가 첫 소제목 전에 모델은 장면을 쓰고 서버는 이야기를 이끈다고 말하는가?',
+    formatIsChecked: '코드 서식을 CI가 확인하는가?',
+    recordsAreOurs: '결정 기록의 목록과 파일 이름이 다른 서비스 이름을 내세우지 않는가?',
     costIsComputed:
       '두 답변에 입력 20,000, 출력 2,000이면 1,000번에 1.5달러, 응답 시간의 가운데 값은 2초로 계산하는가?',
   },
@@ -103,7 +109,28 @@ export default {
       yes: 1,
       questions: 1,
     });
+    const stages = ['understand', 'direct', 'check'],
+      engine = stages.map((name) => `server/chat/engine/${name}.ts`),
+      turn = await read('server/chat/index.ts'),
+      calls = stages.map((name) => turn.search(new RegExp(`= (?:await )?${name}\\(`)));
+    const { scripts } = JSON.parse(await read('package.json')),
+      workflow = await read('.github/workflows/verify.yml'),
+      rivals = /crack|크랙|wrtn|riru|제타|bubblechat|babechat|edenchat/i;
     return {
+      engineMatchesItsPicture:
+        engine.every((name) => files.includes(name)) &&
+        calls.every((at, index) => at > (calls[index - 1] ?? 0)) &&
+        measured.slice(2).every((text) => engine.every((name) => text.includes(`](../${name})`))),
+      startsWithTheIdea: [
+        /model writes the scene\. The server runs the story/,
+        /장면은 모델이 쓰고, 이야기는 서버가 이끕니다/,
+      ].every((idea, index) => idea.test(readmes[index].split(/^## /m)[0])),
+      formatIsChecked:
+        /prettier --check/.test(scripts['format:check'] ?? '') &&
+        workflow.includes('npm run format:check'),
+      recordsAreOurs:
+        !rivals.test(texts.get('docs/decisions/README.md') ?? 'crack') &&
+        [...present].every((name) => !name.startsWith('docs/decisions/') || !rivals.test(name)),
       topIsShort: [...present]
         .filter((name) => name.includes('/'))
         .every((name) => folders.includes(name.split('/')[0])),

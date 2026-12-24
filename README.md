@@ -30,6 +30,8 @@
 
 On Iruka, you become the main character by talking with AI characters. You can say anything, but the story has episodes and forks, and it takes you to one of several endings its writer wrote. Anyone can create and publish a story in the studio.
 
+**The model writes the scene. The server runs the story.** The server keeps track of episodes, choices, stats and endings, tells the model what each reply has to do, and checks that reply before anyone sees it. The ending follows the writer's rules, whichever model is writing.
+
 The app is available in English and Korean. Most stories are written in Korean. Three can be read in English from start to finish: *Last Train to the Dungeon*, shown below, *The Villainess Pours the Tea* and *The Moonless Palace*.
 
 ## Story structure
@@ -62,17 +64,17 @@ The writer sets each episode's goal, the forks, and the rules for each ending. W
 
 ## Architecture
 
-<img src="docs/assets/readme-system-en.webp" alt="System architecture. The client calls the edge and the API, the story intelligence layer sits between the API and PostgreSQL, and it talks to the model gateway">
-
-The AI writes the scene. The server runs the story. Between the two sits a layer that decides what the model needs to know, what the next reply has to do, and whether that reply may be shown.
-
 ### Story intelligence layer
 
 <img src="docs/assets/readme-engine-en.webp" alt="The story intelligence layer. Each reply passes through three stages, understand, direct and check, before the server keeps it and the reader sees it">
 
-- **Understand.** The server replays the reader's path to find the current episode, the choices made and the stats, then picks the memories and lore this scene touches.
-- **Direct.** Each reply gets one job, such as opening an episode, moving it on, or leading into an ending. The brief fits everything into one request.
-- **Check.** The whole reply is reviewed before anyone sees it. The ending follows the writer's rules, so the structure holds even when the model changes.
+Every reply passes through three stages, and each stage is one file.
+
+| Stage | What it does | Code |
+|---|---|---|
+| Understand | Replays the reader's path to find the current episode, the choices made and the stats, then picks the memories and lore this scene touches | [understand.ts](server/chat/engine/understand.ts) |
+| Direct | Gives the reply one job, such as opening an episode, moving it on, or leading into an ending, and fits everything into one request | [direct.ts](server/chat/engine/direct.ts) |
+| Check | Reviews the whole reply before anyone sees it, then settles points, episodes and the ending by the writer's rules | [check.ts](server/chat/engine/check.ts) |
 
 ### Long-term memory
 
@@ -81,8 +83,6 @@ The AI writes the scene. The server runs the story. Between the two sits a layer
 Every six exchanges, relationships, promises, facts and events are written down as short notes. Notes belong to a path, so returning to a fork leaves the other path's memories behind. Readers can open the notes, correct them or delete them.
 
 ### Quality
-
-<img src="docs/assets/readme-quality-en.webp" alt="How quality is checked. Every change passes behavior, screen and code checks, and readings with a real model turn into new checks">
 
 Each change plays whole stories through the real API and opens the main screens in a real browser. When a reading with a real model finds a problem, it becomes a check that has to fail before the fix.
 
@@ -97,7 +97,7 @@ Each change plays whole stories through the real API and opens the main screens 
 
 <sub>The last three come from one run on 2026-12-24: sixteen replies by Claude Haiku 5.5, the default model, graded by a different model. [How it was measured and what failed](docs/ARCHITECTURE.md#measurements).</sub>
 
-The [architecture document](docs/ARCHITECTURE.md) goes further: the full request, what the model reads, the data model and known limits.
+The [architecture document](docs/ARCHITECTURE.md) goes further: the whole system, one request step by step, what the model reads, the data model and known limits.
 
 ## Tech stack
 
@@ -131,16 +131,21 @@ Sign-in and AI replies need API keys. See [local setup](docs/LOCAL_SETUP.md).
 | `npm run eval:screens` | Opens the main screens in a real browser and looks for broken layout |
 | `npm test` | Runs all tests |
 | `npm run build` | Type-checks and builds for production |
+| `npm run format` | Formats the code; CI checks it |
 
 ### Project layout
 
 ```
 src/         frontend
-server/      API, chat pipeline, model adapters
+server/      API, story engine, model adapters
+api/         request handlers for chats, discovery and the studio
 seed/        official story manuscripts
-migrations/  database schema
+public/      artwork and fonts
+migrations/  database schema, with the chat tables in supabase/
+contracts/   public record of the pearl ledger
 eval/        core behavior checks
 tests/       tests
+scripts/     local setup, seeding, diagrams
 docs/        documentation
 ```
 

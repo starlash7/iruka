@@ -39,7 +39,7 @@ export default {
       'README가 기능, 기술 스택, 시작하기, 문서, 라이선스 순서이고 남과 견주는 제목이 없는가?',
     chainStaysOut: 'README가 체인, 토큰, 지원 프로그램 이름을 내세우지 않는가?',
     picturesTellTheStory:
-      'README가 자동 도식 대신 이야기 구조, 전체 구성, 처리 과정, 기억, 품질 확인, 스튜디오를 직접 만든 그림으로 보여 주고, 그림마다 설명이 있는가?',
+      'README가 자동 도식 대신 이야기 구조, 처리 과정, 기억, 스튜디오를 직접 만든 그림으로 보여 주고, 그림마다 설명이 있는가?',
     architectureIsDrawn:
       '아키텍처 문서가 영어와 한국어 모두 같은 그림 일곱 장으로 설명하고, 그림마다 설명이 있으며, 그리는 코드가 저장소에 있는가?',
     picturesExist: 'README의 그림과 문서 링크가 모두 실제 파일인가?',
@@ -112,7 +112,7 @@ export default {
       picturesTellTheStory: every(
         ({ text, language }) =>
           !text.includes('```mermaid') &&
-          ['screens', 'story', 'system', 'engine', 'memory', 'quality', 'studio'].every((name) =>
+          ['screens', 'story', 'engine', 'memory', 'studio'].every((name) =>
             new RegExp(`readme-${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text),
           ),
       ),
