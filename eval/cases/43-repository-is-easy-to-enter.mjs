@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { measure } from '../live/measure.mjs';
@@ -46,7 +47,9 @@ export default {
     showsItsChecks: '두 README가 실제로 있는 CI 워크플로의 배지를 보여 주는가?',
     countsItsCases: '두 README의 동작 케이스 수가 실제 케이스 파일 수와 같은가?',
     numbersAreMeasured:
-      '두 README와 두 아키텍처 문서의 응답 시간, 비용, 채점 결과가 eval/live/latest.json과 같은가?',
+      '두 README와 두 아키텍처 문서의 응답 시간과 비용, 두 아키텍처 문서의 채점 결과가 eval/live/latest.json과 같은가?',
+    comparisonIsMeasured:
+      '레이어 비교표가 진 항목까지 eval/live/compare.json과 같고, 그 값이 지금 저장소에 있는 기준(comparePlan.mjs)으로 잰 것인가?',
     engineMatchesItsPicture:
       '이야기 엔진이 그림과 같은 세 단계 파일로 나뉘고, 대화 한 번이 이해, 연출, 검사 순서로 부르며, 두 아키텍처 문서가 세 파일로 이어지는가?',
     startsWithTheIdea:
@@ -90,6 +93,11 @@ export default {
       cases = (await readdir(new URL('eval/cases/', root))).filter((name) =>
         name.endsWith('.mjs'),
       ).length;
+    const compared = JSON.parse(await read('eval/live/compare.json')),
+      planned = createHash('sha256')
+        .update(await read('eval/live/comparePlan.mjs'))
+        .digest('hex')
+        .slice(0, 12);
     const readmes = ['README.md', 'README.ko.md'].map((name) => texts.get(name) ?? ''),
       measured = [
         ...readmes,
@@ -149,9 +157,28 @@ export default {
             says(text, latest.firstWordsSeconds.middle, '(?:seconds|초)') &&
             says(text, latest.firstWordsSeconds.slowest, '(?:seconds|초)') &&
             text.includes(`$${latest.dollarsPer1000Replies}`) &&
-            text.includes(`${latest.yes}/${latest.questions}`) &&
             text.includes(latest.date),
-        ),
+        ) &&
+        // The READMEs show the comparison instead of the grader's count of this small run.
+        measured.slice(2).every((text) => text.includes(`${latest.yes}/${latest.questions}`)),
+      comparisonIsMeasured:
+        compared.plan === planned &&
+        measured.every((text, index) => {
+          const lines = text.split('\n').map((line) => line.replaceAll('**', '')),
+            short = ['finished', 'rightEnding', 'remembers', 'contradicts', 'repeats'];
+          return (index < 2 ? short : Object.keys(compared.measures)).every((id) => {
+            const { layer, plain, range } = compared.measures[id],
+              row = lines.find((line) => line.includes(`| ${layer}% | ${plain}% |`));
+            return row && (index < 2 || range.every((value) => row.includes(String(value))));
+          });
+        }) &&
+        measured
+          .slice(2)
+          .every((text) =>
+            Object.values(compared.dollarsPer1000Replies).every((cost) =>
+              text.includes(`$${cost}`),
+            ),
+          ),
       costIsComputed: sample.dollarsPer1000Replies === 1.5 && sample.firstWordsSeconds.middle === 2,
     };
   },

@@ -453,8 +453,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       ]),
     ),
   );
-  const perReply = (side) =>
-    Number(((cost({ [side]: state.used[side] ?? {} }) / result.replies[side]) * 1000).toFixed(2));
+  const longChats = Object.entries(state.saved)
+    .filter(([id]) => id.startsWith('long/'))
+    .map(([, chat]) => chat);
+  // Long chats are written by the layer, and both sides answer the questions about them. Memory calls are in the cost.
+  const perReply = (side) => {
+    const long = longChats.reduce(
+      (sum, chat) => sum + chat[side].asked + (side === 'layer' ? chat.exchanges : 0),
+      0,
+    );
+    return Number(
+      ((cost({ [side]: state.used[side] ?? {} }) / (result.replies[side] + long)) * 1000).toFixed(
+        2,
+      ),
+    );
+  };
   const summary = {
     date: new Date().toISOString().slice(0, 10),
     writer,
@@ -463,9 +476,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     works: plan.works.length,
     runs: size.runs * plan.works.length,
     ...result,
-    longChats: Object.entries(state.saved)
-      .filter(([id]) => id.startsWith('long/'))
-      .map(([, chat]) => chat.exchanges),
+    longChats: longChats.map((chat) => chat.exchanges),
+    /** Long chats that hit the longest length while some of the first messages still fit. */
+    notForgotten: longChats.filter((chat) => !chat.forgotten).length,
     ...(live
       ? { dollarsPer1000Replies: { layer: perReply('layer'), plain: perReply('plain') } }
       : {}),

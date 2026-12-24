@@ -93,9 +93,18 @@ Each change plays whole stories through the real API and opens the main screens 
 | Core behavior checks | 44 cases, run on every change |
 | Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
 | Model cost | $1.08 per 1,000 replies |
-| Reading with a real model | 10/16 questions passed |
 
-<sub>The last three come from one run on 2026-12-24: sixteen replies by Claude Haiku 5.5, the default model, graded by a different model. [How it was measured and what failed](docs/ARCHITECTURE.md#measurements).</sub>
+Claude Haiku 5.5, the default model, also played the same stories with the layer and without it. Both sides had everything the writer wrote and heard the same lines from the reader.
+
+| Same model, same stories | With the layer | Model alone |
+|---|---|---|
+| Reached an ending within 20 messages | **100%** | 88.3% |
+| Reached the ending the writer's rules call for | **100%** | 83.3% |
+| Remembered what the reader said at the start of a very long chat | **70%** | 5% |
+| Replies that contradict an earlier scene | 14.1% | **10.4%** |
+| Replies that repeat an earlier moment | 6.2% | **1.1%** |
+
+<sub>Measured on 2026-12-24. The wait and the cost come from sixteen replies. The comparison comes from 60 playthroughs per side, 20 of them graded by a different model, and 20 memory questions. The last two rows are what we work on next. [Method, ranges and limits](docs/ARCHITECTURE.md#with-and-without-the-layer).</sub>
 
 The [architecture document](docs/ARCHITECTURE.md) goes further: the whole system, one request step by step, what the model reads, the data model and known limits.
 
