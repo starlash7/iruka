@@ -8,12 +8,12 @@ export const seedSlugs=['office-romance','2096-deletion','moonless-palace','moon
 /** Platform account that owns the original seed works; the only official (Iruka ONLY) account today. */
 export const seedAccountDid='did:privy:local-studio-seed';
 /** Called only by the local CLI or isolated tests. No storage/network operations. */
-export async function importSeedWorks(db:Database) {
+export async function importSeedWorks(db:Database,slugs:readonly string[]=seedSlugs) {
  return db.transaction(async tx=>{
   await tx.query('SELECT pg_advisory_xact_lock(2026101404)');
   const user=(await tx.query<{id:string}>('INSERT INTO users(privy_did) VALUES ($1) ON CONFLICT(privy_did) DO UPDATE SET privy_did=EXCLUDED.privy_did RETURNING id',[seedAccountDid])).rows[0];
   const service=createStudioService({db:tx,officialUserIds:[user.id]});const results=[];
-  for(const slug of seedSlugs){
+  for(const slug of slugs){
    const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');
    const hash=createHash('sha256').update(source).digest('hex');
    const old=(await tx.query<{source_hash:string;work_id:string}>('SELECT source_hash,work_id FROM studio_seed_imports WHERE slug=$1',[slug])).rows[0];

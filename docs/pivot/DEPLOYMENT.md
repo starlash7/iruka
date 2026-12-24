@@ -12,7 +12,7 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 
 ## 공식 작품 넣기
 
-`seed/works`의 공식 작품은 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/seed-production.ts --production`으로 넣는다(`DATABASE_URL`은 비워 둔다). 다시 실행해도 중복으로 만들지 않는다. 운영의 두 공식 작품은 2026-11-17에 운영자 계정으로 소유자를 옮겼으므로, 이후 그림 재연결(`attachSeedArtwork`)은 이 스크립트로 하지 않는다. 이미 넣은 작품의 원고를 고쳤다면 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/update-works.ts --production <운영에 있는 원고의 커밋> <작품 폴더 이름>…`으로 새 버전을 낸다. 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 스튜디오에서 고친 작품은 덮어쓰지 않고, 진행 중인 대화는 시작한 버전을 유지한다. Railway Postgres는 내부망 전용이라 실행하는 동안만 TCP 프록시를 열고 끝나면 지운다.
+`seed/works`의 공식 작품은 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/seed-production.ts --production`으로 넣는다(`DATABASE_URL`은 비워 둔다). 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 운영에 없는 작품만 만들고 그림을 연결하며, 이미 있는 작품은 건드리지 않는다. 운영의 두 공식 작품은 2026-11-17에 운영자 계정으로 소유자를 옮겼다. 이미 넣은 작품의 원고를 고쳤다면 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/update-works.ts --production <운영에 있는 원고의 커밋> <작품 폴더 이름>…`으로 새 버전을 낸다. 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 스튜디오에서 고친 작품은 덮어쓰지 않고, 진행 중인 대화는 시작한 버전을 유지한다. Railway Postgres는 내부망 전용이라 실행하는 동안만 TCP 프록시를 열고 끝나면 지운다.
 
 ## 환경변수
 
