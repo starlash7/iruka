@@ -55,6 +55,8 @@ export default {
     startsWithTheIdea:
       '두 README가 첫 소제목 전에 모델은 장면을 쓰고 서버는 이야기를 이끈다고 말하는가?',
     formatIsChecked: '코드 서식을 CI가 확인하는가?',
+    storiesAreNotFree:
+      '코드는 MIT이고, 작품 원고와 모든 그림은 CONTENT-LICENSE.md가 적은 권리 보유 경로 안에 있으며, LICENSE와 두 README가 그 문서로 이어지는가? 남의 글꼴과 상표는 빠지는가?',
     recordsAreOurs: '결정 기록의 목록과 파일 이름이 다른 서비스 이름을 내세우지 않는가?',
     costIsComputed:
       '두 답변에 입력 20,000, 출력 2,000이면 1,000번에 1.5달러, 응답 시간의 가운데 값은 2초로 계산하는가?',
@@ -124,7 +126,31 @@ export default {
     const { scripts } = JSON.parse(await read('package.json')),
       workflow = await read('.github/workflows/verify.yml'),
       rivals = /crack|크랙|wrtn|riru|제타|bubblechat|babechat|edenchat/i;
+    // Paths in the first list are ours and reserved; those in the second belong to others.
+    const license = await read('LICENSE'),
+      [reserved = [], others = []] = (texts.get('CONTENT-LICENSE.md') ?? '')
+        .split(/^## /m)
+        .slice(1, 3)
+        .map((part) => [...part.matchAll(/^- `([^`]+)`/gm)].map(([, path]) => path)),
+      inside = (paths, name) =>
+        paths.some((path) => (path.endsWith('/') ? name.startsWith(path) : name === path)),
+      content = files.filter(
+        (name) =>
+          name.startsWith('seed/') ||
+          /\.(?:webp|png|jpe?g|gif|avif|ico|svg|mp[34]|webm|ogg|wav|m4a|woff2?|ttf|otf|pdf)$/i.test(
+            name,
+          ),
+      );
     return {
+      storiesAreNotFree:
+        content.length > 0 &&
+        content.every((name) => inside(reserved, name) || inside(others, name)) &&
+        [...reserved, ...others].every((path) => files.some((name) => inside([path], name))) &&
+        content
+          .filter((name) => name.startsWith('public/fonts/'))
+          .every((name) => inside(others, name) && !inside(reserved, name)) &&
+        /MIT License[\s\S]*Permission is hereby granted, free of charge/.test(license) &&
+        [license, ...readmes].every((text) => text.includes('CONTENT-LICENSE.md')),
       engineMatchesItsPicture:
         engine.every((name) => files.includes(name)) &&
         calls.every((at, index) => at > (calls[index - 1] ?? 0)) &&

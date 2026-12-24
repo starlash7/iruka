@@ -167,4 +167,4 @@ docs/        문서
 
 ## 라이선스
 
-[MIT](LICENSE)
+코드는 [MIT 라이선스](LICENSE)입니다. 작품 원고와 그림, 로고는 여기에 들지 않으며 [모든 권리를 보유합니다](CONTENT-LICENSE.md).
