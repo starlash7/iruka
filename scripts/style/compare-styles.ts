@@ -12,7 +12,7 @@ const catalog=live?await getLocalModelRuntime(process.env):createModelCatalog(Ob
  name:`테스트 응답 · ${id}`,model:new TestModelService([`(테스트 응답: ${id} 문체 자리)`],{inputTokens:0,outputTokens:0}),
  policy:{maxContextTokens:16000,maxOutputCharacters:4000,reservedCredits:1,actualCredits:()=>1,style:getStylePreset(id)},
 }])));
-if(!catalog.model||!catalog.models||!('modelNames' in catalog)||!catalog.modelNames)throw new Error('--live needs a multi-model catalog in .context/model-runtime.ts (see docs/pivot/LOCAL_SETUP.md)');
+if(!catalog.model||!catalog.models||!('modelNames' in catalog)||!catalog.modelNames)throw new Error('--live needs a multi-model catalog in .context/model-runtime.ts (see docs/LOCAL_SETUP.md)');
 const report=await compareStyles({scenarios:await loadSeedScenarios(),model:catalog.model,models:catalog.models,modelNames:catalog.modelNames});
 await mkdir('.context/style-runs',{recursive:true});
 const path=`.context/style-runs/${new Date().toISOString().replace(/[:.]/g,'-')}${live?'':'-fixture'}.md`;

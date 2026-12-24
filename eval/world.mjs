@@ -40,11 +40,11 @@ export async function createWorld({pearls=startingPearls,model:realModel,style}=
      return {id:chat.id,view:()=>api.getChat(chat.id),
       /** Presses 추천 답변. `answer` sees the model request and writes the JSON array back. */
       suggest(answer){reply=answer;return api.suggestReplies(chat.id);},
-      /** Sends one message the way the chat screen does. `answer` is what the model writes back. */
-      async say(content,answer,{key=`${chat.id}:${++sent}`,parentMessageId}={}){
+      /** Sends one message the way the chat screen does. `answer` is what the model writes back, `seen` hears each event as it arrives. */
+      async say(content,answer,{key=`${chat.id}:${++sent}`,parentMessageId,seen}={}){
        reply=typeof answer==='function'?answer:()=>answer;
        const parent=parentMessageId??(await api.getChat(chat.id)).chat.activeMessageId,events=[];
-       for await(const event of api.streamTurn(chat.id,{content,parentMessageId:parent,model:'eval'},{idempotencyKey:key}))events.push(event);
+       for await(const event of api.streamTurn(chat.id,{content,parentMessageId:parent,model:'eval'},{idempotencyKey:key})){seen?.(event);events.push(event);}
        return events;
       }};
     }};

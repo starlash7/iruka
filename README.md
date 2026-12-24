@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/starlash7/iruka/actions/workflows/verify.yml"><img src="https://github.com/starlash7/iruka/actions/workflows/verify.yml/badge.svg?branch=main" alt="Result of the automatic checks on the main branch"></a>
+</p>
+
+<p align="center">
   <a href="https://playiruka.space"><b>Website</b></a> ·
   <a href="#story-structure">Story structure</a> ·
   <a href="#features">Features</a> ·
@@ -82,6 +86,17 @@ Every six exchanges, relationships, promises, facts and events are written down 
 
 Each change plays whole stories through the real API and opens the main screens in a real browser. When a reading with a real model finds a problem, it becomes a check that has to fail before the fix.
 
+### Measurements
+
+| What | Result |
+|---|---|
+| Core behavior checks | 43 cases, run on every change |
+| Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
+| Model cost | $1.08 per 1,000 replies |
+| Reading with a real model | 10/16 questions passed |
+
+<sub>The last three come from one run on 2026-12-24: sixteen replies by Claude Haiku 5.5, the default model, graded by a different model. [How it was measured and what failed](docs/ARCHITECTURE.md#measurements).</sub>
+
 The [architecture document](docs/ARCHITECTURE.md) goes further: the full request, what the model reads, the data model and known limits.
 
 ## Tech stack
@@ -107,7 +122,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Sign-in and AI replies need API keys. See [local setup](docs/pivot/LOCAL_SETUP.md).
+Sign-in and AI replies need API keys. See [local setup](docs/LOCAL_SETUP.md).
 
 | Command | What it does |
 |---|---|
@@ -135,10 +150,11 @@ docs/        documentation
 
 These documents are in Korean.
 
-- [Current scope](docs/pivot/CURRENT_SCOPE.md): product direction and live features
+- [Current scope](docs/CURRENT_SCOPE.md): product direction and live features
 - [Feature map](docs/FEATURE_MAP.md): where each feature lives in the code
 - [Design](design.md): color, type and layout rules
-- [Operations](docs/pivot/DEPLOYMENT.md): environment variables and deploy order
+- [Operations](docs/DEPLOYMENT.md): environment variables and deploy order
+- [Decisions](docs/decisions/README.md): why things are the way they are, by date
 - [Working rules](AGENTS.md): what to follow when contributing
 
 ## License

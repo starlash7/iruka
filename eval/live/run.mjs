@@ -2,6 +2,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createModelRuntime} from '../../server/models/index.ts';
 import {calibrate,grade,limited,questions,requireOtherModel,samples} from './grade.mjs';
+import {dollars,measure} from './measure.mjs';
 import {readStories} from './play.mjs';
 
 // Usage: npm run eval:live                              free: scripted replies and a scripted grader, to check the tool itself
@@ -10,6 +11,8 @@ import {readStories} from './play.mjs';
 const live=process.argv.includes('--live'),option=(name,standard)=>process.argv.find(item=>item.startsWith(`--${name}=`))?.split('=')[1]??standard;
 const writer=option('writer','claude-haiku-5-5'),grader=option('grader','claude-opus-5-6'),mostCalls=40;
 requireOtherModel(writer,grader);
+// A model without a known price stops here, before anything is paid for.
+if(live)for(const model of [writer,grader])dollars(model,{input:0,output:0});
 const key=live?process.env.ANTHROPIC_API_KEY:null;if(live&&!key)throw new Error('--live에는 ANTHROPIC_API_KEY가 필요해요. 키는 .env에서 읽지 않아요.');
 // One limit for both models, on the request itself, so a second try inside the server counts too. The world replaces fetch, so the real one is kept here.
 const send=limited(mostCalls,globalThis.fetch),used={};
@@ -36,5 +39,9 @@ stories.forEach((story,at)=>{
 const folder=fileURLToPath(new URL('../../.context/live/',import.meta.url)),file=`${folder}${new Date().toISOString().replace(/[:.]/g,'-')}${live?'':'-practice'}.md`;
 report.push('',`사용량: ${JSON.stringify(used)}`);mkdirSync(folder,{recursive:true});writeFileSync(file,report.join('\n'),{mode:0o600});
 console.log(`\n${live?'실제 모델':'연습(무료)'}: 예 ${passed}/${total}. 전체 대화: ${file}`);
-if(live)console.log(`사용량: ${JSON.stringify(used)}`);
+if(live){
+ const result=measure({date:new Date().toISOString().slice(0,10),writer,grader,turns:stories.flatMap(story=>story.turns),used,yes:passed,questions:total}),cost=Object.entries(used).reduce((sum,[model,use])=>sum+dollars(model,use),0);
+ writeFileSync(new URL('latest.json',import.meta.url),`${JSON.stringify(result,null,1)}\n`);
+ console.log(`사용량: ${JSON.stringify(used)}, 약 $${cost.toFixed(3)}\n측정값(eval/live/latest.json): ${JSON.stringify(result)}`);
+}
 process.exit(passed===total?0:1);

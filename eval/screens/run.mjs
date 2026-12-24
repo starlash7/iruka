@@ -9,18 +9,20 @@ import {openSite} from './site.mjs';
 const only=process.argv[2]??'',folder=fileURLToPath(new URL('../../.context/screens/',import.meta.url));
 const sizes=[{width:360,height:740,touch:true},{width:390,height:844,touch:true},{width:1280,height:900,touch:false}];
 const site=await openSite(),chrome=await startChrome(site.browserFetch);
-/** `press` opens something on the page before it is checked; `out` visits without a login. */
+/** `press` opens something on the page before it is checked; `out` visits without a login, `from` opens at that width first, like a phone that is turned. */
 const screens=({work,fresh,fork,end})=>[
  {name:'home',path:'/'},{name:'home-out',path:'/',out:true},{name:'ranking',path:'/ranking'},{name:'search',path:'/search'},{name:'tag',path:`/tags/${encodeURIComponent('로맨스')}`},
  {name:'work',path:`/works/${work}`},{name:'work-out',path:`/works/${work}`,out:true},
- {name:'chat-fresh',path:`/chat/${fresh}`},{name:'chat-fork',path:`/chat/${fork}`},{name:'chat-end',path:`/chat/${end}`},{name:'chat-settings',path:`/chat/${fork}`,press:'.chat-header button[aria-expanded]',within:'.chat-settings'},
+ {name:'chat-fresh',path:`/chat/${fresh}`},{name:'chat-fork',path:`/chat/${fork}`},{name:'chat-end',path:`/chat/${end}`},{name:'chat-settings',path:`/chat/${fork}`,press:'.chat-header button[aria-expanded]',within:'.chat-settings'},{name:'chat-turned',path:`/chat/${fork}`,from:900},
  {name:'chats',path:'/chats'},{name:'favorites',path:'/favorites'},{name:'notifications',path:'/notifications'},{name:'studio',path:'/studio'},{name:'editor',path:`/studio/${work}`},
  {name:'account',path:'/account'},{name:'personas',path:'/personas'},{name:'credits',path:'/credits'},{name:'ledger',path:'/ledger'},{name:'login',path:'/login',out:true},{name:'missing',path:'/no-such-page'},
 ];
 const ready="document.querySelector('#main')?.innerText.trim().length>20&&!document.querySelector('#main [aria-busy=\"true\"]')&&document.fonts.status==='loaded'";
-async function visit(tab,{path,press,out,language}){
+async function visit(tab,{path,press,out,from,language}){
+ if(from)await tab.resize({width:from});
  await tab.open(site.url+path,`localStorage.setItem('iruka-language','${language}');localStorage.setItem('signed-in','${out?'':site.reader}')`);
  const problems=await tab.until(ready)?[]:['화면이 10초 안에 다 뜨지 않음'];
+ if(from)await tab.resize();
  if(press){if(await tab.until(`document.querySelector(${JSON.stringify(press)})`,3000))await tab.run(`document.querySelector(${JSON.stringify(press)}).click()`);else problems.push(`누를 것이 없음: ${press}`);}
  await wait(300);
  return problems;

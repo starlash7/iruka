@@ -29,8 +29,8 @@ export default {
   const reader=world.reader('case-40'),{api}=reader,chat=await reader.open('moonless-palace');
   const vow='이 붉은 실을 그대의 누이에게 꼭 전하겠소',texts=async id=>(await api.listMemories(id)).filter(item=>item.kind!=='pinned').map(item=>item.content);
   const say=async(content,reply)=>{let request='';const events=await chat.say(content,input=>{request=JSON.stringify(input.messages);return pad(reply);});if(!completed(events))throw new Error(`응답 실패: ${JSON.stringify(events.at(-1))}`);return request;};
-  // Chats of the cases before this one may be waiting for their record; finish those first.
-  await world.remember(()=>'[]');
+  // Chats of the cases before this one may be waiting for their record; finish those first. One run takes at most ten.
+  while((await world.remember(()=>'[]')).length);
   const closes={2:'ep-1',4:'ep-2',7:'ep-3'};let early=0;
   for(let turn=1;turn<=7;turn++){
    await say(turn===1?vow:`${turn}번째로 둘러본다`,`윤서가 답한다.${closes[turn]?`\n{{episode:${closes[turn]}}}`:''}`);

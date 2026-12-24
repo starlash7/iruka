@@ -1,6 +1,6 @@
 # Iruka Feature Map
 
-현재 범위: [CURRENT_SCOPE](pivot/CURRENT_SCOPE.md). 한국어 AI 캐릭터·스토리
+현재 범위: [CURRENT_SCOPE](CURRENT_SCOPE.md). 한국어 AI 캐릭터·스토리
 플랫폼이다.
 
 | 파일 | 역할 |
@@ -28,7 +28,7 @@
 | server/media, server/studio/migrations/0201_asset_versions.sql | 이름 있는 이미지 코드 업로드, 불변 이미지 버전과 공개·대화 접근 경계 |
 | src/features/discover/CollectionHeading.tsx, src/ui/StateArtwork.tsx, public/illustrations | 공통 화면 제목·상태 그래픽과 원본 홈 일러스트; 출처는 docs/assets/ui-illustrations.md |
 | src/ui, src/styles.css, public/fonts | 공통 컴포넌트·토큰과 자체 호스팅 Pretendard |
-| src/themes/iruka, src/astryx-themes.ts, src/ui/IrukaTheme.tsx | Astryx Iruka 테마(생성 산출물 포함)와 전환 화면 경계. 전환 순서는 plans/astryx-migration.md |
+| src/themes/iruka, src/astryx-themes.ts, src/ui/IrukaTheme.tsx | Astryx Iruka 테마(생성 산출물 포함)와 전환 화면 경계. 전환 순서는 docs/archive/plans/astryx-migration.md |
 | src/ui/NotFoundState.tsx | Astryx로 전환한 404 화면 |
 | server/models/catalog.ts, server/product/modelRuntime.ts | 대화별 모델 선택: 모델 id별 어댑터·정책·표시 이름, 목록 밖 id 거절, 요약 모델 지정 |
 | src/features/discover/HomeShelves.tsx, ShelfCard.tsx, buildHomeShelves.ts | 홈 캐러셀: Iruka ONLY·이번 주 대화(3작품부터)·신작·태그 줄, 작품 없는 줄 숨김 |
@@ -57,9 +57,8 @@
 | src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
 | src/bnbChain.ts | BNB Smart Chain 테스트넷 정의. 충전, 기록 확인, 정산 수령이 쓴다 |
 
-패키지/env/lockfile, 공통 파일은 단일 공통 담당이 조율한다. 파일 소유권·공개 함수·
-route export는 [공통 인계](pivot/FOUNDATION_HANDOFF.md), [API](pivot/API_CONTRACT.md),
-[UI](pivot/UI_FOUNDATION.md)를 따른다.
+파일 소유권·공개 함수·route export를 처음 정한 기록은 [공통 인계](archive/pivot/FOUNDATION_HANDOFF.md), [API](archive/pivot/API_CONTRACT.md),
+[UI](archive/pivot/UI_FOUNDATION.md)에 있다. 지금 기준은 코드다.
 
 검증: `npm ci`, `npm run db:migrate`, `npm test`, `npm run build`.
 로컬 실행: `npm run dev`. 실제 OAuth/OTP·운영 DB·유료 모델·체인 배포는 별도 검증 대상이다.

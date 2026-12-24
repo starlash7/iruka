@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/starlash7/iruka/actions/workflows/verify.yml"><img src="https://github.com/starlash7/iruka/actions/workflows/verify.yml/badge.svg?branch=main" alt="main 브랜치의 자동 검사 결과"></a>
+</p>
+
+<p align="center">
   <a href="https://playiruka.space"><b>웹사이트</b></a> ·
   <a href="#이야기-구조">이야기 구조</a> ·
   <a href="#기능">기능</a> ·
@@ -80,6 +84,17 @@
 
 변경할 때마다 실제 API로 이야기를 끝까지 읽고, 주요 화면을 실제 브라우저로 엽니다. 실제 모델로 읽다가 문제를 찾으면 새 검사로 만들고, 고치기 전에 그 검사가 실패하는지 먼저 확인합니다.
 
+### 측정값
+
+| 항목 | 결과 |
+|---|---|
+| 핵심 동작 검사 | 43개, 변경할 때마다 실행 |
+| 첫 글자가 나올 때까지 | 중앙값 3.7초, 가장 느릴 때 10.6초 |
+| 모델 비용 | 답변 1,000번에 $1.08 |
+| 실제 모델로 읽기 | 질문 10/16개 통과 |
+
+<sub>아래 세 값은 2026-12-24에 한 번 잰 결과입니다. 기본 모델인 Claude Haiku 5.5가 답변 16번을 쓰고 다른 모델이 채점했습니다. [재는 방법과 통과하지 못한 것](docs/ARCHITECTURE.ko.md#측정값).</sub>
+
 요청 처리 전체, 모델이 읽는 내용, 데이터 구조, 알려진 한계는 [아키텍처 문서](docs/ARCHITECTURE.ko.md)에 있습니다.
 
 ## 기술 스택
@@ -105,7 +120,7 @@ npm run db:migrate
 npm run dev
 ```
 
-로그인과 AI 응답에는 키가 필요합니다. [로컬 설정](docs/pivot/LOCAL_SETUP.md)을 참고하세요.
+로그인과 AI 응답에는 키가 필요합니다. [로컬 설정](docs/LOCAL_SETUP.md)을 참고하세요.
 
 | 명령 | 하는 일 |
 |---|---|
@@ -129,10 +144,11 @@ docs/        문서
 
 ## 문서
 
-- [현재 범위](docs/pivot/CURRENT_SCOPE.md): 제품 방향과 운영 중인 기능
+- [현재 범위](docs/CURRENT_SCOPE.md): 제품 방향과 운영 중인 기능
 - [기능 지도](docs/FEATURE_MAP.md): 기능별 코드 위치
 - [디자인](design.md): 색, 글자, 화면 규칙
-- [운영과 배포](docs/pivot/DEPLOYMENT.md): 환경변수와 배포 순서
+- [운영과 배포](docs/DEPLOYMENT.md): 환경변수와 배포 순서
+- [결정 기록](docs/decisions/README.md): 날짜별로 남긴 결정과 이유
 - [작업 규칙](AGENTS.md): 기여할 때 지킬 것
 
 ## 라이선스

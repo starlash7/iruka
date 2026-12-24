@@ -1,6 +1,6 @@
 # 피봇 정리 인수인계 — 2026-10-14
 
-최신 제품 범위는 [CURRENT_SCOPE.md](CURRENT_SCOPE.md)다. 이번 구현은 원문 Wave 01
+최신 제품 범위는 [CURRENT_SCOPE.md](../../CURRENT_SCOPE.md)다. 이번 구현은 원문 Wave 01
 정리와 최소 로그인/계정 앱이다. 새 탐색/제작/대화 화면과 크레딧/장부 엔진은 미구현이다.
 
 ## 변경·제거·재사용

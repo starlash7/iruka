@@ -26,6 +26,14 @@ import {StoryImage} from '../media/StoryImage';
 import {ListenButton} from '../media/ListenButton';
 import {currentSpeaker} from './currentSpeaker';
 import './chat.css';
+/** As tall as its text. scrollHeight ignores the placeholder, so an empty box is measured with its hint written in it. */
+function fitText(el:HTMLTextAreaElement){
+ const empty=!el.value;el.style.height='auto';
+ if(empty)el.value=el.placeholder;
+ const height=el.scrollHeight;
+ if(empty)el.value='';
+ el.style.height=`${height}px`;
+}
 const safeArt=(url?:string|null)=>!!url&&/^(https:\/\/|\/[^/])/.test(url);
 export default function ChatPage(props:RoutePageProps){return <ReaderSession enabled={props.authEnabled}>{session=>session.identity||session.guest?<ChatRoom key={`${session.identity??'guest'}:${props.params.chatId}`} {...props} trialLogin={session.guest?session.login:undefined}/>:<ReaderLayout active="chats" chat><div className="reader-content"><h1>{t('대화')}</h1><SignInNotice {...session}/></div></ReaderLayout>}</ReaderSession>;}
 /** `trialLogin` is set while reading without a login. */
@@ -54,8 +62,17 @@ export function ChatRoom({params,trialLogin}:RoutePageProps&{trialLogin?:()=>voi
  useEffect(()=>{if(previousPending.current&&!pendingId)balance.reload();previousPending.current=pendingId;},[pendingId]);
  useEffect(()=>{const viewport=window.visualViewport;const update=()=>document.documentElement.style.setProperty('--reader-viewport',`${viewport?.height??window.innerHeight}px`);update();viewport?.addEventListener('resize',update);return()=>{viewport?.removeEventListener('resize',update);document.documentElement.style.removeProperty('--reader-viewport');};},[]);
  const hint=story?.awaiting?t('선택지를 고르거나 직접 써도 돼요'):t('이야기를 이어가세요');
- // scrollHeight ignores the placeholder, so an empty box is measured with its hint written in it.
- useEffect(()=>{const el=composer.current;if(!el)return;el.style.height='auto';if(!draft)el.value=hint;const height=el.scrollHeight;if(!draft)el.value='';el.style.height=`${height}px`;},[draft,hint]);
+ const opened=!!session.view;
+ useEffect(()=>{if(composer.current)fitText(composer.current);},[draft,hint,opened]);
+ // The lines also break elsewhere when the web font arrives late or the width changes.
+ useEffect(()=>{
+  const el=composer.current;if(!el)return;
+  let width=el.clientWidth,frame=0;
+  const refit=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>fitText(el));};
+  const observer=new ResizeObserver(()=>{if(el.clientWidth!==width){width=el.clientWidth;refit();}});
+  observer.observe(el);document.fonts.addEventListener('loadingdone',refit);
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();document.fonts.removeEventListener('loadingdone',refit);};
+ },[opened]);
  async function send(){if(disabled||!draft.trim())return;const content=draft;const done=await session.send({content,parentMessageId:session.view?.chat.activeMessageId??null,model:selected!.id});if(done)setDraft('');balance.reload();requestAnimationFrame(()=>composer.current?.focus());}
  function onAction(kind:'edit'|'delete'|'regenerate'|'branch',message:MessageDto){
   if(kind==='edit'||kind==='delete'){setMutationError(null);setAction({kind,message});return;}
