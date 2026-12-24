@@ -88,6 +88,9 @@ export async function openSite() {
     ),
     reader = privy_did.replace('did:privy:', '');
   const chats = await prepareChats(world, reader);
+  // Writes what those chats spent to the chain, so the ledger has rows to show.
+  await world.maintain();
+  await world.maintain();
   const server = http.createServer(async (request, response) => {
     try {
       const { pathname } = new URL(request.url, 'http://screens.local');
