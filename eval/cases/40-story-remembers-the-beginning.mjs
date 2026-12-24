@@ -16,13 +16,14 @@ export default {
   choicesAreNeverLost:'끝낸 회차와 고른 갈림길이 매 요청에 서버 기록으로 들어 있는가?',
   readerCorrects:'독자가 고친 기억은 고친 대로, 지운 기억은 빠진 채로 다음 요청에 쓰이는가?',
   newerReplacesOlder:'관계가 바뀌면 새 기억만 남고 옛 기억은 요청에서 빠지는가?',
+  giftOutlivesFeelings:'선물이나 약속을 고친 기억이 관계로 잘못 적혀 와도, 나중에 관계가 바뀔 때 함께 사라지지 않는가?',
   pathsDoNotMix:'갈림길로 돌아가면 그 뒤에 생긴 기억은 보이지 않고, 앞의 기억은 남는가?',
   copyKeepsMemory:'대화를 나눠 새로 만든 대화에도 기억이 이어지는가?',
   picksWhatMatters:'기억이 한도보다 많으면 지금 장면과 관련된 오래된 기억이 관련 없는 최근 기억보다 먼저 들어가는가?',
   brokenRecordRetries:'정리한 답이 형식에 어긋나면 저장하지 않고 다음에 다시 정리하는가?',
  },
  async run(world){
-  const {recall}=await import('../../server/chat/storyMemory.ts');
+  const {recall,parseNotes,currentNotes}=await import('../../server/chat/storyMemory.ts');
   const work=JSON.parse(await readFile(new URL('../../seed/works/moonless-palace/work.json',import.meta.url),'utf8'));
   const label=work.publicSnapshot.episodes.flatMap(item=>item.choice?.options??[]).find(item=>item.id==='go-alone').label;
   const reader=world.reader('case-40'),{api}=reader,chat=await reader.open('moonless-palace');
@@ -49,6 +50,10 @@ export default {
   await api.selectBranch(chat.id,atFork);const back=await texts(chat.id);
   const many=[card('fact','누이','윤서의 누이는 북쪽 우물 곁에 산다.'),...Array.from({length:40},(_,index)=>card('event','행렬',`${index}번째 등롱 행렬이 지나가고 사람들이 흩어졌다가 다시 모였다.`))].map((item,index)=>({...item,id:String(index)}));
   const picked=recall(many,['북쪽 우물로 가서 누이를 찾는다']);
+  const loan=parseNotes(JSON.stringify([card('fact','옥비녀','당신은 윤서에게 옥비녀를 맡겼다.')]),[]);
+  const gift=parseNotes(JSON.stringify([card('relation','윤서','당신은 윤서에게 옥비녀를 아주 주었다.',1)]),loan);
+  const trust=parseNotes(JSON.stringify([card('relation','윤서','윤서는 당신을 믿는다.')]),[...loan,...gift]);
+  const held=currentNotes([...loan,...gift,...trust]).map(note=>note.text);
   return {
    onInProduction:getProductionModels({OPENAI_API_KEY:'eval',ANTHROPIC_API_KEY:'eval'}).runSummaries===true,
    trialCostsNothing:early===0,
@@ -58,6 +63,7 @@ export default {
    choicesAreNeverLost:!last.includes(`"content":"${label}"`)&&last.includes(label)&&work.publicSnapshot.episodes.slice(0,2).every(item=>last.includes(item.title)),
    readerCorrects:ninth.includes('어머니에게 전하겠다고')&&!ninth.includes('누이에게 전하겠다고')&&!ninth.includes('은그릇 바닥이 검게'),
    newerReplacesOlder:last.includes('이제 당신을 믿는다')&&!last.includes('아직 경계한다')&&lastTexts.length===2,
+   giftOutlivesFeelings:held.length===2&&held[0].includes('아주 주었다'),
    pathsDoNotMix:back.some(text=>text.includes('아직 경계한다'))&&back.some(text=>text.includes('붉은 실'))&&!back.some(text=>text.includes('이제 당신을 믿는다')),
    copyKeepsMemory:JSON.stringify(await texts(copy.chat.id))===JSON.stringify(lastTexts),
    picksWhatMatters:picked.length<many.length&&picked.some(item=>item.about==='누이'),
