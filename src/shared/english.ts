@@ -397,7 +397,6 @@ export const english = {
   '잔액을 불러올 수 없어요': 'Could not load the balance',
   체인: 'Chain',
   '준비 중': 'Coming soon',
-  '거래소 연결': 'Connect an exchange',
   '지갑 연결': 'Connect wallet',
   '주소 복사': 'Copy address',
   '받을 주소': 'Recipient address',

@@ -117,24 +117,16 @@
 }
 
 .account-asset-mark {
-  position: relative;
-  z-index: 1;
-  display: block;
+  display: grid;
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  overflow: hidden;
-  background: #fff;
-  border: 2px solid #fff;
+  place-items: center;
+  color: var(--account-action);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--sky);
   border-radius: 50%;
-  box-shadow: 0 3px 8px rgba(47, 77, 139, 0.14);
-}
-
-.account-asset-logo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 @media (max-width: 480px) {
