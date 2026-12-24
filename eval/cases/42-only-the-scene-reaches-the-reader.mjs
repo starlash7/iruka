@@ -24,6 +24,12 @@ const weighing =
 const aloud =
     "*Okay, the user asks my honest opinion. I'm to write the story scene in Korean, no meta comment.*",
   label = 'ep-1 status';
+// About one reply in a hundred opened by saying the reader's message back, and two of those went on thinking (Claude Haiku, 2026-12-24).
+const saidBack = [
+  '*Go on.*',
+  'Go on.\n\nHmm, the user says to go on. Following the instruction: I should not speak for the user.',
+  '*Go on.*\n\n이 말은 지금 장면에서 주인공이 하려는 행동이지만, 방 끝에는 문이 없다. 그래서 윤서의 뒷모습을 그린다.',
+];
 // Scenes that only look like planning: nothing of them may go missing.
 const innocent = [
   "Lily follows your gaze and goes very still.\n\n@Lily@ He's leaving. Let me think. Should I be leaving?",
@@ -54,6 +60,8 @@ export default {
       '모델이 회차를 닫는 표시를 "[ep-1 end]"라고 써도 독자에게 보이지 않고 회차가 끝나는가?',
     dressedPlanningIsCut:
       '별표로 감싸 서술처럼 보이는 혼잣말과, 장면 끝에 홀로 남은 회차 이름이 독자와 저장된 대화에 0번 나오는가?',
+    echoIsCut:
+      '답의 첫 줄에 그대로 되풀이한 독자의 말과 그 뒤에 이어진 혼잣말이 독자와 저장된 대화에 0번 나오는가?',
     scenesStayWhole: '이야기인 답 아홉 개가 모두 그대로 도착하는가?',
     onlyPlanningIsAskedAgain: '장면 없이 생각만 적은 답은 독자에게 그대로 가지 않는가?',
     beatsPlayOnce: '매 응답의 지시가 이미 나온 내용을 다시 설명하지 말라고 하는가?',
@@ -103,6 +111,11 @@ export default {
         'count',
       );
     const dressed = await heard('moonless-palace', `${aloud}\n\n${korean}\n\n${label}`, 'dressed');
+    const echoes = [];
+    for (const [i, lead] of saidBack.entries()) {
+      const { text, stored } = await heard('moonless-palace', `${lead}\n\n${korean}`, `echo-${i}`);
+      echoes.push(text === korean && !/Go on|the user|주인공이/.test(stored));
+    }
     const closing = await heard('moonless-palace-en', `${palace}\n[ep-1 end]`, 'closing'),
       other = await heard('moonless-palace-en', `${palace}\n[ep-3 end]`, 'closing-other');
     const work = JSON.parse(
@@ -127,6 +140,7 @@ export default {
       pointsStayBehind: weighed.text === palace && counted.text === palace,
       dressedPlanningIsCut:
         dressed.text === korean && !/the user asks|ep-1 status/.test(dressed.stored),
+      echoIsCut: echoes.every(Boolean),
       scenesStayWhole: whole.every(Boolean),
       onlyPlanningIsAskedAgain: !/storyteller/.test(bare.text + bare.stored),
       beatsPlayOnce: /not told again/.test(planned.sent),

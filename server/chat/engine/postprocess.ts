@@ -77,7 +77,7 @@ function dropEpilogue(
 }
 /** What a model says about its own work. Narrow on purpose: a request, a reader or a writer can also be part of a story. */
 const planning =
-  /\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|\bthis reply (?:should|must|needs to)\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)/i;
+  /\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bthe user (?:says|said)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|\bthis reply (?:should|must|needs to)\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)|주인공이 하려는 (?:행동|말)/i;
 /** The same, dressed as narration. No scene calls its reader "the user". */
 const dressedPlanning =
   /^\s*\*[^*\n]*\bthe user (?:asks|wants|said|says|is asking)\b[^*\n]*\*\s*$/i;
@@ -91,6 +91,12 @@ export function dropPlanning(text: string): string {
   let kept = lead.length;
   while (kept && !planning.test(lead[kept - 1])) kept--;
   return kept || dressed ? parts.slice(kept).join('\n\n') : text;
+}
+/** Takes the reader's own message off the top of a reply that says it back before the scene starts. */
+function dropEcho(text: string, said = ''): string {
+  const bare = (part: string) => words(part).join(''),
+    [first, ...scene] = text.trimStart().split(/\n\s*\n/);
+  return scene.length && bare(said) && bare(first) === bare(said) ? scene.join('\n\n') : text;
 }
 const sceneEnd = /\n\s*\*?[([]\s*(?:장면 끝|end of (?:the )?scene|scene ends?)\s*[)\]]\*?\s*$/i;
 /** A line of its own under a finished scene that is not part of it: the instruction said back, a question to the reader outside the story,
@@ -129,7 +135,7 @@ export function postprocessOutput(
     episodes: Array<{ episodeId: string; title: string }> = [],
     stats: Record<string, number> = {};
   // Models also close an episode in their own words: `[ep-3 end]`.
-  const text = dropPlanning(raw)
+  const text = dropPlanning(dropEcho(raw, options.said))
     .replace(
       /^[ \t]*[[(][ \t]*(ep-[a-z0-9-]+)[ \t]+(?:end|끝)[ \t]*[\])][ \t]*$/gim,
       '{{episode:$1}}',
