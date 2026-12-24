@@ -1,110 +1,118 @@
 <p align="center">
-  <a href="https://playiruka.space"><img src="docs/assets/readme-screens.webp" alt="이루카. 내 선택으로 결말까지 가는 이야기"></a>
+  <a href="https://playiruka.space"><img src="docs/assets/readme-screens-en.webp" alt="Iruka. Your choices, your ending"></a>
 </p>
 
-<h1 align="center">Iruka 이루카</h1>
+<h1 align="center">Iruka</h1>
 
 <p align="center">
-  선택에 따라 결말이 달라지는 한국어 스토리 채팅 플랫폼
+  <b>English</b> · <a href="README.ko.md">한국어</a>
 </p>
 
 <p align="center">
-  <a href="https://playiruka.space"><b>웹사이트</b></a> ·
-  <a href="#이야기-구조">이야기 구조</a> ·
-  <a href="#기능">기능</a> ·
-  <a href="#기술-스택">기술 스택</a> ·
-  <a href="#시작하기">시작하기</a> ·
-  <a href="#문서">문서</a>
+  A story chat platform where your choices decide the ending
+</p>
+
+<p align="center">
+  <a href="https://playiruka.space"><b>Website</b></a> ·
+  <a href="#story-structure">Story structure</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#documentation">Documentation</a>
 </p>
 
 <br>
 
-이루카에서 독자는 AI 캐릭터와 대화하며 이야기의 주인공이 됩니다. 대화는 자유롭지만 이야기에는 회차와 갈림길이 있고, 독자는 작가가 쓴 여러 결말 중 하나에 도착합니다. 누구나 스튜디오에서 작품을 만들어 발행할 수 있습니다.
+On Iruka, you become the main character by talking with AI characters. You can say anything, but the story has episodes and forks, and it takes you to one of several endings its writer wrote. Anyone can create and publish a story in the studio.
 
-## 이야기 구조
+Iruka started in Korea, so the app's interface is in Korean. *Last Train to the Dungeon*, shown below, can be read in English from start to finish.
 
-<img src="docs/assets/readme-story.webp" alt="작품 「달 없는 궁」의 구조. 1화부터 3화를 지나 갈림길에서 4화나 5화로 나뉘고, 세 엔딩 중 하나에 닿는다">
+## Story structure
 
-작가는 회차의 목표, 갈림길, 결말의 규칙을 씁니다. 회차 안에서 무슨 말을 할지는 독자가 정합니다. 결말을 본 독자는 갈림길로 돌아가 다른 길을 고를 수 있고, 아직 보지 못한 결말은 개수만 보입니다.
+<img src="docs/assets/readme-story-en.webp" alt="The structure of Last Train to the Dungeon. Episodes 1 and 2 lead to a fork, which splits into Episode 3 or 4 and then one of four endings">
 
-## 기능
+The writer sets each episode's goal, the forks, and the rules for each ending. What you say inside an episode is up to you. After an ending, you can return to the fork and take the other path. Endings you have not reached show only as a count.
 
-### 읽기
+## Features
 
-- 회차가 있는 이야기와 자유롭게 이어지는 캐릭터 대화
-- 갈림길로 돌아가기, 작품별 엔딩 모음, 엔딩 공유 이미지
-- 답변 다시 받기, 메시지 수정, 원하는 장면에서 새 갈래 열기
-- 장면에 맞는 추천 답변, 장소와 관계를 보여 주는 상태창
-- 페르소나, 대화 보관함과 폴더, 글자 크기와 줄 간격 설정
+### Reading
 
-### 만들기
+- Stories with episodes, and open-ended chats with a single character
+- Return to a fork, collect each story's endings, and share an ending as an image
+- Regenerate a reply, edit a message, or start a new branch from any scene
+- Suggested replies that fit the scene, and a status panel for place and relationships
+- Personas, a chat library with folders, and text size and line spacing settings
 
-<img src="docs/assets/readme-studio.webp" alt="스튜디오의 회차 편집 화면과 독자 통계. 회차별 완료율, 독자가 멈춘 곳, 갈림길 선택 비율을 보여 준다">
+### Creating
 
-- 등장인물, 시작 상황, 회차, 갈림길, 결말을 다루는 작품 편집기
-- 키워드로 불러오는 설정집, 이미지 일괄 등록, 공개 화면 미리보기
-- 발행 전 설정 점검, 독자가 멈춘 회차를 찾아 바로 고치는 통계
+<img src="docs/assets/readme-studio-en.webp" alt="The studio's episode editor and reader statistics, showing completion by episode, where readers stop, and which path they choose">
 
-<sub>통계는 예시 데이터입니다.</sub>
+- A story editor for characters, openings, episodes, forks and endings
+- A lorebook triggered by keywords, bulk image upload, and a preview of the public page
+- A checklist before publishing, and statistics that lead straight to the episode where readers stop
 
-## 작동 방식
+<sub>The statistics shown are sample data.</sub>
 
-<img src="docs/assets/readme-engine.webp" alt="답변 하나가 만들어지는 과정. 입력 검사, 이야기 위치 계산, 장면 지시, 답변 생성, 비공개 보호, 결말 판정의 여섯 단계를 거친다">
+## How it works
 
-AI는 장면을 쓰고, 이야기의 진행은 서버가 맡습니다. 지나온 회차, 고른 길, 쌓인 수치를 서버가 세고 작가가 정한 규칙으로 결말을 판정하므로, 모델을 바꿔도 이야기의 구조가 유지됩니다.
+<img src="docs/assets/readme-engine-en.webp" alt="How one reply is made, in six steps: input check, story state, scene brief, reply, leak guard and ending">
 
-## 기술 스택
+The AI writes the scene. The server runs the story. It tracks finished episodes, chosen paths and stats, then picks the ending by the writer's rules, so the structure holds even when the model changes.
 
-| 영역 | 사용 기술 |
+## Tech stack
+
+| Area | Technology |
 |---|---|
-| 화면 | React 19, TypeScript, Vite |
-| 서버 | Node.js 24, PostgreSQL, Server-Sent Events |
-| AI | Claude (Gemini, GPT 연결 지원) |
-| 로그인 | Privy |
-| 배포 | Vercel, Railway |
+| Frontend | React 19, TypeScript, Vite |
+| Backend | Node.js 24, PostgreSQL, Server-Sent Events |
+| AI | Claude (Gemini and GPT supported) |
+| Sign-in | Privy |
+| Hosting | Vercel, Railway |
 
-## 시작하기
+## Getting started
 
-Node.js 24.14 이상이 필요합니다. 로컬 데이터베이스는 파일로 만들어지므로 따로 설치하지 않습니다.
+You need Node.js 24.14 or later. The local database is a file, so there is nothing else to install.
 
 ```sh
 git clone https://github.com/starlash7/iruka.git
 cd iruka
 npm ci
-npm run setup:local   # .env.local 생성
+npm run setup:local   # creates .env.local
 npm run db:migrate
 npm run dev
 ```
 
-로그인과 AI 응답에는 키가 필요합니다. [로컬 설정](docs/pivot/LOCAL_SETUP.md)을 참고하세요.
+Sign-in and AI replies need API keys. See [local setup](docs/pivot/LOCAL_SETUP.md).
 
-| 명령 | 하는 일 |
+| Command | What it does |
 |---|---|
-| `npm run dev` | 화면과 API를 함께 실행 |
-| `npm run eval` | 이야기 진행, 공개 범위, 펄 사용 등 핵심 동작 검사 |
-| `npm test` | 전체 테스트 |
-| `npm run build` | 타입 검사와 배포용 빌드 |
+| `npm run dev` | Runs the frontend and the API together |
+| `npm run eval` | Checks core behavior: story progress, what is public, pearl spending |
+| `npm test` | Runs all tests |
+| `npm run build` | Type-checks and builds for production |
 
-### 폴더 구조
+### Project layout
 
 ```
-src/         화면
-server/      API, 대화 처리, 모델 연결
-seed/        공식 작품 원고
-migrations/  데이터베이스 스키마
-eval/        핵심 동작 검사
-tests/       테스트
-docs/        문서
+src/         frontend
+server/      API, chat pipeline, model adapters
+seed/        official story manuscripts
+migrations/  database schema
+eval/        core behavior checks
+tests/       tests
+docs/        documentation
 ```
 
-## 문서
+## Documentation
 
-- [현재 범위](docs/pivot/CURRENT_SCOPE.md): 제품 방향과 운영 중인 기능
-- [기능 지도](docs/FEATURE_MAP.md): 기능별 코드 위치
-- [디자인](design.md): 색, 글자, 화면 규칙
-- [운영과 배포](docs/pivot/DEPLOYMENT.md): 환경변수와 배포 순서
-- [작업 규칙](AGENTS.md): 기여할 때 지킬 것
+These documents are in Korean.
 
-## 라이선스
+- [Current scope](docs/pivot/CURRENT_SCOPE.md): product direction and live features
+- [Feature map](docs/FEATURE_MAP.md): where each feature lives in the code
+- [Design](design.md): color, type and layout rules
+- [Operations](docs/pivot/DEPLOYMENT.md): environment variables and deploy order
+- [Working rules](AGENTS.md): what to follow when contributing
+
+## License
 
 [MIT](LICENSE)
