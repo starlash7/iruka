@@ -9,6 +9,9 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.mjs",
     "eval": "node --experimental-strip-types eval/run.mjs",
+    "eval:safe": "node eval/safe.mjs",
+    "eval:screens": "node --experimental-strip-types eval/screens/run.mjs",
+    "eval:live": "node --experimental-strip-types eval/live/run.mjs",
     "dev:web": "vite --host 127.0.0.1",
     "dev:api": "node --env-file-if-exists=.env.local --experimental-strip-types server/dev.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
@@ -34,20 +37,21 @@
     "viem": "^2.55.10"
   },
   "devDependencies": {
+    "@anthropic-ai/sandbox-runtime": "0.0.84",
     "@astryxdesign/cli": "^0.7.11",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.4.5"
+    "vite": "^6.4.6"
   },
   "overrides": {
     "@coinbase/cdp-sdk": {
-      "axios": "1.20.0"
+      "axios": "1.23.0"
     },
     "viem": {
-      "ws": "8.21.3"
+      "ws": "8.23.4"
     }
   }
 }

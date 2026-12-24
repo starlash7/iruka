@@ -1,5 +1,5 @@
 import {createApiClient,type ApiClientOptions} from '../../shared/apiClient.ts';
-import type {ChatDto,ChatEvent,ChatFolderDto,CreditBalanceDto,MessageDto,PersonaDto,PublicWorkDetailDto,PublicWorkDto,TurnRequest} from '../../shared/contracts.ts';
+import type {ChatDto,StoryMemoryDto,ChatEvent,ChatFolderDto,CreditBalanceDto,MessageDto,PersonaDto,PublicWorkDetailDto,PublicWorkDto,TurnRequest} from '../../shared/contracts.ts';
 import type {Episode,StoryStat,StoryStep} from '../../shared/episodes.ts';
 export interface WorkQuery {query?:string;tag?:string;mode?:string;offset?:number;endings?:boolean}
 export interface ChatSummary {chat:ChatDto;title:string;preview:string;coverUrl:string|null;folderId?:string|null;updatedAt?:string}
@@ -38,6 +38,10 @@ export interface ReaderApi {
  startChat(input:{workId:string;openingId:string;personaId:string|null;model:string}):Promise<ChatDto>;
  getChat(id:string):Promise<ChatView>;
  saveMemo(id:string,memo:string):Promise<void>;
+ /** What the story remembers on the path being read, oldest first. */
+ listMemories(id:string):Promise<StoryMemoryDto[]>;
+ editMemory(id:string,memoryId:string,content:string):Promise<StoryMemoryDto>;
+ deleteMemory(id:string,memoryId:string):Promise<void>;
  /** Free reply ideas for the latest assistant message (server picks the model; daily cap per user). */
  suggestReplies(id:string):Promise<string[]>;
  editMessage(chatId:string,messageId:string,content:string):Promise<ChatView>;
@@ -78,6 +82,9 @@ export function createReaderApi(options:ApiClientOptions):ReaderApi{
   listPersonas:()=>read('/api/me/personas'),getModels:()=>read('/api/models'),getBalance:()=>read('/api/me/credits'),deleteAccount:()=>read('/api/me',json('DELETE',{confirm:'탈퇴'})),
   startChat:async input=>(await read<{chat:ChatDto}>('/api/chats',json('POST',input))).chat,getChat:id=>read(`${chatPath(id)}/view`),
   saveMemo:async(id,memo)=>{await read(`${chatPath(id)}/memo`,json('PUT',{memo}));},
+  listMemories:id=>read(`${chatPath(id)}/memories`),
+  editMemory:(id,memoryId,content)=>read(`${chatPath(id)}/memories/${encodeURIComponent(memoryId)}`,json('PATCH',{content})),
+  deleteMemory:async(id,memoryId)=>{await read(`${chatPath(id)}/memories/${encodeURIComponent(memoryId)}`,{method:'DELETE'});},
   suggestReplies:id=>read(`${chatPath(id)}/suggestions`,json('POST',{})),
   editMessage:async(id,messageId,content)=>{await read(`${chatPath(id)}/messages/${encodeURIComponent(messageId)}`,json('PATCH',{content}));return read(`${chatPath(id)}/view`);},
   deleteMessage:async(id,messageId)=>{await read(`${chatPath(id)}/messages/${encodeURIComponent(messageId)}`,{method:'DELETE'});return read(`${chatPath(id)}/view`);},

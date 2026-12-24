@@ -5,6 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createServer} from 'vite';
 import {makeDraft} from '../src/features/studio/draft.ts';
 import {validateDraft} from '../server/studio/validate.ts';
+import {findWritingTips} from '../src/features/studio/writingTips.ts';
 
 test('publish readiness follows required fields and links every omission to its section',async()=>{
  const vite=await createServer({appType:'custom',optimizeDeps:{noDiscovery:true},server:{hmr:false,middlewareMode:true}});
@@ -35,10 +36,11 @@ test('publish readiness follows required fields and links every omission to its 
    if(!node?.props)return;
    node.props.onClick?.();clickButtons(node.props.children);
   }
-  clickButtons(tree);assert.deepEqual(selected,missing);
+  const tips=findWritingTips(draft);assert.deepEqual(tips.map(tip=>tip.id),['noKeyword']);
+  clickButtons(tree);assert.deepEqual(selected,[...missing,...tips]);
   const html=renderToStaticMarkup(createElement(PublishReadiness,{draft,onSelect(){},disabled:true}));
-  for(const item of missing)assert.ok(html.includes(item.label));
-  assert.equal((html.match(/disabled=""/g)||[]).length,missing.length);
+  for(const item of selected)assert.ok(html.includes(item.label));
+  assert.equal((html.match(/disabled=""/g)||[]).length,selected.length);
   assert.doesNotMatch(html,/비공개/);
  }finally{await vite.close();}
 });
@@ -72,6 +74,24 @@ test('readiness targets exact controls including fifth opening and empty-row add
   focusPublishField(root,target);assert.deepEqual(events,['focus','scroll']);
   draft.publicSnapshot.openings.shift();check();
   assert.equal(missingPublishFields(draft).some(x=>x.field==='openings.4.prologue'),false);
+ }finally{await vite.close();}
+});
+
+test('every writing tip points at a field the editor shows',async()=>{
+ const vite=await createServer({appType:'custom',optimizeDeps:{noDiscovery:true},server:{hmr:false,middlewareMode:true}});
+ try {
+  const {EditorFields}=await vite.ssrLoadModule('/src/features/studio/EditorFields.tsx');
+  const draft=makeDraft(),lore=(id,extra)=>({id,category:id,keywords:[],content:'x'.repeat(900),hidden:true,priority:0,alwaysOn:false,...extra});
+  draft.privateConfig.systemPrompt='오늘 처음 만났다. '+'반드시 '.repeat(4)+'x'.repeat(9900);
+  draft.privateConfig.examples=[{user:'a',assistant:'그래.'},{user:'b',assistant:'그래.'}];
+  draft.privateConfig.lorebook=[lore('a',{alwaysOn:true}),lore('b',{alwaysOn:true}),lore('c'),lore('d',{keywords:['차']})];
+  draft.publicSnapshot.characters=[{id:'c',name:'하린',imageUrl:null}];
+  draft.publicSnapshot.episodes=[{id:'e',title:'만남',goal:'만난다'}];draft.publicSnapshot.stats=[{id:'stat1',label:'신뢰',initial:0,min:0,max:5}];
+  const tips=findWritingTips(draft);assert.equal(new Set(tips.map(tip=>tip.id)).size,10);
+  for(const tip of tips){
+   const html=renderToStaticMarkup(createElement(EditorFields,{tab:tip.section,draft,change(){}}));
+   assert.ok(html.includes(`data-editor-field="${tip.field}"`),tip.field);
+  }
  }finally{await vite.close();}
 });
 

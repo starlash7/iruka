@@ -1,5 +1,5 @@
+import {t,tagLabel} from '../../shared/language';
 import type {RoutePageProps} from '../../routes/paths';
-import {Compass,Search} from 'lucide-react';
 import {officialTag} from '../../shared/contracts';
 import {ReaderLayout} from './ReaderLayout';
 import {useReader} from './ReaderProvider';
@@ -21,11 +21,10 @@ export default function HomePage(_props:RoutePageProps){
  const tags=getUsefulTags(works.data??[]).slice(0,12).map(({tag})=>tag);
  const shelves=buildHomeShelves({works:works.data??[],only:only.data??[],ranking:ranking.data??[]});
  return <ReaderLayout headerSearch={<HomeSearch/>}><div className="reader-content discovery-page home-discovery">
-  <h1 className="home-sr-only">Iruka 작품 탐색</h1>
+  <h1 className="home-sr-only">{t('Iruka 작품 탐색')}</h1>
+  <nav className="reader-chips home-tags" aria-label={t('작품 탐색')}><a href={href('/')} aria-current="page">{t('발견')}</a><a href={href('/search')}>{t('전체 작품')}</a>{tags.map(tag=><a key={tag} href={href(`/tags/${encodeURIComponent(tag)}`)}><GenreFace tag={tag} size={26}/>{tagLabel(tag)}</a>)}</nav>
   <HomeMasthead works={works.data??[]} loading={works.loading&&!works.data}/>
-  <nav className="home-browse-nav" aria-label="작품 탐색"><a href={href('/')} aria-current="page"><Compass size={18}/>발견</a><a href={href('/search')}><Search size={18}/>전체 작품</a></nav>
-  <div className="home-tags" aria-label="장르와 태그"><a className="genre-tile genre-tile--all" aria-current="page" href={href('/')}>전체</a>{tags.map(tag=><a key={tag} className="genre-tile" href={href(`/tags/${encodeURIComponent(tag)}`)}><GenreFace tag={tag} size={92}/><span>{tag}</span></a>)}</div>
   <div className="home-continue"><ChatList hideWhenSignedOut/></div>
-  {works.loading?<WorkGridLoading/>:works.error?<ResourceState error={works.error} retry={works.reload}/>:shelves.length?<HomeShelves shelves={shelves}/>:<ResourceState empty="공개된 작품이 아직 없어요."/>}
+  {works.loading?<WorkGridLoading/>:works.error?<ResourceState error={works.error} retry={works.reload}/>:shelves.length?<HomeShelves shelves={shelves}/>:<ResourceState empty={t('공개된 작품이 아직 없어요.')}/>}
  </div></ReaderLayout>;
 }

@@ -6,7 +6,7 @@
 
 .account-input-field > span,
 .account-transfer-form label > span {
-  color: #48556b;
+  color: #716a76;
   font-size: 12px;
   font-weight: 500;
 }
@@ -73,7 +73,7 @@
 
 .account-input-field > input {
   padding: 0 14px;
-  font-family: var(--font-sans);
+  font-family: inherit;
   font-size: 14px;
   outline: none;
 }
@@ -89,7 +89,7 @@
   height: 46px;
   padding: 0 0 0 14px;
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: inherit;
   font-size: 16px;
   border: 0;
   outline: none;
@@ -157,7 +157,7 @@
 
 .account-transfer-summary dt { color: var(--muted); }
 .account-transfer-summary dd {
-  color: #344158;
+  color: #18181b;
   font-weight: 500;
   text-align: right;
 }
@@ -204,11 +204,11 @@
   margin: 0 0 7px;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .account-transfer-complete-view strong {
-  color: #344158;
+  color: #18181b;
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;

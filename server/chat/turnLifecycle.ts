@@ -3,6 +3,7 @@ import type {CreditsService,StreamTurnInput} from '../core/interfaces.ts';
 import type {ChatEvent,MessageDto} from '../../src/shared/contracts.ts';
 import {beginTurnRequest,finishTurnRequest} from '../core/turnRequests.ts';
 import {savePresentation} from './presentations.ts';
+import {queueRecord} from './memory.ts';
 import {ApiError} from '../core/errors.ts';
 import {loadChat,loadPath,assertIdle,insertMessage,selectLeaf} from './repository.ts';
 export type EventPayload = ChatEvent extends infer E ? E extends ChatEvent ? Omit<E,'requestId'|'sequence'> : never : never;
@@ -48,8 +49,7 @@ export async function settleTurn(db:Database,credits:CreditsService,input:{userI
       await credits.completeTurn({userId:input.userId,turnId:input.turnId,actualCredits:input.actualCredits!});
       input.signal?.throwIfAborted();
       input.events.push({type:'done',turnId:input.turnId,status:'completed',messageId:message.id});
-      const path=await loadPath(tx,input.chatId,message.id);
-      if(path.filter(m=>m.role==='user').length%20===0)await tx.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[input.chatId,message.id]);
+      await queueRecord(tx,input.chatId,await loadPath(tx,input.chatId,message.id));
     }else{
       await credits.releaseTurn({userId:input.userId,turnId:input.turnId,reason:input.status==='aborted'?'cancelled':'failed'});
     }

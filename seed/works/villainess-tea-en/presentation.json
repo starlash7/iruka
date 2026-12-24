@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/villainess-tea-en/cover.jpg",
+  "characters": [
+    {
+      "id": "ian",
+      "imageUrl": "/stories/villainess-tea/profile-ian.jpg",
+      "caption": "Your fiancé, the crown prince, who never drinks tea another hand has poured"
+    },
+    {
+      "id": "lily",
+      "imageUrl": "/stories/villainess-tea/profile-lily.jpg",
+      "caption": "The novel's heroine, who breaks secrets even faster than plates"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "The Villainess Pours the Tea key art",
+      "imageUrl": "/stories/villainess-tea-en/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

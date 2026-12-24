@@ -1,6 +1,6 @@
 :root {
   font-family: Pretendard, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #18181B;
+  color: #18181b;
   background: #FCFAFB;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -15,7 +15,6 @@
   --radius-xl: 22px;
   --radius-lg: 18px;
   --radius-pill: 999px;
-  --font-display: inherit;
   --shadow-sm: 0 4px 16px rgb(104 70 82 / 5%);
   --shadow-md: 0 12px 40px rgb(104 70 82 / 6%);
 }
@@ -39,10 +38,10 @@ button:where(:not([data-astryx-theme] *)):disabled { color: var(--muted); backgr
 .app-shell { max-width: 1040px; margin: auto; padding: 24px; }
 .app-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .app-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
-.brand { display: flex; align-items: center; gap: 8px; color: #101828; font-size: 22px; font-weight: 700; }
+.brand { display: flex; align-items: center; gap: 8px; color: #18181b; font-size: 20px; font-weight: 700; }
 .app-header nav { display: flex; gap: 20px; }
 .app-header nav a { padding: 12px 0; }
-.app-header [aria-current="page"] { font-weight: 700; }
+.app-header [aria-current="page"] { font-weight: 600; }
 .account-surface {
   max-width: 560px;
   margin: 64px auto;
@@ -53,12 +52,12 @@ button:where(:not([data-astryx-theme] *)):disabled { color: var(--muted); backgr
   box-shadow: 0 12px 40px rgb(22 119 255 / 6%);
 }
 h1:where(:not([data-astryx-theme] *)) { margin: 0 0 16px; font-size: 28px; line-height: 1.3; }
-p:where(:not([data-astryx-theme] *)) { color: #667085; line-height: 1.6; }
+p:where(:not([data-astryx-theme] *)) { color: #716a76; line-height: 1.5; }
 .account-content { margin-top: 24px; }
 dl:where(:not([data-astryx-theme] *)) { margin: 0 0 24px; }
-dt:where(:not([data-astryx-theme] *)) { margin-top: 16px; color: #667085; font-size: 14px; }
+dt:where(:not([data-astryx-theme] *)) { margin-top: 16px; color: #716a76; font-size: 14px; }
 dd:where(:not([data-astryx-theme] *)) { margin: 6px 0 0; overflow-wrap: anywhere; }
-[role="alert"]:where(:not([data-astryx-theme] *)) { color: #B42318; }
+[role="alert"]:where(:not([data-astryx-theme] *)) { color: #b42318; }
 @media (max-width: 600px) {
   .app-shell { padding: 16px; }
   .account-surface { margin: 40px auto; padding: 24px; }
@@ -67,15 +66,10 @@ dd:where(:not([data-astryx-theme] *)) { margin: 6px 0 0; overflow-wrap: anywhere
 
 :root {
   --font-body: Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-brand: 'Avenir Next', Avenir, 'Trebuchet MS', sans-serif;
-  --font-display: var(--font-brand);
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-bold: 700;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -87,12 +81,14 @@ dd:where(:not([data-astryx-theme] *)) { margin: 6px 0 0; overflow-wrap: anywhere
   --danger: #B42318;
   font-family: var(--font-body);
 }
-body { line-height: 1.6; }
+body { line-height: 1.5; }
+/* Emphasis and headings are semibold everywhere; only titles of 20px and up are bold (design.md). */
+:where(b, strong, th, h1, h2, h3, h4, h5, h6) { font-weight: 600; }
+:where(small) { font-size: 12px; }
 :is(button, input, textarea, select):where(:not([data-astryx-theme] *)) { font: inherit; }
 :is(h1, h2, h3, p):where(:not([data-astryx-theme] *)) { overflow-wrap: anywhere; }
-h2:where(:not([data-astryx-theme] *)) { font-size: var(--text-lg); line-height: 1.4; }
-h3:where(:not([data-astryx-theme] *)) { font-size: var(--text-md); }
-.brand { font-family: var(--font-brand); letter-spacing: 0; }
+h2:where(:not([data-astryx-theme] *)) { font-size: 20px; font-weight: 700; line-height: 1.5; }
+h3:where(:not([data-astryx-theme] *)) { font-size: 16px; }
 .app-header { min-height: 60px; }
 .app-header nav { gap: var(--space-6); }
 .app-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -104,17 +100,17 @@ h3:where(:not([data-astryx-theme] *)) { font-size: var(--text-md); }
 .empty-state { padding: var(--space-8); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--soft); }
 .empty-state h2 { margin: var(--space-4) 0 var(--space-2); }
 .empty-state p { margin: 0; max-width: 620px; }
-.ui-chip { display: inline-flex; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--sky); color: var(--action-ink); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.ui-button { font-weight: var(--weight-medium); }
+.ui-chip { display: inline-flex; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--sky); color: var(--action-ink); font-size: 14px; font-weight: 500; }
+.ui-button { font-weight: 600; }
 .ui-button--secondary { color: var(--action-ink); background: var(--sky); }
 .ui-button--ghost { color: var(--action-ink); background: transparent; }
 .ui-button--secondary:hover:not(:disabled), .ui-button--ghost:hover:not(:disabled) { color: var(--action-ink); background: var(--sky); }
 .ui-field { display: grid; gap: var(--space-2); }
-.ui-field label { font-weight: var(--weight-medium); }
+.ui-field label { font-weight: 500; }
 .ui-field input { min-width: 0; width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid #98A2B3; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); }
 .ui-field input[aria-invalid='true'] { border-color: var(--danger); }
 .ui-field input:disabled { background: var(--soft); color: var(--muted); }
-.ui-field p { margin: 0; font-size: var(--text-sm); }
+.ui-field p { margin: 0; font-size: 14px; }
 .ui-tabs [role='tablist'] { display: flex; flex-wrap: wrap; gap: var(--space-2); border-bottom: 1px solid var(--line); }
 .ui-tabs [role='tab'] { color: var(--muted); background: transparent; border-radius: 0; border-bottom: 3px solid transparent; }
 .ui-tabs [role='tab']:hover:not(:disabled) { background: var(--sky); }

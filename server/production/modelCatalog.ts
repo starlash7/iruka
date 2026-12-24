@@ -5,7 +5,7 @@ import {createOpenAIModeration} from './moderation.ts';
 import type {ProductOptions} from '../product/index.ts';
 /** Market-style flat price per turn (1 credit ≈ 10 KRW, like other Korean story-chat platforms): light models ~30,
  * mid ~100, top ~250 KRW. Ordered cheapest first; the first available entry is what readers get by default and also
- * writes background summaries. `paused` models stay listed but cannot be chosen: OpenAI has had no paid balance since
+ * keeps the story memory (one call per six exchanges, paid by us, see server/chat/storyMemory.ts). `paused` models stay listed but cannot be chosen: OpenAI has had no paid balance since
  * 2026-12, only its free moderation works. Remove the flag after topping up. */
 const lineup:Array<{id:string;provider:ModelProvider;modelEnv?:string;name:string;credits:number;paused?:true}>=[
  {id:'claude-haiku-5-5',provider:'anthropic',name:'Claude Haiku 5.5',credits:3},
@@ -39,5 +39,5 @@ export function getProductionModels(env:NodeJS.ProcessEnv):Partial<ProductOption
  const ids=Object.keys(entries);
  if(!ids.length)return listed;
  const catalog=createModelCatalog(entries,{summaryModelId:ids[0]});
- return {...catalog,models:{...listed.models,...catalog.models},modelNames:listed.modelNames,availableModelIds:ids,safety:{check:safety.check.bind(safety)},...grant};
+ return {...catalog,models:{...listed.models,...catalog.models},modelNames:listed.modelNames,availableModelIds:ids,runSummaries:true,safety:{check:safety.check.bind(safety)},...grant};
 }

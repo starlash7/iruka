@@ -53,6 +53,9 @@ export function createDevelopmentApi({storage,delay=70}:{storage?:Storage;delay?
    chats.unshift({chat,title:work.title,endingCount:work.endingCount,episodes:copy(work.snapshot?.episodes??[]),stats:copy(work.snapshot?.stats??[]),characters:copy(work.snapshot?.characters??[]),messages:[message],memo:'',guide:work.snapshot?.playGuide??'',suggestedReplies:opening.suggestedReplies});persist();return copy(chat);},
   async getChat(id){await wait();const view=find(id);return {...copy(view),title:titles.get(id)??view.title};},
   async saveMemo(id,memo){find(id).memo=memo;persist();},
+  async listMemories(){return [];},
+  async editMemory():Promise<never>{throw new Error('개발 미리보기에는 기억이 없어요.');},
+  async deleteMemory():Promise<void>{throw new Error('개발 미리보기에는 기억이 없어요.');},
   async suggestReplies(){await wait();return ['그 풍경, 같이 보러 갈래요?','*창가로 다가가 밖을 내다본다*','사실 말하지 못한 게 있어요.'];},
   async branchChat(id,messageId){
    const source=find(id),messages:ChatView['messages']=[];let cursor=source.messages.find(item=>item.id===messageId);

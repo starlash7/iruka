@@ -1,3 +1,4 @@
+import {t} from '../../shared/language';
 import {useEffect,useRef,useState} from 'react';
 import {Button,Modal} from '../../ui';
 import {useReader} from '../discover/ReaderProvider';
@@ -21,7 +22,7 @@ export function StoryImage({url,alt,zoomable=true,className='',loadImage}:{url:s
  const source=result?.url===url?result.src:!protectedMedia&&safe?url:null;
  function close(){setOpen(false);setActual(false);requestAnimationFrame(()=>trigger.current?.focus());}
  return <figure ref={visibility.ref} className={`story-image ${className}`}>
-  {failed?<div className="story-image-state" role="status"><span>{alt} · 이미지를 불러오지 못했어요.</span>{safe&&<Button variant="ghost" onClick={()=>setRevision(value=>value+1)}>이미지 다시 불러오기</Button>}</div>:source?zoomable?<button type="button" className="story-image-trigger" ref={trigger} aria-label={`${alt} 크게 보기`} onClick={event=>{event.currentTarget.focus();setOpen(true);}}><img {...storyArt(source,320)} alt={alt} loading="lazy" onError={()=>setFailed(true)}/><span className="story-image-hint">확대 보기</span></button>:<img {...storyArt(source,320)} alt={alt} loading="lazy" onError={()=>setFailed(true)}/>:<div className="story-image-state" role="status">이미지 불러오는 중…</div>}
-  <Modal open={open} title={alt} onClose={close}>{open&&source&&<div className="story-lightbox"><Button variant="secondary" aria-pressed={actual} onClick={()=>setActual(value=>!value)}>{actual?'화면에 맞추기':'원본 크기'}</Button><div className="story-lightbox-scroll" tabIndex={0} aria-label="확대 이미지"><img className={actual?'is-actual':''} src={source} alt={alt}/></div></div>}</Modal>
+  {failed?<div className="story-image-state" role="status"><span>{t('{alt} · 이미지를 불러오지 못했어요.',{alt})}</span>{safe&&<Button variant="ghost" onClick={()=>setRevision(value=>value+1)}>{t('이미지 다시 불러오기')}</Button>}</div>:source?zoomable?<button type="button" className="story-image-trigger" ref={trigger} aria-label={t('{alt} 크게 보기',{alt})} onClick={event=>{event.currentTarget.focus();setOpen(true);}}><img {...storyArt(source,320)} alt={alt} loading="lazy" onError={()=>setFailed(true)}/><span className="story-image-hint">{t('확대 보기')}</span></button>:<img {...storyArt(source,320)} alt={alt} loading="lazy" onError={()=>setFailed(true)}/>:<div className="story-image-state" role="status">{t('이미지 불러오는 중…')}</div>}
+  <Modal open={open} title={alt} onClose={close}>{open&&source&&<div className="story-lightbox"><Button variant="secondary" aria-pressed={actual} onClick={()=>setActual(value=>!value)}>{actual?t('화면에 맞추기'):t('원본 크기')}</Button><div className="story-lightbox-scroll" tabIndex={0} aria-label={t('확대 이미지')}><img className={actual?'is-actual':''} src={source} alt={alt}/></div></div>}</Modal>
  </figure>;
 }

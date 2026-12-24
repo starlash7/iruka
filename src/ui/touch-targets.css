@@ -5,15 +5,18 @@
     .home-shelf-heading :is(a, button), .home-shelves button,
     .work-section-nav a, .work-favorite button, .work-favorite-button, .work-action-error button,
     .work-comment-form-bar button, .work-comment-login, .work-comments-more, .start-chip, .start-chip select, .ui-modal-close,
-    .my-profile-stats a, .profile-withdraw-link,
-    .chat-model-select, .chat-send, .chat-assist, .chat-suggestions button, .chat-message-tools button,
-    .chat-ending-actions :is(button, a), .chat-composer .reader-state button) {
+    button.entry-verify, .ledger-contract a, .my-profile-stats a, .profile-withdraw-link,
+    .chat-model-select, .chat-send, .chat-assist, .chat-suggestions button, .chat-message-tools button, .chat-memory-groups button,
+    .chat-composer .reader-state button, .chat-composer-box textarea, .login-brand, .login-browse) {
     min-height: 44px !important;
   }
-  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .footer-column a, .home-shelf-heading button, .ui-modal-close, .chat-assist, .chat-message-tools button) {
+  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .footer-column a, .home-shelf-heading button, .ui-modal-close, .chat-assist, .chat-message-tools button, .chat-memory-groups button,
+    .reader-mobile-brand, button[lang]) {
     min-width: 44px !important;
   }
-  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .discovery-filter-tag) { display: inline-flex; align-items: center; justify-content: center; }
+  :is(.home-tags a, .reader-chips a, .reader-card-tags a, .discovery-filter-tag, .login-browse) { display: inline-flex; align-items: center; justify-content: center; }
+  /* A card title reaches into the gap above and below it, so the card stays the same height. */
+  .reader-work-copy h3 a { display: block; margin-block: -12px; padding-block: 12px; }
   /* The taller hit area overlaps the existing gap, so messages do not move apart. */
   .chat-message .chat-message-tools { margin-block: 6px -12px !important; }
 }

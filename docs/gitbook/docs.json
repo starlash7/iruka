@@ -46,6 +46,7 @@
           "creating/studio",
           "creating/visibility",
           "creating/worldbuilding",
+          "creating/writing",
           "creating/publishing"
         ]
       },
@@ -121,18 +122,6 @@
     },
     {
       "source": "/project/why-fandom-collectibles",
-      "destination": "/product-transition"
-    },
-    {
-      "source": "/technical/giwa",
-      "destination": "/technical/onchain"
-    },
-    {
-      "source": "/technical/giwa-testnet",
-      "destination": "/product-transition"
-    },
-    {
-      "source": "/technical/monad-testnet",
       "destination": "/product-transition"
     },
     {

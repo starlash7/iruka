@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assemblePrompt} from '../server/chat/promptAssembler.ts';
-import {selectLorebook} from '../server/chat/lorebook.ts';
+import {selectLorebook} from '../src/shared/lorebook.ts';
 import {postprocessOutput} from '../server/chat/postprocess.ts';
 const config={systemPrompt:'private system',outputRules:'short',statusTemplate:'mood',characterSettings:[{characterId:'c',description:'kind',speechStyle:'gentle'}],examples:[{user:'hi',assistant:'hello'}],openingContexts:[{openingId:'o',hiddenContext:'hidden start'}],lorebook:[],endings:[{id:'e',title:'Arrival',condition:'arrived',text:'The end',imageUrl:null}]};
 const snapshot={characters:[{id:'c',name:'Sol',imageUrl:null}],openings:[{id:'o',title:'Port',prologue:'Dawn',firstMessage:'Welcome',suggestedReplies:[]}],playGuide:'NEVER IN MODEL',tagline:''};

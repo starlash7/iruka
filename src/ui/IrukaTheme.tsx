@@ -1,3 +1,4 @@
+import {language} from '../shared/language';
 import { createContext, useContext, type ReactNode } from 'react';
 import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
@@ -6,6 +7,7 @@ import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import { defaultThemeSlug, themes } from '../astryx-themes';
 
+// English is built into Astryx.
 const messages = { 'ko-KR': koKR };
 const InsideTheme = createContext(false);
 
@@ -14,7 +16,7 @@ const InsideTheme = createContext(false);
 export function IrukaTheme({ children }: { children: ReactNode }) {
   if (useContext(InsideTheme)) return <>{children}</>;
   return <InsideTheme.Provider value={true}>
-    <InternationalizationProvider locale="ko-KR" messages={messages}>
+    <InternationalizationProvider locale={language()==='en'?'en':'ko-KR'} messages={messages}>
       <Theme theme={themes[defaultThemeSlug]} mode="light">{children}</Theme>
     </InternationalizationProvider>
   </InsideTheme.Provider>;

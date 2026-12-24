@@ -6,12 +6,12 @@
 .persona-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .persona-form { display: grid; gap: 18px; min-width: 0; }
 .persona-field { display: grid; gap: 8px; }
-.persona-field textarea { width: 100%; min-width: 0; resize: vertical; padding: 14px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--surface); font: inherit; }
+.persona-field textarea { width: 100%; min-width: 0; resize: vertical; padding: 14px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--surface); font: inherit; font-weight: 400; }
 .persona-notice:empty { display: none; }
 .personas>.reader-state {margin-top:24px;}
-.personas>.reader-state h2 {color:var(--reader-ink);font-size:18px;}
+.personas>.reader-state h2 {color:var(--reader-ink);font-size:18px;font-weight:600;}
 .persona-list {margin-top:24px;}
 .persona-card {box-shadow:none;background:#fdfbfc;}
-.persona-card h2 {font-size:18px;}
+.persona-card h2 {font-size:18px;font-weight:600;}
 .persona-description {font-size:14px;}
 .persona-actions .ui-button {font-size:13px;}

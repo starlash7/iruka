@@ -71,9 +71,10 @@ export function createChatApiHandler({db,verifyToken,stream,safety,suggestions}:
       if(resource==='memories'){
         if(method==='GET'&&!id)return jsonResponse(await memory.listMemories(user.id,chatId),requestId);
         if((method==='POST'&&!id)||(method==='PATCH'&&id)){
-          const body=await readJson(request);return jsonResponse(await memory.savePinned(user.id,chatId,requireText(body.content,4000),id),requestId,id?200:201);
+          const content=requireText((await readJson(request)).content,4000);
+          return jsonResponse(id?await memory.updateMemory(user.id,chatId,id,content):await memory.savePinned(user.id,chatId,content),requestId,id?200:201);
         }
-        if(method==='DELETE'&&id){await memory.deletePinned(user.id,chatId,id);return jsonResponse({deleted:true},requestId);}
+        if(method==='DELETE'&&id){await memory.deleteMemory(user.id,chatId,id);return jsonResponse({deleted:true},requestId);}
       }
       if(resource==='summaries'&&method==='POST'&&!id){const body=await readJson(request);return jsonResponse(await memory.enqueueSummary(user.id,chatId,requireId(body.messageId)),requestId,202);}
       throw new ApiError('NOT_FOUND','경로를 찾을 수 없어요.');

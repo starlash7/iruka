@@ -1,0 +1,25 @@
+{
+  "coverUrl": "/stories/moonless-palace-en/cover.jpg",
+  "characters": [
+    {
+      "id": "yunseo",
+      "imageUrl": "/stories/moonless-palace/profile-yunseo.jpg",
+      "caption": "A timid palace healer who never forgets what she has seen"
+    },
+    {
+      "id": "han",
+      "imageUrl": "/stories/moonless-palace/profile-han.jpg",
+      "caption": "The queen's head attendant, whose gentle smile never slips"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "banner",
+      "title": "The Moonless Palace key art",
+      "imageUrl": "/stories/moonless-palace-en/banner.jpg",
+      "introduction": true
+    }
+  ],
+  "openings": [],
+  "codeImages": []
+}

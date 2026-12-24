@@ -19,6 +19,7 @@ export const routes = [
   { id: 'account', path: '/account', owner: 'C' },
   { id: 'personas', path: '/personas', owner: 'C' },
   { id: 'credits', path: '/credits', owner: 'D' },
+  { id: 'ledger', path: '/ledger', owner: 'D' },
 ] as const;
 
 export type RouteId=typeof routes[number]['id'];

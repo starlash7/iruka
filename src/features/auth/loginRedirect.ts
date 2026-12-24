@@ -8,7 +8,7 @@ export function safeLoginReturn(value:unknown):string {
   const route=matchRoute(url.pathname);
   if(url.origin!=='https://iruka.invalid'||!route||route.id==='login')return '/account';
   const query=new URLSearchParams();
-  for(const key of ['network','q','sort','mode','start','opening']){
+  for(const key of ['q','sort','mode','start','opening']){
    const item=url.searchParams.get(key);if(item!==null)query.set(key,item);
   }
   const hash=/^#[a-z0-9-]+$/i.test(url.hash)?url.hash:'';

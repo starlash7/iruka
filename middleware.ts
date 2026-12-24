@@ -70,7 +70,7 @@ async function workPage(request:Request,id:string):Promise<Response>{
  return new Response(request.method==='HEAD'?null:work?withWork(html,work):html,{status:shell.ok&&work===null?404:shell.status,headers});
 }
 async function sitemap(request:Request):Promise<Response>{
- const paths=['/','/search','/ranking'],pageSize=60;
+ const paths=['/','/search','/ranking','/ledger'],pageSize=60;
  try{
   // The API pages by 60 and accepts offsets up to 10,000.
   for(let offset=0;offset<=10000;offset+=pageSize){

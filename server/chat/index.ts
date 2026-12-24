@@ -1,3 +1,5 @@
+import {loadMemories} from './memory.ts';
+import {recall} from './storyMemory.ts';
 import {getPrivateTexts} from './privateSettings.ts';
 import type {ChatServiceDependencies,StreamService,CreateChatService} from '../core/interfaces.ts';
 import {ApiError,toApiError} from '../core/errors.ts';
@@ -5,8 +7,8 @@ import {requireText,requireId} from '../core/http.ts';
 import {requireChatDatabase} from './database.ts';
 import {claimTurn,settleTurn,type EventPayload} from './turnLifecycle.ts';
 import {loadVersion} from './repository.ts';
-import {assemblePrompt,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
-import {getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
+import {assemblePrompt,asksForPoints,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
+import {dropPlanning,getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
 import {getPresentations,toStorySteps} from './presentations.ts';
@@ -49,7 +51,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         const presentations=await getPresentations(db,path.map(m=>m.id));
         // Status windows are stored apart from the text. The model gets its own back, or it forgets the time and stops writing them.
         const history=(reuseUser?path.slice(0,-1):path).map(m=>({role:m.role,content:[m.content,...(presentations.find(p=>p.messageId===m.id)?.statuses??[]).map(status=>`\`\`\`status\n${status}\n\`\`\``)].join('\n\n')}));
-        const {rows:memories}=await db.query<{content:string}>(`SELECT content FROM chat_memories WHERE chat_id=$1 AND (kind='pinned' OR anchor_id=ANY($2::uuid[])) ORDER BY (kind='pinned') DESC,created_at DESC LIMIT 10`,[input.chatId,path.map(m=>m.id)]);
+        const {pinned,notes}=await loadMemories(db,input.chatId,path);
         const episodes=version.snapshot.episodes??[],storyStats=version.snapshot.stats??[];
         const steps=episodes.length||storyStats.length?toStorySteps(presentations):[];
         let state=storyState(episodes,steps,storyStats);
@@ -80,28 +82,34 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
             })}:null};
         }
         const reached=state.finished&&ruled?pickEnding(endings,state):null;
+        // The server's own record of the way here. It stays when the messages themselves no longer fit.
+        const soFar=state.completed.flatMap(done=>{
+          const past=episodes.find(e=>e.id===done);if(!past)return [];
+          const picked=past.choice?.options.find(o=>state.choices.some(c=>c.episodeId===done&&c.optionId===o.id));
+          return [{episode:past.title,...(picked?{readerChose:picked.label}:{})}];
+        });
         const story=episodes.length||storyStats.length?{stats:storyStats.map(s=>({id:s.id,label:s.label,value:state.stats[s.id],min:s.min,max:s.max,marker:`{{stat:${s.id}+1}} / {{stat:${s.id}-1}}`})),
+          ...(soFar.length?{soFar}:{}),
           ...(choice?{readerChose:option!.label}:{}),...(state.awaiting?{decisionPending:{prompt:state.awaiting.choice!.prompt,options:state.awaiting.choice!.options.map(o=>o.label),rule:'Do not advance the plot; keep the scene at this decision.'}}:{}),
           // The card is not a message, so a reader who keeps talking after it needs the model to know what it said.
           ...(state.finished?{finished:true,...(reached?{ending:{title:reached.title,text:reached.text}}:{})}:{})}:undefined;
-        const prompt=assemblePrompt({episode,story,...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:memories.map(m=>m.content),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
-        if(prompt.omitted.length&&path.length){
-          // Anchor only to the retained selected path, never sibling timestamps.
-          const anchor=path[Math.min(prompt.omitted.length-1,path.length-1)].id;
-          await db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[input.chatId,anchor]);
-        }
+        const prompt=assemblePrompt({episode,story,...version,openingId:claim.openingId,persona:claim.chat.personaSnapshot,memories:pinned.map(m=>m.content),recalled:recall(notes,[...history.slice(-2).map(m=>m.content),input.body.content]),history,content:input.body.content,maxTokens:policy.maxContextTokens,assets,style:policy.style});
         const generate=()=>generateOutput(model,prompt.messages,signal,policy.maxOutputCharacters,input.body.model),finale=episode?.finale;
         let output=await generate();
         // Without its closing line, the last reply of a story is mostly the model explaining why it will not write it. Nobody can answer that, so ask once more.
         if(finale&&episode?.left===0&&!output.text.includes(`{{episode:${episode.id}}}`))output=await generate();
+        // Nor does a reply that only plans the scene.
+        else if(output.text.trim()&&!dropPlanning(output.text).trim())output=await generate();
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
         const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const demanded=asksForPoints(input.body.content);
+        if(demanded)for(const {id} of storyStats)if(processed.stats[id]>0)delete processed.stats[id];
         // A scene that leads into the ending one more point would bring has earned that point, even when the model forgets to mark it.
         const earned=finale?.raised.find(item=>item.ending===processed.epilogue);
         if(earned)processed.stats[earned.stat]??=1;
         // So has one that a status window shows, because that is the count the reader sees. A scene that has led into its ending stays with it.
-        if(!processed.epilogue||processed.epilogue!==finale?.ending){
+        if(!demanded&&(!processed.epilogue||processed.epilogue!==finale?.ending)){
           const {stats:counted}=settle({stats:processed.stats}),shown=getShownCounts(processed.statuses);
           for(const {id,label} of storyStats){const ahead=(shown.get(label.trim())??0)-counted[id];if(ahead>0)processed.stats[id]=(processed.stats[id]??0)+Math.min(3,ahead);}
         }

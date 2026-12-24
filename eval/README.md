@@ -5,10 +5,25 @@
 ```
 npm run eval          # 전체, 통과율 출력. 하나라도 실패하면 종료 코드 1
 npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
+npm run eval:safe     # 같은 케이스를 샌드박스 안에서. AI나 남이 짠 코드를 처음 돌릴 때
+npm run eval:screens  # 주요 화면을 진짜 크롬으로 열어 넘침·겹침을 찾고 사진을 남김(약 20초)
+npm run eval:live     # 실제 모델의 답을 다른 모델이 채점. 그냥 돌리면 무료 연습, --live를 붙이면 유료
 ```
 
 실제 API, DB(메모리), 시드 작품, 브라우저 API 클라이언트를 그대로 쓴다. 유료 모델의 응답, 로그인 토큰 확인,
-체인(`fakeChain.mjs`)만 대본으로 바꾼다. 그래서 문장의 재미나 말투, 실제 모델이 지시를 잘 따르는지, 화면 배치는 판정하지 못한다.
+체인(`fakeChain.mjs`)만 대본으로 바꾼다. 그래서 실제 모델이 지시를 잘 따르는지와 화면 배치는 `npm run eval`이 판정하지 못하고, 아래 둘이 맡는다.
+
+`eval:screens`는 앱을 실제로 빌드해 360·390(터치)·1280 폭, 한국어·영어로 연다. 옆으로 넘침, 잘린 글과 안내 문구, 덮이거나 화면 밖이라
+못 누르는 버튼, 44px보다 작은 터치 영역, 안 나오는 그림, 콘솔 오류를 찾는다. 시작할 때 화면을 일부러 망가뜨려 못 잡으면 멈춘다.
+사진은 `.context/screens`에 남는다(커밋 안 됨). 색이나 균형이 어색한지는 판정하지 못하므로 바꾼 화면은 사진을 직접 본다.
+크롬이 필요하고 없으면 `CHROME_PATH`로 알려 준다. 로그인 창(Privy)은 가짜로 바꾸므로 실제 로그인은 따로 확인한다.
+
+`eval:live`는 한국어와 영어 작품을 8번씩 읽고, 쓰는 모델과 다른 모델이 예/아니오 7개로 채점한다. 채점자가 일부러 망친 대화를 놓치거나
+멀쩡한 대화를 떨어뜨리면 시작하지 않는다. `--live`는 돈이 들어 사용자가 요청할 때만 쓰고, 키는 환경변수로만 받으며, 40번 호출에서 멈춘다. 첫 글자까지 걸린 시간, 비용, 통과한 질문 수를 `eval/live/latest.json`에 남기며, README와 아키텍처 문서의 숫자도 그때 함께 고친다(케이스 43이 비교한다).
+같은 모델도 답이 매번 다르므로 한 번의 결과로 좋아졌다고 단정하지 않는다. 그래서 완료 기준과 CI에는 넣지 않는다.
+
+`eval:safe`는 인터넷, 홈 폴더의 키, `.env`, 프로젝트 쓰기를 막고, 정말 막혔는지 먼저 확인한 뒤에만 실행한다. 베타 도구(sandbox-runtime)라
+완료 기준과 CI는 `npm run eval`이고, 배포와 실제 키를 쓰는 명령은 여기서 돌리지 않는다. 리눅스에는 bubblewrap, socat, ripgrep이 필요하다.
 
 | 케이스 | 지키는 것 |
 |---|---|
@@ -40,7 +55,21 @@ npm run eval -- 02    # 파일 이름에 02가 들어간 케이스만
 | 26-status-stays-in-its-box | 상태창 글이 이야기 본문에 섞이지 않음 |
 | 27-suggestions-are-ready-to-send | 추천 답변은 끊기지 않은 독자의 말이고 장면의 언어로 나옴 |
 | 28-shown-numbers-are-counted | 상태창에 보인 점수를 서버도 세어 결말과 어긋나지 않음 |
-| 29-last-episode-leaves-the-ending-alone | 여섯 원고(「막차는 던전행」 영어판 포함)의 마지막 회차 지침이 결말의 일을 먼저 쓰게 하지 않음 |
+| 29-last-episode-leaves-the-ending-alone | 여덟 원고(영어판 셋 포함)의 마지막 회차 지침이 결말의 일을 먼저 쓰게 하지 않고, 릴리는 이안의 비밀을 모름 |
+| 30-replies-follow-the-writing-rules | 모든 모델이 받는 집필 규칙과 긴 대화 끝의 확인 |
+| 31-studio-points-out-weak-settings | AI가 놓칠 설정을 스튜디오가 발행 전에 짚어 줌 |
+| 32-ending-can-be-shared-as-a-picture | 결말을 흘리지 않는 공유 그림, 기기별 공유 방법 |
+| 33-reader-returns-to-the-fork | 결말 뒤 갈림길로 돌아가 다른 결말까지 가고, 처음 결말도 남음 |
+| 34-creator-fixes-where-readers-stop | 독자가 멈춘 회차와 그 회차를 고치는 버튼 |
+| 35-anyone-can-check-the-ledger | 로그인 없이 보는 공개 장부와 체인 대조 |
+| 36-screen-follows-until-the-reader-looks-up | 읽는 자리를 지키는 자동 스크롤, 제목부터 보이는 결말 |
+| 37-type-follows-one-scale | 모든 화면의 글자 크기·굵기·모서리 규칙 |
+| 38-introduces-the-stories | 떠난 네트워크의 흔적이 없고 README가 이야기부터 소개 |
+| 39-reads-in-english | 앱 화면과 서버 문장의 영어 짝, 언어 고르기 |
+| 40-story-remembers-the-beginning | 문맥에서 빠진 약속과 선택도 전달되고, 갈래마다 따로이며, 독자가 고칠 수 있는 기억 |
+| 41-live-replies-get-an-honest-grader | 실제 모델 채점이 허락 없이 돈을 쓰지 않고, 봐주는 채점자를 거절 |
+| 42-only-the-scene-reaches-the-reader | 모델의 혼잣말과 "(장면 끝)"은 빼고 장면만 독자에게 전달 |
+| 43-repository-is-easy-to-enter | 지금 쓰는 문서만 앞에 있고, 끊긴 링크가 없고, 문서의 숫자가 실제로 잰 값과 같음 |
 
 ## 케이스 추가
 
