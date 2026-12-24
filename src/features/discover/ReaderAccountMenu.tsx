@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { usePrivy } from '@privy-io/react-auth';
 import { LogOut, ChevronDown } from 'lucide-react';
-import { useTransferBusy } from './account/transferActivity';
 import { useReaderLogin } from './useReaderLogin';
 import { useReader } from './ReaderProvider';
 import { ReaderAvatar } from './ReaderIdentity';
@@ -93,7 +92,6 @@ export function ReaderProfileMenu({
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [settings, setSettings] = useState(false);
-  const transferBusy = useTransferBusy();
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -155,7 +153,7 @@ export function ReaderProfileMenu({
             <LanguageSwitch />
           </div>
         )}
-        <button disabled={busy || transferBusy} onClick={onLogout}>
+        <button disabled={busy} onClick={onLogout}>
           <LogOut size={20} />
           {busy ? t('로그아웃 중…') : t('로그아웃')}
         </button>

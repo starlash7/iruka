@@ -18,7 +18,7 @@ export default {
     genresLight: '장르 얼굴이 모두 있고 한 장이 12KB 이하인가?',
     wordmarkLight: '사이드바·푸터·로그인의 로고 글자 파일이 30KB 이하인가?',
     noBorrowedLogos:
-      '글꼴 말고는 남의 것으로 적힌 파일이 없고, 지갑 화면이 코인을 글자로 표시하며, 제휴하지 않은 거래소 이름이 화면 코드에 없는가?',
+      '글꼴 말고는 남의 것으로 적힌 파일이 없고, 제휴하지 않은 거래소 이름이 화면 코드에 없는가?',
   },
   async run() {
     const states = await Promise.all(Object.values(stateArt).map(size));
@@ -54,12 +54,10 @@ export default {
         .filter((name) => /\.tsx?$/.test(name)),
       code = await Promise.all(
         screens.map((name) => readFile(new URL(name, root), 'utf8').catch(() => '')),
-      ),
-      mark = code[screens.indexOf('src/features/discover/account/AccountAssetMark.tsx')];
+      );
     return {
       noBorrowedLogos:
         [...notOurs.matchAll(/^- `([^`]+)`/gm)].every(([, path]) => path === 'public/fonts/') &&
-        !/<img|\/assets\//.test(mark) &&
         !code.some((text) => /upbit|업비트|bithumb|빗썸|coinone|코인원|binance\.com/i.test(text)),
       statesLight: states.every((bytes) => bytes <= 60_000),
       genresHonest: genres.length >= 20 && genres.every((item) => item.tagged),
