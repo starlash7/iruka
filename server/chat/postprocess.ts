@@ -31,9 +31,18 @@ function dropEpilogue(text:string,epilogues:Array<{id:string;firstLines:string}>
   const cut=parts[kept].index,copy=words(text.slice(cut)),scene=text.slice(0,cut).replace(/\n[^\p{L}\p{N}]*$/u,'').trimEnd(),line=scene.slice(scene.lastIndexOf('\n')+1);
   return {text:(line.match(/\*/g)?.length??0)%2?`${scene}*`:scene,epilogue:epilogues.reduce((best,item)=>like(copy,item)>like(copy,best)?item:best).id};
 }
+/** What a model says about its own work. Narrow on purpose: a request, a reader or a writer can also be part of a story. */
+const planning=/\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)/i;
+/** Models sometimes think out loud before the scene starts. Only paragraphs ahead of the first narration or line of dialogue can go, up to the last one that plans. */
+export function dropPlanning(text:string):string {
+  const parts=text.split(/\n\s*\n/),start=parts.findIndex(part=>/^\s*[*@"“]/.test(part)),lead=start<0?parts:parts.slice(0,start);
+  let kept=lead.length;while(kept&&!planning.test(lead[kept-1]))kept--;
+  return kept?parts.slice(kept).join('\n\n'):text;
+}
+const sceneEnd=/\n\s*\*?[([]\s*(?:장면 끝|end of (?:the )?scene|scene ends?)\s*[)\]]\*?\s*$/i;
 export function postprocessOutput(raw:string, options:{statusTemplate?:string;personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>;/** How the endings a finale may lead into begin. */epilogues?:Array<{id:string;firstLines:string}>}={}) {
   const images:Array<{url:string;alt:string}>=[],statuses:string[]=[],endings:Array<{endingId:string;title:string}>=[],episodes:Array<{episodeId:string;title:string}>=[],stats:Record<string,number>={};
-  const text=raw.replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
+  const text=dropPlanning(raw).replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
     const asset=options.assets?.find(a=>a.code===code);
     if(asset&&isSafeImageUrl(asset.url))images.push({url:asset.url,alt:asset.alt}); return '';
   }).replace(/```status\s*\n?([\s\S]*?)```/g,(_,status:string)=>{statuses.push(status.trim());return '';})
@@ -52,5 +61,6 @@ export function postprocessOutput(raw:string, options:{statusTemplate?:string;pe
   // Models also put a lone <br> between the scene and its status window.
   const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/^[ \t]*<\/?br\s*\/?>[ \t]*$/gim,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
   if(story.status&&!statuses.length)statuses.push(story.status);
+  story.text=story.text.replace(sceneEnd,'');
   return {...dropEpilogue(story.text,options.epilogues??[]),images,statuses,endings,episodes,stats};
 }

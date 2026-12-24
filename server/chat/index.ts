@@ -8,7 +8,7 @@ import {requireChatDatabase} from './database.ts';
 import {claimTurn,settleTurn,type EventPayload} from './turnLifecycle.ts';
 import {loadVersion} from './repository.ts';
 import {assemblePrompt,asksForPoints,getEpilogues,maxEpisodeReplies,type EpisodeTurn} from './promptAssembler.ts';
-import {getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
+import {dropPlanning,getShownCounts,postprocessOutput,type ChatAsset} from './postprocess.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
 import {generateOutput} from './generate.ts';
 import {getPresentations,toStorySteps} from './presentations.ts';
@@ -98,6 +98,8 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         let output=await generate();
         // Without its closing line, the last reply of a story is mostly the model explaining why it will not write it. Nobody can answer that, so ask once more.
         if(finale&&episode?.left===0&&!output.text.includes(`{{episode:${episode.id}}}`))output=await generate();
+        // Nor does a reply that only plans the scene.
+        else if(output.text.trim()&&!dropPlanning(output.text).trim())output=await generate();
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
         const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});

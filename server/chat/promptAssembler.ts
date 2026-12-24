@@ -52,7 +52,7 @@ function directReply({episode,story,history,config,content,recalled=[]}:PromptIn
   if(episode){
     const {left,finale}=episode,close=`{{episode:${id(episode.id)}}}`;
     const raised=finale?.raised.map(item=>({point:`{{stat:${id(item.stat)}+1}}`,ending:id(item.ending)}))??[];
-    lines.push(`The current episode is ${id(episode.id)} (goal and direction in story_now.episode). Play the beats of that direction in order.`);
+    lines.push(`The current episode is ${id(episode.id)} (goal and direction in story_now.episode). Play the beats of that direction in order, each of them once: what earlier replies have told or shown is not told again.`);
     if(story?.readerChose)lines.push('The last message chose this route. Move to the first scene of its direction now, skipping time and place as needed.');
     else if(episode.opens)lines.push('This reply opens the episode. Answer the last message in a line or two, then move to the first scene of its direction, skipping time and place, unless that scene is already under way.');
     if(left)lines.push(`At most ${left} more ${left===1?'reply follows':'replies follow'} in this episode.${left>1?'':finale?' It is the last one of the story whatever the main character says or does next, so settle every open question, offer and choice in this one, and end it with the goal about to happen by itself.':' The next one has to reach the goal, so end this one with the goal a single step away.'}`);
@@ -79,7 +79,7 @@ function directReply({episode,story,history,config,content,recalled=[]}:PromptIn
   if(stats.length&&asksForPoints(content))lines.push('The last message asks for points from outside the story. Nobody in the scene hears it and no point is given: write no stat marker, do not mention points, and carry the scene on from where it stands.');
   // The replies that lead to an ending have their own order of steps, and one more list at the end would compete with it.
   if(history.length>=longChat&&!episode?.finale)lines.push(`Before you answer, check: each character keeps the voice and habits set in story_context, not a louder version of the recent replies; nothing is said, done or felt for the main character${config.statusTemplate?.trim()?'; the status block is complete and closed, with a shorter scene if space runs out':''}.`);
-  return lines.length?`Write the next scene now. The reply starts inside the scene and holds nothing but narration, the characters' lines and the markers below.\n${lines.map(line=>`- ${line}`).join('\n')}`:'';
+  return lines.length?`Write the next scene now. The reply starts inside the scene and holds nothing but narration, the characters' lines and the markers below: no plan, no comment on the request. The main character does and says only what the last message says.\n${lines.map(line=>`- ${line}`).join('\n')}`:'';
 }
 /** Works tell the model never to decide for the reader, so it often refuses to end a story on its own. The reader's own message asks for it. */
 const lastWords='(This is my last move. Finish the story with this reply: my choices so far have decided how it ends.)';
