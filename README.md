@@ -25,7 +25,7 @@
 
 On Iruka, you become the main character by talking with AI characters. You can say anything, but the story has episodes and forks, and it takes you to one of several endings its writer wrote. Anyone can create and publish a story in the studio.
 
-The app is available in English and Korean. Most stories are written in Korean; *Last Train to the Dungeon*, shown below, can be read in English from start to finish.
+The app is available in English and Korean. Most stories are written in Korean. Three can be read in English from start to finish: *Last Train to the Dungeon*, shown below, *The Villainess Pours the Tea* and *The Moonless Palace*.
 
 ## Story structure
 
