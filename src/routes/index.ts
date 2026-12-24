@@ -18,7 +18,7 @@ import FavoritesPage from '../features/discover/FavoritesPage';
 import NotificationsPage from '../features/discover/NotificationsPage';
 
 export { matchRoute, routes, type RoutePageProps } from './paths';
-export const routePages: Record<typeof routes[number]['id'], ComponentType<RoutePageProps>> = {
+export const routePages: Record<(typeof routes)[number]['id'], ComponentType<RoutePageProps>> = {
   home: HomePage,
   ranking: RankingPage,
   search: SearchPage,

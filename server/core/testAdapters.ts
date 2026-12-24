@@ -1,10 +1,18 @@
 import type { ChatEvent } from '../../src/shared/contracts.ts';
-import type { ModelEvent, ModelService, ModelStreamInput, StreamService, StreamTurnInput } from './interfaces.ts';
+import type {
+  ModelEvent,
+  ModelService,
+  ModelStreamInput,
+  StreamService,
+  StreamTurnInput,
+} from './interfaces.ts';
 
 /** Test-only provider. Construct and inject explicitly; never selected by environment. */
 export class TestStreamService implements StreamService {
   private readonly chunks: readonly string[];
-  constructor(chunks: readonly string[]) { this.chunks = chunks; }
+  constructor(chunks: readonly string[]) {
+    this.chunks = chunks;
+  }
   async *streamTurn(input: StreamTurnInput): AsyncIterable<ChatEvent> {
     let sequence = 0;
     const turnId = `test:${input.idempotencyKey}`;
@@ -14,7 +22,13 @@ export class TestStreamService implements StreamService {
       if (input.signal.aborted) break;
       yield { ...base(), type: 'delta', text };
     }
-    yield { ...base(), type: 'done', turnId, status: input.signal.aborted ? 'cancelled' : 'completed', messageId: null };
+    yield {
+      ...base(),
+      type: 'done',
+      turnId,
+      status: input.signal.aborted ? 'cancelled' : 'completed',
+      messageId: null,
+    };
   }
 }
 

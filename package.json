@@ -16,6 +16,8 @@
     "dev:api": "node --env-file-if-exists=.env.local --experimental-strip-types server/dev.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
     "test:db": "node --experimental-strip-types --test tests/core-db.test.mjs",
+    "format": "prettier --write . --log-level warn",
+    "format:check": "prettier --check . --log-level warn",
     "typecheck:server": "tsc -p tsconfig.server.json",
     "setup:local": "node scripts/setup-local.mjs",
     "env:check": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/check-environment.ts",
@@ -43,6 +45,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "prettier": "3.10.3",
     "typescript": "^5.7.2",
     "vite": "^6.4.6"
   },

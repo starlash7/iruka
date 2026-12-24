@@ -25,7 +25,12 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(24, 91, 172, 0.08) 0%, transparent 52%, rgba(40, 92, 173, 0.12) 100%),
+    linear-gradient(
+      90deg,
+      rgba(24, 91, 172, 0.08) 0%,
+      transparent 52%,
+      rgba(40, 92, 173, 0.12) 100%
+    ),
     linear-gradient(0deg, rgba(16, 61, 137, 0.32) 0%, rgba(16, 47, 126, 0.02) 62%);
   pointer-events: none;
 }
@@ -74,7 +79,9 @@
   border-bottom: 0;
   border-radius: 999px;
   box-shadow: none;
-  transition: color 160ms ease, background 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
 }
 
 .account-nav-icon {
@@ -114,12 +121,22 @@
     left: 18px;
   }
 
-  .account-profile-nav a { flex: 1; padding: 0 10px; white-space: nowrap; }
-  .account-nav-icon { width: 30px; height: 30px; flex-basis: 30px; }
+  .account-profile-nav a {
+    flex: 1;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .account-nav-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-profile-cover { transform: none; }
+  .account-profile-cover {
+    transform: none;
+  }
 
   .account-profile-nav a {
     transition: none;

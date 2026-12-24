@@ -138,9 +138,13 @@
 }
 
 @media (max-width: 480px) {
-  .account-asset-grid { grid-template-columns: 1fr; }
+  .account-asset-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-asset-menu summary > svg { transition: none; }
+  .account-asset-menu summary > svg {
+    transition: none;
+  }
 }

@@ -1,5 +1,5 @@
-import { ArrowDownToLine, ArrowUpFromLine, Copy, RefreshCw } from "lucide-react";
-import type { AccountBalance, AccountCopy } from "./AccountPage";
+import { ArrowDownToLine, ArrowUpFromLine, Copy, RefreshCw } from 'lucide-react';
+import type { AccountBalance, AccountCopy } from './AccountPage';
 
 type AccountWalletPanelProps = {
   address: string;
@@ -22,7 +22,7 @@ export function AccountWalletPanel({
   onAddFunds,
   onRetryBalance,
   onWithdraw,
-  transferPending = false
+  transferPending = false,
 }: AccountWalletPanelProps) {
   return (
     <article className="account-wallet-panel">
@@ -34,17 +34,17 @@ export function AccountWalletPanel({
       </header>
 
       <div className="account-wallet-balance">
-        {balance.status === "loading" ? (
+        {balance.status === 'loading' ? (
           <div
             aria-label={copy.loadingBalance}
             className="account-balance-skeleton"
             role="status"
           />
         ) : null}
-        {balance.status === "ready" ? (
+        {balance.status === 'ready' ? (
           <strong className="account-balance-value">{balance.label}</strong>
         ) : null}
-        {balance.status === "error" ? (
+        {balance.status === 'error' ? (
           <div className="account-balance-error" role="status">
             <span>{copy.balanceError}</span>
             <button className="iruka-secondary-button" onClick={onRetryBalance} type="button">

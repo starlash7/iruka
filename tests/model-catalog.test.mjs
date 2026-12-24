@@ -1,73 +1,163 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fixture,collect} from './chat-fixture.mjs';
-import {openDatabase} from '../server/db/index.ts';
-import {migrateProductDatabase} from '../server/product/migrate.ts';
-import {createProduct} from '../server/product/index.ts';
-import {createChatService} from '../server/chat/index.ts';
-import {createConversationService} from '../server/chat/conversations.ts';
-import {runSummaryJobs} from '../server/chat/summarize.ts';
-import {createModelCatalog} from '../server/models/catalog.ts';
+import { fixture, collect } from './chat-fixture.mjs';
+import { openDatabase } from '../server/db/index.ts';
+import { migrateProductDatabase } from '../server/product/migrate.ts';
+import { createProduct } from '../server/product/index.ts';
+import { createChatService } from '../server/chat/index.ts';
+import { createConversationService } from '../server/chat/conversations.ts';
+import { runSummaryJobs } from '../server/chat/summarize.ts';
+import { createModelCatalog } from '../server/models/catalog.ts';
 
-const policy=(reservedCredits=1)=>({maxContextTokens:4000,maxOutputCharacters:8000,reservedCredits,actualCredits:()=>reservedCredits});
-const adapter=(text,seen=[])=>({async *stream(input){seen.push(input.modelId);yield {type:'delta',text};yield {type:'usage',inputTokens:1,outputTokens:1};}});
-const input=modelId=>({messages:[{role:'user',content:'hi'}],signal:new AbortController().signal,modelId});
-const text=async stream=>(await collect(stream)).filter(event=>event.type==='delta').map(event=>event.text).join('');
+const policy = (reservedCredits = 1) => ({
+  maxContextTokens: 4000,
+  maxOutputCharacters: 8000,
+  reservedCredits,
+  actualCredits: () => reservedCredits,
+});
+const adapter = (text, seen = []) => ({
+  async *stream(input) {
+    seen.push(input.modelId);
+    yield { type: 'delta', text };
+    yield { type: 'usage', inputTokens: 1, outputTokens: 1 };
+  },
+});
+const input = (modelId) => ({
+  messages: [{ role: 'user', content: 'hi' }],
+  signal: new AbortController().signal,
+  modelId,
+});
+const text = async (stream) =>
+  (await collect(stream))
+    .filter((event) => event.type === 'delta')
+    .map((event) => event.text)
+    .join('');
 
-test('catalog sends each request to the adapter registered for its model id and never falls back',async()=>{
- const catalog=createModelCatalog({fast:{name:'빠른 모델',model:adapter('from-fast'),policy:policy(1)},deep:{name:'깊은 모델',model:adapter('from-deep'),policy:policy(3)}});
- assert.equal(await text(catalog.model.stream(input('fast'))),'from-fast');
- assert.equal(await text(catalog.model.stream(input('deep'))),'from-deep');
- for(const id of ['missing','constructor','__proto__',undefined])await assert.rejects(collect(catalog.model.stream(input(id))),{code:'SERVICE_UNAVAILABLE'});
- assert.deepEqual(Object.keys(catalog.models),['fast','deep']);assert.equal(catalog.models.deep.reservedCredits,3);
- assert.deepEqual(catalog.modelNames,{fast:'빠른 모델',deep:'깊은 모델'});
+test('catalog sends each request to the adapter registered for its model id and never falls back', async () => {
+  const catalog = createModelCatalog({
+    fast: { name: '빠른 모델', model: adapter('from-fast'), policy: policy(1) },
+    deep: { name: '깊은 모델', model: adapter('from-deep'), policy: policy(3) },
+  });
+  assert.equal(await text(catalog.model.stream(input('fast'))), 'from-fast');
+  assert.equal(await text(catalog.model.stream(input('deep'))), 'from-deep');
+  for (const id of ['missing', 'constructor', '__proto__', undefined])
+    await assert.rejects(collect(catalog.model.stream(input(id))), { code: 'SERVICE_UNAVAILABLE' });
+  assert.deepEqual(Object.keys(catalog.models), ['fast', 'deep']);
+  assert.equal(catalog.models.deep.reservedCredits, 3);
+  assert.deepEqual(catalog.modelNames, { fast: '빠른 모델', deep: '깊은 모델' });
 });
 
-test('catalog rejects empty, unnamed or unknown-summary configuration before any request',()=>{
- const entry={name:'모델',model:adapter('x'),policy:policy()};
- assert.throws(()=>createModelCatalog({}),{code:'SERVICE_UNAVAILABLE'});
- assert.throws(()=>createModelCatalog({a:{...entry,name:' '}}),{code:'SERVICE_UNAVAILABLE'});
- assert.throws(()=>createModelCatalog({a:{...entry,model:{}}}),{code:'SERVICE_UNAVAILABLE'});
- assert.throws(()=>createModelCatalog({['x'.repeat(51)]:entry}),{code:'SERVICE_UNAVAILABLE'});
- assert.throws(()=>createModelCatalog({a:entry},{summaryModelId:'b'}),{code:'SERVICE_UNAVAILABLE'});
+test('catalog rejects empty, unnamed or unknown-summary configuration before any request', () => {
+  const entry = { name: '모델', model: adapter('x'), policy: policy() };
+  assert.throws(() => createModelCatalog({}), { code: 'SERVICE_UNAVAILABLE' });
+  assert.throws(() => createModelCatalog({ a: { ...entry, name: ' ' } }), {
+    code: 'SERVICE_UNAVAILABLE',
+  });
+  assert.throws(() => createModelCatalog({ a: { ...entry, model: {} } }), {
+    code: 'SERVICE_UNAVAILABLE',
+  });
+  assert.throws(() => createModelCatalog({ ['x'.repeat(51)]: entry }), {
+    code: 'SERVICE_UNAVAILABLE',
+  });
+  assert.throws(() => createModelCatalog({ a: entry }, { summaryModelId: 'b' }), {
+    code: 'SERVICE_UNAVAILABLE',
+  });
 });
 
-test('a turn is generated by the model chosen for that turn, including regeneration with another model',async()=>{
- const f=await fixture();try{
-  const catalog=createModelCatalog({fast:{name:'빠른 모델',model:adapter('fast reply'),policy:policy()},deep:{name:'깊은 모델',model:adapter('deep reply'),policy:policy()}});
-  const service=createChatService({...f,model:catalog.model},{...f.options,models:catalog.models});
-  const turn=(key,model,parentMessageId=null)=>collect(service.streamTurn({...f.input(key,'hello',parentMessageId),body:{content:'hello',parentMessageId,model}}));
-  const first=await turn('one','fast');assert.equal(first.at(-1).status,'completed');
-  const conversations=createConversationService(f.db,f.safety);
-  let view=await conversations.getChat(f.user.id,f.chat.id);
-  assert.equal(view.messages.at(-1).content,'fast reply');
-  const userMessage=view.messages.find(message=>message.role==='user');
-  const second=await turn('two','deep',userMessage.id);assert.equal(second.at(-1).status,'completed');
-  view=await conversations.getChat(f.user.id,f.chat.id);
-  assert.equal(view.messages.at(-1).content,'deep reply');
-  await assert.rejects(turn('three','unlisted'),{code:'SERVICE_UNAVAILABLE'});
- }finally{await f.db.close();}
+test('a turn is generated by the model chosen for that turn, including regeneration with another model', async () => {
+  const f = await fixture();
+  try {
+    const catalog = createModelCatalog({
+      fast: { name: '빠른 모델', model: adapter('fast reply'), policy: policy() },
+      deep: { name: '깊은 모델', model: adapter('deep reply'), policy: policy() },
+    });
+    const service = createChatService(
+      { ...f, model: catalog.model },
+      { ...f.options, models: catalog.models },
+    );
+    const turn = (key, model, parentMessageId = null) =>
+      collect(
+        service.streamTurn({
+          ...f.input(key, 'hello', parentMessageId),
+          body: { content: 'hello', parentMessageId, model },
+        }),
+      );
+    const first = await turn('one', 'fast');
+    assert.equal(first.at(-1).status, 'completed');
+    const conversations = createConversationService(f.db, f.safety);
+    let view = await conversations.getChat(f.user.id, f.chat.id);
+    assert.equal(view.messages.at(-1).content, 'fast reply');
+    const userMessage = view.messages.find((message) => message.role === 'user');
+    const second = await turn('two', 'deep', userMessage.id);
+    assert.equal(second.at(-1).status, 'completed');
+    view = await conversations.getChat(f.user.id, f.chat.id);
+    assert.equal(view.messages.at(-1).content, 'deep reply');
+    await assert.rejects(turn('three', 'unlisted'), { code: 'SERVICE_UNAVAILABLE' });
+  } finally {
+    await f.db.close();
+  }
 });
 
-test('summary jobs use only the configured summary model',async()=>{
- const seen=[],kept=JSON.stringify([{kind:'fact',about:'Sol',text:'요약',updates:null}]);
- const catalog=createModelCatalog({fast:{name:'빠른 모델',model:adapter(kept,seen),policy:policy()},deep:{name:'깊은 모델',model:adapter('deep',seen),policy:policy()}},{summaryModelId:'fast'});
- assert.equal(await text(catalog.model.stream(input(undefined))),kept);
- const f=await fixture();try{
-  const service=createChatService({...f,model:catalog.model},{...f.options,models:catalog.models});
-  const events=await collect(service.streamTurn({...f.input(),body:{content:'hello',parentMessageId:null,model:'deep'}}));
-  await f.db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2)',[f.chat.id,events.at(-1).messageId]);
-  seen.length=0;assert.equal(await runSummaryJobs({db:f.db,model:catalog.model,safety:f.safety}),1);
-  assert.deepEqual(seen,[undefined]);
-  const {rows}=await f.db.query("SELECT content FROM chat_memories WHERE chat_id=$1 AND kind='summary'",[f.chat.id]);assert.equal(JSON.parse(rows[0].content).notes[0].text,'요약');
- }finally{await f.db.close();}
+test('summary jobs use only the configured summary model', async () => {
+  const seen = [],
+    kept = JSON.stringify([{ kind: 'fact', about: 'Sol', text: '요약', updates: null }]);
+  const catalog = createModelCatalog(
+    {
+      fast: { name: '빠른 모델', model: adapter(kept, seen), policy: policy() },
+      deep: { name: '깊은 모델', model: adapter('deep', seen), policy: policy() },
+    },
+    { summaryModelId: 'fast' },
+  );
+  assert.equal(await text(catalog.model.stream(input(undefined))), kept);
+  const f = await fixture();
+  try {
+    const service = createChatService(
+      { ...f, model: catalog.model },
+      { ...f.options, models: catalog.models },
+    );
+    const events = await collect(
+      service.streamTurn({
+        ...f.input(),
+        body: { content: 'hello', parentMessageId: null, model: 'deep' },
+      }),
+    );
+    await f.db.query('INSERT INTO chat_summary_jobs(chat_id,anchor_id) VALUES($1,$2)', [
+      f.chat.id,
+      events.at(-1).messageId,
+    ]);
+    seen.length = 0;
+    assert.equal(await runSummaryJobs({ db: f.db, model: catalog.model, safety: f.safety }), 1);
+    assert.deepEqual(seen, [undefined]);
+    const { rows } = await f.db.query(
+      "SELECT content FROM chat_memories WHERE chat_id=$1 AND kind='summary'",
+      [f.chat.id],
+    );
+    assert.equal(JSON.parse(rows[0].content).notes[0].text, '요약');
+  } finally {
+    await f.db.close();
+  }
 });
 
-test('model list exposes each catalog name and reserved credits',async()=>{
- const db=await openDatabase();await migrateProductDatabase(db);try{
-  const catalog=createModelCatalog({fast:{name:'빠른 모델',model:adapter('a'),policy:policy(1)},deep:{name:'깊은 모델',model:adapter('b'),policy:policy(3)}});
-  const product=createProduct({db,verifyToken:async token=>({privyDid:`did:privy:${token}`}),safety:{check:async()=>true},...catalog});
-  const response=await product.handler(new Request('http://local/api/models'));
-  assert.deepEqual((await response.json()).data,[{id:'fast',name:'빠른 모델',credits:1,available:true},{id:'deep',name:'깊은 모델',credits:3,available:true}]);
- }finally{await db.close();}
+test('model list exposes each catalog name and reserved credits', async () => {
+  const db = await openDatabase();
+  await migrateProductDatabase(db);
+  try {
+    const catalog = createModelCatalog({
+      fast: { name: '빠른 모델', model: adapter('a'), policy: policy(1) },
+      deep: { name: '깊은 모델', model: adapter('b'), policy: policy(3) },
+    });
+    const product = createProduct({
+      db,
+      verifyToken: async (token) => ({ privyDid: `did:privy:${token}` }),
+      safety: { check: async () => true },
+      ...catalog,
+    });
+    const response = await product.handler(new Request('http://local/api/models'));
+    assert.deepEqual((await response.json()).data, [
+      { id: 'fast', name: '빠른 모델', credits: 1, available: true },
+      { id: 'deep', name: '깊은 모델', credits: 3, available: true },
+    ]);
+  } finally {
+    await db.close();
+  }
 });

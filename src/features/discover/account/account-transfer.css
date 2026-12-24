@@ -139,7 +139,9 @@
   font-size: 11px;
 }
 
-.account-withdraw-balance strong { font-weight: 500; }
+.account-withdraw-balance strong {
+  font-weight: 500;
+}
 
 .account-transfer-summary {
   display: grid;
@@ -155,7 +157,9 @@
   font-size: 12px;
 }
 
-.account-transfer-summary dt { color: var(--muted); }
+.account-transfer-summary dt {
+  color: var(--muted);
+}
 .account-transfer-summary dd {
   color: #18181b;
   font-weight: 500;
@@ -172,7 +176,9 @@
   font-weight: 600;
 }
 
-.account-transfer-error { color: var(--danger); }
+.account-transfer-error {
+  color: var(--danger);
+}
 
 .account-transfer-complete {
   color: var(--account-action);

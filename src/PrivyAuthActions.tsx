@@ -1,14 +1,14 @@
-import {t} from './shared/language';
-import { usePrivy } from "@privy-io/react-auth";
-import { useState } from "react";
-import {LoginAccess} from "./features/auth/LoginAccess";
-import {useTransferBusy} from "./features/discover/account/transferActivity";
-import { RestoredWallet } from "./features/discover/account/RestoredWallet";
-import { AccountView } from "./AccountView";
+import { t } from './shared/language';
+import { usePrivy } from '@privy-io/react-auth';
+import { useState } from 'react';
+import { LoginAccess } from './features/auth/LoginAccess';
+import { useTransferBusy } from './features/discover/account/transferActivity';
+import { RestoredWallet } from './features/discover/account/RestoredWallet';
+import { AccountView } from './AccountView';
 
 export function PrivyAuthActions() {
   const { authenticated, logout, ready, user } = usePrivy();
-  const transferBusy=useTransferBusy();
+  const transferBusy = useTransferBusy();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   async function signOutUser() {
@@ -24,15 +24,15 @@ export function PrivyAuthActions() {
     }
   }
 
-  if(!ready||!authenticated||!user)return <LoginAccess enabled/>;
+  if (!ready || !authenticated || !user) return <LoginAccess enabled />;
 
   return (
     <AccountView
-      walletPanel={authenticated ? <RestoredWallet/> : undefined}
+      walletPanel={authenticated ? <RestoredWallet /> : undefined}
       ready={ready}
       authenticated={authenticated}
       user={user}
-      busy={busy||transferBusy}
+      busy={busy || transferBusy}
       error={error}
       onLogin={() => {}}
       onLogout={() => void signOutUser()}

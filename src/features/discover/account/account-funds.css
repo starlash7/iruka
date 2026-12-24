@@ -111,7 +111,9 @@
   transform: translateY(-1px);
 }
 
-.account-funding-method:active { transform: scale(0.99); }
+.account-funding-method:active {
+  transform: scale(0.99);
+}
 
 .account-funding-method-icon {
   display: grid;

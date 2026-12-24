@@ -1,5 +1,5 @@
-import {defineTheme} from '@astryxdesign/core/theme';
-import {neutralTheme} from '@astryxdesign/theme-neutral';
+import { defineTheme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral';
 
 const fontFallbacks = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -8,9 +8,9 @@ export const irukaTheme = defineTheme({
   name: 'iruka',
   extends: neutralTheme,
   typography: {
-    scale: {base: 16, ratio: 1.2},
-    body: {family: 'Pretendard', fallbacks: fontFallbacks},
-    heading: {family: 'Pretendard', fallbacks: fontFallbacks},
+    scale: { base: 16, ratio: 1.2 },
+    body: { family: 'Pretendard', fallbacks: fontFallbacks },
+    heading: { family: 'Pretendard', fallbacks: fontFallbacks },
   },
   tokens: {
     '--color-background-body': '#FCFAFB',
@@ -55,6 +55,6 @@ export const irukaTheme = defineTheme({
     '--shadow-med': '0 12px 40px rgb(104 70 82 / 6%)',
   },
   components: {
-    button: {base: {borderRadius: '9999px'}},
+    button: { base: { borderRadius: '9999px' } },
   },
 });

@@ -1,9 +1,9 @@
-import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
-import { createServer } from "vite";
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { createServer } from 'vite';
 
-const walletAddress = "0x0000000000000000000000000000000000000001";
-const transactionHash = `0x${"44".repeat(32)}`;
+const walletAddress = '0x0000000000000000000000000000000000000001';
+const transactionHash = `0x${'44'.repeat(32)}`;
 
 let clearPendingBnbTransfer;
 let createPendingBnbTransfer;
@@ -16,36 +16,36 @@ function createStorage() {
   return {
     getItem: (key) => values.get(key) ?? null,
     removeItem: (key) => values.delete(key),
-    setItem: (key, value) => values.set(key, value)
+    setItem: (key, value) => values.set(key, value),
   };
 }
 
 before(async () => {
   server = await createServer({
-    appType: "custom",
-    cacheDir: ".context/account-bnb-pending-transfer.test",
+    appType: 'custom',
+    cacheDir: '.context/account-bnb-pending-transfer.test',
     optimizeDeps: { noDiscovery: true },
-    server: { hmr: false, middlewareMode: true }
+    server: { hmr: false, middlewareMode: true },
   });
 
   ({
     clearPendingBnbTransfer,
     createPendingBnbTransfer,
     getPendingBnbTransfer,
-    savePendingBnbTransfer
-  } = await server.ssrLoadModule("/src/features/discover/account/bnbPendingTransfer.ts"));
+    savePendingBnbTransfer,
+  } = await server.ssrLoadModule('/src/features/discover/account/bnbPendingTransfer.ts'));
 });
 
 after(async () => {
   await server?.close();
 });
 
-test("persists an account transfer by sender until its receipt is confirmed", () => {
+test('persists an account transfer by sender until its receipt is confirmed', () => {
   const storage = createStorage();
   const pending = createPendingBnbTransfer({
-    direction: "withdraw",
+    direction: 'withdraw',
     transactionHash,
-    walletAddress
+    walletAddress,
   });
 
   savePendingBnbTransfer(storage, pending);
@@ -53,57 +53,58 @@ test("persists an account transfer by sender until its receipt is confirmed", ()
   assert.deepEqual(getPendingBnbTransfer(storage, walletAddress), pending);
 });
 
-test("does not clear a newer account transfer with an older hash", () => {
+test('does not clear a newer account transfer with an older hash', () => {
   const storage = createStorage();
   const pending = createPendingBnbTransfer({
-    direction: "deposit",
+    direction: 'deposit',
     transactionHash,
-    walletAddress
+    walletAddress,
   });
   savePendingBnbTransfer(storage, pending);
 
-  clearPendingBnbTransfer(storage, walletAddress, `0x${"55".repeat(32)}`);
+  clearPendingBnbTransfer(storage, walletAddress, `0x${'55'.repeat(32)}`);
   assert.deepEqual(getPendingBnbTransfer(storage, walletAddress), pending);
 
   clearPendingBnbTransfer(storage, walletAddress, transactionHash);
   assert.equal(getPendingBnbTransfer(storage, walletAddress), undefined);
 });
 
-test("storage restrictions do not interrupt a submitted account transfer", () => {
+test('storage restrictions do not interrupt a submitted account transfer', () => {
   const restrictedStorage = {
     getItem: () => {
-      throw new DOMException("Blocked", "SecurityError");
+      throw new DOMException('Blocked', 'SecurityError');
     },
     removeItem: () => {
-      throw new DOMException("Blocked", "SecurityError");
+      throw new DOMException('Blocked', 'SecurityError');
     },
     setItem: () => {
-      throw new DOMException("Blocked", "SecurityError");
-    }
+      throw new DOMException('Blocked', 'SecurityError');
+    },
   };
   const pending = createPendingBnbTransfer({
-    direction: "deposit",
+    direction: 'deposit',
     transactionHash,
-    walletAddress
+    walletAddress,
   });
 
-  assert.equal(
-    getPendingBnbTransfer(restrictedStorage, walletAddress),
-    undefined
-  );
+  assert.equal(getPendingBnbTransfer(restrictedStorage, walletAddress), undefined);
+  assert.doesNotThrow(() => savePendingBnbTransfer(restrictedStorage, pending));
   assert.doesNotThrow(() =>
-    savePendingBnbTransfer(restrictedStorage, pending)
-  );
-  assert.doesNotThrow(() =>
-    clearPendingBnbTransfer(restrictedStorage, walletAddress, transactionHash)
+    clearPendingBnbTransfer(restrictedStorage, walletAddress, transactionHash),
   );
 });
 
-test("denied browser storage getter does not crash transfer restoration", () => {
+test('denied browser storage getter does not crash transfer restoration', () => {
   const previousWindow = globalThis.window;
-  globalThis.window = { get localStorage() { throw new DOMException("Blocked", "SecurityError"); } };
+  globalThis.window = {
+    get localStorage() {
+      throw new DOMException('Blocked', 'SecurityError');
+    },
+  };
   try {
     assert.equal(getPendingBnbTransfer(undefined, walletAddress), undefined);
     assert.doesNotThrow(() => clearPendingBnbTransfer(undefined, walletAddress));
-  } finally { globalThis.window = previousWindow; }
+  } finally {
+    globalThis.window = previousWindow;
+  }
 });
