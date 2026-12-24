@@ -98,7 +98,7 @@ Answer with one JSON object and nothing else: {${Object.keys(questions)
   for (let tries = 0; ; tries++)
     try {
       const answer = readJson(await ask(prompt));
-      return Object.fromEntries(
+      const found = Object.fromEntries(
         Object.keys(questions).map((id) => {
           if (!Array.isArray(answer[id])) throw new Error(`No answer: ${id}`);
           const numbers = answer[id].map((item) => Number(item.reply));
@@ -108,6 +108,8 @@ Answer with one JSON object and nothing else: {${Object.keys(questions)
           ];
         }),
       );
+      // Never counted, but it tells where to look.
+      return { ...found, why: answer };
     } catch (error) {
       if (tries === 2 || error.fatal) throw error;
     }
@@ -161,7 +163,7 @@ export async function compare(
   models,
   size,
   saved = {},
-  { save = () => {}, check = () => {}, width = 4 } = {},
+  { save = () => {}, check = () => {}, width = 4, only = ['layer', 'plain'] } = {},
 ) {
   const ask = (prompt) => askOnce(models.grader, [{ role: 'user', content: prompt }]);
   await calibrate(ask);
@@ -197,7 +199,7 @@ export async function compare(
     const stories = [];
     for (let run = 0; run < size.runs; run++)
       for (const slug of plan.works)
-        for (const side of ['layer', 'plain'])
+        for (const side of only)
           stories.push(() =>
             once(`story/${side}/${slug}/${run}`, async () => {
               const send =
@@ -273,6 +275,13 @@ export async function compare(
   }
   return summarize(saved);
 }
+/** The first graded playthroughs with the layer as they were, standing where the side without it stands, to see what a change to the layer did. */
+export const asBefore = (saved) =>
+  Object.fromEntries(
+    Object.entries(saved)
+      .filter(([id]) => id.startsWith('story/layer/') && saved[id].run < plan.gradedRuns)
+      .map(([id, play]) => [id.replace('layer', 'plain'), play]),
+  );
 export function summarize(saved) {
   const sides = {};
   for (const side of ['layer', 'plain']) {
@@ -375,8 +384,10 @@ export function guard(
 // Usage: npm run eval:compare                       free: scripted models, one run per work
 //        ANTHROPIC_API_KEY=... npm run eval:compare -- --live --pilot    paid, about $1: is either side set up wrong?
 //        ANTHROPIC_API_KEY=... npm run eval:compare -- --live            paid, about $8: the real comparison
+//        ANTHROPIC_API_KEY=... npm run eval:compare -- --live --again    paid, about $2: the layer after a change against the layer then
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const live = process.argv.includes('--live'),
+    again = live && process.argv.includes('--again'),
     pilot = process.argv.includes('--pilot') || !live,
     most = Number(process.argv.find((item) => item.startsWith('--most='))?.slice(7) ?? 11.5);
   const writer = 'claude-haiku-5-5',
@@ -385,7 +396,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (live && !key) throw new Error('--live에는 ANTHROPIC_API_KEY가 필요해요.');
   const folder = fileURLToPath(new URL('../../.context/compare/', import.meta.url));
   mkdirSync(folder, { recursive: true });
-  const file = `${folder}${live ? (pilot ? 'pilot' : 'main') : 'practice'}.json`,
+  const file = `${folder}${live ? (again ? 'again' : pilot ? 'pilot' : 'main') : 'practice'}.json`,
     money = `${folder}spent.json`;
   const read = (path, empty) => {
     try {
@@ -428,13 +439,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         grader: use('grader', grader),
       }
     : practiceModels();
-  const size = pilot
-    ? { runs: 1, gradedRuns: 1, longChats: 1 }
-    : { runs: plan.runs, gradedRuns: plan.gradedRuns, longChats: 4 };
+  // The earlier run is read before anything is paid for.
+  const earlier = again && asBefore(JSON.parse(readFileSync(`${folder}main.json`, 'utf8')).saved);
+  const size = again
+    ? { runs: plan.gradedRuns, gradedRuns: plan.gradedRuns, longChats: 0 }
+    : pilot
+      ? { runs: 1, gradedRuns: 1, longChats: 1 }
+      : { runs: plan.runs, gradedRuns: plan.gradedRuns, longChats: 4 };
   const started = Date.now();
   let result;
   try {
-    result = await compare(models, size, state.saved, { save, check, width: live ? 6 : 4 });
+    result = await compare(models, size, state.saved, {
+      save,
+      check,
+      width: live ? 6 : 4,
+      ...(again ? { only: ['layer'] } : {}),
+    });
+    if (again) result = summarize({ ...state.saved, ...earlier });
   } finally {
     save();
     if (live) console.log(`지금까지 쓴 돈 $${spent().toFixed(2)}`);
@@ -444,8 +465,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       Object.entries(result.measures).map(([id, m]) => [
         id,
         {
-          있음: `${m.layer}%`,
-          없음: `${m.plain}%`,
+          [again ? '지금' : '있음']: `${m.layer}%`,
+          [again ? '앞' : '없음']: `${m.plain}%`,
           대화: m.chats.join('/'),
           차이범위: m.range?.join(' ~ '),
           뚜렷함: m.clear,
@@ -453,6 +474,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       ]),
     ),
   );
+  if (again) process.exit(0);
   const longChats = Object.entries(state.saved)
     .filter(([id]) => id.startsWith('long/'))
     .map(([, chat]) => chat);

@@ -27,12 +27,15 @@ export default {
     resumesWithoutPaying: '끝난 이야기는 다시 돌리지 않는가?',
     slowsDownTogether:
       '서비스가 천천히 보내라고 하면, 알려 준 시간만큼 쉰 뒤 같은 요청을 다시 보내는가?',
+    changeIsMeasured:
+      '레이어를 고친 뒤 다시 잴 때, 레이어 쪽만 새로 읽고 앞 결과의 채점된 레이어 쪽과만 견주는가?',
     moneyIsCapped: '한도에 닿으면 다음 요청을 보내지 않고 실행 전체를 멈추는가?',
     freeByDefault: 'npm run eval:compare는 --live 없이 키를 읽지 않는가?',
   },
   async run() {
     const beforeFetch = globalThis.fetch;
-    const { compare, calibrate, guard, practiceModels } = await import('../live/compare.mjs'),
+    const { asBefore, compare, calibrate, guard, practiceModels } =
+        await import('../live/compare.mjs'),
       { plan } = await import('../live/comparePlan.mjs'),
       { openPlain } = await import('../live/plain.mjs'),
       { dueEnding, leaks } = await import('../live/tally.mjs');
@@ -51,7 +54,8 @@ export default {
     };
     const saved = {},
       size = { runs: 1, gradedRuns: 1, longChats: 0 };
-    let again = 0;
+    let again = 0,
+      onlyLayer = [];
     try {
       await compare(watched, size, saved);
       const counted = (model) => ({
@@ -65,6 +69,9 @@ export default {
         size,
         saved,
       );
+      const next = {};
+      await compare(practice, size, next, { only: ['layer'] });
+      onlyLayer = Object.keys(next);
     } finally {
       globalThis.fetch = beforeFetch;
     }
@@ -101,6 +108,10 @@ export default {
     );
     await send();
     await send();
+    const before = asBefore({
+      ...saved,
+      'story/layer/ungraded/14': { run: plan.gradedRuns },
+    });
     const waits = [],
       busy = guard(
         async () =>
@@ -154,6 +165,13 @@ export default {
         ),
       ),
       resumesWithoutPaying: again === 0,
+      changeIsMeasured:
+        onlyLayer.every((id) => id.startsWith('story/layer/')) &&
+        onlyLayer.length === plan.works.length &&
+        Object.keys(before).length === plan.works.length &&
+        plan.works.every(
+          (slug) => before[`story/plain/${slug}/0`] === saved[`story/layer/${slug}/0`],
+        ),
       slowsDownTogether: afterRest.ok && waits.join() === '7000',
       moneyIsCapped: third && sent === 2 && (await rejects(async () => check())),
       freeByDefault:
