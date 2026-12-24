@@ -1,49 +1,101 @@
-# 이루카 Iruka
+<p align="center">
+  <a href="https://playiruka.space"><img src="docs/assets/readme-screens.webp" alt="이루카. 내 선택으로 결말까지 가는 이야기"></a>
+</p>
 
-<a href="https://playiruka.space"><img src="docs/assets/readme-screens.webp" alt="내 선택으로 결말까지 가는 이야기. 홈, 작품 소개, 갈림길, 엔딩 공유 화면"></a>
+<h1 align="center">Iruka 이루카</h1>
 
-이루카는 **끝이 있는 한국어 스토리 채팅**입니다. 캐릭터와 대화하며 회차를 넘기고, 갈림길에서 고르고, 내가 고른 결말에 닿습니다.
+<p align="center">
+  선택에 따라 결말이 달라지는 한국어 스토리 채팅 플랫폼
+</p>
 
-**[playiruka.space](https://playiruka.space)에서 읽기**
+<p align="center">
+  <a href="https://playiruka.space"><b>웹사이트</b></a> ·
+  <a href="#기능">기능</a> ·
+  <a href="#기술-스택">기술 스택</a> ·
+  <a href="#시작하기">시작하기</a> ·
+  <a href="#문서">문서</a>
+</p>
 
-## 이루카가 다른 점
+<br>
 
-AI 채팅은 대개 끝없이 이어집니다. 이루카는 이야기를 **끝까지 읽는 경험**을 만듭니다.
+이루카에서 독자는 AI 캐릭터와 대화하며 이야기의 주인공이 됩니다. 작품은 회차로 나뉘고, 갈림길에서 고른 길과 쌓인 상태에 따라 작가가 쓴 여러 결말 중 하나에 도착합니다. 누구나 스튜디오에서 작품을 만들어 발행할 수 있습니다.
 
-| | |
+## 기능
+
+**읽기**
+
+- 회차, 갈림길, 여러 결말이 있는 작품과 자유롭게 이어지는 캐릭터 대화
+- 결말을 본 뒤 갈림길로 돌아가기, 작품별 엔딩 모음, 엔딩 공유 이미지
+- 답변 다시 받기, 메시지 수정, 원하는 장면에서 새 갈래 열기
+- 장면에 맞는 추천 답변, 장소와 관계를 보여 주는 상태창
+- 페르소나, 대화 보관함과 폴더, 글자 크기와 줄 간격 설정
+
+**만들기**
+
+- 등장인물, 시작 상황, 회차, 갈림길, 결말을 다루는 작품 편집기
+- 키워드로 불러오는 설정집, 이미지 일괄 등록, 공개 화면 미리보기
+- 발행 전 설정 점검, 회차별 완료율과 독자가 멈춘 지점 통계
+
+## 기술 스택
+
+| 영역 | 사용 기술 |
 |---|---|
-| **끝이 있습니다** | 회차마다 목표가 있고, 이야기가 늘어지면 다음 장면으로 넘어갑니다. 마지막에는 작가가 쓴 결말이 기다립니다. |
-| **선택이 결말을 바꿉니다** | 갈림길에서 고른 길, 쌓인 신뢰와 단서에 따라 다른 결말에 닿습니다. |
-| **다시 읽을 이유가 있습니다** | 결말을 본 뒤 갈림길로 돌아가 다른 길을 고릅니다. 본 결말은 엔딩 모음에 남습니다. |
-| **결말을 흘리지 않습니다** | 읽기 전에는 엔딩이 몇 개인지만 보입니다. 공유 그림에도 결말의 내용은 담기지 않습니다. |
-| **직접 다듬은 작품이 있습니다** | 공식 작품관 **Iruka ONLY**의 작품은 원고, 그림, 결말까지 이루카가 다듬습니다. |
+| 화면 | React 19, TypeScript, Vite |
+| 서버 | Node.js 24, PostgreSQL, Server-Sent Events |
+| AI | Claude, GPT, Gemini |
+| 로그인 | Privy |
+| 배포 | Vercel(화면), Railway(API) |
 
-## 읽는 사람에게
+```mermaid
+flowchart LR
+  R[브라우저] --> V[Vercel<br>화면, API 중계]
+  V --> A[Railway<br>Node API]
+  A --> D[(PostgreSQL)]
+  A --> M[AI 모델]
+```
 
-- 말풍선마다 누가 말하는지 그림으로 보이고, 장소·시간·관계 같은 상태가 이야기와 함께 바뀝니다.
-- 무슨 말을 할지 막히면 장면에 맞는 추천 답변을 고릅니다. 직접 써도 됩니다.
-- 마음에 들지 않는 답은 다시 받고, 원하는 장면에서 새 갈래를 엽니다.
-- 매일 무료로 받는 펄로 대화합니다. 실패한 답에는 펄을 쓰지 않습니다.
+## 시작하기
 
-## 쓰는 사람에게
-
-- 등장인물, 시작 상황, 회차, 갈림길, 결말을 스튜디오에서 만듭니다. 코드는 필요 없습니다.
-- AI가 놓치기 쉬운 설정을 발행 전에 짚어 줍니다.
-- 독자가 어느 회차에서 멈췄는지 보고, 그 회차로 바로 가서 고칩니다.
-- 비공개 설정과 결말 조건은 독자에게 보이지 않습니다.
-
-## 개발
-
-화면은 React와 Vite, 서버는 Node와 PostgreSQL입니다.
+Node.js 24.14 이상이 필요합니다. 로컬 데이터베이스는 파일로 만들어지므로 따로 설치하지 않습니다.
 
 ```sh
-nvm use
+git clone https://github.com/starlash7/iruka.git
+cd iruka
 npm ci
-cp .env.example .env.local
+npm run setup:local   # .env.local 생성
 npm run db:migrate
 npm run dev
 ```
 
-로그인까지 쓰려면 [로컬 설정](docs/pivot/LOCAL_SETUP.md)을 따르세요. 바꾼 뒤에는 `npm run eval`, `npm test`, `npm run build`를 모두 통과해야 합니다.
+로그인과 AI 응답에는 키가 필요합니다. [로컬 설정](docs/pivot/LOCAL_SETUP.md)을 참고하세요.
 
-[작업 규칙](AGENTS.md) · [현재 범위](docs/pivot/CURRENT_SCOPE.md) · [디자인](design.md) · [운영과 배포](docs/pivot/DEPLOYMENT.md) · [기능 지도](docs/FEATURE_MAP.md) · [검사 기준](eval/README.md)
+| 명령 | 하는 일 |
+|---|---|
+| `npm run dev` | 화면과 API를 함께 실행 |
+| `npm run eval` | 이야기 진행, 공개 범위, 펄 사용 등 핵심 동작 검사 |
+| `npm test` | 전체 테스트 |
+| `npm run build` | 타입 검사와 배포용 빌드 |
+
+### 폴더 구조
+
+```
+src/         화면
+server/      API, 대화 처리, 모델 연결
+seed/        공식 작품 원고
+migrations/  데이터베이스 스키마
+eval/        핵심 동작 검사
+tests/       테스트
+docs/        문서
+```
+
+## 문서
+
+- [현재 범위](docs/pivot/CURRENT_SCOPE.md): 제품 방향과 운영 중인 기능
+- [기능 지도](docs/FEATURE_MAP.md): 기능별 코드 위치
+- [디자인](design.md): 색, 글자, 화면 규칙
+- [운영과 배포](docs/pivot/DEPLOYMENT.md): 환경변수와 배포 순서
+- [작업 규칙](AGENTS.md): 기여할 때 지킬 것
+
+## 라이선스
+
+[MIT](LICENSE)
