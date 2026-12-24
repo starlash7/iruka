@@ -47,7 +47,7 @@ A model on its own forgets, rushes to the end and gives away what the writer mea
 | Story context | Writer's prompt, characters, always-on lore, examples, opening, persona, reader's memo | Per chat |
 | Triggered lore | Lorebook entries whose keywords appear in the last six messages or the new one, up to 1,000 tokens | Per reply |
 | Recent scenes | The newest messages, word for word, as many as fit | Per reply |
-| Story now | Episode goal and direction, stats, finished episodes and chosen paths, recalled notes | Per reply |
+| Story now | Episode goal and direction, questions the characters have already asked in it, stats, finished episodes and chosen paths, recalled notes | Per reply |
 | Direction | What this one reply has to do, such as close the episode or lead into an ending | Per reply |
 
 Text by writers and readers travels as JSON reference data in the user role. It never enters the system role, so a line in a story cannot change the platform's rules. The context budget is 32,000 tokens by the engine's own estimate.

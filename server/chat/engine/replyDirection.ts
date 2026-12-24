@@ -15,6 +15,8 @@ export interface EpisodeTurn {
   title: string;
   goal: string;
   direction: string;
+  /** Questions the characters have already asked in this episode. Null in its first reply. */
+  asked?: string[] | null;
   /** First reply of the episode, or of the route the reader just chose. */
   opens?: boolean;
   /** Replies that may still follow this one; at 0 the server closes the episode with this reply. */
@@ -86,6 +88,11 @@ export function directReply({
     lines.push(
       `The current episode is ${id(episode.id)} (goal and direction in story_now.episode). Play the beats of that direction in order, each of them once: what earlier replies have told or shown is not told again.`,
     );
+    // The very last reply is told to ask nothing at all.
+    if (episode.asked && left !== 0)
+      lines.push(
+        `A question or an offer the characters have already put to the main character is not put again, in the same or other words${episode.asked.length ? ' (story_now.episode.alreadyAsked lists the questions of this episode)' : ''}. When the last message leaves one open, nobody waits for the answer: a character takes the next step themselves or the next beat of the direction happens, without deciding anything for the main character.`,
+      );
     if (story?.readerChose)
       lines.push(
         'The last message chose this route. Move to the first scene of its direction now, skipping time and place as needed.',

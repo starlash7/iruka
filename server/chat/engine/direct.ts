@@ -35,6 +35,8 @@ function planEpisode(story: StoryNow): EpisodeTurn | null {
   const advances = (step: StoryStep) => !!step.episodes?.length || !!step.choice;
   let turns = 0;
   while (turns < steps.length && !advances(steps[steps.length - 1 - turns])) turns++;
+  // The reply that answered a fork already belongs to this route.
+  const here = choice ? 0 : turns + (steps.at(-1 - turns)?.choice ? 1 : 0);
   const guide = version.config.episodeGuides?.find((item) => item.episodeId === active.id);
   return {
     id: active.id,
@@ -43,6 +45,7 @@ function planEpisode(story: StoryNow): EpisodeTurn | null {
     title: active.title,
     goal: active.goal,
     direction: guide?.direction ?? '',
+    asked: here ? findQuestions(story.history, here) : null,
     opens: !!choice || (!turns && !steps.at(-1)?.choice),
     left: choice ? maxEpisodeReplies : Math.max(0, maxEpisodeReplies - 1 - turns),
     decision: active.choice?.options.length
@@ -53,6 +56,17 @@ function planEpisode(story: StoryNow): EpisodeTurn | null {
       : null,
     finale: planFinale(story, active.id),
   };
+}
+
+/** What the characters have asked in the last `replies` replies, newest last. Told only not to repeat themselves, models let a character
+ * wait and ask the same thing again whenever the reader's message does not answer it. */
+function findQuestions(history: StoryNow['history'], replies: number): string[] {
+  const written = history.filter((message) => message.role === 'assistant').slice(-replies),
+    found = written.flatMap(({ content }) =>
+      (content.match(/[^.!?…\n*@"“”]+\?/g) ?? []).map((line) => line.trim()),
+    );
+  // Shorter ones, such as "Huh?", are a manner of speaking.
+  return [...new Set(found.filter((line) => line.length >= 8 && line.length <= 160))].slice(-6);
 }
 
 /** The ending that closing this episode would bring as things stand, and those that one more point would turn it into. */

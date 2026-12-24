@@ -44,6 +44,7 @@ function describeNow({ episode, story, config, recalled = [] }: PromptInput): st
             title: episode.title,
             goal: episode.goal,
             direction: episode.direction,
+            ...(episode.asked?.length ? { alreadyAsked: episode.asked } : {}),
           },
         }
       : {}),
