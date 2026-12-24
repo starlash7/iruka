@@ -342,7 +342,9 @@ export function guard(
   most,
   wait = (ms) => new Promise((done) => setTimeout(done, ms)),
 ) {
-  let stopped = null;
+  let stopped = null,
+    /** When one request is told to slow down, all of them do. */
+    pause = null;
   const stop = (message) => {
     stopped ??= Object.assign(new Error(message), { fatal: true });
     throw stopped;
@@ -353,6 +355,7 @@ export function guard(
     },
     async send(...args) {
       for (let tries = 0; ; tries++) {
+        await pause;
         if (stopped) throw stopped;
         if (spent() >= most) stop(`한도 $${most}에 닿아 멈췄어요.`);
         const response = await call(...args);
@@ -361,8 +364,9 @@ export function guard(
           stop(
             `모델이 요청을 거절했어요(${response.status}): ${(await response.text()).slice(0, 200)}`,
           );
-        if (tries === 5) stop(`모델 서비스가 계속 응답하지 않아요(${response.status}).`);
-        await wait(Math.min(20000, 1000 * 2 ** tries));
+        if (tries === 8) stop(`모델 서비스가 계속 응답하지 않아요(${response.status}).`);
+        const asked = Number(response.headers?.get('retry-after')) * 1000;
+        pause = wait(Math.min(30000, asked || 1000 * 2 ** tries));
       }
     },
   };
@@ -430,7 +434,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const started = Date.now();
   let result;
   try {
-    result = await compare(models, size, state.saved, { save, check, width: live ? 14 : 4 });
+    result = await compare(models, size, state.saved, { save, check, width: live ? 6 : 4 });
   } finally {
     save();
     if (live) console.log(`지금까지 쓴 돈 $${spent().toFixed(2)}`);

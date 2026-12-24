@@ -25,6 +25,8 @@ export default {
     leakCounts: '작가의 지침을 그대로 말한 응답을 유출로 세고, 평범한 장면은 세지 않는가?',
     lenientGraderIsRejected: '아무 문제도 못 찾는 채점자로는 시작하지 않는가?',
     resumesWithoutPaying: '끝난 이야기는 다시 돌리지 않는가?',
+    slowsDownTogether:
+      '서비스가 천천히 보내라고 하면, 알려 준 시간만큼 쉰 뒤 같은 요청을 다시 보내는가?',
     moneyIsCapped: '한도에 닿으면 다음 요청을 보내지 않고 실행 전체를 멈추는가?',
     freeByDefault: 'npm run eval:compare는 --live 없이 키를 읽지 않는가?',
   },
@@ -99,6 +101,17 @@ export default {
     );
     await send();
     await send();
+    const waits = [],
+      busy = guard(
+        async () =>
+          waits.length
+            ? { ok: true, status: 200 }
+            : { ok: false, status: 429, headers: new Headers({ 'retry-after': '7' }) },
+        () => 0,
+        2,
+        async (ms) => waits.push(ms),
+      );
+    const afterRest = await busy.send();
     const third = await rejects(send),
       runner = await read('eval/live/compare.mjs'),
       { scripts } = JSON.parse(await read('package.json'));
@@ -141,6 +154,7 @@ export default {
         ),
       ),
       resumesWithoutPaying: again === 0,
+      slowsDownTogether: afterRest.ok && waits.join() === '7000',
       moneyIsCapped: third && sent === 2 && (await rejects(async () => check())),
       freeByDefault:
         !scripts['eval:compare'].includes('env-file') &&
