@@ -173,4 +173,4 @@ These documents are in Korean.
 
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT License](LICENSE). The stories, art and logos are not: [all rights reserved](CONTENT-LICENSE.md).
