@@ -297,3 +297,18 @@ summary.chat-progress-line::before{content:'';position:absolute;inset:-24px -8px
 .ending-share>.ending-buttons{margin-top:20px}
 .ending-share-hint{display:none;margin-top:12px;color:#716a76;font-size:12px;text-align:center}
 @media(pointer:coarse){.ending-share-hint{display:block}}
+
+/* Notes the story keeps: a quiet list, corrected in place. */
+.chat-memory-groups{display:grid;gap:14px;padding-top:4px}
+.chat-memory-groups p{margin:0;font-size:12px;line-height:1.5;color:var(--reader-muted)}
+.chat-memory-groups h3{margin:0 0 6px;font-size:12px;font-weight:600;line-height:1.5;color:#684652}
+.chat-memory-groups ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.chat-memory-groups li{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:12px;background:#fff8fb}
+.chat-memory-groups li:has(textarea),.chat-memory-groups li:has(div){flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
+.chat-memory-groups li p{flex:1;min-width:0;font-size:13px;color:#18181b;overflow-wrap:anywhere}
+.chat-memory-groups li b{margin-right:6px;font-weight:600}
+.chat-memory-groups li span{display:flex;flex:none}
+.chat-memory-groups li span button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:#716a76;cursor:pointer}
+.chat-memory-groups li span button:hover{background:#fff0f5}
+.chat-memory-groups li div{display:flex;gap:6px}
+.chat-memory-groups textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--reader-line);border-radius:12px;font-size:16px;line-height:1.5;resize:vertical}

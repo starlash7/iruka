@@ -41,7 +41,7 @@ export default {
    leadsWithEndings:every(({text,ending})=>ending.test(text.slice(0,1100))),
    readsLikeAProject:every(({text,order})=>{const titles=outline(text).filter(item=>item[1]==='##').map(item=>item[2]);return JSON.stringify(titles.filter(title=>order.includes(title)))===JSON.stringify(order)&&!titles.some(title=>/다른 점|차별|비교|differen|compar|why iruka/i.test(title));}),
    chainStaysOut:every(({text})=>!/bnb|flap|binance|yzi|테스트넷|블록체인|토큰|testnet|blockchain|token/i.test(text)),
-   picturesTellTheStory:every(({text,language})=>!text.includes('```mermaid')&&['screens','story','engine','studio'].every(name=>new RegExp(`readme-${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text))),
+   picturesTellTheStory:every(({text,language})=>!text.includes('```mermaid')&&['screens','story','engine','memory','studio'].every(name=>new RegExp(`readme-${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text))),
    picturesExist:links.every(list=>list.length>0&&list.every(link=>files.includes(decodeURI(link).replace(/^\.\//,'')))),
   };
  }};

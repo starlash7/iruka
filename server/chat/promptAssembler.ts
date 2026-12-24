@@ -1,5 +1,6 @@
 import type {PrivateWorkConfig, PublicWorkSnapshot} from '../../src/shared/contracts.ts';
 import type {ModelMessage} from '../core/interfaces.ts';
+import type {MemoryNote} from './storyMemory.ts';
 import {ApiError} from '../core/errors.ts';
 import {estimateTokens,loreBudget,selectLorebook} from '../../src/shared/lorebook.ts';
 /** An episode closes with its sixth reply even when the model never marks it as reached. */
@@ -18,7 +19,7 @@ export interface EpisodeTurn {
 export interface PromptInput {
   mode: 'character'|'story'; config: Partial<PrivateWorkConfig>; snapshot: Partial<PublicWorkSnapshot>;
   openingId?: string|null; persona?: {name:string;description:string}|null;
-  memories: string[]; history: ModelMessage[]; content: string; maxTokens: number;
+  /** The reader's memo. */memories: string[]; /** Notes kept from earlier scenes that matter for this reply. */recalled?: MemoryNote[]; history: ModelMessage[]; content: string; maxTokens: number;
   assets?: Array<{code:string;alt:string}>;
   /** Platform-owned writing style of the chosen model. Never author-supplied. */
   style?: string;
@@ -35,17 +36,19 @@ export const getEpilogues=(finale:EpisodeTurn['finale'],endings:PrivateWorkConfi
 export const asksForPoints=(content:string)=>/(?:점수|포인트|\d\s*점)[^.!?\n]{0,12}(?:올려|더해|추가해|채워)\s*(?:줘|주세요|달라|줄래)/.test(content)||/\b(?:give me|add|raise)\b[^.!?\n]{0,24}\bpoints?\b/i.test(content);
 const id=(value:unknown)=>String(value??'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
 /** The author's notes for where the story stands now, as JSON reference data in the user role. */
-function describeNow({episode,story,config}:PromptInput):string {
-  if(!episode&&!story)return '';
+function describeNow({episode,story,config,recalled=[]}:PromptInput):string {
+  if(!episode&&!story&&!recalled.length)return '';
   const epilogues=getEpilogues(episode?.finale,config.endings);
   return JSON.stringify({kind:'story_now',...(episode?{episode:{id:episode.id,number:episode.number,total:episode.total,title:episode.title,goal:episode.goal,direction:episode.direction}}:{}),
-    ...(episode?.decision?{decision:episode.decision}:{}),...(epilogues.length?{epilogues}:{}),...(story?{story}:{})});
+    ...(episode?.decision?{decision:episode.decision}:{}),...(epilogues.length?{epilogues}:{}),...(story?{story}:{}),
+    ...(recalled.length?{memory:recalled.map(({kind,about,text})=>({kind,about,text}))}:{})});
 }
 /** The platform's direction for this one reply, built from sanitized ids and counts so author text never reaches the system role.
  * It calls the ending an epilogue because "card" also means the gate cards and business cards in the stories themselves. */
-function directReply({episode,story,history,config,content}:PromptInput):string {
+function directReply({episode,story,history,config,content,recalled=[]}:PromptInput):string {
   const stats=Array.isArray(story?.stats)?(story!.stats as Array<{id?:unknown}>).map(stat=>id(stat.id)).filter(Boolean):[];
   const lines:string[]=[];
+  if(recalled.length)lines.push('story_now.memory is what has already happened, in order; the older messages may be gone. Never contradict it, and let a promise or a relation show in what people do when the scene touches it. Do not list it or retell it.');
   if(episode){
     const {left,finale}=episode,close=`{{episode:${id(episode.id)}}}`;
     const raised=finale?.raised.map(item=>({point:`{{stat:${id(item.stat)}+1}}`,ending:id(item.ending)}))??[];

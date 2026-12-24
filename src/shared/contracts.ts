@@ -23,6 +23,8 @@ export interface PrivateWorkVersionDto {
   hiddenSettings: Record<string, unknown>; publicSnapshot: Partial<PublicWorkSnapshot>; createdAt: string;
 }
 export interface CreatorWorkDto { work: PublicWorkDto & { creatorId: string }; versions: PrivateWorkVersionDto[] }
+/** One thing the story remembers: the reader's own memo (pinned) or a note kept from the scenes on this path. */
+export interface StoryMemoryDto {id:string;kind:'pinned'|'relation'|'promise'|'fact'|'event';about:string;content:string;anchorId:string|null;createdAt:string}
 export interface ChatDto {
   id: string; userId: string; workId: string; workVersionId: string;
   personaSnapshot: { name: string; description: string } | null;

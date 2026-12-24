@@ -40,6 +40,7 @@ The writer sets each episode's goal, the forks, and the rules for each ending. W
 - Stories with episodes, and open-ended chats with a single character
 - Return to a fork, collect each story's endings, and share an ending as an image
 - Regenerate a reply, edit a message, or start a new branch from any scene
+- Story memory you can read, correct and delete
 - Suggested replies that fit the scene, and a status panel for place and relationships
 - Personas, a chat library with folders, and text size and line spacing settings
 - English and Korean interface
@@ -59,6 +60,14 @@ The writer sets each episode's goal, the forks, and the rules for each ending. W
 <img src="docs/assets/readme-engine-en.webp" alt="How one reply is made, in six steps: input check, story state, scene brief, reply, leak guard and ending">
 
 The AI writes the scene. The server runs the story. It tracks finished episodes, chosen paths and stats, then picks the ending by the writer's rules, so the structure holds even when the model changes.
+
+### Memory
+
+<img src="docs/assets/readme-memory-en.webp" alt="What the story remembers: recent scenes, the server's story record, long-term notes and the reader's memo, with notes recalled for each scene">
+
+Every six exchanges, relationships, promises, facts and events are written down as short notes, and each reply gets the ones its scene needs. Notes belong to a path, so returning to a fork leaves the other path's memories behind. Readers can open the notes, correct them or delete them.
+
+The [architecture document](docs/ARCHITECTURE.md) covers the request path, the scene brief, memory, models and known limits.
 
 ## Tech stack
 
@@ -105,6 +114,8 @@ docs/        documentation
 ```
 
 ## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): how a reply is made and what the story remembers
 
 These documents are in Korean.
 

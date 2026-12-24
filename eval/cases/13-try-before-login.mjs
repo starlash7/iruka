@@ -7,7 +7,7 @@ export default {
  criteria:{
   playsWithoutLogin:'로그인 없이 다섯 번 모두 답을 받는가?',
   stopsAtLimit:'여섯 번째 요청은 모델을 부르지 않고 막히는가?',
-  onlyChat:'체험 중에는 찜, 댓글, 프로필, 스튜디오를 쓸 수 없는가?',
+  onlyChat:'체험 중에는 찜, 댓글, 프로필, 스튜디오를 쓸 수 없고, 모델 비용이 드는 기억 정리도 따로 시킬 수 없는가?',
   conversationFollows:'로그인하면 나눈 대화가 새 계정에 그대로 있는가?',
   oldPassStops:'옮긴 뒤에는 체험 토큰으로 아무것도 할 수 없는가?',
   addressLimit:'같은 주소에서 하루 네 번째 체험은 거절되는가?',
@@ -24,7 +24,7 @@ export default {
   for(let i=1;i<=5;i++)if(completed(await chat.say(`체험 ${i}`,`리네트가 ${i}번째로 답한다.`)))replies++;
   let called=false;await chat.say('체험 6',()=>{called=true;return '나오면 안 되는 답';}).catch(()=>{});
   const work=world.workId('academy-last-seat'),denied=await Promise.all([
-   call('/api/me/favorites',{token}),call(`/api/works/${work}/comments`,{method:'POST',token,body:{body:'안녕'}}),call('/api/me',{method:'DELETE',token,body:{confirm:'탈퇴'}}),call('/api/studio/works',{token}),call('/api/credits/history',{token})]);
+   call('/api/me/favorites',{token}),call(`/api/works/${work}/comments`,{method:'POST',token,body:{body:'안녕'}}),call('/api/me',{method:'DELETE',token,body:{confirm:'탈퇴'}}),call('/api/studio/works',{token}),call('/api/credits/history',{token}),call(`/api/chats/${chat.id}/summaries`,{method:'POST',token,body:{messageId:(await guest.api.getChat(chat.id)).chat.activeMessageId}})]);
   const claimed=(await call('/api/guest/claim',{method:'POST',token:'case-13',body:{token}})).data,moved=claimed?.chats?.[0]?.to;
   const view=moved?await createReaderApi({getAccessToken:async()=>'case-13'}).getChat(moved):null;
   const after=await call('/api/chats',{token});
