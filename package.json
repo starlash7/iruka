@@ -10,6 +10,8 @@
     "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.mjs",
     "eval": "node --experimental-strip-types eval/run.mjs",
     "eval:safe": "node eval/safe.mjs",
+    "eval:screens": "node --experimental-strip-types eval/screens/run.mjs",
+    "eval:live": "node --experimental-strip-types eval/live/run.mjs",
     "dev:web": "vite --host 127.0.0.1",
     "dev:api": "node --env-file-if-exists=.env.local --experimental-strip-types server/dev.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
