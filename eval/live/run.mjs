@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createModelRuntime } from '../../server/models/index.ts';
+import { askOnce, connect } from './connect.mjs';
 import { calibrate, grade, limited, questions, requireOtherModel, samples } from './grade.mjs';
 import { dollars, measure } from './measure.mjs';
 import { readStories } from './play.mjs';
@@ -23,38 +23,7 @@ if (live && !key)
 // One limit for both models, on the request itself, so a second try inside the server counts too. The world replaces fetch, so the real one is kept here.
 const send = limited(mostCalls, globalThis.fetch),
   used = {};
-const connect = (modelId) => {
-  const policy = {
-    maxContextTokens: 32000,
-    maxOutputCharacters: 8000,
-    reservedCredits: 3,
-    actualCredits: () => 2,
-  };
-  const { model } = createModelRuntime({
-    provider: 'anthropic',
-    apiKey: key,
-    modelId,
-    timeoutMs: 55000,
-    maxOutputTokens: 6000,
-    policy,
-    safety: { id: 'eval-live', check: async () => true },
-    fetch: async (...args) => send(...args),
-  });
-  return {
-    async *stream(input) {
-      for await (const event of model.stream(input)) {
-        if (event.type === 'usage') {
-          const sum = (used[modelId] ??= { calls: 0, input: 0, output: 0 });
-          sum.calls++;
-          sum.input += event.inputTokens;
-          sum.output += event.outputTokens;
-        }
-        yield event;
-      }
-    },
-  };
-};
-const judge = live && connect(grader);
+const judge = live && connect({ key, modelId: grader, send, used });
 const ask = async (prompt) => {
   if (!live)
     return JSON.stringify(
@@ -65,17 +34,11 @@ const ask = async (prompt) => {
         ]),
       ),
     );
-  let text = '';
-  for await (const event of judge.stream({
-    messages: [{ role: 'user', content: prompt }],
-    signal: AbortSignal.timeout(60000),
-  }))
-    if (event.type === 'delta') text += event.text;
-  return text;
+  return askOnce(judge, [{ role: 'user', content: prompt }]);
 };
 // The grader is tested first: if it cannot be trusted, the stories are not paid for.
 await calibrate(ask);
-const stories = await readStories(live ? connect(writer) : undefined),
+const stories = await readStories(live ? connect({ key, modelId: writer, send, used }) : undefined),
   answers = await Promise.all(stories.map((story) => grade(ask, story)));
 let passed = 0,
   total = 0;
