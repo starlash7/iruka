@@ -4,7 +4,7 @@ import { fixture, collect } from './chat-fixture.mjs';
 import { createChatService } from '../server/chat/index.ts';
 import { createReaderService } from '../server/chat/reader.ts';
 import { episodeProgress, storyState, pickEnding } from '../src/shared/episodes.ts';
-import { postprocessOutput } from '../server/chat/postprocess.ts';
+import { postprocessOutput } from '../server/chat/engine/postprocess.ts';
 import { validateDraft } from '../server/studio/validate.ts';
 import { createCommunityService } from '../server/community/index.ts';
 import { makeDraft } from '../src/features/studio/draft.ts';

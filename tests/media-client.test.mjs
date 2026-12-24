@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApiClient } from '../src/shared/apiClient.ts';
 import { createReaderApi } from '../src/features/discover/readerApi.ts';
-import { postprocessOutput, isSafeImageUrl } from '../server/chat/postprocess.ts';
+import { postprocessOutput, isSafeImageUrl } from '../server/chat/engine/postprocess.ts';
 const url = '/api/studio/media/11111111-1111-4111-8111-111111111111/' + 'a'.repeat(64);
 test('registered internal media survives chat output filtering without allowing arbitrary relative URLs', () => {
   assert.equal(isSafeImageUrl(url), true);

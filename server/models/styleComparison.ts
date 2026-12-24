@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import type { ModelService } from '../core/interfaces.ts';
 import type { ChatPolicy } from '../chat/index.ts';
-import { assemblePrompt } from '../chat/promptAssembler.ts';
+import { assemblePrompt } from '../chat/engine/sceneBrief.ts';
+import { findLore } from '../chat/engine/understand.ts';
 import { generateOutput } from '../chat/generate.ts';
 import type { PrivateWorkConfig, PublicWorkSnapshot } from '../../src/shared/contracts.ts';
 
@@ -61,6 +62,7 @@ export async function compareStyles({
         openingId: scenario.openingId,
         persona: null,
         memories: [],
+        lore: findLore(scenario.config, [], scenario.content),
         history: [],
         content: scenario.content,
         maxTokens: policy.maxContextTokens,

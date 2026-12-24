@@ -1,7 +1,7 @@
 import { getStylePreset, stylePresetIds } from '../../server/models/stylePresets.ts';
 import { getProductionModels } from '../../server/production/modelCatalog.ts';
 import { types } from '../world.mjs';
-import { assemblePrompt } from '../../server/chat/promptAssembler.ts';
+import { assemblePrompt } from '../../server/chat/engine/sceneBrief.ts';
 // What each rule has to say, in words a preset cannot do without.
 const rules = {
   readerWritesOwnPart: [/등장인물과 조연만 쓴다/, /사용자의 말·행동·마음은 사용자가 쓴다/],

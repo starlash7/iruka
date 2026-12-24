@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemblePrompt } from '../server/chat/promptAssembler.ts';
+import { assemblePrompt } from '../server/chat/engine/sceneBrief.ts';
 import { getStylePreset, stylePresetIds } from '../server/models/stylePresets.ts';
 import { createModelCatalog } from '../server/models/catalog.ts';
 import { createChatService } from '../server/chat/index.ts';

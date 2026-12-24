@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { projectPublicSnapshot } from '../server/core/publicSnapshot.ts';
 import { validateDraft } from '../server/studio/validate.ts';
 import { makeDraft } from '../src/features/studio/draft.ts';
-import { isSafeImageUrl, postprocessOutput } from '../server/chat/postprocess.ts';
+import { isSafeImageUrl, postprocessOutput } from '../server/chat/engine/postprocess.ts';
 import { openDatabase } from '../server/db/index.ts';
 import { migrateProductDatabase } from '../server/product/migrate.ts';
 import { importSeedWorks } from '../scripts/seed/importWorks.ts';

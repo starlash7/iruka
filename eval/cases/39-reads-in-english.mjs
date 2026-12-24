@@ -29,7 +29,7 @@ const tracked = (...paths) =>
 /** Text nobody reads on screen: sample data for development, picture lookups by tag, the dictionaries, and words the AI model reads. */
 const notShown = /__fixtures__|discover\/preview\.tsx|ui\/genreArt|shared\/english/;
 const forTheModel =
-  /stylePresets|styleComparison|promptAssembler|suggestions|localPolicy|server\/media\/index/;
+  /stylePresets|styleComparison|engine\/replyDirection|suggestions|localPolicy|server\/media\/index/;
 /** Every piece of Korean in the code, with the t(...) phrases apart. Comments are not code, so they do not count. */
 async function phrases(files) {
   const used = new Set(),

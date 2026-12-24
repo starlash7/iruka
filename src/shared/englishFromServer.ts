@@ -86,6 +86,7 @@ export const englishFromServer: Record<string, string> = {
   '모델 응답을 처리하지 못했어요.': "Could not read the model's reply.",
   '응답이 허용 길이를 초과했어요.': 'The reply was too long.',
   '빈 응답을 받았어요.': 'The reply was empty.',
+  '고정 설정이 모델 문맥 한도를 초과해요.': 'This story’s settings are too long for this model.',
   '응답 스트림이 비어 있어요.': 'The reply was empty.',
   '안전 정책을 준비 중이에요.': 'The safety check is not ready yet.',
   '안전 기준에 따라 이 내용을 처리할 수 없어요.': 'This content goes against our safety rules.',

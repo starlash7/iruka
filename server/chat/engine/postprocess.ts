@@ -1,5 +1,5 @@
-import type { PrivateWorkConfig } from '../../src/shared/contracts.ts';
-import { isBundledStoryImage } from '../media/bundled.ts';
+import type { PrivateWorkConfig } from '../../../src/shared/contracts.ts';
+import { isBundledStoryImage } from '../../media/bundled.ts';
 export interface ChatAsset {
   code: string;
   url: string;

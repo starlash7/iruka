@@ -1,4 +1,4 @@
-import { postprocessOutput } from '../../server/chat/postprocess.ts';
+import { postprocessOutput } from '../../server/chat/engine/postprocess.ts';
 import { getProductionModels } from '../../server/production/modelCatalog.ts';
 const frame = (data) => `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`;
 // What Claude 5.5 really sends: an empty thinking block first, then the answer. About one answer in a hundred ends after the thinking.
