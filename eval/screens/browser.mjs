@@ -42,7 +42,8 @@ export async function startChrome(request=globalThis.fetch){
    /** `before` runs in the page ahead of its own scripts, to set what the browser remembers. */
    async open(url,before){errors.length=0;if(prepared)await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:prepared});prepared=(await send('Page.addScriptToEvaluateOnNewDocument',{source:before})).identifier;await send('Page.navigate',{url});},
    async until(expression,limit=10000){for(const end=Date.now()+limit;Date.now()<end;await wait(60))if(await run(`!!(${expression})`).catch(()=>false))return true;return false;},
-   async picture(){return Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64');},
+   /** What the tab shows, or with a size that part of the page, on a transparent ground. */
+   async picture({format='png',quality,scale=1,...size}={}){if(size.width)await send('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});return Buffer.from((await send('Page.captureScreenshot',{format,quality,...(size.width?{captureBeyondViewport:true,clip:{x:0,y:0,...size,scale}}:{})})).data,'base64');},
    close(){socket.close();}};
  }};
 }
