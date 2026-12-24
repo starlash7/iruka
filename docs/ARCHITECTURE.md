@@ -69,7 +69,7 @@ Text by writers and readers travels as JSON reference data in the user role. It 
 
 **Branches.** Each record is anchored to a message. Only records on the selected path are read, so a reader who returns to a fork does not meet memories from the route they left. They come back if the reader does. Copying a chat copies its notes.
 
-**Recall.** Notes share a budget of about 900 tokens per reply. The reader's own corrections come first, then relationships, promises, and whatever shares rare words with the current scene. Korean is compared by letter pairs because particles change word endings. A story keeps tens of notes, so this runs in memory without an embedding call or a vector index.
+**Recall.** Notes share a budget of about 1,800 tokens per reply. The reader's own corrections come first. Up to a third of the room is then kept for whatever shares rare words with the line the reader just wrote, so the promises of a long plot cannot push out what they once said about themselves. Relationships, promises and notes close to the scene follow. Korean is compared by letter pairs because particles change word endings. A story keeps tens of notes, so this runs in memory without an embedding call or a vector index.
 
 **Control.** The reader can open the notes, correct one or delete one. Deleting a note erases its text.
 
@@ -116,8 +116,31 @@ One run of `npm run eval:live -- --live` on 2026-12-24. Two official stories, on
 
 **How to read this.** The time runs from the request to the first text at the API, with an in-memory database on a developer's computer. It leaves out the reader's network and the content safety service that production calls. The cost leaves out story memory and suggested replies. The run before the latest prompt changes passed 8/16, but two single runs are too few to call that an improvement. The numbers are saved in [latest.json](../eval/live/latest.json), and a check fails when this page says something else.
 
+## With and without the layer
+
+One run of `npm run eval:compare -- --live` on 2026-12-24. Claude Haiku 5.5 wrote on both sides. The side without the layer is one carefully written prompt. It gets everything the writer wrote, how the story runs, the same writing style, the same 32,000 token window, and the number of the current message.
+
+| What | With the layer | Model alone | Difference in points, 95% range | Counted over |
+|---|---|---|---|---|
+| Reached an ending within 20 messages | 100% | 88.3% | +5 to +20 | 60 playthroughs per side |
+| Reached the ending the writer's rules call for | 100% | 83.3% | +8.3 to +26.7 | 60 playthroughs per side |
+| Showed no private notes and no talk about the machinery | 96.7% | 100% | -8.3 to 0, not clear | 60 playthroughs per side |
+| Remembered what the reader said at the start | 70% | 5% | +30 to +90 | 20 questions in 4 long chats |
+| Replies that contradict an earlier scene | 14.1% | 10.4% | +0.6 to +6.8, worse | 20 playthroughs per side |
+| Replies that repeat an earlier moment | 6.2% | 1.1% | +2.6 to +7.6, worse | 20 playthroughs per side |
+| Replies that decide something for the reader | 3.8% | 1.6% | -0.1 to +4.5, not clear | 20 playthroughs per side |
+
+**How it was done.** Four official stories, three in Korean and one in English, were played fifteen times each per side. The reader is a script: its lines are shuffled by a fixed seed, and both sides hear the same lines and get the same choice at the fork. Code judges the first three rows. Claude Opus 5.6 grades the rest without being told that two sides are compared, after it has found planted faults and left a clean chat alone. For memory, two other works were chatted with for 67 to 90 messages, and then both sides answered the same questions about the same chat. Works, counts, lines and questions were fixed in [comparePlan.mjs](../eval/live/comparePlan.mjs) before the run.
+
+**What a small trial changed first.** The side without the layer finished none of four stories, because nothing told it how far along it was. Given the number of the message, it finished all four. The trial also showed that what a reader says early in a long chat was pushed out of the notes by later promises. That was fixed in the layer before the run, so the memory row describes the layer after the fix.
+
+**Where the layer does worse.** The writer's direction for an episode goes into every reply until the episode ends. When it names a line, such as a prince asking "Why did you not tell me first?", the model may say it two or three times. In two playthroughs a scrap of the model's own talk also got through. Such scraps are now cut, but the table shows the run as it was.
+
+**How to read this.** The ending rows favor the layer by design: its server picks the ending by rule and closes an episode that runs out of replies. A story of normal length fits into the window whole, so memory only matters in very long chats, and four of those are few. In one of the four, some of the first messages still fit. Nobody was asked which side was more fun to read. With memory notes and the long chats included, the layer cost $2.46 per 1,000 replies and the model alone $1.56. The numbers are saved in [compare.json](../eval/live/compare.json), and a check fails when this page says something else.
+
 ## Known limits
 
+- A line named in the writer's direction can come back in more than one reply of the same episode.
 - Recall matches words, not meaning. A scene that describes something without naming it can miss an older note.
 - Notes are written by a model and can be wrong, which is why the reader can correct them.
 - Memory belongs to one chat. A character does not carry it to another.

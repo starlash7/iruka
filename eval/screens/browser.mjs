@@ -72,7 +72,8 @@ export async function startChrome(request = globalThis.fetch) {
     );
   const portFile = join(profile, 'DevToolsActivePort');
   let port;
-  for (let tries = 0; tries < 100 && !port; tries++) {
+  // The first start on a fresh CI machine can take well over ten seconds. A browser that quit will not open anymore.
+  for (let tries = 0; tries < 600 && !port && child.exitCode === null; tries++) {
     await wait(100);
     if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0];
   }
@@ -83,7 +84,7 @@ export async function startChrome(request = globalThis.fetch) {
   };
   if (!port) {
     await close();
-    throw new Error('Chrome이 열리지 않았어요.');
+    throw new Error(`Chrome이 열리지 않았어요(종료 코드 ${child.exitCode}).`);
   }
   const main = await connect(
     (await (await request(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl,

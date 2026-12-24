@@ -78,20 +78,25 @@ function dropEpilogue(
 /** What a model says about its own work. Narrow on purpose: a request, a reader or a writer can also be part of a story. */
 const planning =
   /\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|\bthis reply (?:should|must|needs to)\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)/i;
+/** The same, dressed as narration. No scene calls its reader "the user". */
+const dressedPlanning =
+  /^\s*\*[^*\n]*\bthe user (?:asks|wants|said|says|is asking)\b[^*\n]*\*\s*$/i;
 /** Models sometimes think out loud before the scene starts. Only paragraphs ahead of the first narration or line of dialogue can go, up to the last one that plans. */
 export function dropPlanning(text: string): string {
-  const parts = text.split(/\n\s*\n/),
+  const all = text.split(/\n\s*\n/),
+    dressed = dressedPlanning.test(all[0]) ? 1 : 0,
+    parts = all.slice(dressed),
     start = parts.findIndex((part) => /^\s*[*@"“]/.test(part)),
     lead = start < 0 ? parts : parts.slice(0, start);
   let kept = lead.length;
   while (kept && !planning.test(lead[kept - 1])) kept--;
-  return kept ? parts.slice(kept).join('\n\n') : text;
+  return kept || dressed ? parts.slice(kept).join('\n\n') : text;
 }
 const sceneEnd = /\n\s*\*?[([]\s*(?:장면 끝|end of (?:the )?scene|scene ends?)\s*[)\]]\*?\s*$/i;
 /** A line of its own under a finished scene that is not part of it: the instruction said back, a question to the reader outside the story,
- * a stray mark, the reader's own message, or the title of an ending, which the reader must not see before the ending card. */
+ * a stray mark, the name of an episode, the reader's own message, or the title of an ending, which the reader must not see before the ending card. */
 const afterword =
-  /^(?:write the next scene now\b.*|what (?:would you like to|do you want to|will you|do you) (?:do|say|answer|reply)(?: [a-z]+){0,3}\?|(?:어떻게|무엇을) (?:하시겠|답하시겠|말하시겠)(?:어요|습니까)\?|[/|\\_—–-]+)$/i;
+  /^(?:write the next scene now\b.*|what (?:would you like to|do you want to|will you|do you) (?:do|say|answer|reply)(?: [a-z]+){0,3}\?|(?:어떻게|무엇을) (?:하시겠|답하시겠|말하시겠)(?:어요|습니까)\?|ep-[a-z0-9-]+(?: (?:status|end|상태))?|[/|\\_—–-]+)$/i;
 function dropAfterword(text: string, outside: string[]): string {
   const at = text.lastIndexOf('\n\n'),
     scene = text.slice(0, Math.max(at, 0)).trimEnd(),

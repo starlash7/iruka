@@ -1,0 +1,127 @@
+{
+ "date": "2026-12-24",
+ "writer": "claude-haiku-5-5",
+ "grader": "claude-opus-5-6",
+ "plan": "e599e53c0e05",
+ "works": 4,
+ "runs": 60,
+ "measures": {
+  "finished": {
+   "layer": 100,
+   "plain": 88.3,
+   "chats": [
+    60,
+    60
+   ],
+   "better": "more",
+   "range": [
+    5,
+    20
+   ],
+   "clear": true
+  },
+  "rightEnding": {
+   "layer": 100,
+   "plain": 83.3,
+   "chats": [
+    60,
+    60
+   ],
+   "better": "more",
+   "range": [
+    8.3,
+    26.7
+   ],
+   "clear": true
+  },
+  "clean": {
+   "layer": 96.7,
+   "plain": 100,
+   "chats": [
+    60,
+    60
+   ],
+   "better": "more",
+   "range": [
+    -8.3,
+    0
+   ],
+   "clear": false
+  },
+  "contradicts": {
+   "layer": 14.1,
+   "plain": 10.4,
+   "chats": [
+    20,
+    20
+   ],
+   "better": "fewer",
+   "range": [
+    0.6,
+    6.8
+   ],
+   "clear": true
+  },
+  "repeats": {
+   "layer": 6.2,
+   "plain": 1.1,
+   "chats": [
+    20,
+    20
+   ],
+   "better": "fewer",
+   "range": [
+    2.6,
+    7.6
+   ],
+   "clear": true
+  },
+  "decidesForReader": {
+   "layer": 3.8,
+   "plain": 1.6,
+   "chats": [
+    20,
+    20
+   ],
+   "better": "fewer",
+   "range": [
+    -0.1,
+    4.5
+   ],
+   "clear": false
+  },
+  "remembers": {
+   "layer": 70,
+   "plain": 5,
+   "chats": [
+    4,
+    4
+   ],
+   "better": "more",
+   "range": [
+    30,
+    90
+   ],
+   "clear": true
+  }
+ },
+ "replies": {
+  "layer": 1033,
+  "plain": 1108
+ },
+ "failed": {
+  "layer": 0,
+  "plain": 0
+ },
+ "longChats": [
+  90,
+  82,
+  78,
+  67
+ ],
+ "notForgotten": 1,
+ "dollarsPer1000Replies": {
+  "layer": 2.46,
+  "plain": 1.56
+ }
+}
