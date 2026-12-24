@@ -1,7 +1,8 @@
 import {readFile} from 'node:fs/promises';
 import {types,completed} from '../world.mjs';
 // One route per ending: the option picked, the stat markers the model earns, and the ending the manuscript promises.
-const routes={
+// Case 22 walks the same routes in the English editions.
+export const routes={
  'moonless-palace':[['tell-king','clue',3,'truth'],['tell-king','clue',2,'unfinished'],['go-alone','clue',0,'shadow-deal']],
  'villainess-tea':[['stay','trust',3,'end-stay'],['stay','trust',2,'end-stay-cold'],['leave','fame',2,'end-leave'],['leave','fame',1,'end-leave-quiet']],
  'last-train-dungeon':[['up','bond',3,'end-up'],['up','bond',2,'end-up-alone'],['down','pass',2,'end-down'],['down','pass',1,'end-down-lost']],

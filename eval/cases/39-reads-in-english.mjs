@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {readFile,readdir} from 'node:fs/promises';
 import {fromApi,language,pickLanguage,setLanguage,t,tagLabel} from '../../src/shared/language.ts';
 import {english} from '../../src/shared/english.ts';
-import {buildHomeShelves,pickBannerWorks} from '../../src/features/discover/buildHomeShelves.ts';
+import {buildHomeShelves,getUsefulTags,pickBannerWorks} from '../../src/features/discover/buildHomeShelves.ts';
 
 const root=new URL('../../',import.meta.url),read=path=>readFile(new URL(path,root),'utf8'),hangul=/[가-힣]/;
 const tracked=(...paths)=>execFileSync('git',['ls-files','-co','--exclude-standard',...paths],{cwd:root,encoding:'utf8'}).split('\n').filter(file=>/\.tsx?$/.test(file));
@@ -38,6 +38,7 @@ export default {
   tagsHaveNames:'우리 작품의 태그가 모두 영어 이름을 갖고, 링크에 쓰는 태그 값은 그대로인가?',
   opensInReadersLanguage:'한국어 브라우저와 검색 로봇은 한국어, 그 밖의 브라우저는 영어로 열리고, 직접 고른 언어가 먼저인가?',
   englishStoriesFirst:'영어 홈은 영어 작품을 맨 앞에 보여 주고, 한국어 홈에는 그 줄이 없는가?',
+  genresNotRepeated:'홈의 장르 버튼에 영어판의 태그(Choices, English)가 섞이지 않고, 영어로 열어도 같은 이름이 두 번 나오지 않는가?',
   koreanUnchanged:'한국어로 열면 문구가 원문 그대로이고 값만 채워지는가?',
   countsReadRight:'영어 문구가 하나와 여럿을 구분하는가?',
  },
@@ -63,6 +64,7 @@ export default {
     tagsHaveNames:tags.every(tag=>!hangul.test(tagLabel(tag)))&&shelves.filter(shelf=>shelf.tag).every(shelf=>hangul.test(shelf.tag)&&shelf.moreHref===`/tags/${encodeURIComponent(shelf.tag)}`&&!hangul.test(shelf.title)),
     opensInReadersLanguage:[[{browser:['ko-KR','en-US']},'ko'],[{browser:['en-US','ko']},'ko'],[{browser:['en-US']},'en'],[{browser:['ja']},'en'],[{browser:['en-US'],agent:'Mozilla/5.0 (compatible; Googlebot/2.1)'},'ko'],[{browser:['en-US'],chosen:'ko'},'ko'],[{browser:['ko'],chosen:'en'},'en']].every(([input,expected])=>pickLanguage(input)===expected),
     englishStoriesFirst:shelves[0].id==='english'&&shelves[0].works.every(work=>work.tags.includes('English'))&&pickBannerWorks(works)[0].tags.includes('English')&&!korean.shelves.some(shelf=>shelf.id==='english'),
+    genresNotRepeated:(()=>{const genres=getUsefulTags(works).map(({tag})=>tag),names=genres.map(tagLabel);return genres.length>5&&genres.every(tag=>hangul.test(tag)||tag==='SF')&&new Set(names).size===names.length;})(),
     koreanUnchanged:korean.phrase==='5분 전'&&korean.error==='작품을 찾을 수 없어요.',
     countsReadRight:t('등장인물 {length}명',{length:1})==='1 character'&&t('등장인물 {length}명',{length:2})==='2 characters',
    };

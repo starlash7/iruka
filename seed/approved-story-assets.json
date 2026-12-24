@@ -569,6 +569,22 @@
       "role": "banner"
     },
     {
+      "slug": "villainess-tea-en",
+      "url": "/stories/villainess-tea-en/cover.jpg",
+      "source": "git 47f9f2b public/stories/villainess-tea/cover.jpg",
+      "sha256": "eb53bd53e8f65102b1e0f93ae32509bd641f1277262c71b9325c1bf079bf0629",
+      "bytes": 388753,
+      "role": "cover"
+    },
+    {
+      "slug": "villainess-tea-en",
+      "url": "/stories/villainess-tea-en/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/villainess-tea/banner.jpg",
+      "sha256": "7e7d0707e72c63b0313469d6abf815559606d72dd5ee493bec9281ce79f7b950",
+      "bytes": 419816,
+      "role": "banner"
+    },
+    {
       "slug": "school-ghost-club",
       "url": "/stories/school-ghost-club/banner.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/school-ghost-club/banner.jpg",
@@ -635,6 +651,22 @@
     {
       "slug": "moonless-palace",
       "url": "/stories/moonless-palace/banner.jpg",
+      "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/banner.jpg",
+      "sha256": "5925c757972dbd94a8fbb96750929c6af55adaf01ce965962e802bc79db66e01",
+      "bytes": 353168,
+      "role": "banner"
+    },
+    {
+      "slug": "moonless-palace-en",
+      "url": "/stories/moonless-palace-en/cover.jpg",
+      "source": "git 47f9f2b public/stories/moonless-palace/cover.jpg",
+      "sha256": "24f2d5074ad03b1300b1fee4ef080b2d9eebf0b062bd5ff2ca0781f1b5116beb",
+      "bytes": 436883,
+      "role": "cover"
+    },
+    {
+      "slug": "moonless-palace-en",
+      "url": "/stories/moonless-palace-en/banner.jpg",
       "source": "novelai/nai-diffusion-4-5-full/stories/moonless-palace/banner.jpg",
       "sha256": "5925c757972dbd94a8fbb96750929c6af55adaf01ce965962e802bc79db66e01",
       "bytes": 353168,

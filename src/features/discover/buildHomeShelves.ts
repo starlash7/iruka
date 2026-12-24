@@ -10,9 +10,10 @@ function uniqueWorks(works:readonly PublicWorkDto[]){
  const seen=new Set<string>();
  return works.filter(work=>!seen.has(work.id)&&seen.add(work.id)).slice(0,shelfSize);
 }
-/** Tags most common first. A tag on nearly every work (회차형) tells readers nothing, so it is left out. */
-export function getUsefulTags(works:readonly PublicWorkDto[]){
- const counts=new Map<string,number>();
+/** Tags most common first. A tag on nearly every work (회차형) tells readers nothing, so it is left out.
+ * English editions repeat the genres in English (Romance beside 로맨스) and have their own shelf, so they are not counted. */
+export function getUsefulTags(all:readonly PublicWorkDto[]){
+ const works=all.filter(work=>!isEnglish(work)),counts=new Map<string,number>();
  for(const work of works)for(const tag of new Set(work.tags))if(tag!==officialTag)counts.set(tag,(counts.get(tag)??0)+1);
  // With only a few works every shared tag is on most of them; the share says something only on a real shelf.
  return [...counts].filter(([,count])=>works.length<10||count<=works.length*tagShelfMaximumShare).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')).map(([tag,count])=>({tag,count}));
