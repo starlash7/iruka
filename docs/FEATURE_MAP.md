@@ -42,6 +42,7 @@
 | src/features/wallet/LedgerPage.tsx, GET /api/ledger | 로그인 없이 보는 공개 장부. 브라우저가 체인에서 직접 읽어 대조 |
 | server/main.ts, server/production/**, server/startServer.ts | 운영 서버: 환경변수 설정, API+화면 한 프로세스, vercel.json 화면 헤더 재사용, 유지보수 주기(DEPLOYMENT.md) |
 | server/core/accountErasure.ts, migrations/0007_account_erasure.sql, src/features/user/AccountWithdrawal.tsx | 회원 탈퇴: 개인 기록 삭제·비우기, 원장 익명 보존, 발행 작품 비공개 |
+| server/chat/storyMemory.ts, memory.ts, summarize.ts, src/features/chat/MemoryPanel.tsx | 이야기 기억: 여섯 번마다 정리, 갈래별 보관, 장면에 맞게 고르기, 독자의 수정·삭제(docs/ARCHITECTURE.ko.md) |
 | src/features/chat/aiDisclosure.ts | AI 생성 고지(모델 응답 표시, 작가 시작 장면 제외) |
 | src/features/chat/chatModel.ts | 사용 가능한 모델 선택과 대화별 모델 기억(이 기기) |
 | src/shared | DTO, API 클라이언트, SSE parser |

@@ -18,14 +18,17 @@ export async function createWorld(){
  const chain=createFakeChain();let reply=()=>'';
  const model={async *stream(input){const text=reply(input);yield {type:'delta',text};yield {type:'usage',inputTokens:10,outputTokens:10};}};
  const product=createProduct({db,model,verifyToken:async token=>({privyDid:`did:privy:${token}`}),safety:{check:async()=>true},
-  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'},guest:{secret:'eval-only-secret',dailyLimit:5},
+  models:{eval:{maxContextTokens:16000,maxOutputCharacters:8000,reservedCredits:3,actualCredits:()=>2}},testGrant:{amount:startingPearls,key:'eval'},runSummaries:true,guest:{secret:'eval-only-secret',dailyLimit:5},
   chain:{client:chain,checkpointIntervalMs:0,creatorShareBps:5000,settleDelayMs:0}});
  globalThis.fetch=async(input,init)=>product.handler(new Request(new URL(String(input),'http://eval.local'),init));
 
  /** Any API call as a signed-in user, for screens that do not go through the reader client. */
  const call=async(name,path,body)=>{const response=await product.handler(new Request(`http://eval.local${path}`,{method:body?'POST':'GET',headers:{authorization:`Bearer ${name}`,'content-type':'application/json'},body:body&&JSON.stringify(body)}));return {status:response.status,data:(await response.json()).data};};
 
- return {db,works,chain,call,maintain:()=>product.maintain(),workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
+ return {db,works,chain,call,maintain:()=>product.maintain(),
+  /** Runs the background work once. `answer` writes the story memory; returns the requests it was asked with. */
+  async remember(answer){const asked=[];reply=input=>{asked.push(JSON.stringify(input.messages));return answer(input);};await product.maintain();return asked;},
+  workId:slug=>works.find(work=>work.slug===slug).id,close:()=>db.close(),
   /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */
   reader(name){
    const api=createReaderApi({getAccessToken:async()=>name});

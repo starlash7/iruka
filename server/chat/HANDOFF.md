@@ -69,8 +69,8 @@ Factory의 첫 인자는 공통 `CreateChatService` 서명을 만족한다. 추�
 | PATCH /api/chats/:id/messages/:messageId | content → 사용자 메시지 형제 생성/선택 |
 | DELETE /api/chats/:id/messages/:messageId | 메시지와 모든 후손 soft delete |
 | GET/POST /api/chats/:id/memories | 선택 경로 기억 목록 / content 고정 메모 생성 |
-| PATCH/DELETE /api/chats/:id/memories/:memoryId | 고정 메모 수정/삭제 |
-| POST /api/chats/:id/summaries | messageId → 현재 경로 요약 작업 예약, 202 |
+| PATCH/DELETE /api/chats/:id/memories/:memoryId | 고정 메모나 이야기 기억(200자) 수정/삭제 |
+| POST /api/chats/:id/summaries | messageId(응답) → 현재 경로 기억 정리 예약, 202. 체험 계정은 401 |
 
 conversation = `{chat: ChatDto, openingId, messages: MessageDto[], presentations}`.
 presentations = `{messageId, images: [{url,alt}], statuses: string[], endings: [{endingId,title}] }[]`.
@@ -104,12 +104,11 @@ presentations = `{messageId, images: [{url,alt}], statuses: string[], endings: [
 
 12단계 프롬프트와 cacheBoundary=6을 제공한다. 캐릭터/스토리 mode, 고정 발행 버전,
 시작 상황과 숨김 context, 페르소나, 항상/최근 3턴 키워드 설정집, 고정/요약 기억을 사용한다.
-토큰 추정은 글자수/1.5이며 고정 부분이 예산을 넘으면 거부한다. 오래된 history만 잘라
-요약 큐로 보낸다. K턴=최근 6개 메시지, 키워드는 NFKC/공백/대소문자를 정규화한다.
-고정 메모는 최대 5개, 최근 요약과 합쳐 최대 10개이며 고정 메모를 먼저 보장한다.
-20 사용자 턴마다 요약 작업을 만들고 작업 anchor까지의 조상 경로만 요약한다.
-worker는 최대 3회 시도, 60초 lease/token을 사용하며 삭제된 경로를 저장하지 않는다.
-요약은 anchor가 현재 선택 경로에 있을 때만 재사용한다. 시각순 전체 메시지 조회는 없다.
+토큰 추정은 글자수/1.5이며 고정 부분이 예산을 넘으면 거부한다. 오래된 history부터 뺀다. K턴=최근 6개 메시지, 키워드는 NFKC/공백/대소문자를 정규화한다.
+고정 메모는 최대 5개다. 이야기 기억은 `chat_memories`의 summary 행에 JSON으로 담고(`storyMemory.ts`), 메시지 anchor가
+현재 선택 경로에 있을 때만 읽는다. 끝난 대화 6번마다 작업을 만들며 가장 최근 1번은 다음으로 미룬다.
+worker는 최대 3회 시도, 60초 lease/token을 사용하며 삭제된 경로를 저장하지 않는다. 운영에서는 `runSummaries`가 켜져 있다.
+답변마다 `recall`이 약 900토큰 안에서 골라 story_now.memory로 보낸다. 자세한 설명은 docs/ARCHITECTURE.ko.md에 있다.
 
 최신 공유 계약에는 regex 설정, asset DTO, model_tiers, 임베딩/벡터 인터페이스가 없다.
 따라서 정규식 실행/유료 임베딩/pgvector 패키지를 임의 추가하지 않았다. 현 구현은

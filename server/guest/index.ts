@@ -83,6 +83,8 @@ export function createGuestService({db,verifyToken,turnCredits,options}:{db:Data
    if(!open||!token)throw needLogin();
    const guest=await guestUser(token);
    if(method!=='POST')return;
+   // A record of the story is a model call; trials are too short to need one.
+   if(path.endsWith('/summaries'))throw needLogin();
    if((path==='/api/chats'||path.endsWith('/branch'))&&(await db.query('SELECT 1 FROM chats WHERE user_id=$1',[guest.id])).rows.length>=guestLimits.chats)throw new ApiError('RATE_LIMITED','로그인하면 새 이야기를 더 시작할 수 있어요.');
    if(path.endsWith('/turns')){
     const {content}=await readJson(request.clone());

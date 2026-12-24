@@ -7,18 +7,20 @@ import {ApiError} from '../core/errors.ts';
 import {requireText} from '../core/http.ts';
 import {loadChat,loadPath,loadVersion,assertIdle,selectLeaf,insertMessage} from './repository.ts';
 import {requireSafeText,type SafetyService} from './safety.ts';
-/** Writes one path of a chat as a new chat with its art, story state and memo. Ownership is checked by the callers. */
+/** Writes one path of a chat as a new chat with its art, story state, memo and notes. Ownership is checked by the callers. */
 async function copyPath(tx:Database,{chatId,path,openingId,toUserId,branchFrom}:{chatId:string;path:MessageDto[];openingId:string|null;toUserId:string;branchFrom:string|null}):Promise<string>{
   const {rows}=await tx.query<{id:string}>(`INSERT INTO chats(user_id,work_id,work_version_id,persona_id,persona_snapshot)
     SELECT $2,work_id,work_version_id,CASE WHEN user_id=$2 THEN persona_id END,persona_snapshot FROM chats WHERE id=$1 RETURNING id`,[chatId,toUserId]);
   const id=rows[0].id;await tx.query('INSERT INTO chat_state(chat_id,opening_id,branch_from_message_id) VALUES($1,$2,$3)',[id,openingId,branchFrom]);
-  let parent:string|null=null;
+  let parent:string|null=null;const copied=new Map<string,string>();
   for(const message of path){
-    parent=(await insertMessage(tx,id,parent,message.role,message.content)).id;
+    parent=(await insertMessage(tx,id,parent,message.role,message.content)).id;copied.set(message.id,parent);
     await tx.query('INSERT INTO chat_message_presentations(message_id,images,statuses,endings,episodes,story) SELECT $1,images,statuses,endings,episodes,story FROM chat_message_presentations WHERE message_id=$2',[parent,message.id]);
   }
   await selectLeaf(tx,id,parent);
   await tx.query("INSERT INTO chat_memories(chat_id,kind,content) SELECT $1,kind,content FROM chat_memories WHERE chat_id=$2 AND kind='pinned'",[id,chatId]);
+  const {rows:records}=await tx.query<{anchor_id:string;content:string}>("SELECT anchor_id,content FROM chat_memories WHERE chat_id=$1 AND kind='summary' AND anchor_id=ANY($2::uuid[])",[chatId,[...copied.keys()]]);
+  for(const record of records)await tx.query("INSERT INTO chat_memories(chat_id,kind,anchor_id,content) VALUES($1,'summary',$2,$3)",[id,copied.get(record.anchor_id),record.content]);
   return id;
 }
 /** Copies the path being read into another account (a chat's owner never changes). */

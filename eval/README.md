@@ -54,6 +54,8 @@ npm run eval:safe     # 같은 케이스를 샌드박스 안에서. AI나 남이
 | 36-screen-follows-until-the-reader-looks-up | 읽는 자리를 지키는 자동 스크롤, 제목부터 보이는 결말 |
 | 37-type-follows-one-scale | 모든 화면의 글자 크기·굵기·모서리 규칙 |
 | 38-introduces-the-stories | 떠난 네트워크의 흔적이 없고 README가 이야기부터 소개 |
+| 39-reads-in-english | 앱 화면과 서버 문장의 영어 짝, 언어 고르기 |
+| 40-story-remembers-the-beginning | 문맥에서 빠진 약속과 선택도 전달되고, 갈래마다 따로이며, 독자가 고칠 수 있는 기억 |
 
 ## 케이스 추가
 
