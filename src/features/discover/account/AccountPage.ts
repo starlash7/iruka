@@ -8,7 +8,6 @@ export type AccountCopy = {
   chain: string;
   close: string;
   comingSoon: string;
-  connectExchange: string;
   connectWallet: string;
   copied: string;
   copyAddress: string;
@@ -33,7 +32,6 @@ export type AccountCopy = {
   transferCrypto: string;
   transferFailed: string;
   transferring: string;
-  upbit: string;
   viewTransaction: string;
   wallet: string;
   withdraw: string;

@@ -1,6 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react';
 import type { AccountCopy } from './AccountPage';
-import { AccountAssetMark, type AccountAssetMarkKind } from './AccountAssetMark';
+import { AccountAssetMark } from './AccountAssetMark';
 
 type AccountAssetFieldProps = {
   copy: AccountCopy;
@@ -11,7 +11,7 @@ type AccountAssetFieldProps = {
 type AccountAssetOption = {
   available: boolean;
   id: string;
-  kind: AccountAssetMarkKind;
+  letter: string;
   label: string;
 };
 
@@ -19,21 +19,21 @@ export function AccountAssetField({ copy, label, type }: AccountAssetFieldProps)
   const options: AccountAssetOption[] =
     type === 'token'
       ? [
-          { available: true, id: 'native', kind: 'bnb', label: copy.nativeSymbol },
-          { available: false, id: 'usdc', kind: 'usdc', label: 'USDC' },
-          { available: false, id: 'usdt', kind: 'usdt', label: 'USDT' },
+          { available: true, id: 'native', letter: 'B', label: copy.nativeSymbol },
+          { available: false, id: 'usdc', letter: 'C', label: 'USDC' },
+          { available: false, id: 'usdt', letter: 'T', label: 'USDT' },
         ]
       : [
           {
             available: true,
             id: 'bnb',
-            kind: 'bnb',
+            letter: 'B',
             label: copy.bnbTestnet,
           },
           {
             available: false,
             id: 'ethereum',
-            kind: 'ethereum',
+            letter: 'E',
             label: copy.ethereum,
           },
         ];
@@ -44,7 +44,7 @@ export function AccountAssetField({ copy, label, type }: AccountAssetFieldProps)
       <span>{label}</span>
       <details className="account-asset-menu" data-funds-menu={type} name="account-assets">
         <summary aria-label={label}>
-          <AccountAssetMark kind={selected.kind} />
+          <AccountAssetMark letter={selected.letter} />
           <strong>{selected.label}</strong>
           <ChevronDown aria-hidden="true" size={16} />
         </summary>
@@ -59,7 +59,7 @@ export function AccountAssetField({ copy, label, type }: AccountAssetFieldProps)
               key={option.id}
               role="option"
             >
-              <AccountAssetMark kind={option.kind} />
+              <AccountAssetMark letter={option.letter} />
               <span>
                 <strong>{option.label}</strong>
                 {!option.available ? <small>{copy.comingSoon}</small> : null}

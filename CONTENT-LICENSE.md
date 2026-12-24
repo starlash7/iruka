@@ -30,10 +30,6 @@ You may read them here and use them on your own computer to run and test the cod
 ## Not ours
 
 - `public/fonts/` is Pretendard, under the [SIL Open Font License 1.1](public/fonts/Pretendard-LICENSE.txt).
-- `public/assets/wallet-ethereum.png` is a mark of its owner.
-- `public/assets/wallet-upbit.png` is a mark of its owner.
-- `public/assets/wallet-usdc.png` is a mark of its owner.
-- `public/assets/wallet-usdt.png` is a mark of its owner.
 
 ## Questions
 

@@ -153,26 +153,9 @@
   align-items: center;
 }
 
-.account-funding-method-marks .account-asset-mark + .account-asset-mark {
-  margin-left: -5px;
-}
-
 .account-funding-method-marks > svg {
   margin-left: 8px;
   color: #978d99;
-}
-
-.account-funding-method-disabled {
-  color: #716a76;
-  background: #f8faff;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.account-funding-method-disabled:hover {
-  border-color: #dfe9f7;
-  box-shadow: none;
-  transform: none;
 }
 
 @media (max-width: 480px) {
