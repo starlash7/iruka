@@ -15,6 +15,7 @@ export default {
   leadsWithEndings:'README의 첫 제목 아래에서 결말이 있는 이야기를 먼저 말하는가?',
   readsLikeAProject:'README가 기능, 기술 스택, 시작하기, 문서, 라이선스 순서이고 남과 견주는 제목이 없는가?',
   chainStaysOut:'README가 체인, 토큰, 지원 프로그램 이름을 내세우지 않는가?',
+  picturesTellTheStory:'README가 자동 도식 대신 이야기 구조, 처리 과정, 스튜디오를 직접 만든 그림으로 보여 주고, 그림마다 설명이 있는가?',
   picturesExist:'README의 그림과 문서 링크가 모두 실제 파일인가?',
  },
  async run(){
@@ -32,6 +33,7 @@ export default {
    leadsWithEndings:/결말/.test(opening),
    readsLikeAProject:JSON.stringify([...readme.matchAll(/^## (.+)$/gm)].map(item=>item[1]).filter(title=>/기능|기술 스택|시작하기|문서|라이선스|다른 점|차별|비교/.test(title)))===JSON.stringify(['기능','기술 스택','시작하기','문서','라이선스']),
    chainStaysOut:!/bnb|flap|binance|yzi|테스트넷|블록체인|토큰/i.test(readme),
+   picturesTellTheStory:!readme.includes('```mermaid')&&['screens','story','engine','studio'].every(name=>new RegExp(`readme-${name}\\.webp" alt="[^"]{10,}"`).test(readme)),
    picturesExist:links.length>0&&links.every(link=>files.includes(decodeURI(link).replace(/^\.\//,''))),
   };
  }};
