@@ -4,7 +4,6 @@ import type { User } from '@privy-io/react-auth';
 import { ReaderAccountArt } from './features/discover/ReaderIdentity';
 
 export type AccountViewProps = {
-  walletPanel?: import('react').ReactNode;
   ready: boolean;
   authenticated: boolean;
   user: Pick<User, 'id' | 'email' | 'google' | 'wallet'> | null;
@@ -22,7 +21,6 @@ export function AccountView({
   error,
   onLogin,
   onLogout,
-  walletPanel,
 }: AccountViewProps) {
   if (!ready || (authenticated && !user)) {
     return (
@@ -47,14 +45,13 @@ export function AccountView({
                 <dd>{user.email?.address || user.google?.email}</dd>
               </>
             )}
-            {user.wallet?.address && !walletPanel && (
+            {user.wallet?.address && (
               <>
                 <dt>{t('연결된 지갑')}</dt>
                 <dd style={{ overflowWrap: 'anywhere' }}>{user.wallet.address}</dd>
               </>
             )}
           </dl>
-          {walletPanel}
           <button
             className="iruka-secondary-button"
             disabled={busy}

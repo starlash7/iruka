@@ -2,20 +2,8 @@
 :root {
   --iruka-brand-tint: hue-rotate(112deg) saturate(0.65);
 }
-:is(.reader, .app-shell)
-  :is(.reader-brand-name, .reader-account-ocean, .account-profile-cover, .account-nav-icon) {
+:is(.reader, .app-shell) :is(.reader-brand-name, .reader-account-ocean) {
   filter: var(--iruka-brand-tint);
-}
-.reader .account-profile-hero {
-  background: #f5d5e2;
-  border-color: #f1d8e3;
-  box-shadow: 0 12px 32px #b96d9012;
-}
-.reader .account-profile-shade {
-  background: linear-gradient(0deg, #8b365f26, transparent 65%);
-}
-.reader .account-profile-nav {
-  background: #8d466cb8;
 }
 .reader .reader-account-art {
   background: #fff0f5;

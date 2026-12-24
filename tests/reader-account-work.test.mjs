@@ -116,14 +116,12 @@ test('saved profile values render without turning auth identity into the nicknam
       ready: true,
       authenticated: true,
       user: { id: 'did:privy:test', google: { name: '로그인 계정', email: 'login@example.test' } },
-      walletPanel: h('div', null, '선택적 지갑'),
       onLogin() {},
       onLogout() {},
     }),
   );
   assert.match(settings, /로그인 정보/);
   assert.match(settings, /로그인 계정/);
-  assert.match(settings, /선택적 지갑/);
   assert.doesNotMatch(settings, /account-profile-hero|reader-account-art/);
 });
 

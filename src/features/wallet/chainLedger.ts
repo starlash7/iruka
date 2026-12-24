@@ -11,7 +11,7 @@ import {
   type LedgerLeaf,
   type SettlementLeaf,
 } from '../../shared/ledgerProof';
-import type { BnbWallet } from '../discover/account/walletTypes';
+import type { BnbWallet } from './walletTypes';
 
 export type PayAsset = 'BNB' | 'USDT';
 export interface PearlPackageDto {

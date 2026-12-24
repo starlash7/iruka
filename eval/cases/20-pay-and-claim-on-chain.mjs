@@ -1,8 +1,11 @@
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { startingPearls } from '../world.mjs';
-const wallet = '0x00000000000000000000000000000000000000C1',
+const root = new URL('../../', import.meta.url),
+  wallet = '0x00000000000000000000000000000000000000C1',
   earned = 32n * 10n ** 15n,
   freeTurns = startingPearls / 2 - 1;
 export default {
@@ -20,6 +23,7 @@ export default {
     paidOnce: '작가 지갑이 받은 돈이 0.032 USDT이고, 두 번째 요청은 거절되는가?',
     walletNotNeeded: '지갑 없는 독자가 끝까지 대화할 수 있었는가?',
     loginOffersBoth: '로그인 화면에 구글과 지갑 버튼이 하나씩 있는가?',
+    noOtherWallet: '지갑을 쓰는 화면이 펄 충전과 작가 정산 둘뿐인가?',
   },
   async run(world) {
     const { chain, call, maintain } = world,
@@ -84,7 +88,22 @@ export default {
     } finally {
       await server.close();
     }
+    const usesWallet = [];
+    for (const name of execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).split('\n'))
+      if (
+        /\.tsx?$/.test(name) &&
+        /\buse(?:Create|Connect)?Wallets?\b/.test(
+          await readFile(new URL(name, root), 'utf8').catch(() => ''),
+        )
+      )
+        usesWallet.push(name);
     return {
+      noOtherWallet:
+        usesWallet.sort().join() ===
+        'src/features/studio/SettlementPanel.tsx,src/features/wallet/PearlShop.tsx',
       bnbCreditsOnce: left === 2 && afterBnb === 102,
       usdtCredits: afterUsdt === 202,
       wrongCoinRefused: wrong.status === 409,
