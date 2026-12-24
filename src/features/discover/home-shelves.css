@@ -18,6 +18,8 @@
 @media (max-width: 700px) { .home-shelves { gap: 32px; } .shelf-card { width: 108px; } .shelf-card-only ~ .work-new-badge { top: 28px; } .feature-card { width: 300px; } }
 @media (prefers-reduced-motion: reduce) { .shelf-card-cover { transition: none; } .shelf-card:hover .shelf-card-cover { transform: none; } }
 .reader .feature-card, .reader .feature-card-title { color: #fff; }
+/* On a phone the arrow, half outside its row, would be cut by the edge of the screen. */
+@media (max-width: 800px) { .home-shelves [popover] > div:last-child { margin-inline-end: 8px; } .home-shelves [popover] > div:first-child { margin-inline-start: 8px; } }
 /* A two-line title must not push the covers beside it down. */
 .shelf-card, .home-shelf :has(> .shelf-card) { align-self: flex-start; }
 /* Shelf titles carry the page now that each shelf has its own shape. */
