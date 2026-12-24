@@ -22,7 +22,8 @@ export default {
   leadsWithEndings:'README의 첫 제목 아래에서 결말이 있는 이야기를 먼저 말하는가?',
   readsLikeAProject:'README가 기능, 기술 스택, 시작하기, 문서, 라이선스 순서이고 남과 견주는 제목이 없는가?',
   chainStaysOut:'README가 체인, 토큰, 지원 프로그램 이름을 내세우지 않는가?',
-  picturesTellTheStory:'README가 자동 도식 대신 이야기 구조, 처리 과정, 스튜디오를 직접 만든 그림으로 보여 주고, 그림마다 설명이 있는가?',
+  picturesTellTheStory:'README가 자동 도식 대신 이야기 구조, 전체 구성, 처리 과정, 기억, 품질 확인, 스튜디오를 직접 만든 그림으로 보여 주고, 그림마다 설명이 있는가?',
+  architectureIsDrawn:'아키텍처 문서가 영어와 한국어 모두 같은 그림 일곱 장으로 설명하고, 그림마다 설명이 있으며, 그리는 코드가 저장소에 있는가?',
   picturesExist:'README의 그림과 문서 링크가 모두 실제 파일인가?',
  },
  async run(){
@@ -41,7 +42,9 @@ export default {
    leadsWithEndings:every(({text,ending})=>ending.test(text.slice(0,1100))),
    readsLikeAProject:every(({text,order})=>{const titles=outline(text).filter(item=>item[1]==='##').map(item=>item[2]);return JSON.stringify(titles.filter(title=>order.includes(title)))===JSON.stringify(order)&&!titles.some(title=>/다른 점|차별|비교|differen|compar|why iruka/i.test(title));}),
    chainStaysOut:every(({text})=>!/bnb|flap|binance|yzi|테스트넷|블록체인|토큰|testnet|blockchain|token/i.test(text)),
-   picturesTellTheStory:every(({text,language})=>!text.includes('```mermaid')&&['screens','story','engine','memory','studio'].every(name=>new RegExp(`readme-${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text))),
+   picturesTellTheStory:every(({text,language})=>!text.includes('```mermaid')&&['screens','story','system','engine','memory','quality','studio'].every(name=>new RegExp(`readme-${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text))),
+   architectureIsDrawn:files.includes('scripts/docs/diagrams.mjs')&&(await Promise.all([['docs/ARCHITECTURE.md','en'],['docs/ARCHITECTURE.ko.md','ko']].map(async([file,language])=>{const text=await read(file);
+    return ['readme-system','readme-engine','architecture-context','architecture-turn','readme-memory','architecture-data','readme-quality'].every(name=>files.includes(`docs/assets/${name}-${language}.webp`)&&new RegExp(`assets/${name}-${language}\\.webp" alt="[^"]{10,}"`).test(text));}))).every(Boolean),
    picturesExist:links.every(list=>list.length>0&&list.every(link=>files.includes(decodeURI(link).replace(/^\.\//,'')))),
   };
  }};

@@ -6,6 +6,8 @@ This document describes how Iruka runs a story: what happens between a reader's 
 
 ## Overview
 
+<img src="assets/readme-system-en.webp" alt="System architecture. The client calls the edge and the API, the story intelligence layer sits between the API and PostgreSQL, and it talks to the model gateway">
+
 | Layer | Responsibility | Code |
 |---|---|---|
 | Client | Reading, choices, studio | `src/` |
@@ -17,19 +19,27 @@ This document describes how Iruka runs a story: what happens between a reader's 
 
 One rule shapes the rest: **the model writes prose, the server keeps the facts.** Episodes, choices, stats and endings are never read back from what a model says it remembers.
 
+## Story intelligence layer
+
+<img src="assets/readme-engine-en.webp" alt="The story intelligence layer. Each reply passes through three stages, understand, direct and check, before the server keeps it and the reader sees it">
+
+A model on its own forgets, rushes to the end and gives away what the writer meant to hide. This layer does the work around it in three stages. **Understand** turns the path so far into facts. **Direct** gives the reply one job and the material for it. **Check** decides what is kept and shown.
+
 ## From message to scene
 
-<img src="assets/readme-engine-en.webp" alt="How one reply is made, in six steps: input check, story state, scene brief, reply, leak guard and ending">
+<img src="assets/architecture-turn-en.webp" alt="One turn in nine steps between the reader, the API, the story engine, the model and PostgreSQL">
 
 1. **Input check.** The message goes through a moderation service before any model sees it.
 2. **Claim.** The turn is claimed with an idempotency key, a lease on the chat and a hold on the reader's pearls. A repeated request replays the stored answer.
 3. **Story state.** The server walks the selected path of the message tree and folds every recorded step into the current episode, the choices made and the stats.
 4. **Scene brief.** The engine assembles the request (below).
 5. **Reply.** The chosen model writes the scene. A silent answer is asked for once more.
-6. **Output checks.** The whole reply is checked before the reader sees any of it: safety again, then a guard against long copies of the writer's private text.
+6. **Output checks.** The whole reply is checked before the reader sees any of it: safety again, then a guard against long copies of the writer's private text. Sentences in which the model plans the scene out loud are taken off; a reply with nothing else is asked for once more.
 7. **Settle.** Markers become events (episode closed, stat changed, ending reached), pearls are charged, and the message is saved in one transaction. A failed reply returns the hold.
 
 ## The scene brief
+
+<img src="assets/architecture-context-en.webp" alt="What the model reads for one reply, in order: platform rules, story context, lore, recent scenes, the story now, the reader’s message and the direction">
 
 | Part | Content | Changes |
 |---|---|---|
@@ -44,7 +54,7 @@ Text by writers and readers travels as JSON reference data in the user role. It 
 
 ## Memory
 
-<img src="assets/readme-memory-en.webp" alt="What the story remembers: recent scenes, the server's story record, long-term notes and the reader's memo, with notes recalled for each scene">
+<img src="assets/readme-memory-en.webp" alt="Long-term memory. Notes are recorded along each path, the ones a scene needs are recalled in a fixed order, and they go into the next reply">
 
 | Layer | Written by | Lifetime |
 |---|---|---|
@@ -71,6 +81,12 @@ Writers define episodes with a goal, decisions with options, stats with a range,
 
 Claude, Gemini and GPT adapters share one streaming interface. Each model has its own policy for price, context and writing style, and readers choose among those available. Suggested replies and memory records use the least expensive one. Switching models in the middle of a chat keeps the story, because its state lives on the server.
 
+## Data model
+
+<img src="assets/architecture-data-en.webp" alt="Data model. Messages form a tree, and presentations and memories are tied to a message">
+
+Messages point to their parent, so a chat is a tree and a path is a walk from one message up to the start. Everything a reply caused is stored beside that reply. That is why returning to a fork needs no undo: the server reads the other path and gets its episodes, stats and notes.
+
 ## Reliability
 
 - **Turns** are idempotent and leased. A server that stops mid-reply releases the hold on the next maintenance run.
@@ -80,7 +96,9 @@ Claude, Gemini and GPT adapters share one streaming interface. Each model has it
 
 ## Checking the work
 
-`npm run eval` runs core behavior against the real API, an in-memory database and the official manuscripts, with scripted model answers. It answers yes or no, for example whether a promise from the first scene still reaches the model once the scene itself no longer fits. How well a real model follows its brief, and how a scene reads, is judged separately by reading real replies.
+<img src="assets/readme-quality-en.webp" alt="How quality is checked. Every change passes behavior, screen and code checks, and readings with a real model turn into new checks">
+
+`npm run eval` runs core behavior against the real API, an in-memory database and the official manuscripts, with scripted model answers. It answers yes or no, for example whether a promise from the first scene still reaches the model once the scene itself no longer fits. `npm run eval:screens` opens the main screens in a real browser at three widths and two languages. How well a real model follows its brief is judged separately: `npm run eval:live` has the live model read two stories and a different model grade them, after that grader has shown it can tell a broken chat from a good one.
 
 ## Known limits
 

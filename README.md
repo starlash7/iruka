@@ -16,6 +16,7 @@
   <a href="https://playiruka.space"><b>Website</b></a> ·
   <a href="#story-structure">Story structure</a> ·
   <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
   <a href="#tech-stack">Tech stack</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#documentation">Documentation</a>
@@ -55,19 +56,33 @@ The writer sets each episode's goal, the forks, and the rules for each ending. W
 
 <sub>The statistics shown are sample data.</sub>
 
-## How it works
+## Architecture
 
-<img src="docs/assets/readme-engine-en.webp" alt="How one reply is made, in six steps: input check, story state, scene brief, reply, leak guard and ending">
+<img src="docs/assets/readme-system-en.webp" alt="System architecture. The client calls the edge and the API, the story intelligence layer sits between the API and PostgreSQL, and it talks to the model gateway">
 
-The AI writes the scene. The server runs the story. It tracks finished episodes, chosen paths and stats, then picks the ending by the writer's rules, so the structure holds even when the model changes.
+The AI writes the scene. The server runs the story. Between the two sits a layer that decides what the model needs to know, what the next reply has to do, and whether that reply may be shown.
 
-### Memory
+### Story intelligence layer
 
-<img src="docs/assets/readme-memory-en.webp" alt="What the story remembers: recent scenes, the server's story record, long-term notes and the reader's memo, with notes recalled for each scene">
+<img src="docs/assets/readme-engine-en.webp" alt="The story intelligence layer. Each reply passes through three stages, understand, direct and check, before the server keeps it and the reader sees it">
 
-Every six exchanges, relationships, promises, facts and events are written down as short notes, and each reply gets the ones its scene needs. Notes belong to a path, so returning to a fork leaves the other path's memories behind. Readers can open the notes, correct them or delete them.
+- **Understand.** The server replays the reader's path to find the current episode, the choices made and the stats, then picks the memories and lore this scene touches.
+- **Direct.** Each reply gets one job, such as opening an episode, moving it on, or leading into an ending. The brief fits everything into one request.
+- **Check.** The whole reply is reviewed before anyone sees it. The ending follows the writer's rules, so the structure holds even when the model changes.
 
-The [architecture document](docs/ARCHITECTURE.md) covers the request path, the scene brief, memory, models and known limits.
+### Long-term memory
+
+<img src="docs/assets/readme-memory-en.webp" alt="Long-term memory. Notes are recorded along each path, the ones a scene needs are recalled in a fixed order, and they go into the next reply">
+
+Every six exchanges, relationships, promises, facts and events are written down as short notes. Notes belong to a path, so returning to a fork leaves the other path's memories behind. Readers can open the notes, correct them or delete them.
+
+### Quality
+
+<img src="docs/assets/readme-quality-en.webp" alt="How quality is checked. Every change passes behavior, screen and code checks, and readings with a real model turn into new checks">
+
+Each change plays whole stories through the real API and opens the main screens in a real browser. When a reading with a real model finds a problem, it becomes a check that has to fail before the fix.
+
+The [architecture document](docs/ARCHITECTURE.md) goes further: the full request, what the model reads, the data model and known limits.
 
 ## Tech stack
 
@@ -98,6 +113,7 @@ Sign-in and AI replies need API keys. See [local setup](docs/pivot/LOCAL_SETUP.m
 |---|---|
 | `npm run dev` | Runs the frontend and the API together |
 | `npm run eval` | Checks core behavior: story progress, what is public, pearl spending |
+| `npm run eval:screens` | Opens the main screens in a real browser and looks for broken layout |
 | `npm test` | Runs all tests |
 | `npm run build` | Type-checks and builds for production |
 
