@@ -33,12 +33,14 @@ export async function startChrome(request=globalThis.fetch){
    if(method==='Network.responseReceived'&&params.response.status>=400)errors.push(`${params.response.status} ${params.response.url}`);
   });
   for(const domain of ['Runtime','Page','Network'])await send(`${domain}.enable`);
-  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:touch});
+  const resize=size=>send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:touch,...size});await resize();
   // Reduced motion also stops the banners from turning while they are measured.
   await send('Emulation.setTouchEmulationEnabled',{enabled:touch});await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   const run=async expression=>{const {result,exceptionDetails}=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(exceptionDetails)throw new Error(exceptionDetails.exception?.description??exceptionDetails.text);return result.value;};
   let prepared;
   return {errors,run,
+   /** Another size for the open page, like a turned phone; without one, back to the size of the tab. */
+   resize,
    /** `before` runs in the page ahead of its own scripts, to set what the browser remembers. */
    async open(url,before){errors.length=0;if(prepared)await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:prepared});prepared=(await send('Page.addScriptToEvaluateOnNewDocument',{source:before})).identifier;await send('Page.navigate',{url});},
    async until(expression,limit=10000){for(const end=Date.now()+limit;Date.now()<end;await wait(60))if(await run(`!!(${expression})`).catch(()=>false))return true;return false;},
