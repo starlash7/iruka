@@ -102,7 +102,7 @@ export function createChatService({db,model,credits}:ChatServiceDependencies,opt
         else if(output.text.trim()&&!dropPlanning(output.text).trim())output=await generate();
         const privateTexts=getPrivateTexts(version.config,version.snapshot);
         await requireSafeText(options.safety,output.text,'output',privateTexts);
-        const processed=postprocessOutput(output.text,{assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
+        const processed=postprocessOutput(output.text,{said:input.body.content,assets,statusTemplate:version.config.statusTemplate,endings:version.config.endings,episode,stats:storyStats,epilogues:getEpilogues(finale,endings),personaName:claim.chat.personaSnapshot?.name,characterName:version.snapshot.characters?.[0]?.name});
         const demanded=asksForPoints(input.body.content);
         if(demanded)for(const {id} of storyStats)if(processed.stats[id]>0)delete processed.stats[id];
         // A scene that leads into the ending one more point would bring has earned that point, even when the model forgets to mark it.
