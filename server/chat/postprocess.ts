@@ -32,7 +32,7 @@ function dropEpilogue(text:string,epilogues:Array<{id:string;firstLines:string}>
   return {text:(line.match(/\*/g)?.length??0)%2?`${scene}*`:scene,epilogue:epilogues.reduce((best,item)=>like(copy,item)>like(copy,best)?item:best).id};
 }
 /** What a model says about its own work. Narrow on purpose: a request, a reader or a writer can also be part of a story. */
-const planning=/\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)/i;
+const planning=/\bI(?:'|’)?(?:m| am) the (?:storyteller|narrator)\b|\bthe (?:request|prompt|user|reader) (?:asks|wants|is asking)\b|\bI(?:'|’)ll (?:write|narrate) (?:it|this|the (?:scene|reply))\b|\blet me think about (?:where|how|what) the (?:story|scene)\b|\bas an AI\b|\bthis reply (?:should|must|needs to)\b|(?:사용자|독자|플레이어)(?:가|는) .{0,20}(?:요청|물었)|(?:장면|답변|응답)을 (?:써야|쓰겠|작성)/i;
 /** Models sometimes think out loud before the scene starts. Only paragraphs ahead of the first narration or line of dialogue can go, up to the last one that plans. */
 export function dropPlanning(text:string):string {
   const parts=text.split(/\n\s*\n/),start=parts.findIndex(part=>/^\s*[*@"“]/.test(part)),lead=start<0?parts:parts.slice(0,start);
@@ -40,7 +40,14 @@ export function dropPlanning(text:string):string {
   return kept?parts.slice(kept).join('\n\n'):text;
 }
 const sceneEnd=/\n\s*\*?[([]\s*(?:장면 끝|end of (?:the )?scene|scene ends?)\s*[)\]]\*?\s*$/i;
-export function postprocessOutput(raw:string, options:{statusTemplate?:string;personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string}>;/** How the endings a finale may lead into begin. */epilogues?:Array<{id:string;firstLines:string}>}={}) {
+/** A line of its own under a finished scene that is not part of it: the instruction said back, a question to the reader outside the story,
+ * a stray mark, or the title of an ending, which the reader must not see before the ending card. */
+const afterword=/^(?:write the next scene now\b.*|what (?:would you like to|do you want to|will you|do you) (?:do|say|answer|reply)(?: [a-z]+){0,3}\?|(?:어떻게|무엇을) (?:하시겠|답하시겠|말하시겠)(?:어요|습니까)\?|[/|\\_—–-]+)$/i;
+function dropAfterword(text:string,titles:string[]):string {
+  const at=text.lastIndexOf('\n\n'),scene=text.slice(0,Math.max(at,0)).trimEnd(),line=text.slice(at+1).trim().replace(/^[*#\s]+|[*\s]+$/g,'');
+  return /^\s*[*@]/m.test(scene)&&(afterword.test(line)||titles.includes(line))?scene:text;
+}
+export function postprocessOutput(raw:string, options:{statusTemplate?:string;personaName?:string;characterName?:string;assets?:ChatAsset[];endings?:PrivateWorkConfig['endings'];episode?:{id:string;title:string}|null;stats?:Array<{id:string;label?:string}>;/** How the endings a finale may lead into begin. */epilogues?:Array<{id:string;firstLines:string}>}={}) {
   const images:Array<{url:string;alt:string}>=[],statuses:string[]=[],endings:Array<{endingId:string;title:string}>=[],episodes:Array<{episodeId:string;title:string}>=[],stats:Record<string,number>={};
   const text=dropPlanning(raw).replace(/\{\{img:([^{}]*)\}\}/g,(_,code:string)=>{
     const asset=options.assets?.find(a=>a.code===code);
@@ -53,7 +60,9 @@ export function postprocessOutput(raw:string, options:{statusTemplate?:string;pe
     }).replace(/\{\{episode:([^{}]*)\}\}/g,(_,key:string)=>{
       // Only the current episode can be completed; a stale or invented id is dropped.
       if(options.episode&&options.episode.id===key.trim()&&!episodes.length)episodes.push({episodeId:options.episode.id,title:options.episode.title});return '';
-    }).replace(/\{\{stat:([a-z][a-z0-9_]{0,31})([+-][1-3])\}\}/g,(_,id:string,delta:string)=>{
+    // The label of a point goes with its marker: `Clues: {{stat:clue+1}}`.
+    }).replace(/^[ \t]*([^\n:{}]{1,40}?)[ \t]*:[ \t]*(?=\{\{stat:)/gm,(whole,label:string)=>options.stats?.some(s=>s.label===label)?'':whole)
+    .replace(/\{\{stat:([a-z][a-z0-9_]{0,31})([+-][1-3])\}\}/g,(_,id:string,delta:string)=>{
       // Declared stats only, at most ±3 per marker; the fold clamps to the author's range.
       if(options.stats?.some(s=>s.id===id))stats[id]=(stats[id]??0)+Number(delta);return '';
     }).replaceAll('{{user}}',options.personaName??'사용자').replaceAll('{{char}}',options.characterName??'등장인물');
@@ -61,6 +70,6 @@ export function postprocessOutput(raw:string, options:{statusTemplate?:string;pe
   // Models also put a lone <br> between the scene and its status window.
   const story=takeLooseStatus(text.replace(/\{\{[\s\S]*?(?:\}\}|$)/g,'').replace(/```status[\s\S]*$/g,'').replace(/^[ \t]*<\/?br\s*\/?>[ \t]*$/gim,'').replace(/\n[ \t]*\n\s*\n/g,'\n\n').trim(),options.statusTemplate);
   if(story.status&&!statuses.length)statuses.push(story.status);
-  story.text=story.text.replace(sceneEnd,'');
+  story.text=dropAfterword(story.text.replace(sceneEnd,''),(options.endings??[]).map(ending=>ending.title));
   return {...dropEpilogue(story.text,options.epilogues??[]),images,statuses,endings,episodes,stats};
 }
