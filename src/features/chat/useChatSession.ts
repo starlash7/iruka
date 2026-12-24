@@ -1,3 +1,4 @@
+import {fromApi,t} from '../../shared/language.ts';
 import type {StoryStep} from '../../shared/episodes';
 import {useEffect,useRef,useState} from 'react';
 import type {ChatEvent,TurnRequest} from '../../shared/contracts';
@@ -19,12 +20,12 @@ export function useChatSession(api:ReaderApi,id:string){
   try{
    for await(const event of api.streamTurn(id,current.body,{idempotencyKey:current.key,signal:abort.signal})){
     if(!mounted.current)break;
-    if(event.type==='error'){recovery.current.terminal();throw new Error(event.message);}
-    if(event.type==='done'){completed=event.status==='completed';setNotice(completed?'':'응답을 중단했어요.');recovery.current.terminal();}
+    if(event.type==='error'){recovery.current.terminal();throw new Error(fromApi(event.message,t('요청을 처리하지 못했어요.')));}
+    if(event.type==='done'){completed=event.status==='completed';setNotice(completed?'':t('응답을 중단했어요.'));recovery.current.terminal();}
     else setPreview(previous=>applyEvent(previous,event));
    }
    if(mounted.current){const next=await api.getChat(id);getMessageBranch(next.messages,next.chat.activeMessageId);setView(next);recovery.current.reconciled();if(completed)setPreview(emptyPreview());}
-  }catch(error){if(error instanceof ApiClientError&&[400,401,402,403,404].includes(error.status))recovery.current.rejected();if(mounted.current){setError(asError(error));setNotice(!recovery.current.locked?'입력과 사용 가능한 모델을 확인해 주세요.':recovery.current.needsRefresh?'최신 대화 기록을 다시 불러와 주세요.':abort.signal.aborted?'중단 요청을 보냈어요. 서버 상태를 다시 확인해 주세요.':'응답이 확정되지 않았어요. 같은 요청으로 다시 확인할 수 있어요.');}}
+  }catch(error){if(error instanceof ApiClientError&&[400,401,402,403,404].includes(error.status))recovery.current.rejected();if(mounted.current){setError(asError(error));setNotice(!recovery.current.locked?t('입력과 사용 가능한 모델을 확인해 주세요.'):recovery.current.needsRefresh?t('최신 대화 기록을 다시 불러와 주세요.'):abort.signal.aborted?t('중단 요청을 보냈어요. 서버 상태를 다시 확인해 주세요.'):t('응답이 확정되지 않았어요. 같은 요청으로 다시 확인할 수 있어요.'));}}
   finally{controller.current=null;lock.current=false;if(mounted.current)setBusy(false);}
   // The server confirmed the turn but the follow-up read failed: re-read the history instead of leaving the composer locked.
   if(completed&&mounted.current&&recovery.current.needsRefresh&&!recovery.current.attempt){setNotice('');setError(null);void reload();}
@@ -33,7 +34,7 @@ export function useChatSession(api:ReaderApi,id:string){
  useEffect(()=>{if(!view?.pendingTurn||busy)return;const timer=setTimeout(()=>void reload(),2000);return()=>clearTimeout(timer);},[view,busy]);
  return {view,loading,error,busy,preview,notice,reload,mutate,send,stop:()=>controller.current?.abort(),retry:()=>recovery.current.attempt?send(recovery.current.attempt.body,true):Promise.resolve(false),canRetry:recovery.current.attempt!==null,needsRefresh:recovery.current.needsRefresh,locked:recovery.current.locked||!!view?.pendingTurn};
 }
-function asError(value:unknown){return value instanceof Error?value:new Error('요청을 처리하지 못했어요.');}
+function asError(value:unknown){return value instanceof Error?value:new Error(t('요청을 처리하지 못했어요.'));}
 function applyEvent(previous:StreamPreview,event:ChatEvent):StreamPreview{
  switch(event.type){case 'delta':return {...previous,text:previous.text+event.text};case 'image':return {...previous,images:[...previous.images,{url:event.url,alt:event.alt}]};case 'status':return {...previous,status:event.status};case 'ending':return {...previous,ending:{id:event.endingId,title:event.title}};case 'episode':return {...previous,episode:{id:event.episodeId,title:event.title}};case 'story':return {...previous,story:{choice:event.choice??null,stats:event.stats??{}}};default:return previous;}
 }

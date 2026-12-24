@@ -1,3 +1,4 @@
+import {t} from '../../shared/language.ts';
 import type {EndingCollection} from '../discover/readerApi';
 
 /** The picture a reader sends when they reach an ending. It names the ending they saw and never quotes it: friends have not read it yet. */
@@ -43,7 +44,7 @@ export function drawEndingCard(ctx:CanvasRenderingContext2D,card:EndingCardInfo,
  ctx.restore();
 
  let y=frame+frameHeight+72;
- ctx.font=font(700,34);const count=card.collection?.total?`엔딩 ${card.collection.reached} / ${card.collection.total}`:'엔딩';
+ ctx.font=font(700,34);const count=card.collection?.total?t('엔딩 {reached} / {total}',{reached:card.collection.reached,total:card.collection.total}):t('엔딩');
  ctx.fillStyle='#e0185f';ctx.textAlign='right';ctx.fillText(count,cardWidth-margin,y);
  ctx.textAlign='left';const room=inner-ctx.measureText(count).width-40;ctx.font=font(600,34);ctx.fillStyle='#684652';ctx.fillText(wrap(ctx,card.workTitle,1,room)[0]??'',margin,y);
  ctx.font=font(700,80);ctx.fillStyle='#18181b';y+=96;
@@ -64,14 +65,14 @@ export async function createEndingImage(card:EndingCardInfo,artUrl:string|null):
  const canvas=document.createElement('canvas');canvas.width=cardWidth;canvas.height=cardHeight;
  const ctx=canvas.getContext('2d');if(!ctx)return null;
  // Only the font pieces these letters need are fetched.
- const letters=`${card.title}${card.workTitle}${card.address}엔딩 0123456789/…`;
+ const letters=`${card.title}${card.workTitle}${card.address}${t('엔딩')} 0123456789/…`;
  const [art,logo]=await Promise.all([load(artUrl),load('/brand/iruka-logo-pink.webp'),...[600,700].map(weight=>document.fonts.load(font(weight,34),letters).catch(()=>[]))]) as [HTMLImageElement|null,HTMLImageElement|null];
  drawEndingCard(ctx,card,{art,logo});
  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
  return blob&&new File([blob],'iruka-ending.png',{type:'image/png'});
 }
 export async function shareEnding({title,workTitle,collection,url,image}:Omit<EndingCardInfo,'address'>&{url:string;image:File|null},device:Pick<Navigator,'clipboard'>&Partial<Pick<Navigator,'share'|'canShare'>>):Promise<'shared'|'copied'|'closed'>{
- const text=`「${workTitle}」에서 '${title}' 엔딩을 봤어요.${collection?` (${collection.reached}/${collection.total})`:''}`;
+ const text=t('「{workTitle}」에서 \'{title}\' 엔딩을 봤어요.{value}',{workTitle,title,value:collection?` (${collection.reached}/${collection.total})`:''});
  try{
   if(!device.share){await device.clipboard.writeText(`${text} ${url}`);return 'copied';}
   const files=image?[image]:[];

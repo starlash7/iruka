@@ -1,3 +1,4 @@
+import {t,tagLabel} from '../../shared/language';
 import {Text} from '@astryxdesign/core/Text';
 import {officialTag,type PublicWorkDto} from '../../shared/contracts';
 import {useReader} from './ReaderProvider';
@@ -13,13 +14,13 @@ export function ShelfCard({work,rank}:{work:PublicWorkDto;rank?:number}){
  const official=work.tags.includes(officialTag);
  return <a className="shelf-card" href={href(`/works/${encodeURIComponent(work.id)}`)}>
   <span className="shelf-card-cover">
-   {rank&&<span className="shelf-card-rank" aria-label={`${rank}위`}>{rank}</span>}
+   {rank&&<span className="shelf-card-rank" aria-label={t('{rank}위',{rank})}>{rank}</span>}
    <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title} width={168}/>
    {official&&<span className="shelf-card-only"><span>Iruka <b>ONLY</b></span></span>}
    {isNewWork(work)&&<span className="work-new-badge">NEW</span>}
   </span>
   <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>{work.title}</Text>
-  <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?'Iruka 오리지널':work.tags.slice(0,2).map(tag=>`#${tag}`).join(' '))}</Text>
+  <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>{work.creatorName??(official?t('Iruka 오리지널'):work.tags.slice(0,2).map(tag=>`#${tagLabel(tag)}`).join(' '))}</Text>
  </a>;
 }
 
@@ -29,7 +30,7 @@ export function FeatureCard({work}:{work:PublicWorkDto}){
  const art=work.bannerUrl??work.coverUrl;
  return <a className="feature-card" href={href(`/works/${encodeURIComponent(work.id)}`)}>
   {isNewWork(work)&&<span className="work-new-badge">NEW</span>}<span className="feature-card-art">{art?<img {...storyArt(art,460)} alt="" loading="lazy" className={work.bannerUrl?'':'feature-card-art--cover'}/>:<WorkCover url={null} title={work.title}/>}</span>
-  <span className="feature-card-bar"><span className="feature-card-copy"><span className="feature-card-title">{work.title}</span><span className="feature-card-line">{work.tagline??work.description}</span></span><span className="feature-card-start">시작</span></span>
+  <span className="feature-card-bar"><span className="feature-card-copy"><span className="feature-card-title">{work.title}</span><span className="feature-card-line">{work.tagline??work.description}</span></span><span className="feature-card-start">{t('시작')}</span></span>
  </a>;
 }
 

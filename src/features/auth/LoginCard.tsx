@@ -1,3 +1,4 @@
+import {t} from '../../shared/language';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Wallet} from 'lucide-react';
 import {useReader} from '../discover/ReaderProvider';
@@ -13,21 +14,21 @@ type Props={disabled?:boolean;busy?:string|null;message?:string;error?:string;on
 export function LoginCard({disabled=false,busy,message,error,onGoogle,onWallet}:Props){
  const {href}=useReader();
  const blocked=disabled||!!busy;
- return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label="Iruka 로그인">
+ return <IrukaTheme><div className="login-wrap"><section className="login-card" aria-label={t('Iruka 로그인')}>
   <div className="login-story" aria-hidden="true">
    <div className="login-covers">{covers.map((src,i)=><img key={src} {...storyArt(src,240)} alt="" className={`login-cover login-cover--${i}`}/>)}</div>
-   <p>이야기의 다음 장에,<br/>당신이 있어요.</p>
+   <p>{t('이야기의 다음 장에,')}<br/>{t('당신이 있어요.')}</p>
   </div>
   <div className="login-form-panel">
-   <a className="login-brand" href={href('/')} aria-label="Iruka 홈"><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark-small.webp" alt="Iruka" width="112" height="35"/></a>
-   <h2 className="login-title">나만의 이야기를 시작해요</h2>
-   <p className="login-lead">마음에 든 작품을 고르고,<br/>당신의 선택으로 결말까지 이어가세요.</p>
+   <a className="login-brand" href={href('/')} aria-label={t('Iruka 홈')}><img src="/brand/iruka-logomark.svg" alt="" width="38" height="38"/><img src="/brand/iruka-wordmark-small.webp" alt="Iruka" width="112" height="35"/></a>
+   <h2 className="login-title">{t('나만의 이야기를 시작해요')}</h2>
+   <p className="login-lead">{t('마음에 든 작품을 고르고,')}<br/>{t('당신의 선택으로 결말까지 이어가세요.')}</p>
    {message&&<Banner status="info" title={message}/>}
-   <button type="button" className="login-google" disabled={blocked} aria-busy={busy==='google'} onClick={onGoogle}><GoogleMark/><span>{busy==='google'?'Google로 이동 중…':'Google로 계속하기'}</span></button>
-   <button type="button" className="login-wallet" disabled={blocked} aria-busy={busy==='wallet'} onClick={onWallet}><Wallet size={20} aria-hidden="true"/><span>{busy==='wallet'?'지갑 확인 중…':'지갑으로 계속하기'}</span></button>
+   <button type="button" className="login-google" disabled={blocked} aria-busy={busy==='google'} onClick={onGoogle}><GoogleMark/><span>{busy==='google'?t('Google로 이동 중…'):t('Google로 계속하기')}</span></button>
+   <button type="button" className="login-wallet" disabled={blocked} aria-busy={busy==='wallet'} onClick={onWallet}><Wallet size={20} aria-hidden="true"/><span>{busy==='wallet'?t('지갑 확인 중…'):t('지갑으로 계속하기')}</span></button>
    {error&&<Banner status="error" title={error}/>}
-   <p className="login-note">처음이라면 로그인과 함께 계정이 만들어져요.</p>
-   <a className="login-browse" href={href('/')}>먼저 둘러보기</a>
+   <p className="login-note">{t('처음이라면 로그인과 함께 계정이 만들어져요.')}</p>
+   <a className="login-browse" href={href('/')}>{t('먼저 둘러보기')}</a>
   </div>
  </section></div></IrukaTheme>;
 }

@@ -1,3 +1,4 @@
+import {locale,t} from '../../shared/language';
 import {PearlIcon} from '../../ui/PearlIcon';
 import {useReader} from './ReaderProvider';
 import {useResource} from './useResource';
@@ -9,6 +10,6 @@ export function HeaderCredits(){
 function Balance(){
  const {api,href}=useReader();const balance=useResource(()=>api.getBalance(),[api]);
  if(!balance.data)return null;
- const amount=balance.data.available.toLocaleString('ko-KR');
- return <a className="reader-credits" href={href('/credits')} aria-label={`펄 ${amount}개`}><PearlIcon size={16}/>{amount}</a>;
+ const amount=balance.data.available.toLocaleString(locale());
+ return <a className="reader-credits" href={href('/credits')} aria-label={t('펄 {amount}개',{amount})}><PearlIcon size={16}/>{amount}</a>;
 }
