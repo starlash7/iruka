@@ -1,6 +1,13 @@
 /* Touch screens get 44px targets (design.md); mouse pointers keep the compact sizes set by each component.
    !important because those component rules load in varying order and specificity. */
 @media (pointer: coarse) {
+  /* An iPhone zooms the page in when a field with text under 16px is pressed. */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  textarea,
+  select {
+    font-size: 16px !important;
+    text-overflow: ellipsis;
+  }
   :is(
     .reader-credits,
     .home-tags a,

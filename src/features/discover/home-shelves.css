@@ -139,13 +139,10 @@
 .reader .feature-card-title {
   color: #fff;
 }
-/* On a phone the arrow, half outside its row, would be cut by the edge of the screen. */
+/* The arrows float above everything, so on a phone they would cover the bottom menu. Rows are swiped there. */
 @media (max-width: 800px) {
-  .home-shelves [popover] > div:last-child {
-    margin-inline-end: 8px;
-  }
-  .home-shelves [popover] > div:first-child {
-    margin-inline-start: 8px;
+  .home-shelves [popover] {
+    display: none;
   }
 }
 /* A two-line title must not push the covers beside it down. */

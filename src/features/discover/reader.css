@@ -1060,6 +1060,10 @@
   .reader:not(.reader--chat) {
     padding-bottom: 72px;
   }
+  /* Room for the bottom menu, which a dialog does not have. */
+  .ui-modal .reader:not(.reader--chat) {
+    padding-bottom: 0;
+  }
   .reader-top-actions a {
     min-width: 44px;
   }

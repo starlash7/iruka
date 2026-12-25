@@ -153,11 +153,11 @@ export function MessageList({
                 <ChatImage key={index} {...image} />
               ))}
               <div className="chat-message-tools">
-                {message.role === 'assistant' &&
-                  message.id === activeId &&
-                  messages.some(
-                    (item) => item.id === message.parentMessageId && item.role === 'user',
-                  ) && (
+                {message.id === activeId &&
+                  (message.role === 'user' ||
+                    messages.some(
+                      (item) => item.id === message.parentMessageId && item.role === 'user',
+                    )) && (
                     <Button
                       variant="ghost"
                       aria-label={t('재생성')}
