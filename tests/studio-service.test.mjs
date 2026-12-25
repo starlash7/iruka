@@ -76,3 +76,42 @@ test('draft isolation, immutable publication, pinned chats, revisions and owners
     await db.close();
   }
 });
+test('only the owner deletes a draft, and never a work that was published', async () => {
+  const db = await createTestDatabase();
+  try {
+    await migrateStudio(db);
+    const [user, other] = (
+      await db.query(
+        "INSERT INTO users(privy_did) VALUES ('did:privy:author'),('did:privy:stranger') RETURNING id",
+      )
+    ).rows.map((row) => row.id);
+    const service = createStudioService({ db }),
+      input = makeDraft();
+    input.title = '원본';
+    input.privateConfig.systemPrompt = '비공개 원고';
+    input.publicSnapshot.openings = [
+      { id: 'start', title: '시작', prologue: '밤', firstMessage: '', suggestedReplies: [] },
+    ];
+    const kept = await service.saveDraft(user, input),
+      gone = await service.saveDraft(user, input),
+      published = await service.saveDraft(user, input);
+    await service.createAsset(user, gone.work.id, { code: 'A', label: '문' });
+    await service.publishVersion(user, published.work.id, published.revision);
+    await assert.rejects(service.deleteDraft(other, gone.work.id), { code: 'FORBIDDEN' });
+    await assert.rejects(service.deleteDraft(user, published.work.id), { code: 'CONFLICT' });
+    await service.deleteDraft(user, gone.work.id);
+    await assert.rejects(service.deleteDraft(user, gone.work.id), { code: 'NOT_FOUND' });
+    // An editor left open in another tab must not bring it back.
+    await assert.rejects(service.saveDraft(user, { ...gone.draft, revision: gone.revision }), {
+      code: 'NOT_FOUND',
+    });
+    assert.deepEqual(
+      (await service.listWorks(user)).map((work) => work.id).sort(),
+      [kept.work.id, published.work.id].sort(),
+    );
+    assert.equal((await db.query('SELECT 1 FROM studio_assets')).rows.length, 0);
+    assert.equal((await getPublicWork(db, published.work.id)).title, '원본');
+  } finally {
+    await db.close();
+  }
+});

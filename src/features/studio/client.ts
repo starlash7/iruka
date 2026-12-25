@@ -46,6 +46,10 @@ export function createStudioClient(enabled: boolean) {
         draft.id ? 'PUT' : 'POST',
         draft,
       ),
+    remove: (id: string) =>
+      api.request<{ deleted: true }>(`/api/studio/works/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }),
     publish: (id: string, revision: number) =>
       write<PrivateWorkVersionDto>(`/api/studio/works/${id}/publish`, 'POST', { revision }),
     asset: (id: string, code: string, label: string) =>

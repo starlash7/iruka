@@ -87,7 +87,7 @@ export async function findProblems(touch, within) {
       problems.push(`그림이 안 나옴: ${image.getAttribute('src')?.slice(0, 80)}`);
   // The arrows of a row come first: going through its cards swipes the row to the end, where the arrow goes away.
   const controls = [
-    ...(within ? document.querySelector(within) : document).querySelectorAll(
+    ...((within && document.querySelector(within)) || document).querySelectorAll(
       'button,a[href],input,select,textarea,summary,[role="button"]',
     ),
   ].sort((a, b) => !!b.closest('[popover]') - !!a.closest('[popover]'));

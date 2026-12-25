@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { startChrome, wait } from './browser.mjs';
 import { findProblems } from './check.mjs';
-import { openSite } from './site.mjs';
+import { draftTitle, openSite } from './site.mjs';
 
 // Usage: npm run eval:screens             every screen, phone and desktop, Korean and English
 //        npm run eval:screens -- chat     only screens whose name contains "chat"
@@ -15,7 +15,7 @@ const sizes = [
 ];
 const site = await openSite(),
   chrome = await startChrome(site.browserFetch);
-/** `press` opens something on the page before it is checked; `out` visits without a login, `from` opens at that width first, like a phone that is turned. */
+/** `press` opens something on the page before it is checked; `show` scrolls to what sits below the first screen for the picture; `out` visits without a login, `from` opens at that width first, like a phone that is turned. */
 const screens = ({ work, fresh, fork, end }) => [
   { name: 'home', path: '/' },
   { name: 'home-out', path: '/', out: true },
@@ -50,6 +50,13 @@ const screens = ({ work, fresh, fork, end }) => [
   { name: 'favorites', path: '/favorites' },
   { name: 'notifications', path: '/notifications' },
   { name: 'studio', path: '/studio' },
+  { name: 'studio-works', path: '/studio', show: '.studio-work' },
+  {
+    name: 'studio-delete',
+    path: '/studio',
+    press: '.studio-work-delete',
+    within: 'dialog[open]',
+  },
   { name: 'editor', path: `/studio/${work}` },
   { name: 'account', path: '/account' },
   { name: 'personas', path: '/personas' },
@@ -60,7 +67,7 @@ const screens = ({ work, fresh, fork, end }) => [
 ];
 const ready =
   "document.querySelector('#main')?.innerText.trim().length>20&&!document.querySelector('#main [aria-busy=\"true\"]')&&document.fonts.status==='loaded'";
-async function visit(tab, { path, press, out, from, language }) {
+async function visit(tab, { path, press, show, out, from, language }) {
   if (from) await tab.resize({ width: from });
   await tab.open(
     site.url + path,
@@ -73,6 +80,9 @@ async function visit(tab, { path, press, out, from, language }) {
       await tab.run(`document.querySelector(${JSON.stringify(press)}).click()`);
     else problems.push(`누를 것이 없음: ${press}`);
   }
+  if (show && !(await tab.until(`document.querySelector('${show}')`, 3000)))
+    problems.push(`보여 줄 것이 없음: ${show}`);
+  if (show) await tab.run(`document.querySelector('${show}').scrollIntoView({ block: 'center' })`);
   await wait(300);
   return problems;
 }
@@ -150,6 +160,44 @@ async function changeLines() {
   tab.close();
   return problems;
 }
+/** The author looks at a published story and clears a draft. Only the draft goes, and it stays gone after a reload. */
+async function clearDraft() {
+  const tab = await chrome.tab(sizes[1]),
+    problems = [],
+    card = (title) =>
+      `[...document.querySelectorAll('.studio-work')].find((item)=>item.innerText.includes(${JSON.stringify(title)}))`,
+    cards = () => tab.run("document.querySelectorAll('.studio-work').length");
+  await visit(tab, { path: '/studio', language: 'ko' });
+  await tab.until(card(draftTitle), 4000);
+  const before = await cards();
+  if (
+    !(await tab.run(
+      `[...document.querySelectorAll('.studio-work')].every((item)=>!!item.querySelector('a[href^="/works/"]')!==!!item.querySelector('.studio-work-delete'))&&!!document.querySelector('.studio-work a[href^="/works/"]')`,
+    ))
+  )
+    problems.push('발행한 작품에는 보기, 초안에는 삭제만 있어야 함');
+  if (
+    (await tab.run(
+      "new Set([...document.querySelectorAll('.studio-work-actions > *')].map((item)=>{const style=getComputedStyle(item);return [style.fontSize,style.fontWeight,style.color].join()})).size",
+    )) !== 1
+  )
+    problems.push('카드의 버튼과 링크 글자 모양이 서로 다름');
+  await tab.run(`${card(draftTitle)}?.querySelector('.studio-work-delete')?.click()`);
+  if (!(await tab.until("document.querySelector('dialog[open] .ui-button--primary')", 2000)))
+    problems.push('삭제하기 전에 묻지 않음');
+  else {
+    await tab.run("document.querySelector('dialog[open] .ui-button--primary').click()");
+    if (!(await tab.until(`!${card(draftTitle)}&&!document.querySelector('dialog[open]')`, 4000)))
+      problems.push('지운 초안이 목록에 남음');
+    await visit(tab, { path: '/studio', language: 'ko' });
+    await tab.until("document.querySelector('.studio-work')", 4000);
+    if ((await tab.run(`!!${card(draftTitle)}`)) || (await cards()) !== before - 1)
+      problems.push('다시 열면 목록이 다름');
+  }
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
 let failed = 0,
   total = 0;
 try {
@@ -185,11 +233,14 @@ try {
       }),
     ),
   );
-  if ('chat-change'.includes(only)) {
+  for (const [name, run] of [
+    ['chat-change', changeLines],
+    ['studio-clear', clearDraft],
+  ].filter(([name]) => name.includes(only))) {
     total++;
-    const problems = await changeLines();
+    const problems = await run();
     if (problems.length) failed++;
-    for (const problem of problems) found.set(`chat-change\t${problem}`, ['390/ko']);
+    for (const problem of problems) found.set(`${name}\t${problem}`, ['390/ko']);
   }
   for (const [key, where] of [...found].sort(([a], [b]) => a.localeCompare(b))) {
     const [name, problem] = key.split('\t');

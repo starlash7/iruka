@@ -140,6 +140,7 @@ export const englishFromServer: Record<string, string> = {
     'Use a valid PNG up to 5 MB and 4096×4096.',
   '작성자만 편집할 수 있어요.': 'Only the writer can edit this story.',
   '편집 초안이 없어요.': 'There is no draft to edit.',
+  '발행한 작품은 삭제할 수 없어요.': 'A published story cannot be deleted.',
   '이 작품이 소유한 이미지만 사용할 수 있어요.': 'Use only images that belong to this story.',
   '등록된 소유 이미지만 사용할 수 있어요.': 'Use only images you uploaded.',
   '다른 저장 내용이 있어요. 다시 열어 확인해 주세요.':

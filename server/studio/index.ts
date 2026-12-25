@@ -172,6 +172,23 @@ export function createStudioService({
         return getWork(tx, userId, id);
       });
     },
+    /** Only a draft nobody could ever read. A published work stays: readers' chats are pinned to its versions. */
+    async deleteDraft(userId: string, id: string) {
+      return db.transaction(async (tx) => {
+        await lockWork(tx, userId, id);
+        const { rows } = await tx.query(
+          'SELECT 1 FROM work_versions WHERE work_id=$1 AND published_at IS NOT NULL LIMIT 1',
+          [id],
+        );
+        if (rows.length) throw new ApiError('CONFLICT', '발행한 작품은 삭제할 수 없어요.');
+        for (const sql of [
+          'DELETE FROM studio_assets WHERE work_id=$1',
+          'DELETE FROM studio_drafts WHERE work_id=$1',
+          'DELETE FROM works WHERE id=$1',
+        ])
+          await tx.query(sql, [id]);
+      });
+    },
     async publishVersion(userId: string, id: string, revision?: number) {
       return db.transaction(async (tx) => {
         await lockWork(tx, userId, id);
