@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { makeDraft } from '../../src/features/studio/draft.ts';
 import { createWorld } from '../world.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const kinds = {
@@ -78,6 +79,8 @@ async function prepareChats(world, name) {
   }
   return out;
 }
+/** A story the author started and never published. */
+export const draftTitle = '쓰다 만 이야기';
 export async function openSite() {
   const browserFetch = globalThis.fetch,
     [app, world] = await Promise.all([buildApp(), createWorld({ pearls: 200 })]);
@@ -90,6 +93,13 @@ export async function openSite() {
     ),
     reader = privy_did.replace('did:privy:', '');
   const chats = await prepareChats(world, reader);
+  await world.handle(
+    new Request('http://eval.local/api/studio/works', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${reader}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...makeDraft(), title: draftTitle }),
+    }),
+  );
   // Writes what those chats spent to the chain, so the ledger has rows to show.
   await world.maintain();
   await world.maintain();

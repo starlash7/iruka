@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile, link, unlink } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile, link, unlink } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { ImageStorage } from './storage.ts';
+import { requireId } from '../core/http.ts';
 /** Explicit local development/test adapter, never enabled by a default or env toggle. */
 export function createLocalImageStorage(directory: string): ImageStorage {
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL)
@@ -34,6 +35,9 @@ export function createVolumeImageStorage(directory: string): ImageStorage {
       } finally {
         await unlink(temporary);
       }
+    },
+    async removeWork(workId) {
+      await rm(join(root, requireId(workId)), { recursive: true, force: true });
     },
     async get(key) {
       try {

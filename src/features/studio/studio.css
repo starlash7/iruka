@@ -338,11 +338,6 @@
   font-size: 12px;
   padding: 3px 10px;
 }
-.studio-work-copy .studio-work-edit {
-  font-size: 13px;
-  margin-top: auto;
-  color: var(--ink);
-}
 .studio-batch {
   padding: 18px;
   border: 1px solid var(--line);
@@ -609,11 +604,62 @@
   font-size: 11px;
   font-weight: 600;
 }
-.studio-work-copy .studio-work-edit {
+.studio-work-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  margin-top: auto;
+}
+.studio-work-list .studio-work-actions > * {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
   color: #716a76;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* The whole card opens the editor; the other action sits above it. */
+.studio-work-list .studio-work {
+  position: relative;
+}
+.studio-work-edit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+.studio-work-actions > :not(.studio-work-edit) {
+  position: relative;
+}
+.studio-work-list .studio-work-actions > :hover {
+  color: var(--ink);
+}
+@media (pointer: coarse) {
+  .studio-work-list .studio-work-actions > * {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.studio-delete {
+  display: grid;
+  gap: 20px;
+  padding-top: 10px;
+}
+.studio-delete p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.studio-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .studio-list-page .studio-empty {
   border: 1px dashed var(--line);

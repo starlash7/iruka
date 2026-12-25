@@ -72,6 +72,14 @@ export function createStudioHandler({
           id ? await service.getWork(user.id, id) : await service.listWorks(user.id),
           requestId,
         );
+      if (id && !action && request.method === 'DELETE') {
+        await service.deleteDraft(user.id, id);
+        // The draft is already gone and nobody can open its images, so a failed cleanup is not the author's problem.
+        await imageStorage
+          ?.removeWork(id)
+          .catch(() => console.error('Draft image cleanup failed; files left behind'));
+        return jsonResponse({ deleted: true }, requestId);
+      }
       if (!['POST', 'PUT'].includes(request.method))
         throw new ApiError('NOT_FOUND', '경로를 찾을 수 없어요.');
       if (id && action === 'images' && request.method === 'POST') {

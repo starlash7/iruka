@@ -158,6 +158,12 @@ test('explicit local storage survives reopen, is immutable and rejects traversal
     assert.deepEqual(await createLocalImageStorage(dir).get(key), png());
     await assert.rejects(store.put(key, png(55)), /mismatch/);
     await assert.rejects(store.get('../../private'), /Invalid/);
+    const other = key.replace(/^1/, '2');
+    await store.put(other, png());
+    await assert.rejects(store.removeWork('..'), { code: 'INVALID_REQUEST' });
+    await store.removeWork(key.split('/')[0]);
+    assert.equal(await store.get(key), null);
+    assert.deepEqual(await store.get(other), png());
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -180,6 +186,9 @@ test('HTTP upload is authenticated, bounded and unavailable without explicit sto
       },
       async get(k) {
         return files.get(k) ?? null;
+      },
+      async removeWork(id) {
+        for (const key of files.keys()) if (key.startsWith(id)) files.delete(key);
       },
     };
     const handler = createProduct({ db, verifyToken, imageStorage }).handler;
@@ -214,6 +223,12 @@ test('HTTP upload is authenticated, bounded and unavailable without explicit sto
     assert.equal(image.headers.get('x-content-type-options'), 'nosniff');
     assert.equal((await handler(req(path, 'POST', png()))).status, 201);
     assert.equal((await db.query('SELECT id FROM studio_assets')).rows.length, 1);
+    const remove = () => handler(req(`/api/studio/works/${work.work.id}`, 'DELETE'));
+    assert.equal(files.size, 1);
+    assert.equal((await remove()).status, 200);
+    assert.equal(files.size, 0);
+    assert.equal((await handler(req(asset.url))).status, 404);
+    assert.equal((await remove()).status, 404);
   } finally {
     await db.close();
   }

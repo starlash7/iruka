@@ -1,13 +1,14 @@
 import { locale, t } from '../../shared/language';
 import { useEffect, useMemo, useState } from 'react';
-import { Page, Button } from '../../ui';
+import { Page, Button, Modal } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { createStudioClient } from './client';
 import { makeDraft } from './draft';
+import type { StudioListItem } from './types';
 import './studio.css';
 import { StudioSession } from './StudioSession';
 import { StoredImage } from './ImageField';
-import { BookOpen, Plus, ArrowUpRight } from 'lucide-react';
+import { BookOpen, Plus, ArrowUpRight, Trash2 } from 'lucide-react';
 import { StateArtwork } from '../../ui/StateArtwork';
 import { SettlementPanel } from './SettlementPanel';
 import { InsightsOverview } from './InsightsOverview';
@@ -21,7 +22,8 @@ export default function StudioPage({ authEnabled = false }: RoutePageProps) {
 }
 function StudioList({ authEnabled }: { authEnabled: boolean }) {
   const client = useMemo(() => createStudioClient(authEnabled), [authEnabled]);
-  const [works, setWorks] = useState<Awaited<ReturnType<typeof client.list>>>([]);
+  const [works, setWorks] = useState<StudioListItem[]>([]);
+  const [removing, setRemoving] = useState<StudioListItem | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -139,7 +141,7 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
       )}
       <div className="studio-work-list">
         {visible.map((w) => (
-          <a className="studio-work" key={w.id} href={`/studio/${encodeURIComponent(w.id)}`}>
+          <article className="studio-work" key={w.id}>
             <div className="studio-work-cover">
               {w.coverUrl ? (
                 <StoredImage url={w.coverUrl} alt="" client={client} />
@@ -158,15 +160,97 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
                   {t('{value} 수정', { value: new Date(w.updatedAt).toLocaleDateString(locale()) })}
                 </time>
               )}
-              <span className="studio-work-edit">
-                {t('편집하기')}
-                <ArrowUpRight size={16} />
-              </span>
+              <div className="studio-work-actions">
+                <a
+                  className="studio-work-edit"
+                  href={`/studio/${encodeURIComponent(w.id)}`}
+                  aria-label={t('{name} 편집하기', { name: w.title || t('제목 없는 작품') })}
+                >
+                  {t('편집하기')}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+                {w.published ? (
+                  <a href={`/works/${encodeURIComponent(w.id)}`}>{t('공개 작품 보기')}</a>
+                ) : (
+                  <button
+                    type="button"
+                    className="studio-work-delete"
+                    aria-label={t('{name} 삭제', { name: w.title || t('제목 없는 작품') })}
+                    onClick={() => setRemoving(w)}
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                    {t('삭제')}
+                  </button>
+                )}
+              </div>
             </div>
-          </a>
+          </article>
         ))}
       </div>
+      {removing && (
+        <DeleteDraft
+          work={removing}
+          remove={client.remove}
+          onClose={() => setRemoving(null)}
+          onDeleted={() => {
+            setWorks((items) => items.filter((item) => item.id !== removing.id));
+            setRemoving(null);
+          }}
+        />
+      )}
     </Page>
+  );
+}
+
+function DeleteDraft({
+  work,
+  remove,
+  onClose,
+  onDeleted,
+}: {
+  work: StudioListItem;
+  remove: (id: string) => Promise<unknown>;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  async function confirm() {
+    setBusy(true);
+    setError('');
+    try {
+      await remove(work.id);
+      onDeleted();
+    } catch (error) {
+      setError((error as Error).message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal
+      open
+      title={t('초안 삭제')}
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <div className="studio-delete">
+        <p>
+          {t('‘{name}’ 초안과 등록한 이미지를 삭제할까요? 되돌릴 수 없어요.', {
+            name: work.title || t('제목 없는 작품'),
+          })}
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <div className="studio-delete-actions">
+          <Button variant="secondary" disabled={busy} onClick={onClose}>
+            {t('취소')}
+          </Button>
+          <Button disabled={busy} onClick={() => void confirm()}>
+            {busy ? t('삭제 중…') : t('삭제')}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

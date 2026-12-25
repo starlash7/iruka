@@ -671,6 +671,10 @@ export const english = {
   '표지 없음': 'No cover',
   '{value} 수정': 'Edited {value}',
   편집하기: 'Edit',
+  '{name} 편집하기': 'Edit {name}',
+  '초안 삭제': 'Delete draft',
+  '‘{name}’ 초안과 등록한 이미지를 삭제할까요? 되돌릴 수 없어요.':
+    'Delete the draft ‘{name}’ and its images? This cannot be undone.',
   '로그인 후 내 작품을 만들고 관리할 수 있어요.': 'Sign in to create and manage your stories.',
   '이미지는 5MB 이하로 선택해 주세요.': 'Choose an image up to 5 MB.',
   'PNG, JPEG, WebP 이미지를 선택해 주세요.': 'Choose a PNG, JPEG or WebP image.',
