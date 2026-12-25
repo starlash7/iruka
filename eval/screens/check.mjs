@@ -71,6 +71,17 @@ export async function findProblems(touch, within) {
       field.value = '';
       if (needed > height + 2) problems.push(`안내 문구가 잘림: "${field.placeholder}"`);
     }
+  // An iPhone zooms the whole page in when a field with smaller text is pressed, and does not zoom back out.
+  if (touch)
+    for (const field of document.querySelectorAll('input,textarea,select')) {
+      const size = parseFloat(getComputedStyle(field).fontSize);
+      if (
+        visible(field) &&
+        size < 16 &&
+        !['checkbox', 'radio', 'file', 'range'].includes(field.type)
+      )
+        problems.push(`글자가 ${size}px라 누르면 아이폰이 화면을 키움: ${name(field)}`);
+    }
   for (const image of document.images)
     if (visible(image) && image.complete && !image.naturalWidth)
       problems.push(`그림이 안 나옴: ${image.getAttribute('src')?.slice(0, 80)}`);
@@ -144,6 +155,21 @@ export async function findProblems(touch, within) {
         `터치 영역이 ${Math.max(Math.round(box.width), broad)}×${Math.max(Math.round(box.height), tall)}px: ${name(element)}`,
       );
   }
+  // The arrow of a row floats above everything, so it is looked at where it meets the menu fixed to the bottom.
+  const menu = within ? null : document.querySelector('.reader-mobile-nav');
+  if (menu && visible(menu))
+    for (const arrow of document.querySelectorAll('[popover] button')) {
+      if (!visible(arrow)) continue;
+      const bar = menu.getBoundingClientRect(),
+        middle = (box) => box.top + box.height / 2;
+      scrollBy({ top: middle(arrow.getBoundingClientRect()) - middle(bar), behavior: 'instant' });
+      for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame);
+      const box = arrow.getBoundingClientRect();
+      if (arrow.contains(document.elementFromPoint(box.left + box.width / 2, middle(bar)))) {
+        problems.push(`아래 메뉴 위에 떠 있음: ${name(arrow)}`);
+        break;
+      }
+    }
   scrollTo({ top: 0, behavior: 'instant' });
   return [...new Set(problems)];
 }

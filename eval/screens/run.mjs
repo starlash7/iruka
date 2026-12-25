@@ -23,6 +23,18 @@ const screens = ({ work, fresh, fork, end }) => [
   { name: 'search', path: '/search' },
   { name: 'tag', path: `/tags/${encodeURIComponent('로맨스')}` },
   { name: 'work', path: `/works/${work}` },
+  {
+    name: 'work-menu',
+    path: `/works/${work}`,
+    press: '.reader-profile-trigger',
+    within: '.reader-profile-popover',
+  },
+  {
+    name: 'work-start',
+    path: `/works/${work}`,
+    press: '.work-start-action button:last-of-type',
+    within: 'dialog[open]',
+  },
   { name: 'work-out', path: `/works/${work}`, out: true },
   { name: 'chat-fresh', path: `/chat/${fresh}` },
   { name: 'chat-fork', path: `/chat/${fork}` },
@@ -93,6 +105,51 @@ async function prove() {
   tab.close();
   if (missed.length) throw new Error(`일부러 망가뜨린 화면을 못 잡았어요: ${missed.join(', ')}`);
 }
+/** What a reader does to a line already sent. After each step the story has to go on, never stop at a line nobody answers. */
+async function changeLines() {
+  const tab = await chrome.tab(sizes[1]),
+    problems = [],
+    lines = `[...document.querySelectorAll('[data-message-id]')]`,
+    tool = (label) =>
+      `[...${lines}.at(-1).querySelectorAll('button')].find((item)=>item.getAttribute('aria-label')==='${label}')`,
+    write = (field, text) =>
+      `(()=>{const field=document.querySelector('${field}');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,'${text}');field.dispatchEvent(new Event('input',{bubbles:true}))})()`,
+    answered = (text) =>
+      tab.until(
+        `${lines}.at(-1).classList.contains('chat-message--assistant')&&${lines}.at(-2).innerText.includes('${text}')&&${lines}.filter((item)=>item.classList.contains('chat-message--user')).length===1`,
+        4000,
+      ),
+    dropAnswer = async () => {
+      await tab.run(`${tool('삭제')}.click()`);
+      await tab.until("document.querySelector('dialog[open] .reader-start button')", 2000);
+      await tab.run("document.querySelector('dialog[open] .reader-start button').click()");
+      return tab.until(`${lines}.at(-1).classList.contains('chat-message--user')`, 4000);
+    };
+  await visit(tab, { path: `/chat/${site.chats.ko.sent}`, language: 'ko' });
+  await tab.run(
+    `[...${lines}.at(-2).querySelectorAll('button')].find((item)=>item.getAttribute('aria-label')==='수정').click()`,
+  );
+  await tab.until("document.querySelector('dialog[open] textarea')", 2000);
+  await tab.run(write('dialog[open] textarea', '장부를 다시 본다'));
+  await wait(100);
+  await tab.run("document.querySelector('dialog[open] .reader-start button').click()");
+  if (!(await answered('장부를 다시 본다'))) problems.push('고친 말에 답이 오지 않음');
+  else {
+    await dropAnswer();
+    await tab.run(`${tool('재생성')}?.click()`);
+    if (!(await answered('장부를 다시 본다'))) problems.push('답을 지운 뒤 다시 받을 수 없음');
+    else {
+      await dropAnswer();
+      await tab.run(write('.chat-composer textarea', '문을 연다'));
+      await wait(100);
+      await tab.run("document.querySelector('.chat-composer .chat-send').click()");
+      if (!(await answered('문을 연다'))) problems.push('답을 지운 뒤 새로 쓴 말이 막힘');
+    }
+  }
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
 let failed = 0,
   total = 0;
 try {
@@ -128,6 +185,12 @@ try {
       }),
     ),
   );
+  if ('chat-change'.includes(only)) {
+    total++;
+    const problems = await changeLines();
+    if (problems.length) failed++;
+    for (const problem of problems) found.set(`chat-change\t${problem}`, ['390/ko']);
+  }
   for (const [key, where] of [...found].sort(([a], [b]) => a.localeCompare(b))) {
     const [name, problem] = key.split('\t');
     console.log(`실패  ${name}  ${problem}  (${where.join(', ')})`);

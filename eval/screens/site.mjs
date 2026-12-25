@@ -35,7 +35,7 @@ async function buildApp() {
     remove: () => rmSync(outDir, { recursive: true, force: true }),
   };
 }
-/** Chats a reader would have: just opened, long, at a fork, and finished; in Korean and in English. */
+/** Chats a reader would have: just opened, long, at a fork, finished, and with one line sent; in Korean and in English. */
 async function prepareChats(world, name) {
   const reader = world.reader(name),
     plays = {
@@ -71,8 +71,10 @@ async function prepareChats(world, name) {
     };
     const fresh = (await reader.open(slug)).id,
       fork = await reach(false),
-      end = await reach(true);
-    out[language] = { work: world.workId(slug), fresh, fork, end };
+      end = await reach(true),
+      sent = await reader.open(slug);
+    await sent.say(line, reply);
+    out[language] = { work: world.workId(slug), fresh, fork, end, sent: sent.id };
   }
   return out;
 }

@@ -1269,6 +1269,11 @@
   .work-page .work-hero {
     z-index: 20;
   }
+  /* The account menu opens over the hero. */
+  .reader-top:has(~ * .work-hero) {
+    position: relative;
+    z-index: 21;
+  }
 }
 
 /* Ending slots wear the work's own cover: blurred while locked, clear once reached. */

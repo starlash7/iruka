@@ -6,6 +6,13 @@ import { WorkCover } from './WorkGrid';
 import { loadPublicImage } from '../media/publicImages';
 import { ChevronDown } from 'lucide-react';
 import './work-detail.css';
+const introductionImages = (work: PublicWorkDetailDto) =>
+  (work.snapshot?.gallery ?? []).filter(
+    (item) => item.introduction && item.imageUrl !== work.bannerUrl,
+  );
+/** A work without a longer description or pictures for it has no introduction to show. */
+export const hasIntroduction = (work: PublicWorkDetailDto) =>
+  !!work.description.trim() || !!introductionImages(work).length;
 export function WorkPresentation({
   work,
   loadImage,
@@ -18,13 +25,12 @@ export function WorkPresentation({
     imageLoader = loadImage ?? loadPublicImage;
   return (
     <>
-      <section className="reader-detail-section" id="work-introduction">
-        <h2>{t('작품 소개')}</h2>
-        <p className="reader-prose">{work.description}</p>
-        <div className="work-introduction-images">
-          {gallery
-            .filter((item) => item.introduction && item.imageUrl !== work.bannerUrl)
-            .map((item) => (
+      {hasIntroduction(work) && (
+        <section className="reader-detail-section" id="work-introduction">
+          <h2>{t('작품 소개')}</h2>
+          <p className="reader-prose">{work.description}</p>
+          <div className="work-introduction-images">
+            {introductionImages(work).map((item) => (
               <StoryImage
                 loadImage={imageLoader}
                 key={item.id}
@@ -32,8 +38,9 @@ export function WorkPresentation({
                 alt={item.title || work.title}
               />
             ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
       {!!snapshot?.characters.length && (
         <section className="reader-detail-section" id="work-characters">
           <h2>{t('등장인물')}</h2>

@@ -6,6 +6,7 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { useReplySuggestions, SuggestionChips, AssistButtons } from './ComposerAssist';
 import type { RoutePageProps } from '../../routes/paths';
 import type { MessageDto } from '../../shared/contracts';
+import type { ChatView } from '../discover/readerApi';
 import { ReaderLayout } from '../discover/ReaderLayout';
 import { useReader } from '../discover/ReaderProvider';
 import { useResource } from '../discover/useResource';
@@ -221,16 +222,33 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
       document.fonts.removeEventListener('loadingdone', refit);
     };
   }, [opened]);
-  async function send() {
-    if (disabled || !draft.trim()) return;
-    const content = draft;
+  /** Goes on from the last message. The server takes no second line after one still waiting for its answer
+   * (its answer was deleted), so other words are written over that line first. */
+  async function say(content: string) {
+    let view = session.view!;
+    const last = view.messages.find((item) => item.id === view.chat.activeMessageId);
+    if (last?.role === 'user' && last.content !== content) {
+      const saved = await session.mutate(
+        async () => (view = await api.editMessage(params.chatId, last.id, content)),
+      );
+      if (!saved) return false;
+    }
+    return answer(view, content);
+  }
+  async function answer(view: ChatView, content: string) {
+    const parentMessageId = view.chat.activeMessageId,
+      waiting = view.messages.find((item) => item.id === parentMessageId && item.role === 'user');
     const done = await session.send({
-      content,
-      parentMessageId: session.view?.chat.activeMessageId ?? null,
+      content: waiting?.content ?? content,
+      parentMessageId,
       model: selected!.id,
     });
-    if (done) setDraft('');
     balance.reload();
+    return done;
+  }
+  async function send() {
+    if (disabled || !draft.trim()) return;
+    if (await say(draft)) setDraft('');
     requestAnimationFrame(() => composer.current?.focus());
   }
   function onAction(kind: 'edit' | 'delete' | 'regenerate' | 'branch', message: MessageDto) {
@@ -248,10 +266,13 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
         });
       return;
     }
-    const parent = session.view?.messages.find((item) => item.id === message.parentMessageId);
-    if (parent?.role === 'user' && selected && !disabled)
+    const line =
+      message.role === 'user'
+        ? message
+        : session.view?.messages.find((item) => item.id === message.parentMessageId);
+    if (line?.role === 'user' && selected && !disabled)
       void session
-        .send({ content: parent.content, parentMessageId: parent.id, model: selected.id })
+        .send({ content: line.content, parentMessageId: line.id, model: selected.id })
         .finally(balance.reload);
   }
   const failed = (session.error || session.canRetry || session.needsRefresh) && !session.busy;
@@ -376,7 +397,9 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                     {models.data?.map((item) => (
                       <option key={item.id} value={item.id} disabled={!item.available}>
                         {item.name}
-                        {item.credits !== null ? ` · ${item.credits}` : ''}
+                        {item.credits !== null
+                          ? t(' · {credits}펄', { credits: item.credits })
+                          : ''}
                       </option>
                     ))}
                   </select>
@@ -428,14 +451,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                     read={readOptions(session.view.messages, story.awaiting?.id)}
                     disabled={disabled || session.busy}
                     onPick={(label) => {
-                      if (disabled) return;
-                      void session
-                        .send({
-                          content: label,
-                          parentMessageId: session.view?.chat.activeMessageId ?? null,
-                          model: selected!.id,
-                        })
-                        .finally(balance.reload);
+                      if (!disabled) void say(label);
                     }}
                   />
                 ) : null
@@ -598,11 +614,12 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
           onConfirm={async (content) => {
             if (!action) return;
             setMutationError(null);
+            let view = session.view!;
             const saved = await session.mutate(async () => {
               try {
-                return await (action.kind === 'edit'
+                return (view = await (action.kind === 'edit'
                   ? api.editMessage(params.chatId, action.message.id, content)
-                  : api.deleteMessage(params.chatId, action.message.id));
+                  : api.deleteMessage(params.chatId, action.message.id)));
               } catch (error) {
                 setMutationError(
                   error instanceof Error ? error : new Error(t('요청을 처리하지 못했어요.')),
@@ -610,7 +627,9 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                 throw error;
               }
             });
-            if (saved) setAction(null);
+            if (!saved) return;
+            setAction(null);
+            if (action.kind === 'edit' && !disabled) await answer(view, content);
           }}
         />
       </div>
