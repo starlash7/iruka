@@ -79,13 +79,13 @@ export default {
           resized.push(`${name} ${selector.trim().replace(/\s+/g, ' ')}`);
       for (const [, selector, body] of css.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
         const where = `${name} ${selector.trim().replace(/\s+/g, ' ')}`;
-        // A choice inside a chip and the round and sliding controls are not fields. Touch screens set one text size for all.
+        // The round and sliding controls are not fields. Touch screens set one text size for all.
         if (
           !/^styles\.css$|touch-targets/.test(name) &&
-          /(?<![\w-])(input|select|textarea|\.ui-field|\.ui-input-box)(?![\w-])/.test(
+          /(?<![\w-])(input|textarea|\.ui-field|\.ui-input-box)(?![\w-])/.test(
             selector.replace(/:has\([^)]*\)/g, ''),
           ) &&
-          !/\.start-chip|type=|\.studio-check|\.reader-opening/.test(selector) &&
+          !/type=/.test(selector) &&
           /(^|[;\s])(border(-color|-radius)?|background(-color)?|box-shadow|font-size)\s*:/.test(
             body,
           )

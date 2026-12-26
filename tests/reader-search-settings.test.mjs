@@ -98,7 +98,7 @@ test('library dialog keeps deletion consequence and name bounds inside the modal
   );
   assert.match(edit, /<dialog/);
   assert.match(edit, /maxLength="80"/i);
-  assert.match(edit, /<option value="f" selected="">/);
+  assert.match(edit, /role="combobox"[^>]*>.*즐겨찾는 대화/);
   const remove = render(
     h(LibraryDialog, {
       ...base,

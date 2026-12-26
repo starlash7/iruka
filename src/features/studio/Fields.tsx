@@ -81,15 +81,22 @@ export function Group({
 export function Check({
   label,
   value,
+  disabled,
   onChange,
 }: {
-  label: string;
+  label: ReactNode;
   value: boolean;
+  disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
   return (
     <label className="studio-check">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        checked={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {label}
     </label>
   );

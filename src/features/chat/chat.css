@@ -1252,10 +1252,6 @@ summary.chat-progress-line::before {
 .chat-find {
   width: 100%;
 }
-.chat-model-select {
-  width: 100%;
-  min-height: 44px;
-}
 .chat-settings .reader-balance {
   display: block;
   margin: 6px 0 18px;

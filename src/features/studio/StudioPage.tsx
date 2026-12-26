@@ -1,6 +1,6 @@
 import { locale, t } from '../../shared/language';
 import { useEffect, useMemo, useState } from 'react';
-import { Page, Button, Modal } from '../../ui';
+import { Page, Button, Confirm } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { createStudioClient } from './client';
 import { makeDraft } from './draft';
@@ -188,69 +188,22 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
         ))}
       </div>
       {removing && (
-        <DeleteDraft
-          work={removing}
-          remove={client.remove}
-          onClose={() => setRemoving(null)}
-          onDeleted={() => {
+        <Confirm
+          title={t('초안 삭제')}
+          action={t('삭제')}
+          busyAction={t('삭제 중…')}
+          onConfirm={async () => {
+            await client.remove(removing.id);
             setWorks((items) => items.filter((item) => item.id !== removing.id));
-            setRemoving(null);
           }}
-        />
+          onClose={() => setRemoving(null)}
+        >
+          {t('‘{name}’ 초안과 등록한 이미지를 삭제할까요? 되돌릴 수 없어요.', {
+            name: removing.title || t('제목 없는 작품'),
+          })}
+        </Confirm>
       )}
     </Page>
-  );
-}
-
-function DeleteDraft({
-  work,
-  remove,
-  onClose,
-  onDeleted,
-}: {
-  work: StudioListItem;
-  remove: (id: string) => Promise<unknown>;
-  onClose: () => void;
-  onDeleted: () => void;
-}) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
-  async function confirm() {
-    setBusy(true);
-    setError('');
-    try {
-      await remove(work.id);
-      onDeleted();
-    } catch (error) {
-      setError((error as Error).message);
-      setBusy(false);
-    }
-  }
-  return (
-    <Modal
-      open
-      title={t('초안 삭제')}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
-    >
-      <div className="studio-delete">
-        <p>
-          {t('‘{name}’ 초안과 등록한 이미지를 삭제할까요? 되돌릴 수 없어요.', {
-            name: work.title || t('제목 없는 작품'),
-          })}
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className="studio-delete-actions">
-          <Button variant="secondary" disabled={busy} onClick={onClose}>
-            {t('취소')}
-          </Button>
-          <Button disabled={busy} onClick={() => void confirm()}>
-            {busy ? t('삭제 중…') : t('삭제')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
   );
 }
 

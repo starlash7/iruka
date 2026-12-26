@@ -1,6 +1,7 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
-import { Button } from '../../ui';
+import { Button, Select } from '../../ui';
+import { Check } from './Fields';
 import { Line } from './Fields';
 import type { StudioAsset, StudioDraft } from './types';
 import { ImageField, StoredImage } from './ImageField';
@@ -109,15 +110,17 @@ export function AssetFields({
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <label className="ui-field">
-          {t('사용 상태')}
-          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="all">{t('전체')}</option>
-            <option value="used">{t('사용 중')}</option>
-            <option value="unused">{t('미사용')}</option>
-            <option value="empty">{t('미업로드')}</option>
-          </select>
-        </label>
+        <Select
+          label={t('사용 상태')}
+          options={[
+            { value: 'all', label: t('전체') },
+            { value: 'used', label: t('사용 중') },
+            { value: 'unused', label: t('미사용') },
+            { value: 'empty', label: t('미업로드') },
+          ]}
+          value={filter}
+          onChange={setFilter}
+        />
       </div>
       <p role="status">
         {notice ||
@@ -153,23 +156,20 @@ export function AssetFields({
         ) : (
           current && (
             <section className="studio-code-slot" key={current.asset.code}>
-              <label className="studio-check">
-                <input
-                  type="checkbox"
-                  checked={!!current.selected}
-                  disabled={isImageReferenced(draft, current.asset.url)}
-                  onChange={(event) =>
-                    change((d) => {
-                      if (event.target.checked) bind(d, current.asset);
-                      else
-                        d.assets = (d.assets ?? []).filter(
-                          (item) => item.code !== current.asset.code,
-                        );
-                    })
-                  }
-                />
-                <code>{`{{img:${current.asset.code}}}`}</code>
-              </label>
+              <Check
+                label={<code>{`{{img:${current.asset.code}}}`}</code>}
+                value={!!current.selected}
+                disabled={isImageReferenced(draft, current.asset.url)}
+                onChange={(on) =>
+                  change((d) => {
+                    if (on) bind(d, current.asset);
+                    else
+                      d.assets = (d.assets ?? []).filter(
+                        (item) => item.code !== current.asset.code,
+                      );
+                  })
+                }
+              />
               {isImageReferenced(draft, current.asset.url) && (
                 <small>{t('표지·인물·시작 상황·갤러리에 연결된 이미지는 사용을 유지해요.')}</small>
               )}
@@ -194,85 +194,76 @@ export function AssetFields({
               </div>
               {current.asset.url && (
                 <>
-                  <label className="ui-field">
-                    {t('이미지 연결 위치')}
-                    <select
-                      value={placement}
-                      onChange={(event) => setPlacement(event.target.value)}
-                    >
-                      <option value="cover">{t('작품 표지')}</option>
-                      {draft.publicSnapshot.characters.map((c) => (
-                        <option key={c.id} value={`character:${c.id}`}>
-                          {c.name || t('등장인물')}
-                        </option>
-                      ))}
-                      {draft.publicSnapshot.openings.map((o) => (
-                        <option key={o.id} value={`opening:${o.id}`}>
-                          {o.title || t('시작 상황')}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <Select
+                    label={t('이미지 연결 위치')}
+                    options={[
+                      { value: 'cover', label: t('작품 표지') },
+                      ...draft.publicSnapshot.characters.map((c) => ({
+                        value: `character:${c.id}`,
+                        label: c.name || t('등장인물'),
+                      })),
+                      ...draft.publicSnapshot.openings.map((o) => ({
+                        value: `opening:${o.id}`,
+                        label: o.title || t('시작 상황'),
+                      })),
+                    ]}
+                    value={placement}
+                    onChange={setPlacement}
+                  />
                   <Button variant="secondary" onClick={() => connect(current.asset)}>
                     {t('선택한 위치에 사용')}
                   </Button>
-                  <label className="studio-check">
-                    <input
-                      type="checkbox"
-                      checked={
-                        !!draft.publicSnapshot.gallery?.some(
-                          (item) => item.imageUrl === current.asset.url,
-                        )
-                      }
-                      disabled={
-                        !draft.publicSnapshot.gallery?.some(
-                          (item) => item.imageUrl === current.asset.url,
-                        ) && (draft.publicSnapshot.gallery?.length ?? 0) >= 20
-                      }
-                      onChange={(event) =>
-                        change((d) => {
-                          if (event.target.checked) {
-                            bind(d, current.asset);
-                            d.publicSnapshot.gallery = [
-                              ...(d.publicSnapshot.gallery ?? []),
-                              {
-                                id: current.asset.id,
-                                title: current.asset.label.slice(0, 100),
-                                imageUrl: current.asset.url!,
-                                introduction: false,
-                              },
-                            ];
-                          } else
-                            d.publicSnapshot.gallery = d.publicSnapshot.gallery?.filter(
-                              (item) => item.imageUrl !== current.asset.url,
-                            );
-                        })
-                      }
-                    />
-                    {t('공개 작품 갤러리에 표시')}
-                  </label>
+                  <Check
+                    label={t('공개 작품 갤러리에 표시')}
+                    value={
+                      !!draft.publicSnapshot.gallery?.some(
+                        (item) => item.imageUrl === current.asset.url,
+                      )
+                    }
+                    disabled={
+                      !draft.publicSnapshot.gallery?.some(
+                        (item) => item.imageUrl === current.asset.url,
+                      ) && (draft.publicSnapshot.gallery?.length ?? 0) >= 20
+                    }
+                    onChange={(on) =>
+                      change((d) => {
+                        if (on) {
+                          bind(d, current.asset);
+                          d.publicSnapshot.gallery = [
+                            ...(d.publicSnapshot.gallery ?? []),
+                            {
+                              id: current.asset.id,
+                              title: current.asset.label.slice(0, 100),
+                              imageUrl: current.asset.url!,
+                              introduction: false,
+                            },
+                          ];
+                        } else
+                          d.publicSnapshot.gallery = d.publicSnapshot.gallery?.filter(
+                            (item) => item.imageUrl !== current.asset.url,
+                          );
+                      })
+                    }
+                  />
                   {draft.publicSnapshot.gallery?.some(
                     (item) => item.imageUrl === current.asset.url,
                   ) && (
-                    <label className="studio-check">
-                      <input
-                        type="checkbox"
-                        checked={
-                          draft.publicSnapshot.gallery?.find(
+                    <Check
+                      label={t('작품 소개 본문에 배치')}
+                      value={
+                        draft.publicSnapshot.gallery?.find(
+                          (item) => item.imageUrl === current.asset.url,
+                        )?.introduction === true
+                      }
+                      onChange={(on) =>
+                        change((d) => {
+                          const item = d.publicSnapshot.gallery?.find(
                             (item) => item.imageUrl === current.asset.url,
-                          )?.introduction === true
-                        }
-                        onChange={(event) =>
-                          change((d) => {
-                            const item = d.publicSnapshot.gallery?.find(
-                              (item) => item.imageUrl === current.asset.url,
-                            );
-                            if (item) item.introduction = event.target.checked;
-                          })
-                        }
-                      />
-                      {t('작품 소개 본문에 배치')}
-                    </label>
+                          );
+                          if (item) item.introduction = on;
+                        })
+                      }
+                    />
                   )}
                 </>
               )}

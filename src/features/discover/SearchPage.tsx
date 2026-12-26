@@ -1,7 +1,7 @@
 import { t, tagLabel } from '../../shared/language';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
-import { Button } from '../../ui';
+import { Button, Select } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { ReaderLayout } from './ReaderLayout';
 import { useReader } from './ReaderProvider';
@@ -49,7 +49,7 @@ export function SearchForm({
   );
 }
 export function SearchResults({ query = '', tag = '', mode = '', endings = false }: SearchFilters) {
-  const { api, href } = useReader();
+  const { api, href, navigate } = useReader();
   const state = usePages(
     (offset) => api.listWorks({ query, tag, mode, offset, endings }),
     [api, query, tag, mode, endings],
@@ -76,28 +76,18 @@ export function SearchResults({ query = '', tag = '', mode = '', endings = false
         >
           {endings ? t('결말이 있는 이야기 ×') : t('결말이 있는 이야기')}
         </a>
-        <details className="discovery-type-filter" key={mode} open={!!mode}>
-          <summary>
-            {t('작품 유형')}
-            {mode === 'story' ? t(' · 스토리') : mode === 'character' ? t(' · 캐릭터') : ''}
-          </summary>
-          <div className="reader-chips" aria-label={t('작품 유형')}>
-            {[
-              ['', t('전체')],
-              ['story', t('스토리')],
-              ['character', t('캐릭터')],
-            ].map(([value, label]) => (
-              <a
-                key={value}
-                className={mode === value ? 'is-selected' : ''}
-                aria-current={mode === value ? 'true' : undefined}
-                href={href(getSearchHref({ ...filters, mode: value }))}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        </details>
+        <Select
+          chip
+          label={t('작품 유형')}
+          placeholder={t('작품 유형')}
+          options={[
+            { value: '', label: t('전체') },
+            { value: 'story', label: t('스토리') },
+            { value: 'character', label: t('캐릭터') },
+          ]}
+          value={mode}
+          onChange={(mode) => navigate(getSearchHref({ ...filters, mode }))}
+        />
       </div>
       <WorkPages
         state={state}

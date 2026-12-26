@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import type { ReactNode } from 'react';
 import type { ImageTarget } from './ImageField';
-import { Button } from '../../ui';
+import { Button, Select } from '../../ui';
 import { Text, Line, Group, Check } from './Fields';
 import type { StudioDraft } from './types';
 /** Three optional directions; clearing all of them removes the setting. */
@@ -71,20 +71,19 @@ export function EditorFields({
           }
         />
         {renderImage?.({ kind: 'cover' }, t('표지 이미지'), d.coverUrl)}
-        <label className="ui-field">
-          {t('이야기 구성')}
-          <select
-            value={d.mode}
-            onChange={(e) =>
-              edit((d) => {
-                d.mode = e.target.value as StudioDraft['mode'];
-              })
-            }
-          >
-            <option value="story">{t('스토리')}</option>
-            <option value="character">{t('한 인물과 대화')}</option>
-          </select>
-        </label>
+        <Select
+          label={t('이야기 구성')}
+          options={[
+            { value: 'story', label: t('스토리') },
+            { value: 'character', label: t('한 인물과 대화') },
+          ]}
+          value={d.mode}
+          onChange={(v) =>
+            edit((d) => {
+              d.mode = v as StudioDraft['mode'];
+            })
+          }
+        />
         <Text
           field="systemPrompt"
           label={t('이야기 방향 (비공개)')}
@@ -518,31 +517,29 @@ export function EditorFields({
                         })
                       }
                     />
-                    <label className="ui-field">
-                      {t('고르면 이어질 회차')}
-                      <select
-                        value={option.next ?? ''}
-                        onChange={(e) =>
-                          edit((d) => {
-                            const o = d.publicSnapshot.episodes![i].choice!.options[n];
-                            if (e.target.value) o.next = e.target.value;
-                            else delete o.next;
-                          })
-                        }
-                      >
-                        <option value="">{t('다음 회차 (순서대로)')}</option>
-                        {episodes
+                    <Select
+                      label={t('고르면 이어질 회차')}
+                      options={[
+                        { value: '', label: t('다음 회차 (순서대로)') },
+                        ...episodes
                           .filter((x) => x.id !== ep.id)
-                          .map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {t('{value}화 {title}', {
-                                value: episodes.indexOf(x) + 1,
-                                title: x.title,
-                              })}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
+                          .map((x) => ({
+                            value: x.id,
+                            label: t('{value}화 {title}', {
+                              value: episodes.indexOf(x) + 1,
+                              title: x.title,
+                            }),
+                          })),
+                      ]}
+                      value={option.next ?? ''}
+                      onChange={(v) =>
+                        edit((d) => {
+                          const o = d.publicSnapshot.episodes![i].choice!.options[n];
+                          if (v) o.next = v;
+                          else delete o.next;
+                        })
+                      }
+                    />
                     {ep.choice!.options.length > 2 && (
                       <Button
                         variant="ghost"

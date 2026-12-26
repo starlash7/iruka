@@ -166,9 +166,6 @@
 .work-page .reader-detail-section {
   padding: 32px 0;
 }
-.work-page .reader-detail-section h2 {
-  font-size: 20px;
-}
 .work-page .reader-prose {
   font-size: 14px;
   line-height: 1.7;
@@ -237,25 +234,6 @@
   font-size: 13px;
   font-weight: 500;
 }
-.reader-opening strong {
-  font-size: 14px;
-}
-.reader-opening small {
-  font-size: 12px;
-  line-height: 1.5;
-}
-.reader-opening-preview {
-  padding: 4px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--page);
-}
-.reader-opening-preview summary {
-  font-size: 12px;
-}
-.reader-opening-preview .story-text {
-  font-size: 13px;
-}
 .reader-start > .ui-button {
   width: 100%;
 }
@@ -297,9 +275,6 @@
   }
   .work-page .reader-detail-section {
     padding-block: 26px;
-  }
-  .work-page .reader-detail-section h2 {
-    font-size: 18px;
   }
   .work-introduction-images .story-image-trigger > img {
     max-height: 300px;
@@ -479,7 +454,7 @@
   background: var(--surface);
   scroll-margin-top: 72px;
 }
-.work-page .reader-detail-section h2,
+.work-page .reader-detail-section h2:not(.ui-modal *),
 .work-page .work-guide > summary {
   position: relative;
   margin: 0 0 16px;
@@ -487,7 +462,7 @@
   font-size: 18px;
   font-weight: 600;
 }
-.work-page .reader-detail-section h2::before,
+.work-page .reader-detail-section h2:not(.ui-modal *)::before,
 .work-page .work-guide > summary::before {
   content: '';
   position: absolute;
@@ -704,36 +679,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-.start-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 10px 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
-}
-.start-chip svg {
-  color: var(--subtle);
-  flex-shrink: 0;
-}
-.start-chip select {
-  appearance: auto;
-  min-height: 0;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  box-shadow: none;
-  max-width: 170px;
 }
 .start-balance {
   display: inline-flex;

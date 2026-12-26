@@ -90,7 +90,7 @@ Each change plays whole stories through the real API and opens the main screens 
 
 | What | Result |
 |---|---|
-| Core behavior checks | 48 cases, run on every change |
+| Core behavior checks | 49 cases, run on every change |
 | Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
 | Model cost | $1.08 per 1,000 replies |
 
