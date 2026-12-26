@@ -50,6 +50,7 @@
     "vite": "^6.4.6"
   },
   "overrides": {
+    "decode-uri-component": "0.5.1",
     "@coinbase/cdp-sdk": {
       "axios": "1.23.0"
     },

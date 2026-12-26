@@ -40,13 +40,13 @@ npm run eval:compare  # 이야기 레이어가 있을 때와 없을 때의 비�
 | 07-featured-works-are-written | 먼저 보여줄 세 작품의 원고와 모든 결말 |
 | 08-choice-words-are-not-secret | 이미 보인 선택지 문구는 유출로 막지 않음 |
 | 09-every-seed-is-written | 시드 작품 전체의 원고와 모든 갈림길 |
-| 10-shared-links-show-the-work | 작품별 공유 미리보기와 사이트맵 |
+| 10-shared-links-show-the-work | 첫 화면과 작품별 공유 미리보기, 사이트맵 |
 | 11-author-steers-suggestions | 작가가 회차마다 정한 추천 답변 방향 |
 | 12-creator-sees-where-readers-stop | 작품 전체의 시작·결말·멈춘 회차 집계 |
 | 13-try-before-login | 로그인 없는 체험, 한도, 로그인 뒤 이어 하기 |
 | 14-browsing-stays-fresh | 홈 줄 구성과 같은 와이파이에서의 요청 한도 |
 | 15-screens-use-our-own-art | 빈 화면과 장르 그림이 우리 작품에서 나오고 가벼움 |
-| 16-screens-lead-with-art | 홈 줄마다 다른 배치, 모든 작품의 큰 배너 |
+| 16-screens-lead-with-art | 홈 줄마다 다른 배치, 이야기마다 한 언어판만, 모든 작품의 큰 배너 |
 | 17-chat-shows-who-speaks | 지금 말하는 캐릭터의 그림 |
 | 18-voice-and-motion-wait-for-files | 음성과 움직이는 표지는 파일이 있을 때만 |
 | 19-chat-shows-only-the-story | 대화 화면에는 이야기와 입력창만 |

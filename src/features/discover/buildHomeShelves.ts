@@ -37,6 +37,14 @@ export function getUsefulTags(all: readonly PublicWorkDto[]) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
     .map(([tag, count]) => ({ tag, count }));
 }
+/** One edition of each story: the one in the reader's language where there is one. */
+function ownEditions(works: readonly PublicWorkDto[]) {
+  const story = (work: PublicWorkDto) => storyName(work.coverUrl) ?? work.id,
+    own = (work: PublicWorkDto) => isEnglish(work) === (language() === 'en'),
+    told = new Set(works.filter(own).map(story));
+  return (list: readonly PublicWorkDto[]) =>
+    list.filter((work) => own(work) || !told.has(story(work)));
+}
 /** Home shelves in product order: curated official works, real 7-day activity, new works, then popular tags.
  * Shelves without real works are omitted; a ranking of one or two works says nothing, so it waits for three. */
 export function buildHomeShelves({
@@ -48,9 +56,22 @@ export function buildHomeShelves({
   only: readonly PublicWorkDto[];
   ranking: readonly PublicWorkDto[];
 }): HomeShelf[] {
-  const english = uniqueWorks(works.filter(isEnglish));
+  const inEnglish = language() === 'en',
+    own = ownEditions(works),
+    english = uniqueWorks(works.filter(isEnglish)),
+    // On the English screens those stories already have the first shelf.
+    below = (list: readonly PublicWorkDto[]) =>
+      own(list).filter((work) => !inEnglish || !isEnglish(work)),
+    rest = below(works),
+    official: HomeShelf = {
+      id: 'only',
+      layout: 'wide',
+      title: t('오직 Iruka에서만'),
+      works: uniqueWorks(below(only)),
+      moreHref: `/tags/${encodeURIComponent(officialTag)}`,
+    };
   const shelves: HomeShelf[] = [
-    ...(language() === 'en'
+    ...(inEnglish
       ? [
           {
             id: 'english',
@@ -61,14 +82,7 @@ export function buildHomeShelves({
             moreHref: `/tags/${englishTag}`,
           },
         ]
-      : []),
-    {
-      id: 'only',
-      layout: 'wide',
-      title: t('오직 Iruka에서만'),
-      works: uniqueWorks(only),
-      moreHref: `/tags/${encodeURIComponent(officialTag)}`,
-    },
+      : [official]),
     {
       id: 'ranking',
       layout: 'rank',
@@ -80,10 +94,12 @@ export function buildHomeShelves({
       id: 'new',
       layout: 'poster',
       title: t('새로 공개된 이야기'),
-      works: uniqueWorks(works),
+      works: uniqueWorks(rest),
       moreHref: '/search',
     },
-    ...getUsefulTags(works)
+    // Lower on the English screens: two shelves of large cards in a row would read as one, and one or two cards leave a hole.
+    ...(inEnglish && official.works.length > 2 ? [official] : []),
+    ...getUsefulTags(rest)
       .filter(({ count }) => count >= tagShelfMinimum)
       .slice(0, tagShelfCount)
       .map(({ tag }, index): HomeShelf => ({
@@ -91,7 +107,7 @@ export function buildHomeShelves({
         layout: index % 2 ? 'poster' : 'spotlight',
         title: t('{tag} 이야기', { tag: tagLabel(tag) }),
         tag,
-        works: uniqueWorks(works.filter((work) => work.tags.includes(tag))),
+        works: uniqueWorks(rest.filter((work) => work.tags.includes(tag))),
         moreHref: `/tags/${encodeURIComponent(tag)}`,
       })),
   ];

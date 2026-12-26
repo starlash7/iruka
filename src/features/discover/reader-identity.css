@@ -175,20 +175,26 @@
     padding-inline: 8px;
   }
 }
-.language-switch.language-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0 6px;
-  background: none;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+/* As tall as the pearls beside it. A phone has room for the globe only, like the icons around it. */
+.language-picker .ui-select.ui-select--chip {
+  min-height: 40px;
 }
-@media (hover: hover) {
-  .language-switch.language-switch:hover {
-    background: var(--accent-soft);
+@media (max-width: 800px) {
+  .language-picker .ui-select.ui-select--chip {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+  .language-picker .ui-select > :not(svg:first-child) {
+    display: none;
+  }
+  .language-picker .ui-select > svg {
+    width: 21px;
+    height: 21px;
+    color: var(--ink);
   }
 }
 

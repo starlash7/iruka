@@ -172,7 +172,7 @@ async function prove() {
       '흐려 읽기':
         "document.querySelector('#main').insertAdjacentHTML('beforeend','<p style=\"color:#bbb;background:#fff\">흐린 글</p>')",
       '맨 아래에도':
-        "document.querySelector('#main').insertAdjacentHTML('beforeend','<div class=\"site-footer\"><button lang=\"en\">English</button></div>')",
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<div class=\"site-footer\"><div class=\"language-picker\">English</div></div>')",
     },
     missed = [];
   for (const [word, breakIt] of Object.entries(breaks)) {
@@ -391,6 +391,29 @@ async function pickFromLists() {
   await expect(
     "(()=>{const found=new URLSearchParams(location.search);return found.get('mode')==='story'&&found.get('q')==='궁'&&found.get('endings')==='1'&&document.querySelector('.discovery-filters .ui-select').innerText.includes('스토리')})()",
     '작품 유형을 고르면 다른 검색 조건이 사라짐',
+  );
+  // The trial is announced only while the server gives one out.
+  await visit(tab, {
+    path: '/',
+    out: true,
+    language: 'ko',
+    before:
+      "{const real=window.fetch;window.fetch=(to,init)=>String(to.url??to).includes('/api/guest')?Promise.resolve(new Response(JSON.stringify({data:{available:false,turns:0}}),{headers:{'content-type':'application/json'}})):real(to,init)}",
+  });
+  await expect(
+    "/AI/.test(document.querySelector('.home-lead')?.innerText)&&!document.querySelector('.home-lead').innerText.includes('로그인 없이')",
+    '체험이 꺼져 있는데 로그인 없이 된다고 말함',
+  );
+  await tab.run("document.querySelector('.language-picker button')?.click()");
+  await expect(
+    `${open}&&[...document.querySelectorAll('.ui-select-list [role="option"]')].map((item)=>item.innerText.trim()).join()==='한국어,English'`,
+    '언어 목록에 두 언어가 제 이름으로 나오지 않음',
+  );
+  writeFileSync(`${folder}language-1280-ko.png`, await tab.picture());
+  await tab.run(`${option('English')}?.click()`);
+  await expect(
+    "document.documentElement.lang==='en'&&document.querySelector('.home-intro')",
+    '목록에서 영어를 골라도 화면이 바뀌지 않음',
   );
   await visit(tab, { path: `/works/${site.chats.ko.work}`, language: 'ko' });
   await tab.until("document.querySelector('.work-comment-form textarea')", 3000);

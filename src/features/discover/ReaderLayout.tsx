@@ -48,7 +48,7 @@ export function ReaderLayout({
               width="120"
               height="37"
             />
-            <span>{t('이야기가 이어지는 곳')}</span>
+            <span>{t('AI 스토리 채팅')}</span>
           </a>
           <nav aria-label={t('작품 메뉴')}>
             {[

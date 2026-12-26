@@ -2,9 +2,10 @@ import { writeFile } from 'node:fs/promises';
 import { startChrome, wait } from '../../eval/screens/browser.mjs';
 import { openSite } from '../../eval/screens/site.mjs';
 
-// Draws the README's two pictures of the app from the app as it is now, in both languages.
+// Draws the README's two pictures of the app from the app as it is now, in both languages,
+// and the one a link to the site shows in a messenger (public/brand/share.jpg).
 // People meet Iruka on a computer first, so the pictures are of the website, not of a phone.
-// Usage: node --experimental-strip-types scripts/docs/screens.mjs [screens|studio]
+// Usage: node --experimental-strip-types scripts/docs/screens.mjs [screens|studio|share]
 const only = process.argv[2] ?? '';
 const story = {
   en: {
@@ -12,7 +13,7 @@ const story = {
     title: 'Last Train to the Dungeon',
     others: ['villainess-tea-en', 'moonless-palace-en'],
     head: 'Your choices. Your ending.',
-    lead: 'Interactive story chat',
+    lead: 'AI story chat',
     tab: '4. Episodes',
     line: '*I follow the stairs down to the platform*',
     options: ['Take the First Train line and escape', 'Take the Deep line to the bottom'],
@@ -25,7 +26,7 @@ const story = {
     title: '막차는 던전행',
     others: ['villainess-tea', 'moonless-palace'],
     head: '내 선택으로 결말까지 가는 이야기',
-    lead: '한국어 스토리 채팅',
+    lead: 'AI 스토리 채팅',
     tab: '4. 회차',
     line: '*계단을 따라 승강장으로 내려간다*',
     options: ['첫차 노선으로 탈출한다', '최하층 노선으로 내려간다'],
@@ -64,7 +65,7 @@ async function prepare(world, author) {
 }
 const css = `<style>
   html,body{margin:0;background:none}
-  .shot{position:relative;overflow:hidden;width:1600px;height:var(--h);border-radius:24px;word-break:keep-all;
+  .shot{position:relative;overflow:hidden;width:var(--w);height:var(--h);border-radius:24px;word-break:keep-all;
     background:radial-gradient(1100px 700px at 50% 62%,#ffc9dd,transparent 72%),linear-gradient(#fff6fa,#ffeaf2)}
   .shot header{position:absolute;inset:44px 0 auto;display:grid;justify-items:center;gap:14px;text-align:center}
   .shot h1{margin:0;font-size:58px;font-weight:700;line-height:1.25;color:#18181b}
@@ -73,6 +74,10 @@ const css = `<style>
   .window i{display:flex;gap:8px;align-items:center;height:34px;padding-left:16px;border-bottom:1px solid #f5e3eb}
   .window i::before{content:'';width:11px;height:11px;border-radius:9px;background:#ffb7d0;box-shadow:19px 0 #ffb7d0,38px 0 #ffb7d0}
   .window img,.panel img{display:block;width:100%}
+  .shot.share{border-radius:0;background:radial-gradient(700px 620px at 78% 60%,#ffc9dd,transparent 72%),linear-gradient(#fff6fa,#ffeaf2)}
+  .share header{inset:0 auto 0 64px;width:430px;align-content:center;justify-items:start;gap:0;text-align:left}
+  .share h1{margin-top:36px;font-size:46px}
+  .share header p{margin-top:16px;font-size:26px}
   .panel{position:absolute;overflow:hidden;border-radius:22px;box-shadow:0 24px 70px #b0235a40}
 </style>`;
 const frame = (picture, style) =>
@@ -105,20 +110,26 @@ async function shoot(tab, path, { as, language, before, part }) {
     : {};
   return `data:image/png;base64,${(await tab.picture(size)).toString('base64')}`;
 }
-async function draw(name, language, height, body) {
-  const tab = await chrome.tab({ width: 1600, height, touch: false });
+async function draw(
+  name,
+  language,
+  height,
+  body,
+  { file = `docs/assets/readme-${name}-${language}.webp`, width = 1600, ...kind } = {},
+) {
+  const tab = await chrome.tab({ width, height, touch: false });
   await tab.resize({ deviceScaleFactor: 1 });
   // The app's own page lends its fonts and logo.
   await tab.open(`${site.url}/nope`, `localStorage.setItem('iruka-language','${language}')`);
   await tab.until(`document.querySelector('#main')?.innerText`);
   await tab.run(
-    `document.body.innerHTML=${JSON.stringify(`${css}<div class="shot" style="--h:${height}px">${body}</div>`)};document.fonts.ready.then(()=>Promise.all([...document.images].map((image)=>image.decode()))).then(()=>1)`,
+    `document.body.innerHTML=${JSON.stringify(`${css}<div class="shot ${name}" style="--w:${width}px;--h:${height}px">${body}</div>`)};document.fonts.ready.then(()=>Promise.all([...document.images].map((image)=>image.decode()))).then(()=>1)`,
   );
   await writeFile(
-    new URL(`../../docs/assets/readme-${name}-${language}.webp`, import.meta.url),
-    await tab.picture({ format: 'webp', quality: 88, scale: 1.5, width: 1600, height }),
+    new URL(`../../${file}`, import.meta.url),
+    await tab.picture({ format: 'webp', quality: 88, scale: 1.5, width, height, ...kind }),
   );
-  console.log(`readme-${name}-${language}  1600×${height}`);
+  console.log(`${file}  ${width}×${height}`);
 }
 try {
   await Promise.all(
@@ -141,6 +152,18 @@ try {
           1000,
           `<header><img src="/brand/iruka-logo-pink.webp" width="266" height="66" alt=""><h1>${text.head}</h1><p>${text.lead}</p></header>
           ${frame(home, 'right:48px;top:300px;width:1000px')}${frame(chat, 'left:48px;top:372px;width:1000px')}`,
+        );
+      }
+      // One picture for both languages: a messenger does not say who will read the link.
+      if (language === 'ko' && 'share'.includes(only)) {
+        const home = await shoot(tab, '/', { as: me, language });
+        await draw(
+          'share',
+          language,
+          630,
+          `<header><img src="/brand/iruka-logo-pink.webp" width="226" height="56" alt=""><h1>${text.head}</h1><p>${story.en.head}</p></header>
+          ${frame(home, 'left:560px;top:92px;width:900px')}`,
+          { file: 'public/brand/share.jpg', width: 1200, format: 'jpeg', quality: 86, scale: 1 },
         );
       }
       if ('studio'.includes(only)) {
