@@ -1,4 +1,5 @@
 import { parseStoryLine } from '../media/storyLine.ts';
+import { withoutMarks } from './passages.ts';
 export const readingKey = 'iruka:reader:reading-v1';
 export type Reading = { fontSize: number; lineHeight: number };
 export const defaultReading: Reading = { fontSize: 16, lineHeight: 1.85 };
@@ -34,7 +35,9 @@ export function saveReading(storage: Pick<Storage, 'setItem'>, value: Reading) {
 }
 export function visibleLine(line: string) {
   const parsed = parseStoryLine(line);
-  return parsed.kind === 'dialogue' ? `${parsed.speaker} ${parsed.text}` : parsed.text;
+  return parsed.kind === 'dialogue'
+    ? `${parsed.speaker} ${withoutMarks(parsed.text)}`
+    : withoutMarks(line);
 }
 export function literalPattern(query: string) {
   return query.trim()

@@ -482,13 +482,63 @@ export async function findProblems(touch, within) {
     const scene = document.querySelector('.chat-scene img');
     if (!scene?.naturalWidth || scene.offsetHeight < 150)
       problems.push('대화가 작품 그림으로 시작하지 않음');
-    for (const words of document.querySelectorAll('.chat-message--assistant .chat-prose')) {
-      const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(getComputedStyle(words).backgroundColor)?.[1];
+    for (const words of document.querySelectorAll('.chat-message .chat-prose')) {
+      const sheet = words.closest('.chat-message--assistant .chat-message-content') ?? words,
+        alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(getComputedStyle(sheet).backgroundColor)?.[1];
       if (!(Number(alpha) >= 0.6)) {
         problems.push('그림 위의 글에 바탕이 없음');
         break;
       }
     }
+  }
+  // A reader tells what is said from what is told by its shape: only speech stands in a bubble, story left and mine right.
+  if (document.querySelector('.chat-message')) {
+    const shown = [...document.querySelectorAll('.chat-message, .chat-suggestions')].filter(
+      visible,
+    );
+    if (shown.some((item) => item.innerText.includes('*')))
+      problems.push('지문을 나누는 별표가 글에 그대로 보임');
+    const solid = (element) =>
+      /^rgb\(/.test(getComputedStyle(element).backgroundColor) ||
+      getComputedStyle(element).backgroundImage !== 'none';
+    for (const said of document.querySelectorAll('.chat-message .chat-prose'))
+      if ([said, said.closest('.chat-message-content')].some((item) => item && solid(item))) {
+        problems.push('지문이 대사처럼 말풍선에 들어 있음');
+        break;
+      }
+    const bubbles = [...document.querySelectorAll('.chat-message .chat-bubble')].filter(visible);
+    if (!bubbles.length) problems.push('대사에 말풍선이 없음');
+    for (const bubble of bubbles) {
+      const line = bubble.closest('.chat-message'),
+        mine = line.matches('.chat-message--user'),
+        box = bubble.getBoundingClientRect(),
+        row = document
+          .querySelector('.chat-scene, .chat-message--assistant')
+          .getBoundingClientRect();
+      if (!solid(bubble)) problems.push('대사의 말풍선에 바탕이 없음');
+      if (mine ? box.left - row.left < 40 : row.right - box.right < 24)
+        problems.push(`말풍선이 줄을 가득 채워 누구 말인지 모름: ${bubble.innerText.slice(0, 20)}`);
+      if (!mine && !bubble.closest('.chat-dialogue')?.querySelector('.chat-character'))
+        problems.push('대사에 말한 사람의 이름이 없음');
+    }
+    // What the reader follows from reply to reply: open under the newest one, one line under the others.
+    const boards = [...document.querySelectorAll('.chat-message .chat-status')];
+    if (boards.length > 1 && boards.slice(0, -1).some((board) => board.offsetHeight > 48))
+      problems.push('지난 상태창이 접히지 않음');
+    const values = boards.length ? [...boards.at(-1).querySelectorAll('dd')] : [];
+    if (boards.length && !values.length) problems.push('마지막 상태창이 펼쳐져 있지 않음');
+    if (values.some((value) => parseFloat(getComputedStyle(value).fontSize) < 14))
+      problems.push('상태창의 값이 이름표만큼 작음');
+    if (
+      boards.some(
+        (board) =>
+          board
+            .closest('.chat-message')
+            .querySelector('.chat-message-tools')
+            ?.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+    )
+      problems.push('버튼이 답변과 상태창 사이에 끼어 있음');
   }
   const saving = [...document.querySelectorAll('.studio-save-bar .ui-button')].filter(visible);
   if (new Set(saving.map((button) => button.offsetTop)).size > 1)

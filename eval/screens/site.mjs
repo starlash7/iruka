@@ -50,16 +50,16 @@ async function prepareChats(world, name) {
       ko: {
         slug: 'moonless-palace',
         option: '전하께 모든 것을 고한다',
-        line: '그릇을 들어 냄새를 맡는다',
+        line: '*그릇을 들어 냄새를 맡는다* 이 냄새, 저만 이상한가요?',
         reply:
-          '*인삼 냄새 아래로 쓴 기운이 올라온다. 과일 씨 속 같은 냄새다.*\n\n@윤서@ 당신도 맡으셨군요. 이건… 약방문에 없는 거예요.\n\n```status\n장소: 내의원\n시각: 해시\n지금 의심받는 사람: 윤서, 당신\n```',
+          '*인삼 냄새 아래로 쓴 기운이 올라온다. 과일 씨 속 같은 냄새다.*\n\n@윤서@ 당신도 맡으셨군요. 이건… 약방문에 없는 거예요.\n\n*복도 끝에서 발소리가 멎는다. 문밖의 순라군이 낮게 묻는다. “안에 누구 있소?”*\n\n@윤서@ *등불을 소매로 가린다* 대답하지 마세요.\n\n```status\n장소: 내의원\n시각: 해시\n지금 의심받는 사람: 윤서, 당신\n```',
       },
       en: {
         slug: 'moonless-palace-en',
         option: 'Tell the king everything',
-        line: '*I lift the bowl and smell what is left*',
+        line: '*I lift the bowl and smell what is left* Does this smell wrong to you?',
         reply:
-          "*Under the ginseng there is something else. Bitter, like the inside of a fruit stone.*\n\n@Yunseo@ You smell it too. That's… not in the recipe, is it?\n\n```status\nPlace: Royal infirmary\nHour: Past nine at night\nUnder suspicion: You and Yunseo\n```",
+          "*Under the ginseng there is something else. Bitter, like the inside of a fruit stone.*\n\n@Yunseo@ You smell it too. That's… not in the recipe, is it?\n\n*Steps stop at the end of the corridor. A night guard speaks through the door. “Is someone in there?”*\n\n@Yunseo@ *She covers the lantern with her sleeve* Don't answer.\n\n```status\nPlace: Royal infirmary\nHour: Past nine at night\nUnder suspicion: You and Yunseo\n```",
       },
     },
     out = {};

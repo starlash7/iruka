@@ -65,28 +65,6 @@
 .chat-message--user {
   margin-left: 16%;
 }
-.chat-message--user .chat-message-content {
-  padding: 12px 18px;
-  border-radius: 18px 18px 4px 18px;
-  background: var(--accent-soft);
-}
-.chat-narrative p {
-  color: var(--ink);
-  white-space: pre-wrap;
-  margin: 0 0 10px;
-  line-height: var(--chat-line-height, 1.85);
-  font-size: var(--chat-font-size, 16px);
-}
-.chat-narrative em {
-  color: var(--muted);
-  font-style: normal;
-}
-.chat-character {
-  display: block;
-  color: var(--action-ink);
-  font-size: 14px;
-  margin: 12px 0 4px;
-}
 .chat-message-tools {
   display: flex;
   gap: 2px;
@@ -106,16 +84,6 @@
   object-fit: contain;
   border-radius: 18px;
   margin: 16px 0;
-}
-.chat-status {
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  margin: 16px 0;
-}
-.chat-status p {
-  white-space: pre-wrap;
 }
 .chat-latest {
   position: absolute;
@@ -233,67 +201,12 @@
     padding: 8px;
   }
 }
-.chat-status {
-  border-radius: 22px;
-}
-.chat-character-heading {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 14px 0 8px;
-}
-.chat-character-heading .chat-character {
-  margin: 0;
-}
-.chat-character-portrait {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-}
-.chat-character-portrait > img {
-  height: 42px;
-  width: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 24%;
-}
-.chat-character-portrait .story-image-state {
-  min-height: 42px;
-  padding: 0;
-  max-height: 42px;
-  overflow: hidden;
-  font-size: 0;
-  border-radius: 50%;
-}
 .chat-scene-image {
   margin: 18px 0;
 }
 .chat-scene-image > .story-image-trigger > img {
   max-height: 520px;
   background: var(--accent-soft);
-}
-.chat-status dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  margin: 16px 0 0;
-}
-.chat-status dl > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 12px;
-  background: var(--page);
-  border-radius: 12px;
-}
-.chat-status dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-.chat-status dd {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--ink);
-  white-space: pre-wrap;
 }
 .chat-room {
   background: var(--page);
@@ -309,33 +222,6 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   font-size: 18px;
-}
-.chat-character-heading {
-  gap: 12px;
-  margin-top: 20px;
-}
-.chat-character-heading .chat-character {
-  font-size: 13px;
-}
-.chat-status {
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: var(--surface);
-}
-.chat-status summary {
-  font-size: 12px;
-  padding: 4px 0;
-}
-.chat-status dt {
-  margin-top: 0;
-  font-size: 11px;
-}
-.chat-status dd {
-  font-size: 12px;
-}
-.chat-status dl > div {
-  border: 1px solid var(--line);
-  background: var(--page);
 }
 .chat-composer {
   background: var(--surface);
@@ -409,23 +295,6 @@
   text-align: left;
   line-height: 1.5;
 }
-.chat-status > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  list-style: none;
-  cursor: pointer;
-}
-.chat-status > summary::-webkit-details-marker {
-  display: none;
-}
-.chat-status-chevron {
-  color: var(--subtle);
-  transition: transform 0.2s ease;
-}
-.chat-status[open] > summary .chat-status-chevron {
-  transform: rotate(180deg);
-}
 
 .chat-episode-complete {
   margin: 16px 0;
@@ -496,63 +365,6 @@
   opacity: 0.5;
   cursor: default;
 }
-.chat-story-effects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
-}
-.chat-story-effects span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--fill);
-  color: var(--muted);
-}
-.chat-story-effects .is-up {
-  background: var(--accent-fill);
-  color: var(--accent-ink);
-}
-.chat-story-effects .is-down {
-  background: var(--fill);
-  color: var(--muted);
-}
-.chat-story-effects .is-choice {
-  background: var(--night);
-  color: white;
-}
-
-/* ---- Polish pass (brand surfaces, hierarchy) ---- */
-.chat-status-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 0;
-  padding: 0;
-}
-.chat-status-chips > div {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  border: 1px solid var(--line);
-  font-size: 12px;
-}
-.chat-status-chips dt {
-  color: var(--muted);
-  font-weight: 500;
-}
-.chat-status-chips dd {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 500;
-}
 /* Message tools sit right under the message as quiet icon buttons */
 .chat-message .chat-message-tools {
   gap: 2px;
@@ -585,11 +397,6 @@
   align-items: flex-end;
   margin-left: auto;
   max-width: 78%;
-}
-.chat-message--user .chat-message-content {
-  width: fit-content;
-  max-width: 100%;
-  padding: 10px 16px;
 }
 .chat-message {
   margin-bottom: 24px;
@@ -672,27 +479,10 @@
   font-size: 12px;
   color: var(--muted);
 }
-.chat-story-effects .is-choice {
-  background: var(--accent-fill);
-  color: var(--accent-ink);
-}
-.chat-story-effects span {
-  font-size: 12px;
-}
 /* Readable small text */
 .chat-ai-notice {
   font-size: 12px;
   color: var(--muted);
-}
-.chat-status-chips > div {
-  line-height: 1.3;
-}
-.chat-status-chips dt,
-.chat-status-chips dd {
-  margin: 0;
-  padding: 0;
-  font-size: 12px;
-  line-height: 1.3;
 }
 
 /* ---- Story assets pass: the work's art frames the conversation ---- */
@@ -752,56 +542,6 @@
     animation: none;
   }
 }
-.chat-message--assistant .chat-message-content {
-  padding-left: 2px;
-}
-.chat-dialogue {
-  margin: 14px 0;
-  padding: 12px 16px 4px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
-}
-.chat-dialogue .chat-character-heading {
-  margin: 0 0 6px;
-}
-.chat-dialogue p {
-  margin-bottom: 8px;
-}
-.chat-character-portrait,
-.chat-character-portrait > img {
-  width: 36px;
-  height: 36px;
-}
-.chat-character-portrait > img {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 3px var(--accent-line);
-}
-.chat-narrative em {
-  color: var(--muted);
-}
-.chat-message--user .chat-message-content {
-  background: var(--accent);
-  color: white;
-  border-radius: 18px 18px 4px 18px;
-  box-shadow: var(--shadow-accent);
-}
-.chat-message--user .chat-narrative p,
-.chat-message--user .chat-narrative em {
-  color: white;
-}
-.chat-message--user .chat-speaker {
-  display: none;
-}
-.chat-prose:has(+ .chat-dialogue) > p:last-child {
-  margin-bottom: 6px;
-}
-.chat-narrative .chat-blank {
-  height: 6px;
-  margin: 0;
-}
 /* PC: my message's tools float beside the bubble, so they take no height. */
 @media (hover: hover) {
   .chat-message--user {
@@ -835,36 +575,6 @@
   .chat-message:hover {
     z-index: 1;
   }
-}
-
-/* Dialogue: a portrait big enough to read the character's face. */
-.chat-dialogue:has(.chat-character-portrait) {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: 16px;
-  padding: 14px 18px 10px 14px;
-}
-.chat-dialogue:has(.chat-character-portrait) > .chat-character-heading {
-  display: contents;
-}
-.chat-dialogue .chat-character-portrait {
-  grid-row: 1/3;
-  margin: 0;
-}
-.chat-dialogue .chat-character-portrait,
-.chat-dialogue .chat-character-portrait > img {
-  width: 72px;
-  height: 88px;
-}
-.chat-dialogue .chat-character-portrait > img {
-  border-radius: 12px;
-  object-position: 50% 18%;
-  box-shadow: none;
-}
-.chat-dialogue .chat-character {
-  font-size: 16px;
-  font-weight: 600;
 }
 
 /* The room wears the work's banner. Text sits on a dark veil, speech on white cards. */
@@ -905,25 +615,6 @@
   .chat-room--art .chat-header button:hover {
     background: #ffffff26;
   }
-}
-
-.chat-room--art .chat-message--assistant .chat-prose {
-  margin: 14px 0;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: #120a0fb8;
-  backdrop-filter: blur(6px);
-}
-.chat-room--art .chat-message--assistant .chat-prose > p,
-.chat-room--art .chat-message--assistant .chat-prose em {
-  color: #fffffff2;
-}
-.chat-room--art .chat-message--assistant .chat-prose > p:last-child {
-  margin-bottom: 0;
-}
-.chat-room--art .chat-dialogue {
-  border: 0;
-  box-shadow: var(--shadow-art);
 }
 .chat-room--art .chat-speaker--story,
 .chat-room--art .chat-branches,
@@ -1337,19 +1028,6 @@ summary.chat-progress-line::before {
   }
 }
 /* The big portrait already shows who speaks. */
-@media (min-width: 1200px) {
-  .chat-room--stage .chat-dialogue:has(.chat-character-portrait) {
-    display: block;
-    padding: 12px 18px 6px;
-  }
-  .chat-room--stage .chat-dialogue .chat-character-portrait {
-    display: none;
-  }
-}
-/* No empty strip under the last line of my message. */
-.chat-message--user .chat-prose > p:last-child {
-  margin-bottom: 0;
-}
 
 /* The ending: the work's picture, the closing passage, then one main thing to do next. */
 .chat-ending {

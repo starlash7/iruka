@@ -7,6 +7,8 @@ import { getMessageBranch } from './messageTree';
 import { ApiClientError } from '../../shared/apiClient';
 import { createTurnRecovery } from './turnRecovery';
 export interface StreamPreview {
+  /** The line this answer is for: the server's copy of it arrives together with the finished answer. */
+  said: string;
   text: string;
   images: { url: string; alt: string }[];
   status: string;
@@ -14,7 +16,13 @@ export interface StreamPreview {
   episode?: { id: string; title: string } | null;
   story?: StoryStep | null;
 }
-const emptyPreview = (): StreamPreview => ({ text: '', images: [], status: '', ending: null });
+const emptyPreview = (said = ''): StreamPreview => ({
+  said,
+  text: '',
+  images: [],
+  status: '',
+  ending: null,
+});
 export function useChatSession(api: ReaderApi, id: string) {
   const [view, setView] = useState<ChatView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,7 +90,7 @@ export function useChatSession(api: ReaderApi, id: string) {
     setBusy(true);
     setError(null);
     setNotice('');
-    setPreview(emptyPreview());
+    setPreview(emptyPreview(body.content));
     const current = recovery.current.begin(body, retry);
     const abort = new AbortController();
     controller.current = abort;

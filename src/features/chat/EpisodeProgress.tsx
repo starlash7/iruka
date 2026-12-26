@@ -170,37 +170,24 @@ export function EpisodeComplete({
     </section>
   );
 }
-/** Stat changes and the decision recorded on one assistant message. */
+/** The decision recorded on one assistant message. */
 export function StoryEffects({
   story,
-  stats,
   episodes,
 }: {
   story?: StoryStep | null;
-  stats: readonly StoryStat[];
   episodes: readonly Episode[];
 }) {
-  if (!story) return null;
-  const option = story.choice
-    ? episodes
-        .find((e) => e.id === story.choice!.episodeId)
-        ?.choice?.options.find((o) => o.id === story.choice!.optionId)
-    : null;
-  const changes = Object.entries(story.stats ?? {}).filter(([, delta]) => delta);
-  if (!option && !changes.length) return null;
+  const option =
+    story?.choice &&
+    episodes
+      .find((e) => e.id === story.choice!.episodeId)
+      ?.choice?.options.find((o) => o.id === story.choice!.optionId);
+  if (!option) return null;
   return (
     <div className="chat-story-effects">
-      {option && (
-        <span className="is-choice">
-          <Fork size={12} aria-hidden="true" />
-          {t('선택 · {label}', { label: option.label })}
-        </span>
-      )}
-      {changes.map(([id, delta]) => (
-        <span key={id} className={delta > 0 ? 'is-up' : 'is-down'}>
-          {stats.find((s) => s.id === id)?.label ?? id} {delta > 0 ? `+${delta}` : delta}
-        </span>
-      ))}
+      <Fork size={12} aria-hidden="true" />
+      {t('선택 · {label}', { label: option.label })}
     </div>
   );
 }
