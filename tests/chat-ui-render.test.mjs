@@ -16,7 +16,7 @@ test('reader renders accessible search and escaped narrative without private or 
     );
     assert.match(output, /&lt;script&gt;/);
     assert.doesNotMatch(output, /<script>/);
-    assert.match(output, /<em>풍경/);
+    assert.match(output, /chat-prose"><p>풍경</);
     const { SearchForm } = await server.ssrLoadModule('/src/features/discover/SearchPage.tsx');
     const form = renderToStaticMarkup(createElement(SearchForm));
     assert.match(form, /role="search"/);

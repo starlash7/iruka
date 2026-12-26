@@ -1,7 +1,6 @@
 import { t } from '../../shared/language';
 import { isAiGenerated } from './aiDisclosure';
-import { parseStoryLine } from '../media/storyLine';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../ui';
 import { Pencil, Retry, Split, Trash } from '../../ui/icons';
 import type { ReaderMessage as MessageDto } from '../discover/readerApi';
@@ -11,8 +10,9 @@ import { ChatImage } from './ChatImage';
 import { followsLatest, literalPattern } from './reading';
 import { safeArt, storyArt } from '../media/storyArt';
 import { StoryImage } from '../media/StoryImage';
+import { lineSpans, quotedSpeech, splitPassages, withoutMarks } from './passages';
 import { StatusPanel } from './StatusPanel';
-import { EpisodeComplete, StoryEffects, lastFork } from './EpisodeProgress';
+import { EpisodeComplete, StoryEffects, branchStory, lastFork } from './EpisodeProgress';
 import { EndingCard } from './EndingCard';
 import type { Episode, StoryStat } from '../../shared/episodes';
 export function MessageList({
@@ -60,6 +60,12 @@ export function MessageList({
   const top = useRef(0);
   const [below, setBelow] = useState(false);
   const branch = getMessageBranch(messages, activeId);
+  // From sending a line until its answer is saved.
+  const writing = !!preview.text || (busy && !!preview.said);
+  const gauges = (path: MessageDto[], live?: StreamPreview) => {
+    const reached = branchStory(episodes, stats, path, live).stats;
+    return stats.map((stat) => ({ ...stat, value: reached[stat.id] ?? stat.initial }));
+  };
   function scrollToLatest() {
     viewport.current?.scrollTo({ top: viewport.current.scrollHeight, behavior: 'instant' });
     follow.current = true;
@@ -146,16 +152,28 @@ export function MessageList({
             <article
               className={`chat-message chat-message--${message.role}${message.id === searchId ? ' chat-message--found' : ''}`}
               data-message-id={message.id}
+              aria-label={message.role === 'user' ? t('나') : undefined}
               data-ai-generated={isAiGenerated(message) || undefined}
               key={message.id}
             >
-              {message.role === 'user' && <div className="chat-speaker">{t('나')}</div>}
               <div className="chat-message-content">
-                <Narrative content={message.content} search={search} characters={characters} />
+                <Narrative
+                  content={message.content}
+                  search={search}
+                  characters={characters}
+                  mine={message.role === 'user'}
+                />
               </div>
               {message.images?.map((image, index) => (
                 <ChatImage key={index} {...image} />
               ))}
+              <StatusPanel
+                text={message.status}
+                open={message.id === activeId && !writing}
+                story={message.story}
+                gauges={gauges(branch.slice(0, position + 1))}
+              />
+              <StoryEffects story={message.story} episodes={episodes} />
               <div className="chat-message-tools">
                 {message.id === activeId &&
                   (message.role === 'user' ||
@@ -220,10 +238,6 @@ export function MessageList({
                   <Trash size={15} />
                 </Button>
               </div>
-              {message.status && (
-                <StatusPanel text={message.status} open={message.id === activeId} />
-              )}
-              <StoryEffects story={message.story} stats={stats} episodes={episodes} />
               {message.episode && (
                 <EpisodeComplete
                   episodes={episodes}
@@ -268,6 +282,13 @@ export function MessageList({
           );
         })}
         {!busy && !preview.text && after}
+        {writing && preview.said && branch.at(-1)?.role !== 'user' && (
+          <article className="chat-message chat-message--user">
+            <div className="chat-message-content">
+              <Narrative content={preview.said} characters={characters} mine />
+            </div>
+          </article>
+        )}
         {(busy || preview.text) && (
           <article className="chat-message chat-message--assistant" data-ai-generated="true">
             <Speaker
@@ -275,14 +296,23 @@ export function MessageList({
               label={busy ? t('이야기를 쓰는 중') : t('미확정 응답')}
               typing={busy && !preview.text}
             />
-            <Narrative content={preview.text} characters={characters} />
+            {preview.text && (
+              <div className="chat-message-content">
+                <Narrative content={preview.text} characters={characters} />
+              </div>
+            )}
           </article>
         )}
         {preview.images.map((item, index) => (
           <ChatImage key={`${item.url}-${index}`} {...item} />
         ))}
-        {preview.status && <StatusPanel text={preview.status} open />}
-        <StoryEffects story={preview.story} stats={stats} episodes={episodes} />
+        <StatusPanel
+          text={preview.status}
+          open
+          story={preview.story}
+          gauges={gauges(branch, preview)}
+        />
+        <StoryEffects story={preview.story} episodes={episodes} />
         {preview.episode && (
           <EpisodeComplete episodes={episodes} episodeId={preview.episode.id} artUrl={artUrl} />
         )}
@@ -330,64 +360,76 @@ export function Highlight({ text, query }: { text: string; query: string }) {
   parts.push(text.slice(start));
   return <>{parts}</>;
 }
+/** Narration runs as text; what someone says stands in a bubble under their name. `mine` is the reader's own message. */
 export function Narrative({
   content,
   search = '',
   characters = [],
+  mine = false,
 }: {
   content: string;
   search?: string;
   characters?: Array<{ name: string; imageUrl: string | null }>;
+  mine?: boolean;
 }) {
   const render = (text: string) => <Highlight text={text} query={search} />;
-  // Lines of narration between two speakers stand on one panel, so they stay readable over the picture.
-  const passages: Array<{ speaker?: string; lines: string[] }> = [];
-  for (const line of content.split('\n')) {
-    const parsed = parseStoryLine(line),
-      last = passages.at(-1);
-    if (parsed.kind === 'dialogue')
-      passages.push({ speaker: parsed.speaker, lines: [parsed.text] });
-    else if (last && last.speaker === undefined) last.lines.push(line);
-    else if (line.trim()) passages.push({ lines: [line] });
-  }
   return (
     <div className="chat-narrative">
-      {passages.map(({ speaker, lines }, index) => {
-        if (speaker === undefined) {
-          while (!lines.at(-1)!.trim()) lines.pop();
+      {splitPassages(content, mine).map((passage, index) => {
+        if (passage.kind === 'told')
           return (
             <div className="chat-prose" key={index}>
-              {lines.map((line, position) => {
-                if (!line.trim()) return <div className="chat-blank" key={position} />;
-                const parsed = parseStoryLine(line);
-                return (
+              {passage.lines.map((line, position) =>
+                line.trim() ? (
                   <p key={position}>
-                    {parsed.kind === 'narration' ? (
-                      <em>{render(parsed.text)}</em>
-                    ) : (
-                      render(parsed.text || '\u00a0')
+                    {quotedSpeech(withoutMarks(line)).map((part, at) =>
+                      part.quoted ? (
+                        <q key={at}>{render(part.text)}</q>
+                      ) : (
+                        <Fragment key={at}>{render(part.text)}</Fragment>
+                      ),
                     )}
                   </p>
-                );
-              })}
+                ) : (
+                  <div className="chat-blank" key={position} />
+                ),
+              )}
             </div>
           );
-        }
+        const { speaker } = passage;
+        if (speaker === undefined)
+          return (
+            <div className="chat-bubble" key={index}>
+              {passage.lines.map((line, position) => (
+                <p key={position}>{render(line)}</p>
+              ))}
+            </div>
+          );
         const portraits = characters.filter((item) => item.name === speaker);
         return (
           <div className="chat-dialogue" key={index}>
-            <div className="chat-character-heading">
-              {portraits.length === 1 && portraits[0].imageUrl && (
-                <StoryImage
-                  className="chat-character-portrait"
-                  url={portraits[0].imageUrl}
-                  alt=""
-                  zoomable={false}
-                />
-              )}
+            {portraits.length === 1 && portraits[0].imageUrl ? (
+              <StoryImage
+                className="chat-character-portrait"
+                url={portraits[0].imageUrl}
+                alt=""
+                zoomable={false}
+              />
+            ) : (
+              <span className="chat-character-initial" aria-hidden="true">
+                {[...speaker][0]}
+              </span>
+            )}
+            <div>
               <strong className="chat-character">{render(speaker)}</strong>
+              {lineSpans(passage.lines[0])
+                .filter((span) => span.text.trim())
+                .map((span, at) => (
+                  <div className={span.kind === 'told' ? 'chat-prose' : 'chat-bubble'} key={at}>
+                    <p>{render(span.text.trim())}</p>
+                  </div>
+                ))}
             </div>
-            <p>{render(lines[0])}</p>
           </div>
         );
       })}

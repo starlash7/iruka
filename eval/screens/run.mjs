@@ -206,7 +206,24 @@ async function changeLines() {
       await tab.run("document.querySelector('dialog[open] .ui-button--danger').click()");
       return tab.until(`${lines}.at(-1).classList.contains('chat-message--user')`, 4000);
     };
-  await visit(tab, { path: `/chat/${site.chats.ko.sent}`, language: 'ko' });
+  /** A real answer takes a moment. Until it comes the reader has to see what they said, once, and an empty field. */
+  const send = async (text) => {
+    await tab.run(write('.chat-composer textarea', text));
+    await wait(100);
+    await tab.run("window.slow=1200;document.querySelector('.chat-composer .chat-send').click()");
+    await wait(600);
+    const { said, left } = await tab.run(
+      `({said:[...document.querySelectorAll('.chat-message--user')].filter((item)=>item.innerText.includes('${text}')).length,left:document.querySelector('.chat-composer textarea').value})`,
+    );
+    if (said !== 1) problems.push(`답을 기다리는 동안 내 말이 ${said}번 보임: ${text}`);
+    if (left) problems.push(`보낸 말이 입력칸에 그대로 남음: ${text}`);
+  };
+  await visit(tab, {
+    path: `/chat/${site.chats.ko.sent}`,
+    language: 'ko',
+    before:
+      "const send=window.fetch;window.fetch=async(...call)=>{if(window.slow&&String(call[0]?.url??call[0]).includes('/turns'))await new Promise((done)=>setTimeout(done,window.slow));return send(...call)}",
+  });
   await tab.run(
     `[...${lines}.at(-2).querySelectorAll('button')].find((item)=>item.getAttribute('aria-label')==='수정').click()`,
   );
@@ -221,10 +238,9 @@ async function changeLines() {
     if (!(await answered('장부를 다시 본다'))) problems.push('답을 지운 뒤 다시 받을 수 없음');
     else {
       await dropAnswer();
-      await tab.run(write('.chat-composer textarea', '문을 연다'));
-      await wait(100);
-      await tab.run("document.querySelector('.chat-composer .chat-send').click()");
+      await send('문을 연다');
       if (!(await answered('문을 연다'))) problems.push('답을 지운 뒤 새로 쓴 말이 막힘');
+      else await send('등불을 든다');
     }
   }
   problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));

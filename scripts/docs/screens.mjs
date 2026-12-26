@@ -19,6 +19,8 @@ const story = {
     options: ['Take the First Train line and escape', 'Take the Deep line to the bottom'],
     first: '*The gate lights up.*\n\n@Seha@ Right side. Now.',
     fork: '*Only two lines stay lit on the map: one climbs, one drops off the edge.*\n\n@Seha@ This is where it splits. First Train goes up, Deep line goes down. We only get one.',
+    after:
+      '*The platform tilts. Far down the track one headlight comes on, and the doors begin to close.*\n\n@Seha@ Good choice. Grab my sleeve and do not look down.\n\n*She cuts the closing bell in half with her sword.*\n\n@Seha@ Now. Jump!',
     end: '*The gate opens.*\n\n@Seha@ Told you. First train.',
   },
   ko: {
@@ -32,12 +34,14 @@ const story = {
     options: ['첫차 노선으로 탈출한다', '최하층 노선으로 내려간다'],
     first: '*개찰구에 불이 들어온다.*\n\n@세하@ 오른쪽이야. 지금.',
     fork: '*노선도의 불이 두 줄만 남는다. 하나는 위로, 하나는 지도 밖으로 떨어진다.*\n\n@세하@ 여기서 갈려. 위는 첫차, 아래는 최하층. 하나만 탈 수 있어.',
+    after:
+      '*승강장이 기운다. 선로 끝에서 전조등 하나가 켜지고, 문이 닫히기 시작한다.*\n\n@세하@ 잘 골랐어. 내 소매 잡고, 아래는 보지 마.\n\n*세하가 울리던 종을 칼로 반 토막 낸다.*\n\n@세하@ 지금이야. 뛰어!',
     end: '*개찰구가 열린다.*\n\n@세하@ 말했지. 첫차라고.',
   },
 };
 /** Readers of the sample story: how far each came, and which way they turned at the fork. */
 const sample = [0, 1, 1, 1, 'up', 'up', 'up', 'up!', 'up!', 'down', 'down!'];
-async function play(world, name, { slug, line, options, first, fork, end }, far) {
+async function play(world, name, { slug, line, options, first, fork, after, end }, far) {
   const chat = await world.reader(name).open(slug);
   if (far === 0) return chat.id;
   await chat.say(line, `${first}\n{{stat:pass+1}}\n{{episode:ep-1}}`);
@@ -45,7 +49,7 @@ async function play(world, name, { slug, line, options, first, fork, end }, far)
   await chat.say(line, `${fork}\n{{stat:pass+1}}\n{{episode:ep-2}}`);
   if (far === 2) return chat.id;
   const up = far.startsWith('up');
-  await chat.say(options[up ? 0 : 1], first);
+  await chat.say(options[up ? 0 : 1], `${after}\n{{stat:bond+2}}`);
   if (far.endsWith('!')) await chat.say(line, `${end}\n{{episode:${up ? 'ep-3' : 'ep-4'}}}`);
   return chat.id;
 }
@@ -58,7 +62,7 @@ async function prepare(world, author) {
       for (const slug of text.others) await world.reader(name).open(slug);
     chats[language] = {
       work: world.workId(text.slug),
-      fork: await play(world, `${language}-me`, text, 2),
+      chosen: await play(world, `${language}-me`, text, 'up'),
     };
   }
   return chats;
@@ -134,12 +138,12 @@ async function draw(
 try {
   await Promise.all(
     Object.entries(story).map(async ([language, text]) => {
-      const { work, fork } = site.chats[language],
+      const { work, chosen } = site.chats[language],
         me = `${language}-me`,
         tab = await chrome.tab({ width: 1280, height: 800, touch: false });
       await tab.resize({ deviceScaleFactor: 2 });
       if ('screens'.includes(only)) {
-        const chat = await shoot(tab, `/chat/${fork}`, { as: me, language }),
+        const chat = await shoot(tab, `/chat/${chosen}`, { as: me, language }),
           home = await shoot(tab, '/', {
             as: me,
             language,

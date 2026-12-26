@@ -1,0 +1,330 @@
+/* Who speaks, told by shape: narration runs as text on the page, the cast speak in white bubbles on the left,
+ * the reader in pink ones on the right. */
+.chat-narrative p {
+  margin: 0;
+  font-size: var(--chat-font-size, 16px);
+  line-height: var(--chat-line-height, 1.85);
+  white-space: pre-wrap;
+}
+.chat-narrative > * + * {
+  margin-top: 16px;
+}
+.chat-prose {
+  color: var(--muted);
+}
+.chat-prose p {
+  color: inherit;
+}
+.chat-prose p + p {
+  margin-top: 6px;
+}
+.chat-blank {
+  height: 10px;
+}
+/* A voice inside the narration, such as someone behind a door. The marks are already in the text. */
+.chat-prose q {
+  color: var(--ink);
+  font-weight: 500;
+  quotes: none;
+}
+.chat-bubble {
+  width: fit-content;
+  max-width: 100%;
+  padding: 9px 16px;
+  border-radius: 4px 18px 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.chat-bubble p {
+  color: inherit;
+}
+/* Without a picture behind it the page is as white as the bubble. */
+.chat-room:not(.chat-room--art) .chat-dialogue .chat-bubble {
+  border: 1px solid var(--accent-line);
+}
+/* What someone does between two of their sentences stays outside the bubble. */
+.chat-dialogue .chat-bubble + .chat-prose,
+.chat-dialogue .chat-prose + .chat-bubble {
+  margin-top: 8px;
+}
+.chat-dialogue {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding-right: 32px;
+}
+.chat-character {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--action-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.chat-character-portrait,
+.chat-character-portrait > img,
+.chat-character-initial {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 50%;
+}
+.chat-character-portrait {
+  overflow: hidden;
+}
+/* Close enough to know the face. */
+.chat-character-portrait > img {
+  object-fit: cover;
+  object-position: 50% 8%;
+  transform: scale(1.3);
+  transform-origin: 50% 15%;
+}
+.chat-character-portrait .story-image-state {
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 0;
+}
+.chat-character-initial {
+  display: grid;
+  place-items: center;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.chat-message--user .chat-narrative {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.chat-message--user .chat-narrative > * + * {
+  margin-top: 8px;
+}
+.chat-message--user .chat-bubble {
+  border-radius: 18px 18px 4px;
+  background: var(--accent);
+  color: white;
+  box-shadow: var(--shadow-accent);
+}
+.chat-suggestions em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+/* On the story's picture a whole reply is one dark page. */
+.chat-room--art .chat-message--assistant .chat-message-content,
+.chat-room--art .chat-message--user .chat-prose {
+  border-radius: 22px;
+  background: #120a0fb8;
+  backdrop-filter: blur(6px);
+}
+.chat-room--art .chat-message--assistant .chat-message-content {
+  padding: 20px 24px 24px;
+}
+.chat-room--art .chat-message--user .chat-prose {
+  padding: 8px 16px;
+}
+.chat-room--art .chat-prose {
+  color: #ffffffd1;
+}
+.chat-room--art .chat-prose q {
+  color: white;
+}
+.chat-room--art .chat-character {
+  color: var(--accent-line);
+}
+
+/* The status window: where the story stands. Open under the newest reply, one line under the others. */
+.chat-status {
+  margin: 10px 0 0;
+  color: var(--ink);
+}
+.chat-status dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+.chat-status dl > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat-status dl > .is-long {
+  grid-column: 1/-1;
+}
+.chat-status dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.chat-status dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.chat-status p {
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.chat-status :is(p, dl) + dl {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.chat-status.is-open,
+.chat-status[open] > :not(summary) {
+  padding: 16px 24px 20px;
+  border: 1px solid var(--accent-line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.chat-gauge dd {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.chat-gauge small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.chat-gauge b {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-gauge b.is-up {
+  color: var(--accent-ink);
+}
+.chat-gauge i {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--accent-fill);
+}
+.chat-gauge i > em {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.chat-status > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.chat-status > summary::-webkit-details-marker {
+  display: none;
+}
+.chat-status > summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-status-chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+.chat-status[open] > summary {
+  margin-bottom: 8px;
+}
+.chat-status[open] > summary .chat-status-chevron {
+  transform: rotate(180deg);
+}
+.chat-room--art .chat-status {
+  color: white;
+}
+.chat-room--art .chat-status.is-open,
+.chat-room--art .chat-status[open] > :not(summary) {
+  border-color: #ffc4da66;
+  background: #120a0fd1;
+  backdrop-filter: blur(6px);
+}
+.chat-room--art .chat-status :is(p, dl) + dl {
+  border-color: #ffffff26;
+}
+.chat-room--art .chat-status :is(dt, small, .chat-gauge b) {
+  color: #ffffffb8;
+}
+.chat-room--art .chat-gauge b.is-up {
+  color: var(--accent-line);
+}
+.chat-room--art .chat-gauge i {
+  background: #ffffff2e;
+}
+.chat-room--art .chat-status > summary {
+  background: #120a0f99;
+  color: #ffffffd1;
+}
+.chat-story-effects {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .chat-dialogue {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    padding-right: 24px;
+  }
+  .chat-character-portrait,
+  .chat-character-portrait > img,
+  .chat-character-initial {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-room--art .chat-message--assistant .chat-message-content {
+    padding: 16px 16px 18px;
+  }
+  .chat-status dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+  }
+  .chat-status dd {
+    font-size: 14px;
+  }
+  .chat-status.is-open,
+  .chat-status[open] > :not(summary) {
+    padding: 14px 16px 16px;
+  }
+}
+@media (pointer: coarse) {
+  .chat-status > summary {
+    min-height: 44px;
+  }
+}

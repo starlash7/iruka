@@ -4,7 +4,7 @@ import { pickModel, readChatModel, saveChatModel } from './chatModel';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button, Select } from '../../ui';
 import { Search, Sliders, X } from '../../ui/icons';
-import { useReplySuggestions, SuggestionChips, AssistButtons } from './ComposerAssist';
+import { useReplySuggestions, ReplyIdea, SuggestionChips, AssistButtons } from './ComposerAssist';
 import type { RoutePageProps } from '../../routes/paths';
 import type { MessageDto } from '../../shared/contracts';
 import type { ChatView } from '../discover/readerApi';
@@ -30,6 +30,7 @@ import { StoryImage } from '../media/StoryImage';
 import { ListenButton } from '../media/ListenButton';
 import { currentSpeaker } from './currentSpeaker';
 import './chat.css';
+import './voices.css';
 /** As tall as its text. scrollHeight ignores the placeholder, so an empty box is measured with its hint written in it. */
 function fitText(el: HTMLTextAreaElement) {
   const empty = !el.value;
@@ -558,7 +559,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                         composer.current?.focus();
                       }}
                     >
-                      {reply}
+                      <ReplyIdea text={reply} />
                     </button>
                   ))}
                 </div>
@@ -582,7 +583,8 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   ref={composer}
                   aria-label={t('메시지')}
                   placeholder={hint}
-                  value={draft}
+                  // While an answer is being written the line stands in the chat; if none comes, it is back here.
+                  value={session.busy && session.preview.said ? '' : draft}
                   onChange={(event) => setDraft(event.target.value)}
                   maxLength={8000}
                   rows={1}

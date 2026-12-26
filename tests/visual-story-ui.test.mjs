@@ -84,6 +84,33 @@ test('status values use native text and preserve unstructured content', () => {
     /<p>자유로운 상태 설명<\/p>/,
   );
 });
+test('the newest status lies open with the points, and an earlier one folds into a line', () => {
+  const props = {
+    text: '장소: 내의원\n단서: 3',
+    story: { stats: { clue: 1 } },
+    gauges: [{ id: 'clue', label: '단서', value: 3, min: 0, max: 5, initial: 0 }],
+  };
+  const newest = render(h(StatusPanel, { ...props, open: true }));
+  assert.doesNotMatch(newest, /<details/);
+  assert.equal(newest.match(/<dt>단서<\/dt>/g).length, 1, 'a point is drawn once');
+  assert.match(newest, /\+1/);
+  assert.match(newest, /width:60%/);
+  assert.match(render(h(StatusPanel, props)), /<summary[^>]*><span>내의원 · 단서 \+1<\/span>/);
+  assert.equal(render(h(StatusPanel, { ...props, text: '', story: null })), '');
+});
+test('narration, speech and the reader each get their own shape and no star is left over', () => {
+  const story = render(
+    h(Narrative, { content: '*등불이 흔들린다.*\n\n@윤서@ *고개를 든다* 누구세요?' }),
+  );
+  assert.match(story, /^<div class="chat-narrative"><div class="chat-prose"><p>등불이/);
+  assert.match(story, /chat-prose"><p>고개를 든다<\/p><\/div><div class="chat-bubble"><p>누구세요/);
+  const mine = render(h(Narrative, { content: '*문을 연다* 윤서야, 있어?', mine: true }));
+  assert.match(
+    mine,
+    /chat-prose"><p>문을 연다<\/p><\/div><div class="chat-bubble"><p>윤서야, 있어/,
+  );
+  assert.doesNotMatch(story + mine, /\*/);
+});
 test('asset replacement updates current public references while keeping earlier snapshots untouched', () => {
   const draft = makeDraft();
   draft.coverUrl = '/old';
