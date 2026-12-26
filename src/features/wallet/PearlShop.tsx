@@ -1,7 +1,7 @@
 import { locale, t } from '../../shared/language';
 import { useState } from 'react';
 import { usePrivy, useWallets } from '@privy-io/react-auth';
-import { ExternalLink, Wallet } from 'lucide-react';
+import { ExternalLink, Wallet } from '../../ui/icons';
 import type { Hex } from 'viem';
 import { Button } from '../../ui';
 import { PearlIcon } from '../../ui/PearlIcon';

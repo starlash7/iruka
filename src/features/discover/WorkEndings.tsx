@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { Lock, Trophy } from 'lucide-react';
+import { Lock, Trophy } from '../../ui/icons';
 import { ReaderSession } from './ReaderSession';
 import { storyArt } from '../media/storyArt';
 import { useReader } from './ReaderProvider';

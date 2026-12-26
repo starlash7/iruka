@@ -97,11 +97,20 @@ export async function openSite() {
       buildApp(),
       createWorld({
         pearls: 200,
-        // A list worth opening: two to pick from and one that is not ready.
+        // A list worth opening: three to pick from and one that is not ready.
         product: {
-          models: { deep: { ...choice, reservedCredits: 12 }, later: choice },
-          modelNames: { eval: 'Claude Haiku', deep: 'Claude Opus', later: 'Gemini Flash' },
-          availableModelIds: ['eval', 'deep'],
+          models: {
+            deep: { ...choice, reservedCredits: 12 },
+            quick: choice,
+            later: choice,
+          },
+          modelNames: {
+            eval: 'Claude Haiku',
+            deep: 'Claude Opus',
+            quick: 'GPT mini',
+            later: 'Gemini Flash',
+          },
+          availableModelIds: ['eval', 'deep', 'quick'],
         },
       }),
     ]);

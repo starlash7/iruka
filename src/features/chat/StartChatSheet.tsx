@@ -10,7 +10,7 @@ import { ResourceState } from '../discover/ResourceState';
 import { StartChatAccess } from './StartChatAccess';
 import { storyArt } from '../media/storyArt';
 import { plainStoryText } from '../media/StoryText';
-import { BookOpen, Check, Sparkles, UserRound } from 'lucide-react';
+import { BookOpen, Check, User } from '../../ui/icons';
 import { PearlIcon } from '../../ui/PearlIcon';
 export function StartChatSheet({
   open,
@@ -142,7 +142,7 @@ function StartChatForm({
           <div className="start-options">
             <Select
               chip
-              icon={<UserRound size={14} aria-hidden="true" />}
+              icon={<User size={18} aria-hidden="true" />}
               label={t('페르소나')}
               options={[
                 { value: '', label: t('기본 페르소나') },
@@ -157,7 +157,6 @@ function StartChatForm({
             />
             <Select
               chip
-              icon={<Sparkles size={14} aria-hidden="true" />}
               label={t('모델')}
               options={modelChoices(options.data?.models)}
               value={selected?.id ?? ''}

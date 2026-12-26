@@ -1,6 +1,7 @@
 import { fromApi, t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { Bell, Heart, MessageCircle, Link2, Coins } from 'lucide-react';
+import { Bell, ChatText, Coins, Heart } from '../../ui/icons';
+import { PearlIcon } from '../../ui/PearlIcon';
 import { CollectionHeading } from './CollectionHeading';
 import { ReaderSession } from './ReaderSession';
 import { ResourceState } from './ResourceState';
@@ -10,7 +11,12 @@ import type { NotificationItem } from './readerApi';
 import { timeAgo } from './timeAgo';
 import { Button } from '../../ui';
 
-const icons = { comment: MessageCircle, favorite: Heart, purchase: Coins, settlement: Link2 };
+const icons = {
+  comment: <ChatText size={18} />,
+  favorite: <Heart size={18} weight="fill" />,
+  purchase: <PearlIcon size={18} />,
+  settlement: <Coins size={18} />,
+};
 export default function NotificationsPage() {
   return (
     <section className="discovery-page notifications-page">
@@ -75,12 +81,11 @@ function Notifications() {
   return (
     <ul className="notice-list">
       {items.map((item) => {
-        const Icon = icons[item.kind] ?? Bell;
         return (
           <li key={item.id} className={item.read ? undefined : 'is-unread'}>
             <a href={target(item)}>
               <span className={`notice-icon notice-icon--${item.kind}`}>
-                <Icon size={17} aria-hidden="true" />
+                {icons[item.kind] ?? <Bell size={18} />}
               </span>
               <span className="notice-body">
                 <span>{fromApi(item.body)}</span>

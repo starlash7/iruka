@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import type { PublicWorkDto } from '../../shared/contracts';
 import { Button } from '../../ui';
-import type { StateArt } from '../../ui/stateArt';
+import type { StateArt } from '../../ui/StateArtwork';
 import { ResourceState } from './ResourceState';
 import { WorkGrid, WorkGridLoading } from './WorkGrid';
 import type { usePages } from './usePages';

@@ -1,6 +1,6 @@
 import { t, tagLabel } from '../../shared/language';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Search } from '../../ui/icons';
 import { Button, Select } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { ReaderLayout } from './ReaderLayout';

@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useMemo, useState } from 'react';
 import { getAccessToken } from '@privy-io/react-auth';
-import { BarChart3 } from 'lucide-react';
+import { Chart } from '../../ui/icons';
 import { createApiClient } from '../../shared/apiClient';
 
 interface WorkInsight {
@@ -49,7 +49,7 @@ export function InsightsTable({ rows }: { rows: WorkInsight[] }) {
   return (
     <details className="studio-insights">
       <summary>
-        <BarChart3 size={16} aria-hidden="true" />
+        <Chart size={16} aria-hidden="true" />
         {t('전체 통계')}{' '}
         <span>
           {t('시작 {value} · 결말 {value2}', {

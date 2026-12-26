@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { Search } from 'lucide-react';
+import { Search } from '../../ui/icons';
 import { useReader } from './ReaderProvider';
 export function HomeSearch() {
   const { navigate } = useReader();

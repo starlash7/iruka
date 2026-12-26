@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Square, Volume2 } from 'lucide-react';
+import { Speaker, Stop } from '../../ui/icons';
 import { Button } from '../../ui';
 import { voiceLines, voiceUrl } from './storyMedia';
 import media from './storyMedia.json';
@@ -64,11 +64,11 @@ export function ListenButton({ content }: { content: string }) {
       >
         {playing ? (
           <>
-            <Square size={12} fill="currentColor" aria-hidden="true" />
+            <Stop size={14} aria-hidden="true" />
             {t('AI 음성')}
           </>
         ) : (
-          <Volume2 size={20} aria-hidden="true" />
+          <Speaker size={20} aria-hidden="true" />
         )}
       </Button>
     </span>

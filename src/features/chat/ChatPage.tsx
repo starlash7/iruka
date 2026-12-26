@@ -3,7 +3,7 @@ import { modelChoices } from './modelChoices';
 import { pickModel, readChatModel, saveChatModel } from './chatModel';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button, Select } from '../../ui';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, Sliders } from '../../ui/icons';
 import { useReplySuggestions, SuggestionChips, AssistButtons } from './ComposerAssist';
 import type { RoutePageProps } from '../../routes/paths';
 import type { MessageDto } from '../../shared/contracts';
@@ -350,7 +350,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
             aria-expanded={panel}
             onClick={() => setPanel((value) => !value)}
           >
-            <SlidersHorizontal size={20} />
+            <Sliders size={20} />
           </button>
         </header>
         {session.loading && !session.view ? (

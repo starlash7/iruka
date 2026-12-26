@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useMemo, useState } from 'react';
 import { getAccessToken } from '@privy-io/react-auth';
-import { BarChart3 } from 'lucide-react';
+import { Chart } from '../../ui/icons';
 import { createApiClient } from '../../shared/apiClient';
 import type { StudioDraft } from './types';
 import type { Episode } from '../../shared/episodes';
@@ -86,7 +86,7 @@ export function InsightsView({
   return (
     <details className="studio-insights" open>
       <summary>
-        <BarChart3 size={16} aria-hidden="true" />
+        <Chart size={16} aria-hidden="true" />
         {t('독자 통계')}{' '}
         <span>
           {t('플레이 {plays} · 독자 {readers}명', { plays: data.plays, readers: data.readers })}

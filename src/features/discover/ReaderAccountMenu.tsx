@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePrivy } from '@privy-io/react-auth';
-import { LogOut, ChevronDown } from 'lucide-react';
+import { ChevronDown, LogOut, Gear, User } from '../../ui/icons';
 import { useReaderLogin } from './useReaderLogin';
 import { useReader } from './ReaderProvider';
 import { ReaderAvatar } from './ReaderIdentity';
@@ -136,11 +136,11 @@ export function ReaderProfileMenu({
           </span>
         </div>
         <a href={href('/account')}>
-          <img src="/assets/iruka-icon-account.webp" alt="" />
+          <User size={22} />
           {t('내 계정')}
         </a>
         <button aria-expanded={settings} onClick={() => setSettings(!settings)}>
-          <img src="/assets/iruka-icon-settings.webp" alt="" />
+          <Gear size={22} />
           {t('설정')}
           <ChevronDown size={16} />
         </button>
@@ -152,7 +152,7 @@ export function ReaderProfileMenu({
           </div>
         )}
         <button disabled={busy} onClick={onLogout}>
-          <LogOut size={20} />
+          <LogOut size={22} />
           {busy ? t('로그아웃 중…') : t('로그아웃')}
         </button>
         {error && <p role="alert">{error}</p>}

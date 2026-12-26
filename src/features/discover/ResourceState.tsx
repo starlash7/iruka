@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { StateArtwork } from '../../ui/StateArtwork';
-import type { StateArt } from '../../ui/stateArt';
+import type { StateArt } from '../../ui/StateArtwork';
 import { Button } from '../../ui';
 import { ApiClientError } from '../../shared/apiClient';
 import { useReader } from './ReaderProvider';

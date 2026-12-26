@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react';
+import { Globe } from './icons';
 import { language, switchLanguage } from '../shared/language';
 
 /** Named in the language it leads to, so a reader who cannot read this screen still finds it. */

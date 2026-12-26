@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Verified } from '../../ui/icons';
 import type { Hex } from 'viem';
 import type { CreditHistoryEntry } from '../../../server/credits/index';
 import { verifyEntry, type EntryProof } from './chainLedger';
@@ -40,7 +40,7 @@ export function EntryVerify({ entry, request }: { entry: CreditHistoryEntry; req
         target="_blank"
         rel="noreferrer"
       >
-        <ShieldCheck size={12} />
+        <Verified size={12} />
         {t('기록 확인됨')}
         <ExternalLink size={11} />
       </a>
@@ -57,7 +57,7 @@ export function EntryVerify({ entry, request }: { entry: CreditHistoryEntry; req
       disabled={status.state === 'checking'}
       onClick={() => void verify()}
     >
-      <ShieldCheck size={12} />
+      <Verified size={12} />
       {status.state === 'checking' ? t('확인 중…') : t('기록 확인')}
     </button>
   );

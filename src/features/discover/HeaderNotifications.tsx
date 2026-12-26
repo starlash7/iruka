@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell } from '../../ui/icons';
 import { useReader } from './ReaderProvider';
 import { useResource } from './useResource';
 import { ReaderSession } from './ReaderSession';

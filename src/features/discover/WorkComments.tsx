@@ -1,6 +1,6 @@
 import { fromApi, locale, t } from '../../shared/language';
 import { useEffect, useState, type FormEvent } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { Chat } from '../../ui/icons';
 import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import type { CommentItem } from './readerApi';
@@ -124,7 +124,7 @@ function CommentThread({
         </p>
       ) : !loading && !items.length ? (
         <p className="work-comments-empty">
-          <MessageCircle size={18} aria-hidden="true" />
+          <Chat size={18} aria-hidden="true" />
           {t('아직 댓글이 없어요. 첫 감상을 남겨 보세요.')}
         </p>
       ) : (

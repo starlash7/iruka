@@ -13,10 +13,6 @@ Every story manuscript, character, setting, picture, logo and sound in these pat
 - `public/illustrations/`
 - `public/brand/`
 - `public/iruka-logo.png`
-- `public/assets/iruka-icon-account.webp`
-- `public/assets/iruka-icon-inventory.webp`
-- `public/assets/iruka-icon-settings.webp`
-- `public/assets/iruka-icon-wallet.webp`
 - `docs/assets/`
 - `docs/gitbook/images/`
 - `src/features/discover/assets/`
@@ -30,6 +26,10 @@ You may read them here and use them on your own computer to run and test the cod
 ## Not ours
 
 - `public/fonts/` is Pretendard, under the [SIL Open Font License 1.1](public/fonts/Pretendard-LICENSE.txt).
+
+- `src/ui/icons.tsx` draws icons from [Phosphor Icons](https://phosphoricons.com), under the MIT License written at the top of that file.
+
+- `src/ui/logos/` holds the logos of Claude, OpenAI and Gemini. They are trademarks of Anthropic, OpenAI and Google. We show them only beside the name of a model a reader can pick, and they do not mean a partnership. The drawings come from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT License, Copyright (c) 2023 LobeHub).
 
 - `public/bgm/` is background music by other people, all dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). We trimmed it, set one volume and changed the file format.
 

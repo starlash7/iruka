@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { GitBranch, ChevronRight } from 'lucide-react';
+import { ChevronRight, Fork } from '../../ui/icons';
 import { storyArt } from '../media/storyArt';
 import type { Episode, StoryStat, StoryStep } from '../../shared/episodes';
 import { storyState } from '../../shared/episodes';
@@ -117,7 +117,7 @@ export function ChoiceCards({
   return (
     <section className="chat-choice" aria-label={t('갈림길 선택')}>
       <p className="chat-choice-kicker">
-        <GitBranch size={14} aria-hidden="true" />
+        <Fork size={14} aria-hidden="true" />
         {t('갈림길')}
       </p>
       <h2>{choice.prompt || t('어떻게 할까요?')}</h2>
@@ -192,7 +192,7 @@ export function StoryEffects({
     <div className="chat-story-effects">
       {option && (
         <span className="is-choice">
-          <GitBranch size={12} aria-hidden="true" />
+          <Fork size={12} aria-hidden="true" />
           {t('선택 · {label}', { label: option.label })}
         </span>
       )}

@@ -1,4 +1,4 @@
-import { Check, Copy, Download, X } from 'lucide-react';
+import { Check, Copy, Download, X } from './ui/icons';
 import { useState } from 'react';
 
 const brandColors = [

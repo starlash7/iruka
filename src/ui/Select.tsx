@@ -7,13 +7,15 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from './icons';
 
 export type SelectOption = {
   value: string;
   label: string;
   /** Said on the right, such as a price or why it cannot be picked. */
   note?: string;
+  /** Shown before the label, in the list and once picked. */
+  icon?: ReactNode;
   disabled?: boolean;
 };
 /**
@@ -164,7 +166,7 @@ export function Select({
         onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
         onBlur={() => setOpen(false)}
       >
-        {icon}
+        {current?.icon ?? icon}
         <span className="ui-select-value">{current?.label ?? placeholder}</span>
         {current?.note && <small>{current.note}</small>}
         <ChevronDown size={16} aria-hidden="true" />
@@ -190,6 +192,7 @@ export function Select({
               onMouseMove={() => !option.disabled && setActive(index)}
               onClick={() => pick(index)}
             >
+              {option.icon}
               <span>{option.label}</span>
               {option.note && <small>{option.note}</small>}
               <Check size={16} aria-hidden="true" />
