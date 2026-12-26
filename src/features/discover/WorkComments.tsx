@@ -92,7 +92,7 @@ function CommentThread({
         {t('댓글')} <span className="work-comments-count">{total.toLocaleString(locale())}</span>
       </h2>
       {identity ? (
-        <form className="work-comment-form" onSubmit={submit}>
+        <form className="ui-input-box work-comment-form" onSubmit={submit}>
           <textarea
             aria-label={t('댓글 쓰기')}
             placeholder={t('이 작품의 감상을 남겨 주세요.')}

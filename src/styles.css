@@ -34,8 +34,13 @@
   --radius-xl: 22px;
   --radius-lg: 18px;
   --radius-pill: 999px;
+  /* The only shadows: lying on the page, raised, floating over it, on dark art, and under pink. */
   --shadow-sm: 0 4px 16px #6846520d;
-  --shadow-md: 0 12px 40px #6846520f;
+  --shadow-md: 0 8px 28px #6846521a;
+  --shadow-lg: 0 16px 48px #68465229;
+  --shadow-art: 0 10px 32px #0007;
+  --shadow-accent: 0 4px 14px #ff2d7a38;
+  --ring: 0 0 0 3px var(--accent-fill);
 }
 * {
   box-sizing: border-box;
@@ -118,7 +123,7 @@ button:where(:not([data-astryx-theme] *)):disabled {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 12px 40px #6846520f;
+  box-shadow: var(--shadow-md);
 }
 h1:where(:not([data-astryx-theme] *)) {
   margin: 0 0 16px;
@@ -337,33 +342,94 @@ h3:where(:not([data-astryx-theme] *)) {
     min-width: 44px;
   }
 }
+/* Whatever is typed or picked in looks the same everywhere. A label or a box carries the class; the field itself needs none.
+   `ui-input-box` is for a field that shares its box with buttons, such as a search or the message box. */
 .ui-field {
   display: grid;
   gap: var(--space-2);
-}
-.ui-field label {
+  min-width: 0;
+  font-size: 13px;
   font-weight: 500;
 }
-.ui-field input {
-  min-width: 0;
+.ui-field > :is(p, small) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ui-field > :is(p, small):not([role='alert']) {
+  text-align: right;
+}
+.ui-field > [role='alert'] {
+  color: var(--danger);
+}
+.ui-field.ui-field
+  :is(input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, select) {
   width: 100%;
+  min-width: 0;
   min-height: 48px;
-  padding: 12px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
 }
-.ui-field input[aria-invalid='true'] {
-  border-color: var(--danger);
+.ui-field.ui-field textarea {
+  resize: vertical;
 }
-.ui-field input:disabled {
-  background: var(--page);
+.ui-field.ui-field select {
+  appearance: none;
+  height: 48px;
+  padding-block: 0;
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.ui-input-box {
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.ui-input-box.ui-input-box :is(input, textarea) {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* The reader writes at the size the story is read in. */
+.ui-input-box.ui-input-box--story textarea {
+  font-size: 16px;
+}
+.ui-input-box ::placeholder,
+.ui-field ::placeholder {
   color: var(--muted);
 }
-.ui-field p {
-  margin: 0;
-  font-size: 14px;
+.ui-field.ui-field
+  :is(input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, select):focus,
+.ui-input-box:focus-within {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+.ui-field.ui-field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.ui-field.ui-field :is(input, textarea, select):disabled {
+  background-color: var(--fill);
+  color: var(--muted);
 }
 /* Parts of one page: a grey track, the open part is a white thumb. */
 :is(.ui-tabs [role='tablist'], .work-section-nav) {

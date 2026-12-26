@@ -15,8 +15,8 @@ const sizes = [
 ];
 const site = await openSite(),
   chrome = await startChrome(site.browserFetch);
-/** `press` opens something on the page before it is checked; `show` scrolls to what sits below the first screen for the picture; `out` visits without a login, `from` opens at that width first, like a phone that is turned. */
-const screens = ({ work, fresh, fork, end }) => [
+/** `press` (and `then`) open something on the page before it is checked; `show` scrolls to what sits below the first screen for the picture; `out` visits without a login, `from` opens at that width first, like a phone that is turned. */
+const screens = ({ work, fresh, fork, end, old }) => [
   { name: 'home', path: '/' },
   { name: 'home-out', path: '/', out: true },
   { name: 'ranking', path: '/ranking' },
@@ -47,6 +47,13 @@ const screens = ({ work, fresh, fork, end }) => [
     press: '.chat-header button[aria-expanded]',
     within: '.chat-settings',
   },
+  {
+    name: 'chat-find',
+    path: `/chat/${fork}`,
+    press: '.chat-header button[aria-expanded]',
+    then: '.chat-find',
+  },
+  { name: 'chat-old', path: `/chat/${old}` },
   { name: 'chat-turned', path: `/chat/${fork}`, from: 900 },
   { name: 'chats', path: '/chats' },
   { name: 'favorites', path: '/favorites' },
@@ -69,18 +76,18 @@ const screens = ({ work, fresh, fork, end }) => [
 ];
 const ready =
   "document.querySelector('#main')?.innerText.trim().length>20&&!document.querySelector('#main [aria-busy=\"true\"]')&&document.fonts.status==='loaded'";
-async function visit(tab, { path, press, show, out, from, language }) {
+async function visit(tab, { path, press, then, show, out, from, language, before = '' }) {
   if (from) await tab.resize({ width: from });
   await tab.open(
     site.url + path,
-    `localStorage.setItem('iruka-language','${language}');localStorage.setItem('signed-in','${out ? '' : site.reader}')`,
+    `localStorage.setItem('iruka-language','${language}');localStorage.setItem('signed-in','${out ? '' : site.reader}');${before}`,
   );
   const problems = (await tab.until(ready)) ? [] : ['화면이 10초 안에 다 뜨지 않음'];
   if (from) await tab.resize();
-  if (press) {
-    if (await tab.until(`document.querySelector(${JSON.stringify(press)})`, 3000))
-      await tab.run(`document.querySelector(${JSON.stringify(press)}).click()`);
-    else problems.push(`누를 것이 없음: ${press}`);
+  for (const target of [press, then].filter(Boolean)) {
+    if (await tab.until(`document.querySelector(${JSON.stringify(target)})`, 3000))
+      await tab.run(`document.querySelector(${JSON.stringify(target)}).click()`);
+    else problems.push(`누를 것이 없음: ${target}`);
   }
   if (show && !(await tab.until(`document.querySelector('${show}')`, 3000)))
     problems.push(`보여 줄 것이 없음: ${show}`);
@@ -112,6 +119,10 @@ async function prove() {
         "document.querySelector('#main').insertAdjacentHTML('beforeend','<div><button aria-pressed=\"true\">하나</button><button aria-pressed=\"false\">둘</button></div>')",
       '탭의 모양':
         'document.querySelector(\'#main\').insertAdjacentHTML(\'beforeend\',\'<div role="tablist"><button role="tab" aria-selected="true">첫 탭</button></div>\')',
+      '입력칸의 모양':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<input value=\"따로 만든 입력칸\" style=\"height:48px\">')",
+      '맨 아래에도':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<div class=\"site-footer\"><button lang=\"en\">English</button></div>')",
     },
     missed = [];
   for (const [word, breakIt] of Object.entries(breaks)) {
@@ -208,6 +219,27 @@ async function clearDraft() {
   tab.close();
   return problems;
 }
+/** The song of a story: silent until the reader presses, heard after that, and silent again on the next press. */
+async function playMusic() {
+  const tab = await chrome.tab(sizes[1]),
+    problems = [],
+    press = "document.querySelector('.music-button').click()",
+    playing = 'window.songs.some((song)=>!song.paused&&song.currentTime>0)';
+  await visit(tab, {
+    path: `/chat/${site.chats.ko.fresh}`,
+    language: 'ko',
+    before:
+      'window.songs=[];const Song=window.Audio;window.Audio=function(url){const song=new Song(url);window.songs.push(song);return song}',
+  });
+  if (await tab.run('window.songs.length>0')) problems.push('누르기 전에 음악을 받음');
+  await tab.run(press);
+  if (!(await tab.until(playing, 4000))) problems.push('눌러도 음악이 나오지 않음');
+  await tab.run(press);
+  if (!(await tab.until(`!(${playing})`, 1000))) problems.push('다시 눌러도 음악이 멈추지 않음');
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
 let failed = 0,
   total = 0;
 try {
@@ -246,6 +278,7 @@ try {
   for (const [name, run] of [
     ['chat-change', changeLines],
     ['studio-clear', clearDraft],
+    ['chat-music', playMusic],
   ].filter(([name]) => name.includes(only))) {
     total++;
     const problems = await run();

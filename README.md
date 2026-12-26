@@ -90,7 +90,7 @@ Each change plays whole stories through the real API and opens the main screens 
 
 | What | Result |
 |---|---|
-| Core behavior checks | 46 cases, run on every change |
+| Core behavior checks | 48 cases, run on every change |
 | Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
 | Model cost | $1.08 per 1,000 replies |
 
@@ -149,7 +149,7 @@ src/         frontend
 server/      API, story engine, model adapters
 api/         request handlers for chats, discovery and the studio
 seed/        official story manuscripts
-public/      artwork and fonts
+public/      artwork, fonts and music
 migrations/  database schema, with the chat tables in supabase/
 contracts/   public record of the pearl ledger
 eval/        core behavior checks

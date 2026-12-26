@@ -12,7 +12,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 18px 50px #ff2d7a14;
+  box-shadow: var(--shadow-lg);
   word-break: keep-all;
 }
 /* Brand panel: pink gradient with three real covers fanned out. */
@@ -53,7 +53,7 @@
   object-fit: cover;
   border-radius: 12px;
   border: 3px solid var(--surface);
-  box-shadow: 0 14px 30px #c2185b55;
+  box-shadow: var(--shadow-lg);
 }
 .login-cover--0 {
   transform: translateX(-62%) rotate(-10deg);
@@ -122,7 +122,7 @@
 .login-google:hover:not(:disabled),
 .login-wallet:hover:not(:disabled) {
   border-color: var(--accent-line);
-  box-shadow: 0 6px 18px #ff2d7a1f;
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 .login-google:disabled,
@@ -145,10 +145,6 @@
 .login-browse:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.login-code input {
-  letter-spacing: 0.45em;
-  font-variant-numeric: tabular-nums;
 }
 @container (max-width: 720px) {
   .login-card {

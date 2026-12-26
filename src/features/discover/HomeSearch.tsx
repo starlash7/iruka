@@ -5,7 +5,7 @@ export function HomeSearch() {
   const { navigate } = useReader();
   return (
     <form
-      className="home-header-search"
+      className="ui-input-box home-header-search"
       role="search"
       onSubmit={(event) => {
         event.preventDefault();

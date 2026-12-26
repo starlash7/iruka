@@ -22,7 +22,7 @@ export function MemoPanel({ api, view }: { api: ReaderApi; view: ChatView }) {
   return (
     <details className="chat-memo">
       <summary>{t('고정 메모')}</summary>
-      <label className="reader-field">
+      <label className="ui-field">
         {t('기억할 내용')}
         <textarea
           maxLength={2000}
@@ -95,7 +95,7 @@ function MessageForm({
   return (
     <div className="reader reader-start">
       {action.kind === 'edit' ? (
-        <label className="reader-field">
+        <label className="ui-field">
           {t('내용')}
           <textarea
             autoFocus

@@ -1,7 +1,6 @@
 import { t } from '../shared/language';
 import { useReader } from '../features/discover/ReaderProvider';
 import './site-footer.css';
-import { LanguageSwitch } from './LanguageSwitch';
 
 export function SiteFooter() {
   const { href } = useReader();
@@ -30,7 +29,6 @@ export function SiteFooter() {
       <nav className="footer-column" aria-label={t('문의')}>
         <h2>{t('고객지원')}</h2>
         <a href="mailto:support@unittx.io">{t('문의하기')}</a>
-        <LanguageSwitch />
       </nav>
     </footer>
   );

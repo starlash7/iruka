@@ -16,6 +16,7 @@ const contentTypes: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.mp4': 'video/mp4',
+  '.m4a': 'audio/mp4',
   '.xml': 'application/xml',
 };
 /** Serves the built app. Returns null for requests it does not own (API paths, non-GET methods). Paths without an

@@ -92,13 +92,14 @@ export async function findProblems(touch, within) {
       probe.style.color = root.getPropertyValue(`--${role}`);
       return getComputedStyle(probe).color;
     },
-    [accent, surface, fill, picked, pickedInk, muted] = [
+    [accent, surface, fill, picked, pickedInk, muted, edge] = [
       'accent',
       'surface',
       'fill',
       'accent-fill',
       'accent-ink',
       'muted',
+      'line-strong',
     ].map(paint);
   probe.remove();
   const look = (element) => {
@@ -147,6 +148,62 @@ export async function findProblems(touch, within) {
       (!element.disabled && color !== (chosen ? pickedInk : muted))
     )
       problems.push(`고르는 칩의 모양이 다름(${size}): ${name(element)}`);
+  }
+  // Something to type or pick in is one box, wherever it is. A field inside a bigger box (search, composer) wears none of its own.
+  for (const field of document.querySelectorAll('input,textarea,select')) {
+    if (
+      !visible(field) ||
+      ['checkbox', 'radio', 'file', 'range'].includes(field.type) ||
+      field.closest('.start-chip')
+    )
+      continue;
+    const frame = field.closest('.ui-input-box'),
+      box = getComputedStyle(frame ?? field),
+      own = getComputedStyle(field),
+      round = parseFloat(box.borderTopLeftRadius);
+    if (
+      `${box.borderTopWidth} ${box.borderTopStyle}` !== '1px solid' ||
+      (!(frame ?? field).matches(':focus,:focus-within') && box.borderTopColor !== edge) ||
+      ![surface, ...(field.disabled ? [fill] : [])].includes(box.backgroundColor) ||
+      round !== (frame ? 22 : 12) ||
+      (frame && own.borderTopWidth !== '0px') ||
+      (!frame && field.offsetHeight < 48) ||
+      (field.matches('select') && !own.backgroundImage.includes('gradient')) ||
+      own.fontSize !== (touch || field.closest('.chat-composer') ? '16px' : '14px')
+    )
+      problems.push(`입력칸의 모양이 다름(${round}px, ${own.fontSize}): ${name(field)}`);
+  }
+  // The language is changed at the top of every page, left of the bell, and only there.
+  const top = document.querySelector('.reader-top');
+  if (top && visible(top)) {
+    const change = top.querySelector('button[lang]'),
+      bell = top.querySelector('.reader-notice-bell');
+    if (!change || !visible(change)) problems.push('맨 위에 언어 버튼이 없음');
+    else if (bell && change.getBoundingClientRect().right > bell.getBoundingClientRect().left + 1)
+      problems.push('언어 버튼이 알림 왼쪽에 있지 않음');
+    const last = [...top.querySelectorAll('.reader-top-actions *')].filter(visible),
+      gap = width - Math.max(...last.map((item) => item.getBoundingClientRect().right));
+    if (gap < 12) problems.push(`맨 위 줄이 화면 끝에 붙음(${Math.round(gap)}px)`);
+    if (document.querySelector('.site-footer button[lang]'))
+      problems.push('언어 버튼이 맨 아래에도 있음');
+  }
+  // The story's picture has to be seen through the veil the words stand on, and open the first scene.
+  const backdrop = document.querySelector('.chat-backdrop');
+  if (backdrop) {
+    const veil = getComputedStyle(backdrop, '::after').backgroundImage,
+      depth = [...veil.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].map((item) => Number(item[1]));
+    if (!depth.length || Math.min(...depth) > 0.4)
+      problems.push(`작품 그림이 어두운 막에 가려짐(${Math.min(...depth)})`);
+    const scene = document.querySelector('.chat-scene img');
+    if (!scene?.naturalWidth || scene.offsetHeight < 150)
+      problems.push('대화가 작품 그림으로 시작하지 않음');
+    for (const words of document.querySelectorAll('.chat-message--assistant .chat-prose')) {
+      const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(getComputedStyle(words).backgroundColor)?.[1];
+      if (!(Number(alpha) >= 0.6)) {
+        problems.push('그림 위의 글에 바탕이 없음');
+        break;
+      }
+    }
   }
   const saving = [...document.querySelectorAll('.studio-save-bar .ui-button')].filter(visible);
   if (new Set(saving.map((button) => button.offsetTop)).size > 1)

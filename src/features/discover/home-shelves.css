@@ -28,7 +28,7 @@
   overflow: hidden;
   border-radius: var(--radius-element);
   background: var(--color-background-muted);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--shadow-sm);
   transition: transform var(--duration-fast, 125ms) ease-out;
 }
 .shelf-card-cover > img,

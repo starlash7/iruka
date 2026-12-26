@@ -19,6 +19,7 @@ const kinds = {
   '.woff2': 'font/woff2',
   '.json': 'application/json',
   '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
 };
 /** The real build of the app in front of the eval world. Only the login service is replaced; `.env` files are not read. */
 async function buildApp() {
@@ -36,7 +37,7 @@ async function buildApp() {
     remove: () => rmSync(outDir, { recursive: true, force: true }),
   };
 }
-/** Chats a reader would have: just opened, long, at a fork, finished, and with one line sent; in Korean and in English. */
+/** Chats a reader would have: just opened, long, at a fork, finished, with one line sent, and older than the pictures; in Korean and in English. */
 async function prepareChats(world, name) {
   const reader = world.reader(name),
     plays = {
@@ -73,9 +74,12 @@ async function prepareChats(world, name) {
     const fresh = (await reader.open(slug)).id,
       fork = await reach(false),
       end = await reach(true),
-      sent = await reader.open(slug);
+      sent = await reader.open(slug),
+      old = await reader.open(slug);
     await sent.say(line, reply);
-    out[language] = { work: world.workId(slug), fresh, fork, end, sent: sent.id };
+    // A chat that began before the story had any pictures.
+    await world.beganBeforeArt(old.id);
+    out[language] = { work: world.workId(slug), fresh, fork, end, sent: sent.id, old: old.id };
   }
   return out;
 }

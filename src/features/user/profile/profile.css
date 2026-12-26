@@ -3,7 +3,7 @@
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: 0 10px 32px #6846520a;
+  box-shadow: var(--shadow-md);
 }
 .profile-heading {
   display: grid;
@@ -90,28 +90,8 @@
   font-size: 13px;
   margin: 8px 0 0;
 }
-.profile-field {
-  display: grid;
-  gap: 8px;
+.profile-editor .ui-field {
   margin-top: 20px;
-  font-weight: 500;
-}
-.profile-field input,
-.profile-field textarea {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  background: var(--surface);
-  color: var(--ink);
-  resize: vertical;
-}
-.profile-field small {
-  text-align: right;
-  color: var(--muted);
-  font-weight: 400;
-  font-size: 12px;
 }
 .profile-actions {
   display: flex;
@@ -228,7 +208,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 }
 .my-profile .profile-heading > .reader-profile-avatar {
   border: 4px solid var(--surface);
-  box-shadow: 0 6px 18px #ff2d7a33;
+  box-shadow: var(--shadow-accent);
   background-color: var(--surface);
 }
 .my-profile .profile-copy h2 {
@@ -311,7 +291,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 .profile-quick-card:hover {
   transform: translateY(-2px);
   border-color: var(--accent-line);
-  box-shadow: 0 8px 20px #ff2d7a1f;
+  box-shadow: var(--shadow-md);
 }
 .profile-quick-icon {
   flex: none;

@@ -25,7 +25,7 @@ export function ReadingSettings({
   return (
     <details className="chat-reading" open>
       <summary>{t('읽기 설정')}</summary>
-      <label className="reader-field">
+      <label className="ui-field">
         {t('글자 크기 · {fontSize}px', { fontSize: value.fontSize })}
         <input
           type="range"
@@ -36,7 +36,7 @@ export function ReadingSettings({
           onChange={(event) => update({ ...value, fontSize: Number(event.target.value) })}
         />
       </label>
-      <label className="reader-field">
+      <label className="ui-field">
         {t('줄 간격')}
         <select
           value={value.lineHeight}

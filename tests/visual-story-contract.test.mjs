@@ -125,7 +125,15 @@ test('deliberate seed artwork attachment is repeatable and preserves pinned publ
     assert.equal(published.snapshot.gallery.length, 7);
     assert.ok(published.snapshot.characters.every((c) => c.imageUrl));
     const pinned = await createReaderService(db).getView(owner, oldChat.id);
-    assert.ok(pinned.characters.every((c) => c.imageUrl === null));
+    // The chat shows the pictures published since, while the version it began on stays as it was.
+    assert.ok(pinned.characters.every((c) => c.imageUrl));
+    const began = (
+      await db.query(
+        'SELECT v.public_snapshot AS snapshot FROM chats c JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1',
+        [oldChat.id],
+      )
+    ).rows[0].snapshot;
+    assert.ok(began.characters.every((c) => !c.imageUrl));
     const service = createStudioService({ db });
     let work = await service.getWork(owner, seeds[0].id);
     const reaction = work.assets.find((asset) => asset.code === 'XJuxTl' && asset.url),
