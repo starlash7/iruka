@@ -25,7 +25,8 @@ before(async () => {
   ));
   ({ StoryImage } = await vite.ssrLoadModule('/src/features/media/StoryImage.tsx'));
   ({ Narrative } = await vite.ssrLoadModule('/src/features/chat/MessageList.tsx'));
-  ({ StatusPanel, parseStatus } = await vite.ssrLoadModule('/src/features/chat/StatusPanel.tsx'));
+  ({ StatusPanel } = await vite.ssrLoadModule('/src/features/chat/StatusPanel.tsx'));
+  ({ parseStatus } = await vite.ssrLoadModule('/src/features/chat/statusKind.ts'));
   ({ bindDraftAsset, getAssetSlots } = await vite.ssrLoadModule(
     '/src/features/studio/assetSlots.ts',
   ));
@@ -77,25 +78,40 @@ test('status values use native text and preserve unstructured content', () => {
   assert.equal(parseStatus('상태 설명\n장소: 도서관'), null);
   assert.match(
     render(h(StatusPanel, { text: '장소: <script>x</script>' })),
-    /<dd>&lt;script&gt;x&lt;\/script&gt;<\/dd>/,
+    /<strong>&lt;script&gt;x&lt;\/script&gt;<\/strong>/,
   );
   assert.match(
     render(h(StatusPanel, { text: '자유로운 상태 설명' })),
     /<p>자유로운 상태 설명<\/p>/,
   );
 });
-test('the newest status lies open with the points, and an earlier one folds into a line', () => {
+test('the newest status is drawn in pictures and can be pressed, and an earlier one folds into a line', () => {
   const props = {
-    text: '장소: 내의원\n단서: 3',
+    text: '장소: 내의원\n지금 의심받는 사람: 윤서, 당신\n단서: 3',
     story: { stats: { clue: 1 } },
     gauges: [{ id: 'clue', label: '단서', value: 3, min: 0, max: 5, initial: 0 }],
+    characters: [{ name: '윤서', imageUrl: '/stories/moonless-palace/profile-yunseo.jpg' }],
   };
-  const newest = render(h(StatusPanel, { ...props, open: true }));
+  const newest = render(
+    h(StatusPanel, {
+      ...props,
+      open: true,
+      history: {
+        ofValue: () => [],
+        ofPoint: () => [],
+        scene: () => ({ name: '', said: '' }),
+        goTo() {},
+      },
+    }),
+  );
   assert.doesNotMatch(newest, /<details/);
-  assert.equal(newest.match(/<dt>단서<\/dt>/g).length, 1, 'a point is drawn once');
-  assert.match(newest, /\+1/);
-  assert.match(newest, /width:60%/);
-  assert.match(render(h(StatusPanel, props)), /<summary[^>]*><span>내의원 · 단서 \+1<\/span>/);
+  assert.equal(newest.match(/<button/g).length, 3, 'a point is drawn once');
+  assert.equal(newest.match(/chat-character-portrait/g).length, 1);
+  assert.equal(newest.match(/class="is-filled"/g).length, 2);
+  assert.equal(newest.match(/class="is-new"/g).length, 1);
+  const earlier = render(h(StatusPanel, props));
+  assert.match(earlier, /<summary[^>]*><span>내의원 · 윤서, 당신 · 단서 \+1<\/span>/);
+  assert.doesNotMatch(earlier, /<button/);
   assert.equal(render(h(StatusPanel, { ...props, text: '', story: null })), '');
 });
 test('narration, speech and the reader each get their own shape and no star is left over', () => {

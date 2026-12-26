@@ -1,74 +1,180 @@
 import { t } from '../../shared/language';
-import { ChevronDown } from '../../ui/icons';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Backpack,
+  Calendar,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Coins,
+  Flower,
+  Food,
+  Heart,
+  Hourglass,
+  MapPin,
+  Moon,
+  Scroll,
+  Search,
+  Shield,
+  Smiley,
+  Sparkle,
+  Stairs,
+  Star,
+  Storefront,
+  Sword,
+  Ticket,
+  TreasureMap,
+  Users,
+  Weather,
+} from '../../ui/icons';
 import type { StoryStat, StoryStep } from '../../shared/episodes';
-export function parseStatus(text: string) {
-  const lines = text
-    .split(/\n|\s+·\s+|\s*\|\s*/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const entries = lines.map((line) => {
-    const match = /^([^:：]{1,40})[:：]\s*(.{1,300})$/u.exec(line);
-    return match ? { label: match[1].trim(), value: match[2].trim() } : null;
-  });
-  return entries.length && entries.every(Boolean)
-    ? (entries as Array<{ label: string; value: string }>)
-    : null;
-}
+import { StoryImage } from '../media/StoryImage';
+import { parseStatus, statusKind, type StatusKind, type StatusMoment } from './statusKind';
+
+const pictures: Record<StatusKind, typeof Star> = {
+  rule: Scroll,
+  clue: Search,
+  people: Users,
+  weather: Weather,
+  until: Hourglass,
+  clock: Clock,
+  date: Calendar,
+  moon: Moon,
+  place: MapPin,
+  floor: Stairs,
+  home: Storefront,
+  map: TreasureMap,
+  drink: Coffee,
+  food: Food,
+  flower: Flower,
+  money: Coins,
+  ticket: Ticket,
+  item: Backpack,
+  shield: Shield,
+  enemy: Sword,
+  mood: Smiley,
+  fame: Star,
+  heart: Heart,
+  other: Sparkle,
+};
+const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 type Gauge = StoryStat & { value: number };
+/** What a press on one value of the window needs: when it changed, what to call that scene, and the way there. */
+export type StatusHistory = {
+  ofValue: (label: string) => StatusMoment[];
+  ofPoint: (id: string) => StatusMoment[];
+  scene: (messageId: string) => { name: string; said: string };
+  goTo: (messageId: string) => void;
+};
 /** Where the story stands after a reply. The newest one lies open; the ones before it fold into a line. */
 export function StatusPanel({
   text = '',
   open = false,
   story,
   gauges = [],
+  characters = [],
+  history,
 }: {
   text?: string;
   open?: boolean;
   story?: StoryStep | null;
   /** The story's points as they stand after this reply. */
   gauges?: Gauge[];
+  characters?: Array<{ name: string; imageUrl: string | null }>;
+  /** Only the newest window has one: its values can be pressed. */
+  history?: StatusHistory;
 }) {
+  const [asked, setAsked] = useState<string | null>(null);
   const change = (id: string) => story?.stats?.[id] ?? 0,
-    signed = (value: number) => (value > 0 ? `+${value}` : `${value}`),
     moved = gauges.filter((gauge) => change(gauge.id));
   if (!text.trim() && !moved.length) return null;
   // A point the author also writes into the status text is drawn once, as a gauge.
   const entries = parseStatus(text)?.filter(
     (entry) => !gauges.some((gauge) => gauge.label === entry.label),
   );
+  const cards = [
+    ...(entries ?? []).map(({ label, value }) => {
+      const kind = statusKind(label),
+        faces =
+          kind === 'people'
+            ? characters.filter((item) => item.imageUrl && value.includes(item.name)).slice(0, 3)
+            : [];
+      return { key: label, label, value, kind, faces, gauge: null };
+    }),
+    ...gauges.map((gauge) => ({
+      key: `point:${gauge.id}`,
+      label: gauge.label,
+      value: '',
+      kind: statusKind(gauge.label),
+      faces: [],
+      gauge,
+    })),
+  ];
+  const card = cards.find((item) => item.key === asked);
   const board = (
-    <>
+    <div className="chat-status-board">
       {!entries && text.trim() && <p>{text}</p>}
-      {!!entries?.length && (
-        <dl>
-          {entries.map((entry, index) => (
-            <div key={index} className={entry.value.length > 24 ? 'is-long' : undefined}>
-              <dt>{entry.label}</dt>
-              <dd>{entry.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {!!gauges.length && (
-        <dl>
-          {gauges.map(({ id, label, value, min, max }) => (
-            <div key={id} className="chat-gauge">
-              <dt>{label}</dt>
-              <dd>
-                {value}
-                <small>/{max}</small>
-                {!!change(id) && (
-                  <b className={change(id) > 0 ? 'is-up' : ''}>{signed(change(id))}</b>
+      {!!cards.length && (
+        <ul>
+          {cards.map(({ key, label, value, kind, faces, gauge }) => {
+            const Picture = pictures[kind],
+              body = (
+                <>
+                  <span className="chat-status-picture" aria-hidden="true">
+                    {faces.length ? (
+                      faces.map((face) => (
+                        <StoryImage
+                          key={face.name}
+                          className="chat-character-portrait"
+                          url={face.imageUrl!}
+                          alt=""
+                          zoomable={false}
+                        />
+                      ))
+                    ) : (
+                      <Picture size={20} weight="fill" />
+                    )}
+                  </span>
+                  <span className="chat-status-words">
+                    <small>{label}</small>
+                    {gauge ? (
+                      <Points gauge={gauge} change={change(gauge.id)} Picture={Picture} />
+                    ) : (
+                      <strong>{value}</strong>
+                    )}
+                  </span>
+                </>
+              );
+            return (
+              <li key={key} className={value.length > 24 ? 'is-long' : undefined}>
+                {history ? (
+                  <button
+                    type="button"
+                    className="chat-status-item"
+                    aria-expanded={asked === key}
+                    title={t('{label} 변화 보기', { label })}
+                    onClick={() => setAsked(asked === key ? null : key)}
+                  >
+                    {body}
+                    <ChevronDown className="chat-status-chevron" size={14} />
+                  </button>
+                ) : (
+                  <div className="chat-status-item">{body}</div>
                 )}
-              </dd>
-              <i aria-hidden="true">
-                <em style={{ width: `${((value - min) / Math.max(1, max - min)) * 100}%` }} />
-              </i>
-            </div>
-          ))}
-        </dl>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </>
+      {history && card && (
+        <Trail
+          label={card.label}
+          moments={card.gauge ? history.ofPoint(card.gauge.id) : history.ofValue(card.label)}
+          history={history}
+        />
+      )}
+    </div>
   );
   if (open)
     return (
@@ -89,5 +195,82 @@ export function StatusPanel({
       </summary>
       {board}
     </details>
+  );
+}
+/** A small number of points is counted in pictures; a large one is a bar. */
+function Points({
+  gauge: { value, min, max },
+  change,
+  Picture,
+}: {
+  gauge: Gauge;
+  change: number;
+  Picture: typeof Star;
+}) {
+  const span = Math.max(1, max - min);
+  return (
+    <span className="chat-points">
+      {span <= 10 ? (
+        <span className="chat-pips" aria-hidden="true">
+          {Array.from({ length: span }, (_, index) => {
+            const filled = index < value - min;
+            return (
+              <Picture
+                key={index}
+                size={16}
+                weight="fill"
+                className={
+                  !filled ? undefined : index >= value - min - change ? 'is-new' : 'is-filled'
+                }
+              />
+            );
+          })}
+        </span>
+      ) : (
+        <i aria-hidden="true">
+          <em style={{ width: `${((value - min) / span) * 100}%` }} />
+        </i>
+      )}
+      <strong>
+        {value}
+        <small>/{max}</small>
+      </strong>
+      {!!change && <b>{signed(change)}</b>}
+    </span>
+  );
+}
+/** When one value changed, and the way to each of those scenes. */
+function Trail({
+  label,
+  moments,
+  history,
+}: {
+  label: string;
+  moments: StatusMoment[];
+  history: StatusHistory;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  // It opens below what was pressed, which can be under the edge of the chat.
+  useEffect(() => box.current?.scrollIntoView({ block: 'nearest' }), [label]);
+  return (
+    <div
+      className="chat-status-trail"
+      ref={box}
+      role="group"
+      aria-label={t('{label} 변화 보기', { label })}
+    >
+      {!moments.length && <p>{t('아직 바뀐 적이 없어요.')}</p>}
+      {moments.map(({ messageId, value, change }) => {
+        const { name, said } = history.scene(messageId);
+        return (
+          <button type="button" key={messageId} onClick={() => history.goTo(messageId)}>
+            <small>{name}</small>
+            {change ? <b>{signed(change)}</b> : <strong>{value}</strong>}
+            <span>{said}</span>
+            <ChevronRight size={14} />
+          </button>
+        );
+      })}
+    </div>
   );
 }
