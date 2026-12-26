@@ -31,6 +31,7 @@ function NewConversation({
 }: Props & { hasPrevious?: boolean }) {
   return (
     <Button
+      size="lg"
       variant={hasPrevious ? 'secondary' : 'primary'}
       onClick={(event) => {
         event.currentTarget.focus();
@@ -55,7 +56,10 @@ function ConversationButtons(props: Props) {
     <>
       <div className="work-conversation-buttons">
         {previous && (
-          <a className="ui-button" href={href(`/chat/${encodeURIComponent(previous.chat.id)}`)}>
+          <a
+            className="ui-button ui-button--primary ui-button--lg"
+            href={href(`/chat/${encodeURIComponent(previous.chat.id)}`)}
+          >
             {t('이어하기')}
           </a>
         )}
@@ -64,9 +68,9 @@ function ConversationButtons(props: Props) {
       {state.error && (
         <div className="work-action-error" role="alert">
           <span>{t('이전 대화를 확인하지 못했어요.')}</span>
-          <button type="button" onClick={state.reload}>
+          <Button variant="secondary" size="sm" onClick={state.reload}>
             {t('다시 확인')}
-          </button>
+          </Button>
         </div>
       )}
     </>

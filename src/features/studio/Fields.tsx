@@ -70,7 +70,7 @@ export function Group({
     <section className="studio-group">
       <div className="studio-toolbar">
         <h3>{title}</h3>
-        <Button variant="ghost" onClick={onRemove}>
+        <Button variant="ghost" size="sm" onClick={onRemove}>
           {t('삭제')}
         </Button>
       </div>

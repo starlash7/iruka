@@ -41,7 +41,12 @@ export function BatchImages({ upload }: { upload: (file: File) => Promise<void> 
   return (
     <section className="studio-batch" aria-label={t('이미지 여러 장 등록')}>
       <div className="studio-toolbar">
-        <Button variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+        >
           {t('이미지 여러 장 등록')}
         </Button>
         <small>{t('한 번에 20개 · 파일당 5MB 이하')}</small>
@@ -91,7 +96,7 @@ export function BatchImages({ upload }: { upload: (file: File) => Promise<void> 
             ))}
           </ul>
           {failed && !busy && (
-            <Button variant="secondary" onClick={() => void run(items)}>
+            <Button variant="secondary" size="sm" onClick={() => void run(items)}>
               {t('실패한 파일 다시 시도')}
             </Button>
           )}

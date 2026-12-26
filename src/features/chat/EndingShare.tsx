@@ -1,6 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
 import { Check, Download, Link2, Share2 } from 'lucide-react';
+import { Button } from '../../ui';
 import { createEndingImage, shareEnding, type EndingCardInfo } from './endingImage';
 
 type Made = { file: File; url: string };
@@ -87,19 +88,14 @@ export function EndingShareOptions({
       </div>
       <div className="ending-buttons">
         {canShare && (
-          <button
-            type="button"
-            className="is-main is-wide"
-            disabled={!image && !failed}
-            onClick={onShare}
-          >
+          <Button size="lg" className="is-wide" disabled={!image && !failed} onClick={onShare}>
             <Share2 size={17} aria-hidden="true" />
             {t('공유하기')}
-          </button>
+          </Button>
         )}
         {image && (
           <a
-            className={canShare ? undefined : 'is-main'}
+            className={`ui-button ui-button--lg ui-button--${canShare ? 'secondary' : 'primary'}`}
             href={image.url}
             download={image.file.name}
           >
@@ -107,8 +103,9 @@ export function EndingShareOptions({
             {t('이미지 저장')}
           </a>
         )}
-        <button
-          type="button"
+        <Button
+          size="lg"
+          variant="secondary"
           className={image ? undefined : 'is-wide'}
           onClick={() => void onCopy().then((done) => setCopy(done ? 'copied' : 'failed'))}
         >
@@ -124,7 +121,7 @@ export function EndingShareOptions({
                 ? t('복사하지 못했어요')
                 : t('링크 복사')}
           </span>
-        </button>
+        </Button>
       </div>
       {image && (
         <small className="ending-share-hint">

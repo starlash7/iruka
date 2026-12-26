@@ -48,6 +48,7 @@ export function MessageSearch({
         </span>
         <Button
           variant="ghost"
+          icon
           disabled={!count}
           aria-label={t('이전 검색 결과')}
           onClick={() => onStep(-1)}
@@ -56,13 +57,14 @@ export function MessageSearch({
         </Button>
         <Button
           variant="ghost"
+          icon
           disabled={!count}
           aria-label={t('다음 검색 결과')}
           onClick={() => onStep(1)}
         >
           ↓
         </Button>
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t('닫기')}
         </Button>
       </div>

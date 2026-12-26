@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import { useResource } from './useResource';
+import { Button } from '../../ui';
 
 export function WorkFavorite({ workId, authEnabled }: { workId: string; authEnabled: boolean }) {
   return (
@@ -13,16 +14,16 @@ export function WorkFavorite({ workId, authEnabled }: { workId: string; authEnab
           <FavoriteControl key={`${identity}:${workId}`} workId={workId} />
         ) : (
           <div className="work-favorite">
-            <button
-              type="button"
-              className="work-favorite-button"
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={!ready || !login}
               onClick={login}
               title={t('로그인 후 찜할 수 있어요.')}
             >
               <Heart size={16} />
               {t('찜하기')}
-            </button>
+            </Button>
             {error && <p role="alert">{error}</p>}
           </div>
         )
@@ -65,8 +66,9 @@ function FavoriteControl({ workId }: { workId: string }) {
   }
   return (
     <div className="work-favorite">
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="sm"
         className="work-favorite-button"
         aria-pressed={saved}
         disabled={state.loading || busy || !!state.error}
@@ -74,11 +76,15 @@ function FavoriteControl({ workId }: { workId: string }) {
       >
         <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
         {saved ? t('찜한 작품') : t('찜하기')}
-      </button>
+      </Button>
       {(error || state.error) && (
         <p role="alert">
           {error || state.error?.message}
-          {state.error && <button onClick={state.reload}>{t('다시 확인')}</button>}
+          {state.error && (
+            <Button variant="secondary" size="sm" onClick={state.reload}>
+              {t('다시 확인')}
+            </Button>
+          )}
         </p>
       )}
     </div>

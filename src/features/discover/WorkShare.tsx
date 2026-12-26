@@ -1,6 +1,7 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
+import { Button } from '../../ui';
 /** Shares the work link: the system share sheet where available, otherwise copies it. */
 export function WorkShare({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
@@ -19,9 +20,9 @@ export function WorkShare({ title }: { title: string }) {
     }
   }
   return (
-    <button type="button" className="work-favorite-button" onClick={() => void share()}>
+    <Button variant="secondary" size="sm" onClick={() => void share()}>
       {copied ? <Check size={16} /> : <Share2 size={16} />}
       {copied ? t('링크 복사됨') : t('공유')}
-    </button>
+    </Button>
   );
 }

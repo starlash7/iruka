@@ -113,7 +113,7 @@ export function ImageField({
           <span>{t('이미지 없음')}</span>
         )}
       </div>
-      <Button variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
+      <Button variant="secondary" size="sm" disabled={busy} onClick={() => input.current?.click()}>
         {value ? t('이미지 교체') : t('이미지 선택')}
       </Button>
       <input
@@ -138,13 +138,14 @@ export function ImageField({
       {error && <p role="alert">{error}</p>}
       <div className="studio-toolbar">
         {file && !busy && (
-          <Button variant="secondary" onClick={() => void upload(file)}>
+          <Button variant="secondary" size="sm" onClick={() => void upload(file)}>
             {t('업로드 다시 시도')}
           </Button>
         )}
         {value && !busy && onRemove && (
           <Button
             variant="ghost"
+            size="sm"
             onClick={() => {
               setFile(null);
               setError('');

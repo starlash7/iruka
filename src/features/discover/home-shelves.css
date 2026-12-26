@@ -46,8 +46,8 @@
   height: 22px;
   padding: 0 9px;
   border-radius: 0 0 8px 0;
-  background: #0d0a0ce6;
-  color: #ff2d7a;
+  background: #120a0fe6;
+  color: var(--accent);
   font-size: 11px;
   font-weight: 600;
 }
@@ -61,9 +61,9 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  color: #fff;
+  color: white;
   text-decoration: none;
-  background: #1e1a1d;
+  background: var(--night);
 }
 .feature-card-art,
 .feature-card-art > * {
@@ -91,7 +91,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  background: linear-gradient(0deg, #0d0a0ccc, #0d0a0c66);
+  background: linear-gradient(0deg, #120a0fcc, #120a0f66);
   backdrop-filter: blur(6px);
 }
 .feature-card-title {
@@ -107,8 +107,8 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 8px;
-  background: #fff;
-  color: #18181b;
+  background: var(--surface);
+  color: var(--ink);
 }
 .shelf-card:hover .shelf-card-cover {
   transform: translateY(-2px);
@@ -137,7 +137,7 @@
 }
 .reader .feature-card,
 .reader .feature-card-title {
-  color: #fff;
+  color: white;
 }
 /* The arrows float above everything, so on a phone they would cover the bottom menu. Rows are swiped there. */
 @media (max-width: 800px) {
@@ -157,7 +157,7 @@
 }
 .home-shelf-heading a {
   flex-shrink: 0;
-  color: var(--reader-muted);
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
 }
@@ -193,11 +193,11 @@
   z-index: 1;
   inset-block-end: -14px;
   inset-inline-start: -44px;
-  color: #fff;
+  color: white;
   font-size: 104px;
   font-weight: 700;
   line-height: 1;
-  -webkit-text-stroke: 7px #ff2d7a;
+  -webkit-text-stroke: 7px var(--accent);
   paint-order: stroke fill;
 }
 /* Spotlight: one large work, then covers. */
@@ -217,7 +217,7 @@
   overflow: hidden;
   height: 320px;
   border-radius: 18px;
-  background: #1e1a1d;
+  background: var(--night);
 }
 .lead-card-art {
   position: absolute;
@@ -243,7 +243,7 @@
   inset: auto 24px 22px;
   display: grid;
   gap: 6px;
-  color: #fff;
+  color: white;
 }
 .lead-card-copy strong {
   font-size: 28px;

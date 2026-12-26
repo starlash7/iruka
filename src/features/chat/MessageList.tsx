@@ -160,6 +160,8 @@ export function MessageList({
                     )) && (
                     <Button
                       variant="ghost"
+                      icon
+                      size="sm"
                       aria-label={t('재생성')}
                       title={regenerateDisabledReason ?? t('다시 생성')}
                       disabled={busy || actionsDisabled || !!regenerateDisabledReason}
@@ -174,6 +176,8 @@ export function MessageList({
                 {message.role === 'user' && (
                   <Button
                     variant="ghost"
+                    icon
+                    size="sm"
                     aria-label={t('수정')}
                     title={t('수정')}
                     disabled={busy || actionsDisabled}
@@ -187,6 +191,8 @@ export function MessageList({
                 )}
                 <Button
                   variant="ghost"
+                  icon
+                  size="sm"
                   aria-label={t('여기서 분기')}
                   title={t('여기서 새 대화로 분기')}
                   disabled={busy || actionsDisabled}
@@ -196,6 +202,8 @@ export function MessageList({
                 </Button>
                 <Button
                   variant="ghost"
+                  icon
+                  size="sm"
                   className="chat-tool-danger"
                   aria-label={t('삭제')}
                   title={t('삭제')}
@@ -229,6 +237,7 @@ export function MessageList({
                 <div className="chat-branches" aria-label={t('응답 분기')}>
                   <Button
                     variant="ghost"
+                    size="sm"
                     disabled={busy || actionsDisabled || siblings[0].id === message.id}
                     onClick={() => go(-1)}
                   >
@@ -239,6 +248,7 @@ export function MessageList({
                   </span>
                   <Button
                     variant="ghost"
+                    size="sm"
                     disabled={busy || actionsDisabled || siblings.at(-1)?.id === message.id}
                     onClick={() => go(1)}
                   >
@@ -276,7 +286,7 @@ export function MessageList({
         )}
       </div>
       {below && !search && (
-        <Button className="chat-latest" variant="secondary" onClick={scrollToLatest}>
+        <Button className="chat-latest" variant="secondary" size="sm" onClick={scrollToLatest}>
           {t('새 응답 ↓')}
         </Button>
       )}

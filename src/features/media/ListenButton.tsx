@@ -55,8 +55,9 @@ export function ListenButton({ content }: { content: string }) {
     <span className="listen">
       {state === 'failed' && <span role="alert">{t('재생하지 못했어요')}</span>}
       <Button
-        variant="ghost"
-        className={`listen-button${playing ? ' is-playing' : ''}`}
+        variant={playing ? 'primary' : 'ghost'}
+        icon={!playing}
+        className="listen-button"
         aria-label={label}
         title={label}
         onClick={() => (playing ? stop() : start())}

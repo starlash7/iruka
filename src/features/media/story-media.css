@@ -21,7 +21,7 @@
   cursor: zoom-in;
 }
 .story-image-trigger:focus-visible {
-  outline: 3px solid var(--reader-action, #684652);
+  outline: 3px solid var(--action-ink);
   outline-offset: 4px;
 }
 .story-image-hint {
@@ -31,7 +31,7 @@
   font-size: 11px;
   padding: 4px 10px;
   border-radius: 18px;
-  color: #fff;
+  color: white;
   background: #18181bbc;
   opacity: 0;
   transition: opacity 0.15s;
@@ -46,9 +46,9 @@
   gap: 10px;
   min-height: 80px;
   padding: 20px;
-  border: 1px dashed var(--reader-line, #eee7eb);
+  border: 1px dashed var(--line);
   border-radius: 18px;
-  color: var(--reader-muted, #716a76);
+  color: var(--muted);
   font-size: 13px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -101,12 +101,12 @@
 .story-speaker {
   display: block;
   font-size: 14px;
-  color: var(--reader-action, #684652);
+  color: var(--action-ink);
   margin: 10px 0 4px;
 }
 .story-line em {
   font-style: normal;
-  color: var(--reader-muted, #716a76);
+  color: var(--muted);
 }
 .motion-art {
   opacity: 0;
@@ -121,15 +121,4 @@
   align-items: center;
   gap: 8px;
   font-size: 12px;
-}
-.chat-header .listen-button.is-playing {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: #ff2d7a;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
 }

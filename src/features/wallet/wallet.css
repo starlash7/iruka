@@ -11,7 +11,7 @@
 .credit-balance > div {
   padding: var(--space-6);
   border-radius: var(--radius-xl);
-  background: var(--soft);
+  background: var(--page);
 }
 .credit-balance dt {
   margin: 0;
@@ -62,18 +62,18 @@
 .credit-balance > div {
   padding: 24px 28px;
   border: 1px solid var(--line);
-  background: #fdfbfc;
+  background: var(--page);
 }
 .credit-balance > div:first-child {
-  background: linear-gradient(135deg, #fff7fa, #fcecf3);
-  border-color: #edd4e0;
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 .credit-balance dt {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: var(--reader-action);
+  color: var(--action-ink);
 }
 .credit-balance dd {
   font-size: 42px;
@@ -82,7 +82,7 @@
   margin-top: 24px;
 }
 .credit-balance > div:last-child dd {
-  color: var(--reader-muted);
+  color: var(--muted);
 }
 .credit-history {
   border: 1px solid var(--line);
@@ -104,7 +104,7 @@
 }
 .credit-entry-value .ui-chip {
   font-size: 11px;
-  background: #f7f2f5;
+  background: var(--fill);
 }
 @media (max-width: 480px) {
   .credit-balance {
@@ -130,7 +130,7 @@
   border-radius: 18px;
   padding: 20px;
   margin-bottom: 32px;
-  background: #fff;
+  background: var(--surface);
 }
 .pearl-shop-head {
   display: flex;
@@ -147,7 +147,7 @@
 }
 .pearl-shop-head span {
   font-size: 12px;
-  color: var(--reader-muted);
+  color: var(--muted);
 }
 .pearl-packages {
   list-style: none;
@@ -161,9 +161,9 @@
   display: grid;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #f1dce6;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: linear-gradient(135deg, #fff8fb, #fdf0f5);
+  background: var(--accent-soft);
 }
 .pearl-package-amount {
   display: flex;
@@ -175,7 +175,7 @@
 }
 .pearl-package-price {
   font-size: 13px;
-  color: var(--reader-muted);
+  color: var(--muted);
 }
 .pearl-shop-wallet {
   display: flex;
@@ -184,17 +184,8 @@
   justify-content: space-between;
   gap: 12px;
 }
-.pearl-shop-wallet .ui-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
 .credit-error {
   margin-bottom: 20px;
-}
-.reader .entry-verify {
-  font-size: 12px;
 }
 .pearl-shop-wallet p {
   margin: 0;
@@ -208,31 +199,35 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: #c2185b;
+  color: var(--accent-ink);
   font-weight: 600;
 }
 .pearl-shop-status--done {
-  color: #1d7a4d;
+  color: var(--success);
 }
 .pearl-shop-status--error {
-  color: #b42318;
+  color: var(--danger);
 }
 .pearl-shop-wallet-address {
   margin: 10px 0 0;
   font-size: 11px;
-  color: var(--reader-muted);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+.reader button.entry-verify {
+  font-size: 12px;
+  font-weight: 600;
 }
 .entry-verify {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border: 1px solid #f1dce6;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
-  color: #c2185b;
-  font-size: 11px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -243,18 +238,18 @@
 }
 .entry-verify--pending {
   border-color: var(--line);
-  color: var(--reader-muted);
+  color: var(--muted);
   cursor: default;
   font-weight: 500;
 }
 .entry-verify--ok {
-  border-color: #bfe3cf;
-  background: #effaf3;
-  color: #1d7a4d;
+  border-color: #1d7a4d40;
+  background: var(--success-soft);
+  color: var(--success);
 }
 .entry-verify--fail {
-  border-color: #f3c4c4;
-  color: #b42318;
+  border-color: #b4231840;
+  color: var(--danger);
 }
 .pearl-assets {
   display: flex;
@@ -263,22 +258,9 @@
   gap: 8px;
   margin-bottom: 12px;
 }
-.pearl-assets button[aria-pressed] {
-  min-width: 68px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--reader-muted);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.pearl-assets button[aria-pressed='true'] {
-  border-color: #ff2d7a;
-  background: #fff0f5;
-  color: #c2185b;
+.pearl-assets > .reader-chips {
+  margin: 0;
+  padding: 0;
 }
 .pearl-assets a,
 .pearl-assets-fill {
@@ -290,33 +272,33 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: #c2185b;
+  color: var(--accent-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.pearl-assets button:disabled {
+.pearl-assets-fill:disabled {
   opacity: 0.6;
   cursor: default;
 }
 .ledger-notes {
   margin: 0 0 20px;
   padding: 16px 20px 16px 36px;
-  border: 1px solid #f1dce6;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff8fb;
+  background: var(--accent-soft);
   font-size: 14px;
   line-height: 1.7;
   word-break: keep-all;
 }
 .ledger-contract {
   font-size: 13px;
-  color: var(--reader-muted);
+  color: var(--muted);
 }
 .ledger-contract a,
 .credit-history time a {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: #c2185b;
+  color: var(--accent-ink);
 }

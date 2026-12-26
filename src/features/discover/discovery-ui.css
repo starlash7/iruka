@@ -49,7 +49,7 @@
   padding: 10px 0;
 }
 .discovery-grid .reader-cover:focus-visible {
-  outline: 3px solid var(--reader-action);
+  outline: 3px solid var(--action-ink);
   outline-offset: 3px;
 }
 .discovery-filters {
@@ -60,13 +60,6 @@
   margin: 16px 0 24px;
 }
 .discovery-filter-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--reader-selected);
-  color: var(--reader-action);
   max-width: 100%;
 }
 .discovery-type-filter {
@@ -75,7 +68,7 @@
 }
 .discovery-type-filter summary {
   font-size: 14px;
-  color: var(--reader-action);
+  color: var(--action-ink);
   padding: 10px 4px;
 }
 .discovery-type-filter .reader-chips {
@@ -121,7 +114,7 @@
 .reader-work-skeleton > div {
   aspect-ratio: 3/4;
   border-radius: 8px;
-  background: var(--reader-selected);
+  background: var(--accent-soft);
 }
 .reader-work-skeleton > span {
   display: block;
@@ -129,7 +122,7 @@
   width: 80%;
   margin-top: 14px;
   border-radius: 4px;
-  background: var(--reader-line);
+  background: var(--line);
 }
 .reader-work-skeleton > span:last-child {
   width: 55%;
@@ -138,7 +131,7 @@
 .reader-start-note {
   font-size: 14px;
   line-height: 1.5;
-  color: var(--reader-muted);
+  color: var(--muted);
   margin-top: 12px;
 }
 @media (max-width: 480px) {
@@ -174,7 +167,7 @@
 .reader-work-creator {
   display: block;
   font-size: 12px;
-  color: var(--reader-muted);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .discovery-grid .reader-cover {
@@ -182,7 +175,7 @@
 }
 .discovery-grid .reader-cover img {
   object-fit: contain;
-  background: var(--reader-selected);
+  background: var(--accent-soft);
 }
 
 .reader-state + .discovery-filter-tag {

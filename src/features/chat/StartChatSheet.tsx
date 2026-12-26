@@ -189,7 +189,7 @@ function StartChatForm({
               {trialLogin ? (
                 <>
                   {t('체험이 끝났어요. 로그인하면 계속할 수 있어요.')}{' '}
-                  <Button variant="ghost" onClick={trialLogin}>
+                  <Button variant="ghost" size="sm" onClick={trialLogin}>
                     {t('로그인')}
                   </Button>
                 </>
@@ -200,6 +200,7 @@ function StartChatForm({
           )}
           {error && <ResourceState error={error} />}
           <Button
+            size="lg"
             className="start-cta"
             disabled={busy || options.loading || !selected || insufficient || !opening}
             onClick={start}

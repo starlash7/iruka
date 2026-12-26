@@ -20,6 +20,7 @@ const screens = ({ work, fresh, fork, end }) => [
   { name: 'home', path: '/' },
   { name: 'home-out', path: '/', out: true },
   { name: 'ranking', path: '/ranking' },
+  { name: 'ranking-foot', path: '/ranking', show: '.site-footer' },
   { name: 'search', path: '/search' },
   { name: 'tag', path: `/tags/${encodeURIComponent('로맨스')}` },
   { name: 'work', path: `/works/${work}` },
@@ -39,6 +40,7 @@ const screens = ({ work, fresh, fork, end }) => [
   { name: 'chat-fresh', path: `/chat/${fresh}` },
   { name: 'chat-fork', path: `/chat/${fork}` },
   { name: 'chat-end', path: `/chat/${end}` },
+  { name: 'chat-end-share', path: `/chat/${end}`, show: '.ending-buttons' },
   {
     name: 'chat-settings',
     path: `/chat/${fork}`,
@@ -102,6 +104,14 @@ async function prove() {
         'document.querySelector(\'#main\').insertAdjacentHTML(\'beforeend\',\'<img src="data:image/png;base64,AA" width="20" height="20">\')',
       '안내 문구':
         'document.querySelector(\'#main\').insertAdjacentHTML(\'beforeend\',\'<textarea rows="1" style="width:90px;height:44px" placeholder="두 줄로 넘어가는 아주 긴 안내 문구예요"></textarea>\')',
+      '정해 둔 버튼':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<button class=\"ui-button ui-button--primary\" style=\"font-size:15px\">다른 크기</button>')",
+      '공용 버튼이':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<button style=\"background:var(--accent)\">따로 만든 버튼</button>')",
+      '고르는 칩':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<div><button aria-pressed=\"true\">하나</button><button aria-pressed=\"false\">둘</button></div>')",
+      '탭의 모양':
+        'document.querySelector(\'#main\').insertAdjacentHTML(\'beforeend\',\'<div role="tablist"><button role="tab" aria-selected="true">첫 탭</button></div>\')',
     },
     missed = [];
   for (const [word, breakIt] of Object.entries(breaks)) {

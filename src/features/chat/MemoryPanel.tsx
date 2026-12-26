@@ -103,12 +103,18 @@ export function MemoryList({
                           />
                           <div>
                             <Button
+                              size="sm"
                               disabled={busy || !mine.text.trim()}
                               onClick={() => void run(() => onEdit(note.id, mine.text))}
                             >
                               {busy ? t('저장 중…') : t('저장')}
                             </Button>
-                            <Button variant="ghost" disabled={busy} onClick={() => setActive(null)}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={busy}
+                              onClick={() => setActive(null)}
+                            >
                               {t('취소')}
                             </Button>
                           </div>
@@ -118,12 +124,18 @@ export function MemoryList({
                           <p>{t('이 기억을 지울까요? 되돌릴 수 없어요.')}</p>
                           <div>
                             <Button
+                              size="sm"
                               disabled={busy}
                               onClick={() => void run(() => onDelete(note.id))}
                             >
                               {busy ? t('처리 중…') : t('삭제')}
                             </Button>
-                            <Button variant="ghost" disabled={busy} onClick={() => setActive(null)}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={busy}
+                              onClick={() => setActive(null)}
+                            >
                               {t('취소')}
                             </Button>
                           </div>

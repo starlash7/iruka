@@ -106,20 +106,20 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
         />
       )}
       <div className="studio-list-controls">
-        <div className="studio-status-filter" aria-label={t('작품 상태')}>
+        <div className="reader-chips studio-status-filter" aria-label={t('작품 상태')}>
           {[
             ['all', t('전체')],
             ['published', t('발행됨')],
             ['draft', t('초안')],
           ].map(([value, label]) => (
-            <Button
+            <button
               key={value}
-              variant="ghost"
+              type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
             >
               {label}
-            </Button>
+            </button>
           ))}
         </div>
         <label className="studio-field">

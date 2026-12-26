@@ -8,6 +8,7 @@ import { SignInNotice } from './SignInNotice';
 import { useReader } from './ReaderProvider';
 import type { NotificationItem } from './readerApi';
 import { timeAgo } from './timeAgo';
+import { Button } from '../../ui';
 
 const icons = { comment: MessageCircle, favorite: Heart, purchase: Coins, settlement: Link2 };
 export default function NotificationsPage() {
@@ -54,9 +55,9 @@ function Notifications() {
     return (
       <p role="alert" className="notice-error">
         {error}
-        <button type="button" onClick={() => void load()}>
+        <Button variant="secondary" size="sm" onClick={() => void load()}>
           {t('다시 시도')}
-        </button>
+        </Button>
       </p>
     );
   if (!items) return <p className="notice-loading">{t('알림을 불러오는 중이에요.')}</p>;

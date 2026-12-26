@@ -3,17 +3,24 @@
 방향: 밝고 차분한 한국어 AI 캐릭터·스토리 채팅. Iruka 흰색·핑크 브랜드를 사용한다. 탐색·제작·대화·계정 화면을 같은 제품 흐름으로 연결한다.
 
 ## Visual system
-| 역할 | 색상 |
-|---|---|
-| App background | #FCFAFB |
-| Surface / soft surface | #FFFFFF / #FFF8FB |
-| Primary / hover | #F8C9DA / #F2B8CE |
-| Accent (강조 버튼·링크) | #FF2D7A |
-| Selected surface / action ink | #FFF0F5 / #684652 |
-| Ink / muted / subtle | #18181B / #716A76 / #978D99 |
-| Line | #EEE7EB |
-| Success / warning / danger | #12B76A / #F79009 / #F04438 |
+색은 `src/styles.css`의 `:root` 표에만 적고, 화면에서는 역할 이름으로 부른다. 화면마다 색 코드를 적으면 비슷한 분홍이 계속 늘어난다(`eval/cases/46`이 검사한다).
 
+| 이름 | 색상 | 쓰는 곳 |
+|---|---|---|
+| `page` / `surface` / `fill` | #FCFAFB / #FFFFFF / #F3EDF0 | 바탕 / 카드와 입력칸 / 탭 바탕, 못 누르는 버튼 |
+| `ink` / `muted` / `subtle` | #18181B / #716A76 / #978D99 | 본문 / 설명 / 흐린 글 |
+| `action-ink` | #684652 | 링크, 보조 버튼 글자, 키보드 초점 |
+| `line` / `line-strong` | #EEE7EB / #DCB8CA | 얇은 선 / 눌러 볼 수 있는 선 |
+| `accent` / `accent-strong` / `accent-ink` | #FF2D7A / #E8005F / #C2185B | 주 버튼 / 그 위에 마우스 / 분홍 글자 |
+| `accent-line` / `accent-fill` / `accent-soft` | #FFC4DA / #FFE3EE / #FFF0F5 | 분홍 선 / 고른 칩 / 옅은 분홍 바탕 |
+| `danger` / `success` / `success-soft` | #B42318 / #1D7A4D / #EFFAF3 | 오류 / 완료 / 완료 바탕 |
+| `night` / `gold` | #120A0F / #FFE2A1 | 그림 위 어두운 막 / 어두운 그림 위 강조 글 |
+
+- 버튼은 `src/ui/Button.tsx` 하나로 만든다. 링크도 같은 `ui-button` 이름을 쓴다. `npm run eval:screens`가 크기를 잰다.
+  - 크기: `lg` 48px·16px 화면의 가장 큰 행동 하나, 기본 44px·14px, `sm` 36px·13px 카드와 줄 안(터치 화면에서는 44px). 그림만 있는 버튼은 `icon`.
+  - 종류: `primary` 분홍 바탕, `secondary` 흰 바탕과 선, `ghost` 바탕 없음.
+- 목록을 거르거나 하나를 고르는 줄은 `reader-chips` 칩이다. 고르면 `accent-fill` 바탕이 된다.
+- 한 화면의 부분을 오가는 줄은 `Tabs`나 `work-section-nav`다. `fill` 바탕 위에 열린 부분만 흰색이고, 넘치면 접지 않고 옆으로 민다.
 - 큰 surface 22px, control 18px, primary button/chip은 full-pill.
 - 그림자는 부드러운 pink tint. dark luxury, 거친 금융 테이블 형태를 피한다.
 - Pretendard / Inter / system sans. 읽기 쉬운 제목, 숫자는 필요 시 tabular-nums.
