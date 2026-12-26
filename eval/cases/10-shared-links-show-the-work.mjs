@@ -1,5 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import middleware from '../../middleware.ts';
+import { english } from '../../src/shared/english.ts';
+/** Width and height from a JPEG's own frame header. */
+function jpegSize(file) {
+  for (let at = 2; at + 9 < file.length; at += 2 + file.readUInt16BE(at + 2))
+    if ([0xc0, 0xc1, 0xc2].includes(file[at + 1]))
+      return `${file.readUInt16BE(at + 7)}x${file.readUInt16BE(at + 5)}`;
+  return '';
+}
 const site = 'https://playiruka.space';
 export default {
   title: '작품 링크를 공유하면 그 작품의 제목과 그림이 나오고, 사이트맵에 모든 공개 작품이 있다',
@@ -8,6 +16,8 @@ export default {
   expected:
     '작품마다 제목·소개·대표 그림·주소가 다르고, 비공개 작품은 어디에도 없으며, API가 멈춰도 화면은 열린다.',
   criteria: {
+    homeNamesIruka:
+      '첫 화면 링크의 미리보기가 1200×630에 300KB 이하인 우리 그림이고, 홈의 소개와 같은 말을 한국어와 영어로 하는가?',
     everyWorkHasOwnPreview: '공개 작품 27개 모두 제목, 소개, 대표 그림, 주소가 그 작품의 것인가?',
     onlyOneOfEachTag: '제목·og:title·og:image·canonical이 각각 하나뿐인가?',
     imagesExist: '미리보기 그림 주소가 모두 실제 파일을 가리키는가?',
@@ -97,7 +107,21 @@ export default {
       apiDown = true;
       const offline = await open(`/works/${publicWorks[0].id}`),
         offlineMap = await open('/sitemap.xml');
+      const share = meta(shell, 'og:image') ?? '',
+        picture = await readFile(
+          new URL(`../../public${share.slice(site.length)}`, import.meta.url),
+        ).catch(() => Buffer.alloc(0)),
+        intro = '내 선택으로 결말까지 가는 이야기';
       return {
+        homeNamesIruka:
+          share.startsWith(`${site}/brand/`) &&
+          jpegSize(picture) === '1200x630' &&
+          picture.length < 300_000 &&
+          meta(shell, 'og:title') === `Iruka · ${intro}` &&
+          !!english[intro] &&
+          meta(shell, 'og:description').includes('AI 캐릭터') &&
+          meta(shell, 'og:description').includes('AI characters') &&
+          meta(shell, 'og:description') === meta(shell, 'description'),
         everyWorkHasOwnPreview:
           pages.length === 27 &&
           pages.every(

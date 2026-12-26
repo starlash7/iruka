@@ -12,6 +12,7 @@ import { WorkGridLoading } from './WorkGrid';
 import { ChatList } from '../chat/ChatList';
 import { HomeSearch } from './HomeSearch';
 import { HomeMasthead } from './HomeMasthead';
+import { HomeIntro } from './HomeIntro';
 import { HomeShelves } from './HomeShelves';
 import { buildHomeShelves, getUsefulTags } from './buildHomeShelves';
 import { GenreFace } from '../../ui/GenreFace';
@@ -40,7 +41,7 @@ export default function HomePage(_props: RoutePageProps) {
             identity || (!ready && mayBeSignedIn()) ? (
               <h1 className="home-sr-only">{t('Iruka 작품 탐색')}</h1>
             ) : (
-              <h1 className="home-intro">{t('내 선택으로 결말까지 가는 이야기')}</h1>
+              <HomeIntro />
             )
           }
         </ReaderSession>

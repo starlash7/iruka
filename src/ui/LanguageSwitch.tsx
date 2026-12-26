@@ -1,22 +1,23 @@
 import { Globe } from './icons';
-import { language, switchLanguage } from '../shared/language';
+import { Select } from './Select';
+import { language, switchLanguage, t } from '../shared/language';
 
-/** Named in the language it leads to, so a reader who cannot read this screen still finds it. */
+/** Each language is named in itself, so a reader who cannot read this screen still finds theirs. */
+const languages = [
+  { value: 'ko', label: '한국어' },
+  { value: 'en', label: 'English' },
+] as const;
 export function LanguageSwitch() {
-  const next = language() === 'ko' ? 'en' : 'ko',
-    code = next.toUpperCase(),
-    label = `${next === 'en' ? 'English' : '한국어'} (${code})`;
   return (
-    <button
-      type="button"
-      className="language-switch"
-      lang={next}
-      aria-label={label}
-      title={label}
-      onClick={() => switchLanguage(next)}
-    >
-      <Globe size={18} aria-hidden="true" />
-      {code}
-    </button>
+    <div className="language-picker">
+      <Select
+        chip
+        label={t('언어')}
+        icon={<Globe size={18} aria-hidden="true" />}
+        options={languages}
+        value={language()}
+        onChange={(next) => switchLanguage(next === 'en' ? 'en' : 'ko')}
+      />
+    </div>
   );
 }

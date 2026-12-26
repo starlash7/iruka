@@ -51,7 +51,7 @@
   }
 }
 
-/* What Iruka is, in one line, for someone who is not signed in. */
+/* What Iruka is, for someone who is not signed in. */
 .reader .home-intro {
   margin: 24px 0 0;
   font-size: 28px;
@@ -62,6 +62,19 @@
   .reader .home-intro {
     margin-top: 16px;
     font-size: 20px;
+  }
+}
+
+.reader .home-lead {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .reader .home-lead {
+    margin-top: 4px;
+    font-size: 14px;
   }
 }
 

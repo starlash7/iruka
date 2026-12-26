@@ -389,6 +389,10 @@ export async function findProblems(touch, within) {
     )
       problems.push('소개가 맨 위 줄에 붙음');
     if (line && line.getBoundingClientRect().height > 60) problems.push('소개가 한 줄이 아님');
+    const lead = home.querySelector('.home-lead')?.innerText ?? '';
+    if (out && !/\bAI\b/.test(lead)) problems.push('소개가 AI와 나누는 대화라고 말하지 않음');
+    if (out && !/로그인 없이|without signing in/.test(lead))
+      problems.push('로그인 없이 해 볼 수 있다는 말이 없음');
   }
   // The page's own title already says what the list is.
   if (document.querySelector('.library-heading h2'))
@@ -445,15 +449,27 @@ export async function findProblems(touch, within) {
   // The language is changed at the top of every page, left of the bell, and only there.
   const top = document.querySelector('.reader-top');
   if (top && visible(top)) {
-    const change = top.querySelector('button[lang]'),
+    const change = top.querySelector('.language-picker button'),
       bell = top.querySelector('.reader-notice-bell');
     if (!change || !visible(change)) problems.push('맨 위에 언어 버튼이 없음');
     else if (bell && change.getBoundingClientRect().right > bell.getBoundingClientRect().left + 1)
       problems.push('언어 버튼이 알림 왼쪽에 있지 않음');
+    // It has to look like something to press: the language now in use, a line around it and an arrow. A phone keeps the globe only.
+    else if (width > 800) {
+      const { borderTopWidth, borderTopStyle } = getComputedStyle(change);
+      if (parseFloat(borderTopWidth) < 1 || borderTopStyle === 'none')
+        problems.push('언어 버튼에 테두리가 없음');
+      if (
+        change.innerText.trim() !== { ko: '한국어', en: 'English' }[document.documentElement.lang]
+      )
+        problems.push(`언어 버튼이 지금 언어를 말하지 않음: ${change.innerText.trim()}`);
+      if (change.querySelectorAll('svg').length < 2)
+        problems.push('언어 버튼에 지구본과 화살표가 없음');
+    }
     const last = [...top.querySelectorAll('.reader-top-actions *')].filter(visible),
       gap = width - Math.max(...last.map((item) => item.getBoundingClientRect().right));
     if (gap < 12) problems.push(`맨 위 줄이 화면 끝에 붙음(${Math.round(gap)}px)`);
-    if (document.querySelector('.site-footer button[lang]'))
+    if (document.querySelector('.site-footer .language-picker'))
       problems.push('언어 버튼이 맨 아래에도 있음');
   }
   // The story's picture has to be seen through the veil the words stand on, and open the first scene.

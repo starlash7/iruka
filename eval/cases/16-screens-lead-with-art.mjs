@@ -1,6 +1,8 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { buildHomeShelves, pickBannerWorks } from '../../src/features/discover/buildHomeShelves.ts';
+import { storyName } from '../../src/features/media/storyArt.ts';
+import { setLanguage } from '../../src/shared/language.ts';
 const exists = (url) =>
   access(new URL(`../../public${url}`, import.meta.url)).then(
     () => true,
@@ -23,6 +25,8 @@ export default {
     rankNeedsData: '집계가 없으면 순위 줄이 없고, 있으면 순위 줄 하나만 숫자를 다는가?',
     thinRankHidden: '집계된 작품이 두 개뿐이면 순위 줄을 숨기고, 세 개부터 보여 주는가?',
     bannerArtDiffers: '홈 배너 여섯 작품의 그림이 서로 다른가? (언어판은 하나만)',
+    oneEdition:
+      '영어판과 한국어판이 다 있는 이야기는 읽는 언어의 것만 나오고, 영어 홈에서는 영어 줄의 이야기가 아래 줄에 다시 나오지 않는가? 한 언어뿐인 이야기는 그대로 나오는가?',
     stylesClose: '화면 CSS 파일마다 여는 괄호와 닫는 괄호 수가 같은가?',
     worksHaveBanner: '모든 작품 상세에 쓸 배너 주소와 파일이 있는가?',
   },
@@ -67,6 +71,41 @@ export default {
             ),
           );
         return picked.length === 6 && new Set(arts).size === 6;
+      })(),
+      oneEdition: await (async () => {
+        const story = (work) => storyName(work.coverUrl),
+          isEnglish = (work) => work.tags.includes('English'),
+          named = (list, name) => list.some((work) => story(work) === name),
+          translated = works.filter(isEnglish).map(story),
+          shown = (shelves) => shelves.filter((shelf) => shelf.id !== 'ranking'),
+          all = works.map(story);
+        // Only the translated stories, so the order and the shelf's length do not decide what is seen.
+        const editions = works.filter((work) => translated.includes(story(work))),
+          fresh = (list) =>
+            buildHomeShelves({ works: list, only: [], ranking: [] }).find(({ id }) => id === 'new')
+              .works;
+        const koreanFits =
+          !shown(busy).some((shelf) => shelf.works.some(isEnglish)) &&
+          fresh(editions).length === translated.length &&
+          !fresh(editions).some(isEnglish) &&
+          fresh(editions.filter(isEnglish)).length === translated.length;
+        await setLanguage('en');
+        try {
+          const home = buildHomeShelves({ works, only, ranking: works.slice(0, 5) }),
+            [first, ...rest] = shown(home);
+          return (
+            koreanFits &&
+            translated.length > 0 &&
+            new Set(all).size === works.length - translated.length &&
+            first.id === 'english' &&
+            differ(home) &&
+            differ(buildHomeShelves({ works, only, ranking: [] })) &&
+            rest.length >= 3 &&
+            !rest.some((shelf) => translated.some((name) => named(shelf.works, name)))
+          );
+        } finally {
+          await setLanguage('ko');
+        }
       })(),
       stylesClose: (
         await Promise.all(
