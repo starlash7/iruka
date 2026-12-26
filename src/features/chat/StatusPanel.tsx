@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   Backpack,
   Calendar,
@@ -111,7 +111,6 @@ export function StatusPanel({
       gauge,
     })),
   ];
-  const card = cards.find((item) => item.key === asked);
   const board = (
     <div className="chat-status-board">
       {!entries && text.trim() && <p>{text}</p>}
@@ -147,32 +146,36 @@ export function StatusPanel({
                 </>
               );
             return (
-              <li key={key} className={value.length > 24 ? 'is-long' : undefined}>
-                {history ? (
-                  <button
-                    type="button"
-                    className="chat-status-item"
-                    aria-expanded={asked === key}
-                    title={t('{label} 변화 보기', { label })}
-                    onClick={() => setAsked(asked === key ? null : key)}
-                  >
-                    {body}
-                    <ChevronDown className="chat-status-chevron" size={14} />
-                  </button>
-                ) : (
-                  <div className="chat-status-item">{body}</div>
+              <Fragment key={key}>
+                <li className={value.length > 24 ? 'is-long' : undefined}>
+                  {history ? (
+                    <button
+                      type="button"
+                      className="chat-status-item"
+                      aria-expanded={asked === key}
+                      title={t('{label} 변화 보기', { label })}
+                      onClick={() => setAsked(asked === key ? null : key)}
+                    >
+                      {body}
+                      <ChevronDown className="chat-status-chevron" size={14} />
+                    </button>
+                  ) : (
+                    <div className="chat-status-item">{body}</div>
+                  )}
+                </li>
+                {history && asked === key && (
+                  <li className="chat-status-opened">
+                    <Trail
+                      label={label}
+                      moments={gauge ? history.ofPoint(gauge.id) : history.ofValue(label)}
+                      history={history}
+                    />
+                  </li>
                 )}
-              </li>
+              </Fragment>
             );
           })}
         </ul>
-      )}
-      {history && card && (
-        <Trail
-          label={card.label}
-          moments={card.gauge ? history.ofPoint(card.gauge.id) : history.ofValue(card.label)}
-          history={history}
-        />
       )}
     </div>
   );
