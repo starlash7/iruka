@@ -374,6 +374,9 @@ export async function findProblems(touch, within) {
         problems.push(`엔딩 이름이 표시에 가려짐: ${text.textContent}`);
     }
   }
+  // The page's own title already says what the list is.
+  if (document.querySelector('.library-heading h2'))
+    problems.push('내 대화 화면의 제목이 두 번 나옴');
   // Badges that stand together have one shape.
   const badges = [...document.querySelectorAll('.home-masthead-badge,.work-new-badge,.work-only')];
   if (new Set(badges.map((badge) => getComputedStyle(badge).borderRadius)).size > 1)

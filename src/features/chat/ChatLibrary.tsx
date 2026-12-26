@@ -29,7 +29,7 @@ export function ChatLibrary() {
     window.addEventListener(libraryChanged, update);
     return () => window.removeEventListener(libraryChanged, update);
   }, []);
-  const heading = useRef<HTMLHeadingElement>(null),
+  const library = useRef<HTMLElement>(null),
     trigger = useRef<HTMLButtonElement | null>(null);
   function open(action: LibraryAction, button: HTMLButtonElement) {
     trigger.current = button;
@@ -38,11 +38,24 @@ export function ChatLibrary() {
   }
   const selected = folders.data?.find((folder) => folder.id === folderId);
   return (
-    <section className="chat-library" aria-label={t('대화 보관함')}>
+    <section ref={library} tabIndex={-1} className="chat-library" aria-label={t('대화 보관함')}>
       <div className="library-heading">
-        <h2 ref={heading} tabIndex={-1}>
-          {t('대화 보관함')}
-        </h2>
+        <nav className="reader-chips library-folders" aria-label={t('대화 폴더')}>
+          {[
+            { id: '', name: t('전체') },
+            { id: 'unfiled', name: t('미분류') },
+            ...(folders.data ?? []),
+          ].map((folder) => (
+            <button
+              key={folder.id}
+              type="button"
+              aria-pressed={folderId === folder.id}
+              onClick={() => setFolderId(folder.id)}
+            >
+              {folder.name}
+            </button>
+          ))}
+        </nav>
         <Button
           variant="secondary"
           size="sm"
@@ -52,22 +65,6 @@ export function ChatLibrary() {
           {t('새 폴더')}
         </Button>
       </div>
-      <nav className="reader-chips library-folders" aria-label={t('대화 폴더')}>
-        {[
-          { id: '', name: t('전체') },
-          { id: 'unfiled', name: t('미분류') },
-          ...(folders.data ?? []),
-        ].map((folder) => (
-          <button
-            key={folder.id}
-            type="button"
-            aria-pressed={folderId === folder.id}
-            onClick={() => setFolderId(folder.id)}
-          >
-            {folder.name}
-          </button>
-        ))}
-      </nav>
       {folders.loading && <Loading>{t('폴더를 불러오는 중…')}</Loading>}
       {folders.error && <ResourceState error={folders.error} retry={folders.reload} />}
       {selected && (
@@ -175,7 +172,7 @@ export function ChatLibrary() {
             if (action.kind === 'folder-delete' && action.folder.id === folderId) setFolderId('');
             setAction(null);
             notifyLibrary();
-            requestAnimationFrame(() => heading.current?.focus());
+            requestAnimationFrame(() => library.current?.focus());
           }}
         />
       )}
