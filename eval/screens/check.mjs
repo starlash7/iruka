@@ -374,6 +374,22 @@ export async function findProblems(touch, within) {
         problems.push(`엔딩 이름이 표시에 가려짐: ${text.textContent}`);
     }
   }
+  // Someone who is not signed in reads what Iruka is before the first banner; a reader who is, does not need it.
+  const home = document.querySelector('.home-discovery');
+  if (home) {
+    const line = home.querySelector('.home-intro'),
+      out = !localStorage.getItem('signed-in');
+    if (out !== !!(line && visible(line)))
+      problems.push(out ? '처음 온 사람에게 소개 한 줄이 없음' : '로그인한 독자에게 소개가 보임');
+    const head = document.querySelector('.reader-top');
+    if (
+      line &&
+      scrollY === 0 &&
+      line.getBoundingClientRect().top - head.getBoundingClientRect().bottom < 12
+    )
+      problems.push('소개가 맨 위 줄에 붙음');
+    if (line && line.getBoundingClientRect().height > 60) problems.push('소개가 한 줄이 아님');
+  }
   // The page's own title already says what the list is.
   if (document.querySelector('.library-heading h2'))
     problems.push('내 대화 화면의 제목이 두 번 나옴');

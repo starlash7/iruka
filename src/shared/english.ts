@@ -265,6 +265,7 @@ export const english = {
   '이전 작품 보기': 'Show previous story',
   '{title} 보기': 'Show {title}',
   'Iruka 작품 탐색': 'Browse Iruka stories',
+  '내 선택으로 결말까지 가는 이야기': 'Your choices. Your ending.',
   발견: 'Discover',
   '전체 작품': 'All stories',
   '공개된 작품이 아직 없어요.': 'No stories have been published yet.',
