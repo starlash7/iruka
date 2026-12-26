@@ -147,7 +147,6 @@ export const english = {
   '이미지를 만드는 중': 'Making the image',
   공유하기: 'Share',
   '이미지 저장': 'Save image',
-  복사됨: 'Copied',
   '복사하지 못했어요': 'Could not copy',
   '링크 복사': 'Copy link',
   '저장되지 않으면 이미지를 길게 눌러 주세요.': 'If it does not save, press and hold the image.',

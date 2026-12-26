@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { StateArtwork } from '../../ui/StateArtwork';
 import type { StateArt } from '../../ui/StateArtwork';
-import { Button } from '../../ui';
+import { Button, Loading } from '../../ui';
 import { ApiClientError } from '../../shared/apiClient';
 import { useReader } from './ReaderProvider';
 export function ResourceState({
@@ -22,19 +22,7 @@ export function ResourceState({
   action?: { href: string; label: string };
 }) {
   const { href } = useReader();
-  if (loading)
-    return (
-      <div className="reader-state" role="status" aria-live="polite">
-        <img
-          className="reader-loading-mark"
-          src="/brand/iruka-logomark.svg"
-          alt=""
-          width="36"
-          height="36"
-        />
-        {loadingText}
-      </div>
-    );
+  if (loading) return <Loading>{loadingText}</Loading>;
   if (error)
     return (
       <div className="reader-state reader-error" role="alert">

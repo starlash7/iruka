@@ -136,10 +136,6 @@
   padding: 20px;
   z-index: 3;
 }
-.chat-settings h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
 .chat-composer {
   flex-shrink: 0;
   padding: 12px max(24px, calc((100% - 740px) / 2)) 20px;
@@ -182,6 +178,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.chat-search-up {
+  rotate: 180deg;
 }
 .chat-search-tools span {
   font-size: 12px;
@@ -486,10 +485,13 @@
   text-align: left;
   cursor: pointer;
 }
-.chat-choice button:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: #ff2d7a2e;
+@media (hover: hover) {
+  .chat-choice button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #ff2d7a2e;
+  }
 }
+
 .chat-choice button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -559,14 +561,20 @@
 .chat-message .chat-message-tools .ui-button {
   color: var(--muted);
 }
-.chat-message .chat-message-tools .ui-button:hover:not(:disabled) {
-  color: var(--accent);
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .chat-message .chat-message-tools .ui-button:hover:not(:disabled) {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
 }
-.chat-message .chat-message-tools .chat-tool-danger:hover:not(:disabled) {
-  color: var(--danger);
-  background: var(--accent-soft);
+
+@media (hover: hover) {
+  .chat-message .chat-message-tools .chat-tool-danger:hover:not(:disabled) {
+    color: var(--danger);
+    background: var(--accent-soft);
+  }
 }
+
 .chat-message--user .chat-message-tools {
   justify-content: flex-end;
 }
@@ -651,10 +659,13 @@
   font-style: normal;
   white-space: nowrap;
 }
-.chat-choice button:hover:not(:disabled) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+@media (hover: hover) {
+  .chat-choice button:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
 }
+
 .chat-choice small {
   display: block;
   margin-top: 10px;
@@ -890,9 +901,12 @@
 .chat-room--art .chat-header > a {
   border-color: #ffffff4d;
 }
-.chat-room--art .chat-header button:hover {
-  background: #ffffff26;
+@media (hover: hover) {
+  .chat-room--art .chat-header button:hover {
+    background: #ffffff26;
+  }
 }
+
 .chat-room--art .chat-message--assistant .chat-prose {
   margin: 14px 0;
   padding: 14px 18px;
@@ -935,10 +949,13 @@
 .chat-room--art .chat-message .chat-message-tools .ui-button {
   color: #ffffffc7;
 }
-.chat-room--art .chat-message .chat-message-tools .ui-button:hover:not(:disabled) {
-  color: white;
-  background: #ffffff2e;
+@media (hover: hover) {
+  .chat-room--art .chat-message .chat-message-tools .ui-button:hover:not(:disabled) {
+    color: white;
+    background: #ffffff2e;
+  }
 }
+
 .chat-room--art .chat-message .chat-message-tools .ui-button:disabled {
   border-color: transparent;
   background: none;
@@ -1378,7 +1395,6 @@ summary.chat-progress-line::before {
   font-size: var(--chat-font-size, 16px);
   line-height: var(--chat-line-height, 1.85);
   white-space: pre-line;
-  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .chat-ending-progress {
@@ -1466,7 +1482,6 @@ summary.chat-progress-line::before {
   padding: 20px;
   text-align: center;
   font-size: 14px;
-  word-break: keep-all;
 }
 .ending-share > .ending-buttons {
   margin-top: 20px;
@@ -1552,9 +1567,12 @@ summary.chat-progress-line::before {
   color: var(--muted);
   cursor: pointer;
 }
-.chat-memory-groups li span button:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .chat-memory-groups li span button:hover {
+    background: var(--accent-soft);
+  }
 }
+
 .chat-memory-groups li div {
   display: flex;
   gap: 6px;

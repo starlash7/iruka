@@ -1,5 +1,6 @@
 import { t } from '../../shared/language';
 import { Button } from '../../ui';
+import { ChevronDown } from '../../ui/icons';
 export function MessageSearch({
   query,
   onQuery,
@@ -53,7 +54,7 @@ export function MessageSearch({
           aria-label={t('이전 검색 결과')}
           onClick={() => onStep(-1)}
         >
-          ↑
+          <ChevronDown size={20} className="chat-search-up" aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
@@ -62,7 +63,7 @@ export function MessageSearch({
           aria-label={t('다음 검색 결과')}
           onClick={() => onStep(1)}
         >
-          ↓
+          <ChevronDown size={20} aria-hidden="true" />
         </Button>
         <Button variant="ghost" size="sm" onClick={onClose}>
           {t('닫기')}

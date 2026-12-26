@@ -1,7 +1,7 @@
 import { t } from '../../../shared/language';
 import { useRef, useState } from 'react';
 import { Chat, Heart, Mask, Pen, Pencil } from '../../../ui/icons';
-import { Button } from '../../../ui';
+import { Button, showSnackbar } from '../../../ui';
 import { PearlIcon } from '../../../ui/PearlIcon';
 import { ReaderAvatar } from '../../discover/ReaderIdentity';
 import { useReader } from '../../discover/ReaderProvider';
@@ -25,7 +25,6 @@ export function MyProfile({
   const balance = useResource(() => api.getBalance(), [api, identity]);
   const favorites = useResource(() => api.listFavorites(), [api, identity]);
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   function closeEditor() {
     setEditing(false);
@@ -51,7 +50,7 @@ export function MyProfile({
             onCancel={closeEditor}
             onSave={async (value) => {
               await save(value);
-              setSaved(true);
+              showSnackbar(t('프로필을 저장했어요.'));
               closeEditor();
             }}
           />
@@ -66,10 +65,7 @@ export function MyProfile({
               <button
                 ref={editButton}
                 className="ui-button ui-button--secondary"
-                onClick={() => {
-                  setEditing(true);
-                  setSaved(false);
-                }}
+                onClick={() => setEditing(true)}
               >
                 <Pencil size={16} />
                 {t('프로필 수정')}
@@ -87,7 +83,6 @@ export function MyProfile({
                 <span>{t('찜한 작품')}</span>
               </a>
             </div>
-            {saved && <p role="status">{t('프로필을 저장했어요.')}</p>}
           </>
         )}
         {data && error && (

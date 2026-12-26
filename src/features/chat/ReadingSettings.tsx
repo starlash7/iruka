@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useState, type CSSProperties } from 'react';
-import { Button, Select } from '../../ui';
+import { Button, Select, showSnackbar } from '../../ui';
 import { defaultReading, saveReading, type Reading } from './reading';
 export function ReadingSettings({
   value,
@@ -9,18 +9,15 @@ export function ReadingSettings({
   value: Reading;
   onChange: (value: Reading) => void;
 }) {
-  const [notice, setNotice] = useState('');
+  const [lost, setLost] = useState(false);
   function update(next: Reading) {
     onChange(next);
+    let saved = false;
     try {
-      setNotice(
-        saveReading(window.localStorage, next)
-          ? t('이 기기에 저장했어요.')
-          : t('이 기기에 저장할 수 없어 이번 화면에만 적용해요.'),
-      );
-    } catch {
-      setNotice(t('이 기기에 저장할 수 없어 이번 화면에만 적용해요.'));
-    }
+      saved = saveReading(window.localStorage, next);
+    } catch {}
+    setLost(!saved);
+    if (saved) showSnackbar(t('이 기기에 저장했어요.'));
   }
   return (
     <details className="chat-reading" open>
@@ -50,7 +47,7 @@ export function ReadingSettings({
       <Button variant="ghost" onClick={() => update({ ...defaultReading })}>
         {t('기본값으로')}
       </Button>
-      <p role="status">{notice}</p>
+      {lost && <p role="alert">{t('이 기기에 저장할 수 없어 이번 화면에만 적용해요.')}</p>}
     </details>
   );
 }

@@ -13,7 +13,6 @@
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: var(--shadow-lg);
-  word-break: keep-all;
 }
 /* Brand panel: pink gradient with three real covers fanned out. */
 .login-story {
@@ -119,12 +118,15 @@
     transform 0.15s ease;
   white-space: nowrap;
 }
-.login-google:hover:not(:disabled),
-.login-wallet:hover:not(:disabled) {
-  border-color: var(--accent-line);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .login-google:hover:not(:disabled),
+  .login-wallet:hover:not(:disabled) {
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
 }
+
 .login-google:disabled,
 .login-wallet:disabled {
   opacity: 0.6;
@@ -132,7 +134,7 @@
 }
 .login-note {
   margin: 6px 0 0;
-  color: var(--subtle);
+  color: var(--muted);
   font-size: 13px;
 }
 .login-browse {
@@ -142,10 +144,13 @@
   font-weight: 600;
   text-decoration: none;
 }
-.login-browse:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .login-browse:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
+
 @container (max-width: 720px) {
   .login-card {
     display: block;

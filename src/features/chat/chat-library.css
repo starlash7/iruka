@@ -100,9 +100,12 @@
   border-radius: 18px;
   transition: border-color 0.15s;
 }
-.library-chats > li:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .library-chats > li:hover {
+    border-color: var(--line-strong);
+  }
 }
+
 .library-chat-link {
   display: flex;
   align-items: center;

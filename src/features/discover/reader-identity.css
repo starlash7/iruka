@@ -36,10 +36,15 @@
   background: var(--surface);
   cursor: pointer;
 }
-.reader-profile-trigger:hover,
 .reader-profile-trigger[aria-expanded='true'] {
   box-shadow: var(--ring);
 }
+@media (hover: hover) {
+  .reader-profile-trigger:hover {
+    box-shadow: var(--ring);
+  }
+}
+
 .reader-profile-popover {
   position: absolute;
   right: 0;
@@ -83,11 +88,14 @@
   font-size: 14px;
   justify-content: flex-start !important;
 }
-.reader-profile-popover a:hover,
-.reader-profile-popover button:hover {
-  background: var(--accent-soft);
-  cursor: pointer;
+@media (hover: hover) {
+  .reader-profile-popover a:hover,
+  .reader-profile-popover button:hover {
+    background: var(--accent-soft);
+    cursor: pointer;
+  }
 }
+
 .reader-profile-popover :is(a, button) > svg:first-child {
   flex-shrink: 0;
   color: var(--muted);
@@ -124,9 +132,12 @@
   height: 64px;
   margin-bottom: 16px;
 }
-.reader-profile-trigger:hover:not(:disabled) {
-  background: var(--surface);
+@media (hover: hover) {
+  .reader-profile-trigger:hover:not(:disabled) {
+    background: var(--surface);
+  }
 }
+
 @media (max-width: 480px) {
   .app-header:has(.reader-login) .brand span,
   .app-header:has(.reader-profile) .brand span {
@@ -175,9 +186,12 @@
   font-size: 13px;
   font-weight: 600;
 }
-.language-switch.language-switch:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .language-switch.language-switch:hover {
+    background: var(--accent-soft);
+  }
 }
+
 .reader-credits {
   display: inline-flex;
   align-items: center;
@@ -192,9 +206,12 @@
   font-variant-numeric: tabular-nums;
   align-self: center;
 }
-.reader-credits:hover {
-  background: var(--accent-line);
+@media (hover: hover) {
+  .reader-credits:hover {
+    background: var(--accent-line);
+  }
 }
+
 @media (max-width: 800px) {
   .reader-top-actions .reader-credits {
     min-width: 0;

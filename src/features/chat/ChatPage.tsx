@@ -3,7 +3,7 @@ import { modelChoices } from './modelChoices';
 import { pickModel, readChatModel, saveChatModel } from './chatModel';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button, Select } from '../../ui';
-import { Search, Sliders } from '../../ui/icons';
+import { Search, Sliders, X } from '../../ui/icons';
 import { useReplySuggestions, SuggestionChips, AssistButtons } from './ComposerAssist';
 import type { RoutePageProps } from '../../routes/paths';
 import type { MessageDto } from '../../shared/contracts';
@@ -361,7 +361,22 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
           <>
             {panel && (
               <aside className="chat-settings">
-                <h2>{t('대화 설정')}</h2>
+                <div className="ui-modal-header">
+                  <h2>{t('대화 설정')}</h2>
+                  <Button
+                    variant="ghost"
+                    icon
+                    size="sm"
+                    aria-label={t('닫기')}
+                    title={t('닫기')}
+                    onClick={() => {
+                      setPanel(false);
+                      settingsButton.current?.focus();
+                    }}
+                  >
+                    <X size={20} aria-hidden="true" />
+                  </Button>
+                </div>
                 <Button
                   variant="secondary"
                   className="chat-find"
@@ -615,7 +630,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
           error={mutationError}
           onClose={() => setAction(null)}
           onConfirm={async (content) => {
-            if (!action) return;
+            if (!action) return false;
             setMutationError(null);
             let view = session.view!;
             const saved = await session.mutate(async () => {
@@ -630,9 +645,10 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                 throw error;
               }
             });
-            if (!saved) return;
+            if (!saved) return false;
             setAction(null);
             if (action.kind === 'edit' && !disabled) await answer(view, content);
+            return true;
           }}
         />
       </div>

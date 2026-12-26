@@ -33,15 +33,16 @@
   min-height: 3em;
 }
 .discovery-grid .reader-card-tags {
-  gap: 4px 12px;
   flex-wrap: nowrap;
   min-width: 0;
 }
 .discovery-grid .reader-card-tags a {
   min-width: 0;
-  max-width: calc((100% - 12px) / 2);
+  max-width: calc((100% - 20px) / 2);
   flex-shrink: 0;
-  overflow: hidden;
+  /* Clipped for the ellipsis, but not the room around the word where a finger may land. */
+  overflow: clip;
+  overflow-clip-margin: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-height: 44px;

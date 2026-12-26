@@ -5,7 +5,7 @@ import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import type { CommentItem } from './readerApi';
 import { timeAgo } from './timeAgo';
-import { Button, Confirm } from '../../ui';
+import { Button, Confirm, showSnackbar } from '../../ui';
 
 const limit = 300;
 /** Work comments: anyone reads, signed-in readers write, authors delete their own, the creator hides any. */
@@ -164,6 +164,7 @@ function CommentThread({
             await api.removeComment(workId, removing.id);
             setItems((current) => current.filter((entry) => entry.id !== removing.id));
             setTotal((value) => Math.max(0, value - 1));
+            if (removing.mine) showSnackbar(t('삭제했어요.'));
           }}
           onClose={() => setRemoving(null)}
         >

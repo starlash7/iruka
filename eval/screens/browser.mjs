@@ -166,6 +166,25 @@ export async function startChrome(request = globalThis.fetch) {
             });
           await wait(60);
         },
+        /** A finger held on the middle of something, and let go. */
+        async hold(selector, down) {
+          const { x, y } = await run(
+            `(()=>{const box=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:box.left+box.width/2,y:box.top+box.height/2}})()`,
+          );
+          await send('Input.dispatchMouseEvent', {
+            type: down ? 'mousePressed' : 'mouseReleased',
+            x,
+            y,
+            button: 'left',
+            clickCount: 1,
+          });
+          await wait(260);
+        },
+        /** Lets things move, or keeps them still again. */
+        move: (on) =>
+          send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'prefers-reduced-motion', value: on ? 'no-preference' : 'reduce' }],
+          }),
         async until(expression, limit = 10000) {
           for (const end = Date.now() + limit; Date.now() < end; await wait(60))
             if (await run(`!!(${expression})`).catch(() => false)) return true;

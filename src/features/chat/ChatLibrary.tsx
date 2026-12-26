@@ -3,7 +3,7 @@ import { ArrowRight, FolderPlus, Pencil, Trash } from '../../ui/icons';
 import { storyPreview } from '../media/storyLine';
 import { WorkCover } from '../discover/WorkGrid';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../ui';
+import { Button, Loading } from '../../ui';
 import { useReader } from '../discover/ReaderProvider';
 import { useResource } from '../discover/useResource';
 import { usePages } from '../discover/usePages';
@@ -68,7 +68,7 @@ export function ChatLibrary() {
           </button>
         ))}
       </nav>
-      {folders.loading && <p role="status">{t('폴더를 불러오는 중…')}</p>}
+      {folders.loading && <Loading>{t('폴더를 불러오는 중…')}</Loading>}
       {folders.error && <ResourceState error={folders.error} retry={folders.reload} />}
       {selected && (
         <div className="library-folder-tools">

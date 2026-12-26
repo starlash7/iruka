@@ -5,8 +5,6 @@
 }
 .credit-balance {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
 }
 .credit-balance > div {
   padding: var(--space-6);
@@ -50,13 +48,7 @@
   gap: var(--space-2);
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 480px) {
-  .credit-balance {
-    grid-template-columns: 1fr;
-  }
-}
 .credit-balance {
-  gap: 18px;
   margin-bottom: 32px;
 }
 .credit-balance > div {
@@ -81,9 +73,6 @@
   font-weight: 700;
   margin-top: 24px;
 }
-.credit-balance > div:last-child dd {
-  color: var(--muted);
-}
 .credit-history {
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -107,10 +96,6 @@
   background: var(--fill);
 }
 @media (max-width: 480px) {
-  .credit-balance {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
   .credit-balance > div {
     padding: 20px 16px;
   }
@@ -289,7 +274,6 @@
   background: var(--accent-soft);
   font-size: 14px;
   line-height: 1.7;
-  word-break: keep-all;
 }
 .ledger-contract {
   font-size: 13px;

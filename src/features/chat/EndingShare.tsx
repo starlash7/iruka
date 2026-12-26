@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { Check, Download, Link, Share } from '../../ui/icons';
-import { Button } from '../../ui';
+import { Download, Link, Share } from '../../ui/icons';
+import { Button, showSnackbar } from '../../ui';
 import { createEndingImage, shareEnding, type EndingCardInfo } from './endingImage';
 
 type Made = { file: File; url: string };
@@ -62,12 +62,7 @@ export function EndingShareOptions({
   onShare: () => void;
   onCopy: () => Promise<boolean>;
 }) {
-  const [copy, setCopy] = useState<'copied' | 'failed' | null>(null);
-  useEffect(() => {
-    if (!copy) return;
-    const timer = setTimeout(() => setCopy(null), 2000);
-    return () => clearTimeout(timer);
-  }, [copy]);
+  const [failedCopy, setFailedCopy] = useState(false);
   return (
     <div className="ending-share">
       <div className="ending-share-preview">
@@ -107,20 +102,15 @@ export function EndingShareOptions({
           size="lg"
           variant="secondary"
           className={image ? undefined : 'is-wide'}
-          onClick={() => void onCopy().then((done) => setCopy(done ? 'copied' : 'failed'))}
+          onClick={() =>
+            void onCopy().then((done) => {
+              setFailedCopy(!done);
+              if (done) showSnackbar(t('링크 복사됨'));
+            })
+          }
         >
-          {copy === 'copied' ? (
-            <Check size={17} aria-hidden="true" />
-          ) : (
-            <Link size={17} aria-hidden="true" />
-          )}
-          <span aria-live="polite">
-            {copy === 'copied'
-              ? t('복사됨')
-              : copy === 'failed'
-                ? t('복사하지 못했어요')
-                : t('링크 복사')}
-          </span>
+          <Link size={17} aria-hidden="true" />
+          <span aria-live="polite">{failedCopy ? t('복사하지 못했어요') : t('링크 복사')}</span>
         </Button>
       </div>
       {image && (
