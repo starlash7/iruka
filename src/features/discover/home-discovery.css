@@ -51,6 +51,20 @@
   }
 }
 
+/* What Iruka is, in one line, for someone who is not signed in. */
+.reader .home-intro {
+  margin: 24px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+@media (max-width: 800px) {
+  .reader .home-intro {
+    margin-top: 16px;
+    font-size: 20px;
+  }
+}
+
 /* Genre chips open the page, so the banner below them can stay low and the first covers stay in view. */
 .home-discovery {
   padding-top: 0;

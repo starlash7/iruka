@@ -3,6 +3,7 @@ import type { RoutePageProps } from '../../routes/paths';
 import { officialTag } from '../../shared/contracts';
 import { Carousel } from '@astryxdesign/core/Carousel';
 import { IrukaTheme } from '../../ui/IrukaTheme';
+import { ReaderSession } from './ReaderSession';
 import { ReaderLayout } from './ReaderLayout';
 import { useReader } from './ReaderProvider';
 import { useResource } from './useResource';
@@ -15,6 +16,8 @@ import { HomeShelves } from './HomeShelves';
 import { buildHomeShelves, getUsefulTags } from './buildHomeShelves';
 import { GenreFace } from '../../ui/GenreFace';
 import './home-discovery.css';
+/** The login service answers a moment late. Its own stored key tells which title to start with, so the page does not jump. */
+const mayBeSignedIn = () => !!localStorage.getItem('privy:token');
 export default function HomePage(_props: RoutePageProps) {
   const { api, href } = useReader();
   const works = useResource(() => api.listWorks(), [api], 'works');
@@ -32,7 +35,15 @@ export default function HomePage(_props: RoutePageProps) {
   return (
     <ReaderLayout headerSearch={<HomeSearch />}>
       <div className="reader-content discovery-page home-discovery">
-        <h1 className="home-sr-only">{t('Iruka 작품 탐색')}</h1>
+        <ReaderSession>
+          {({ ready, identity }) =>
+            identity || (!ready && mayBeSignedIn()) ? (
+              <h1 className="home-sr-only">{t('Iruka 작품 탐색')}</h1>
+            ) : (
+              <h1 className="home-intro">{t('내 선택으로 결말까지 가는 이야기')}</h1>
+            )
+          }
+        </ReaderSession>
         <IrukaTheme>
           <nav className="reader-chips home-tags" aria-label={t('작품 탐색')}>
             <Carousel aria-label={t('작품 탐색')} gap={2}>
