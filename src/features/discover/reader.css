@@ -459,6 +459,11 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+@media (min-width: 1700px) {
+  .reader-work-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 @media (max-width: 1050px) {
   .reader-layout {
     grid-template-columns: 200px minmax(0, 1fr);
@@ -1123,32 +1128,36 @@
   }
 }
 
-/* --bleed pulls a banner from the content column out to both edges of the page area. */
-.reader-content {
+/* The search on top, the page and the footer stand in one column, so they keep one left edge on any screen.
+   --bleed pulls a banner from that column out to both edges of the page area. */
+.reader-main {
   --rail: 224px;
   --side: 40px;
-  --column: 1240px;
-  --bleed: calc(min(0px, (var(--column) - 100vw + var(--rail))/2) - var(--side));
-}
-.reader-content.work-page {
-  --column: 1000px;
-}
-.reader-main {
+  --column: 1560px;
+  --edge: calc(max(0px, (100% - var(--column)) / 2) + var(--side));
+  --bleed: calc(min(0px, (var(--column) - 100vw + var(--rail)) / 2) - var(--side));
   overflow-x: clip;
 }
+.reader-content.reader-content {
+  max-width: var(--column);
+}
+.reader-top.reader-top,
+.site-footer.site-footer {
+  padding-inline: var(--edge);
+}
 @media (max-width: 1050px) {
-  .reader-content {
+  .reader-main {
     --rail: 200px;
     --side: 24px;
   }
 }
 @media (max-width: 800px) {
-  .reader-content {
+  .reader-main {
     --rail: 0px;
   }
 }
 @media (max-width: 480px) {
-  .reader-content {
+  .reader-main {
     --side: 16px;
   }
 }

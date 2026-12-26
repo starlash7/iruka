@@ -21,7 +21,7 @@ export function ShelfCard({ work, rank }: { work: PublicWorkDto; rank?: number }
             {rank}
           </span>
         )}
-        <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title} width={168} />
+        <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title} width={240} />
         {official && (
           <span className="shelf-card-only">
             <span>

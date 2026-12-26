@@ -18,7 +18,7 @@ import { WorkFavorite } from './WorkFavorite';
 import { WorkComments } from './WorkComments';
 import { WorkEndings } from './WorkEndings';
 import { WorkStoryMap } from './WorkStoryMap';
-import { WorkPresentation, hasIntroduction } from './WorkPresentation';
+import { WorkCast, WorkGuide, WorkPresentation, hasIntroduction } from './WorkPresentation';
 import { WorkTags } from './WorkTags';
 import './work-detail.css';
 
@@ -191,23 +191,31 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
                   </a>
                 ))}
               </nav>
-              <WorkPresentation work={work} />
-              <WorkStoryMap
-                workId={work.id}
-                episodes={work.snapshot?.episodes ?? []}
-                authEnabled={authEnabled}
-              />
-              {work.publishedVersionId && (
-                <WorkEndings
-                  workId={work.id}
-                  count={work.endingCount}
-                  coverUrl={work.coverUrl}
-                  authEnabled={authEnabled}
-                />
-              )}
-              {work.publishedVersionId && (
-                <WorkComments workId={work.id} authEnabled={authEnabled} />
-              )}
+              <div className="work-columns">
+                <div className="work-main">
+                  <WorkPresentation work={work} />
+                  <WorkStoryMap
+                    workId={work.id}
+                    episodes={work.snapshot?.episodes ?? []}
+                    authEnabled={authEnabled}
+                  />
+                  {work.publishedVersionId && (
+                    <WorkComments workId={work.id} authEnabled={authEnabled} />
+                  )}
+                </div>
+                <div className="work-aside">
+                  <WorkCast work={work} />
+                  {work.publishedVersionId && (
+                    <WorkEndings
+                      workId={work.id}
+                      count={work.endingCount}
+                      coverUrl={work.coverUrl}
+                      authEnabled={authEnabled}
+                    />
+                  )}
+                  <WorkGuide work={work} />
+                </div>
+              </div>
               <StartChatSheet
                 open={starting}
                 onClose={closeStart}

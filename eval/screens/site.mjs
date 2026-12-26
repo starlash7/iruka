@@ -91,7 +91,8 @@ async function prepareChats(world, name) {
 }
 /** A story the author started and never published. */
 export const draftTitle = '쓰다 만 이야기';
-export async function openSite() {
+/** `prepare` fills the site with chats: the ones the screen checks need, or others for pictures (scripts/docs/screens.mjs). */
+export async function openSite(prepare = prepareChats) {
   const browserFetch = globalThis.fetch,
     [app, world] = await Promise.all([
       buildApp(),
@@ -122,7 +123,7 @@ export async function openSite() {
       [world.workId('moonless-palace')],
     ),
     reader = privy_did.replace('did:privy:', '');
-  const chats = await prepareChats(world, reader);
+  const chats = await prepare(world, reader);
   await world.handle(
     new Request('http://eval.local/api/studio/works', {
       method: 'POST',

@@ -12,6 +12,7 @@ const sizes = [
   { width: 360, height: 740, touch: true },
   { width: 390, height: 844, touch: true },
   { width: 1280, height: 900, touch: false },
+  { width: 1920, height: 1080, touch: false },
 ];
 const site = await openSite(),
   chrome = await startChrome(site.browserFetch);

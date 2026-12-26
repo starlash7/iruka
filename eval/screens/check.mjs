@@ -314,6 +314,97 @@ export async function findProblems(touch, within) {
     if (Math.abs(spare - need) > 4)
       problems.push(`페이지 끝과 아래 메뉴 사이가 비거나 겹침(${Math.round(spare - need)}px)`);
   }
+  // On a computer the search on top, the page and the footer share one left edge, however wide the screen.
+  const page = document.querySelector('.reader-content');
+  if (width > 1000 && page && foot && !page.querySelector('.login-panel,.login-card')) {
+    const inside = (element, side) =>
+        element.getBoundingClientRect()[side] +
+        parseFloat(getComputedStyle(element)[side === 'left' ? 'paddingLeft' : 'paddingRight']) *
+          (side === 'left' ? 1 : -1),
+      top = document.querySelector('.reader-top');
+    for (const side of ['left', 'right']) {
+      const edges = [top, page, foot].map((element) => Math.round(inside(element, side)));
+      if (Math.max(...edges) - Math.min(...edges) > 1)
+        problems.push(
+          `머리, 본문, 푸터의 ${side === 'left' ? '왼쪽' : '오른쪽'} 선이 다름(${edges.join(', ')})`,
+        );
+    }
+    if (edgesOff(document.querySelector('.work-main'), document.querySelector('.work-aside')))
+      problems.push('작품 화면의 오른쪽이 비어 있음');
+    // A row of covers shows whole covers; the arrow says there is more.
+    for (const row of document.querySelectorAll('.home-shelf [aria-roledescription="carousel"]')) {
+      const { right } = row.getBoundingClientRect();
+      if (
+        [...row.querySelectorAll('.shelf-card,.feature-card')].some((card) => {
+          const box = card.getBoundingClientRect();
+          return box.left < right - 1 && box.right > right + 1;
+        })
+      )
+        problems.push(`줄 끝의 표지가 잘림: ${row.getAttribute('aria-label')}`);
+      // Few works get larger cards, so the row is not left half empty.
+      const cards = [...row.querySelectorAll('.shelf-card,.feature-card,.shelf-spotlight-card')];
+      if (cards.at(-1)?.getBoundingClientRect().right < right - 60)
+        problems.push(`줄의 오른쪽이 비어 있음: ${row.getAttribute('aria-label')}`);
+    }
+  }
+  // Cards in one list keep apart: a minimum height with a fixed shape once made endings lie on each other.
+  for (const list of document.querySelectorAll('.work-endings,.work-cast,.reader-work-grid')) {
+    const boxes = [...list.children].map((item) => item.getBoundingClientRect());
+    if (
+      boxes.some(
+        (box, i) => i && box.top < boxes[i - 1].bottom - 1 && box.left < boxes[i - 1].right - 1,
+      )
+    )
+      problems.push(`카드끼리 겹침: ${list.className}`);
+  }
+  // On a computer a box for long writing shows a few lines of it, not one and a half.
+  if (width > 1000)
+    for (const box of document.querySelectorAll('.studio-editor .ui-field textarea'))
+      if (visible(box) && box.clientHeight < 120)
+        problems.push(`긴 글 칸이 낮음(${box.clientHeight}px): ${name(box)}`);
+  // An ending's badge never lies on its name.
+  for (const ending of document.querySelectorAll('.work-endings li')) {
+    const badge = ending.querySelector(':scope > svg')?.getBoundingClientRect();
+    if (!badge) continue;
+    for (const text of ending.querySelectorAll('span,strong')) {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const words = range.getBoundingClientRect();
+      if (words.right > badge.left && words.left < badge.right && words.top < badge.bottom - 1)
+        problems.push(`엔딩 이름이 표시에 가려짐: ${text.textContent}`);
+    }
+  }
+  // Badges that stand together have one shape.
+  const badges = [...document.querySelectorAll('.home-masthead-badge,.work-new-badge,.work-only')];
+  if (new Set(badges.map((badge) => getComputedStyle(badge).borderRadius)).size > 1)
+    problems.push('배지 모양이 서로 다름');
+  function edgesOff(main, aside) {
+    return (
+      document.querySelector('.work-hero') &&
+      (!main ||
+        !aside ||
+        aside.getBoundingClientRect().left < main.getBoundingClientRect().right ||
+        Math.abs(aside.getBoundingClientRect().right - inner(page)) > 1)
+    );
+  }
+  function inner(element) {
+    return (
+      element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight)
+    );
+  }
+  // The words of a badge stand in its middle.
+  for (const badge of document.querySelectorAll(
+    '.shelf-card-only,.work-only,.work-new-badge,.home-masthead-badge',
+  )) {
+    if (!visible(badge)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(badge);
+    const words = range.getBoundingClientRect(),
+      box = badge.getBoundingClientRect(),
+      off = words.top + words.height / 2 - (box.top + box.height / 2);
+    if (Math.abs(off) > 1)
+      problems.push(`표시 글자가 가운데에서 벗어남(${off.toFixed(1)}px): ${name(badge)}`);
+  }
   // Tags start where the text above them starts and stand evenly apart.
   for (const row of document.querySelectorAll('.work-tags,.reader-card-tags')) {
     const tags = [...row.children].filter(visible).map((item) => {

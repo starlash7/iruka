@@ -18,7 +18,7 @@ description: Iruka의 변경이 정말 끝났는지 확인한다. 화면이나 �
    ```
 
    0이 아닌 것이 있으면 그 로그를 읽고 고친 뒤 다시 돌린다.
-2. 화면을 바꿨으면 `.context/screens/<화면>-<360|390|1280>-<ko|en>.png`에서 바꾼 화면을 직접 본다. 한 화면만 다시 찍으려면 `npm run eval:screens -- chat`.
+2. 화면을 바꿨으면 `.context/screens/<화면>-<360|390|1280|1920>-<ko|en>.png`에서 바꾼 화면을 직접 본다. 한 화면만 다시 찍으려면 `npm run eval:screens -- chat`.
 3. 검사가 못 잡은 결함을 눈으로 찾았으면, 고치기 전에 `eval/screens/check.mjs`나 `eval/cases/`에 넣어 실패하는지 본다.
 4. 프롬프트나 모델을 바꿨으면 `npm run eval:live`로 무료 연습까지만 한다. `-- --live`는 돈이 들어 사용자가 요청했을 때만 쓴다.
 5. 실제 로그인, 실제 모델, 실제 휴대폰처럼 확인하지 못한 것을 보고에 적는다.

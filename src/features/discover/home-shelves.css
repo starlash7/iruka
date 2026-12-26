@@ -5,6 +5,7 @@
 }
 .home-shelf {
   min-width: 0;
+  container-type: inline-size;
 }
 .home-shelf-heading {
   display: flex;
@@ -39,15 +40,15 @@
 }
 .shelf-card-only {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  top: 8px;
+  left: 8px;
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 0 0 8px 0;
-  background: #120a0fe6;
-  color: var(--accent);
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #120a0fcc;
+  color: white;
   font-size: 11px;
   font-weight: 600;
 }
@@ -128,9 +129,9 @@
   }
   /* The narrow cover has no room for both on one line: the badge stands under the ribbon, on its edge. */
   .shelf-card-only ~ .work-new-badge {
-    top: 28px;
+    top: 32px;
     right: auto;
-    left: 6px;
+    left: 8px;
   }
   .feature-card {
     width: 300px;
@@ -152,15 +153,15 @@
 }
 /* The arrows float above everything, so on a phone they would cover the bottom menu. Rows are swiped there. */
 @media (max-width: 800px) {
-  .home-shelves [popover] {
+  :is(.home-shelves, .home-tags) [popover] {
     display: none;
   }
   /* What slides runs to the edge of the screen. Important: the carousel's own rules outrank any selector here. */
-  .home-shelf [aria-roledescription='carousel'] {
+  :is(.home-shelf, .home-tags) [aria-roledescription='carousel'] {
     max-width: none !important;
     margin-inline: calc(-1 * var(--side));
   }
-  .home-shelf [aria-roledescription='carousel'] > [role='group'] {
+  :is(.home-shelf, .home-tags) [aria-roledescription='carousel'] > [role='group'] {
     padding-inline: var(--side) !important;
     scroll-padding-inline: var(--side);
   }
@@ -168,6 +169,23 @@
 /* Important: the text component breaks words wherever the line ends, and its rules outrank any selector here. */
 .shelf-card-title {
   word-break: keep-all !important;
+}
+/* On a computer a row holds six whole covers or three wide cards, whatever its width: nothing is cut at its end. */
+@media (min-width: 801px) {
+  .home-shelf .shelf-card {
+    width: calc((100cqw - 60px) / 6);
+  }
+  .home-shelf .feature-card {
+    width: calc((100cqw - 24px) / 3);
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .home-shelf .shelf-card {
+    width: calc((100cqw - 36px) / 4);
+  }
+  .home-shelf .feature-card {
+    width: calc((100cqw - 12px) / 2);
+  }
 }
 /* A two-line title must not push the covers beside it down. */
 .shelf-card,
@@ -179,11 +197,17 @@
   font-size: 20px;
   font-weight: 700;
 }
+/* Important: the link component sets its own size. */
 .reader .home-shelf-heading a {
   flex-shrink: 0;
+  min-width: 44px;
+  justify-content: flex-end;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
+}
+.reader .home-shelf-heading a,
+.reader .home-shelf-heading a * {
+  font-size: 14px !important;
+  font-weight: 500 !important;
 }
 .feature-card-copy {
   display: grid;
@@ -204,7 +228,7 @@
 /* Rank: the number stands behind the cover's edge. */
 .home-shelf--rank .shelf-card {
   padding-left: 42px;
-  width: 210px;
+  width: calc((100cqw - 48px) / 5);
 }
 .shelf-card-cover:has(> .shelf-card-rank) {
   overflow: visible;
@@ -227,8 +251,8 @@
 /* Spotlight: one large work, then covers. */
 .home-spotlight {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   align-items: start;
 }
 .home-spotlight > * {
@@ -239,8 +263,9 @@
   isolation: isolate;
   display: block;
   overflow: hidden;
-  height: 320px;
-  border-radius: 18px;
+  /* As tall as the covers beside it. */
+  height: calc((100cqw - 60px) / 4);
+  border-radius: 12px;
   background: var(--night);
 }
 .lead-card-art {

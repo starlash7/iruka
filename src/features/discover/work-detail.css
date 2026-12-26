@@ -307,8 +307,8 @@
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 7px;
-  border-radius: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
   background: #120a0fe6;
   color: var(--accent);
   font-size: 11px;
@@ -484,11 +484,12 @@
   padding-bottom: 16px;
   background: var(--surface);
 }
+/* The tall press area leans into the card's own padding, so the title sits as high as the other cards' titles. */
 .work-page .work-guide > summary {
-  margin-bottom: 0;
+  margin-block: -11px;
 }
 .work-page .work-guide[open] > summary {
-  margin-bottom: 14px;
+  margin-bottom: 5px;
 }
 .work-page .work-guide .reader-prose {
   margin: 0;
@@ -980,6 +981,7 @@
 }
 /* Reached endings show the picture; the badge sits in the corner so it never covers a face. */
 .work-endings li:has(.work-ending-art) {
+  min-height: 0;
   aspect-ratio: 4/5;
 }
 .work-endings li:has(.work-ending-art) > svg {
@@ -1166,5 +1168,66 @@
   }
   .work-page .work-cast strong {
     font-size: 14px;
+  }
+}
+
+/* On a computer who is in it, its endings and how to play stand beside the story. On a phone everything is one column in reading order. */
+.work-columns {
+  display: flex;
+  flex-direction: column;
+}
+.work-main,
+.work-aside {
+  display: contents;
+}
+#work-characters {
+  order: 1;
+}
+#work-gallery {
+  order: 2;
+}
+#work-openings {
+  order: 3;
+}
+#work-guide {
+  order: 4;
+}
+#work-episodes {
+  order: 5;
+}
+#work-endings {
+  order: 6;
+}
+#work-comments {
+  order: 7;
+}
+@media (min-width: 1101px) {
+  .work-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 32%);
+    gap: 16px;
+    align-items: start;
+  }
+  .work-main,
+  .work-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* Nothing to stand beside it: the story takes the whole width. */
+  .work-aside:empty {
+    display: none;
+  }
+  .work-columns:has(> .work-aside:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work-page .work-aside .work-cast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-aside .work-endings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-aside .work-endings li:has(.work-ending-art) {
+    aspect-ratio: 1;
   }
 }
