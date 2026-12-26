@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  node:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +39,11 @@ jobs:
           path: .context/screens
           include-hidden-files: true
           retention-days: 7
+  # Vercel deploys main once the check named `node` passes, so this one stands for all of them.
+  node:
+    if: always()
+    needs: [tests, screens]
+    runs-on: ubuntu-latest
+    steps:
+      - if: needs.tests.result != 'success' || needs.screens.result != 'success'
+        run: exit 1

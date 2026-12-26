@@ -176,6 +176,11 @@
 .chat-status li.is-long {
   flex-basis: 100%;
 }
+/* What a pressed value opens lies under all of them, since several share a line. On a phone it opens right below the value. */
+.chat-status li.chat-status-opened {
+  flex-basis: 100%;
+  order: 1;
+}
 .chat-status-item {
   display: flex;
   align-items: center;
@@ -285,6 +290,7 @@ button.chat-status-item {
 /* When the pressed value changed: each line leads to that scene. */
 .chat-status-trail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-height: 260px;
   scroll-margin: 40px;
   padding: 4px;
@@ -449,6 +455,9 @@ button.chat-status-item {
   }
   .chat-status li {
     flex-basis: 100%;
+  }
+  .chat-status li.chat-status-opened {
+    order: 0;
   }
   .chat-status-item {
     min-height: 52px;

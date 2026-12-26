@@ -55,6 +55,8 @@ export default {
     startsWithTheIdea:
       '두 README가 첫 소제목 전에 모델은 장면을 쓰고 서버는 이야기를 이끈다고 말하는가?',
     formatIsChecked: '코드 서식을 CI가 확인하는가?',
+    deployWaitsForAll:
+      'Vercel이 배포 전에 기다리는 검사 `node`가 나머지 검사를 모두 기다리고, 하나라도 통과하지 못하면 실패하는가?',
     storiesAreNotFree:
       '코드는 MIT이고, 작품 원고와 모든 그림은 CONTENT-LICENSE.md가 적은 권리 보유 경로 안에 있으며, LICENSE와 두 README가 그 문서로 이어지는가? 남의 글꼴과 상표는 빠지는가?',
     recordsAreOurs: '결정 기록의 목록과 파일 이름이 다른 서비스 이름을 내세우지 않는가?',
@@ -125,6 +127,11 @@ export default {
       calls = stages.map((name) => turn.search(new RegExp(`= (?:await )?${name}\\(`)));
     const { scripts } = JSON.parse(await read('package.json')),
       workflow = await read('.github/workflows/verify.yml'),
+      jobs = workflow.split(/^jobs:\n/m)[1].split(/^ {2}(?=[\w-]+:$)/m),
+      gate = jobs.find((job) => job.startsWith('node:')) ?? '',
+      waitedFor = jobs
+        .map((job) => job.match(/^([\w-]+):\n/)?.[1])
+        .filter((name) => name && name !== 'node'),
       rivals = /crack|크랙|wrtn|riru|제타|bubblechat|babechat|edenchat/i;
     // Paths in the first list are ours and reserved; those in the second belong to others.
     const license = await read('LICENSE'),
@@ -162,6 +169,13 @@ export default {
       formatIsChecked:
         /prettier --check/.test(scripts['format:check'] ?? '') &&
         workflow.includes('npm run format:check'),
+      // A gate whose need failed is skipped unless it always runs, and a skipped check does not stop a deploy.
+      deployWaitsForAll:
+        waitedFor.length > 1 &&
+        /^ {4}if: always\(\)$/m.test(gate) &&
+        gate.includes(`needs: [${waitedFor.join(', ')}]`) &&
+        waitedFor.every((name) => gate.includes(`needs.${name}.result != 'success'`)) &&
+        gate.includes('run: exit 1'),
       recordsAreOurs:
         !rivals.test(texts.get('docs/decisions/README.md') ?? 'crack') &&
         [...present].every((name) => !name.startsWith('docs/decisions/') || !rivals.test(name)),

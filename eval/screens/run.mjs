@@ -146,6 +146,8 @@ const check = (tab, touch, within = '') =>
 /** Breaks a page on purpose first. A check that never fails proves nothing. */
 async function prove() {
   const tab = await chrome.tab(sizes[0]);
+  // The first page a fresh browser opens is the slowest. On a busy CI machine eight tabs doing that at once ran out of time.
+  await visit(tab, { path: '/', language: 'ko' });
   await visit(tab, { path: `/works/${site.chats.ko.work}`, language: 'ko' });
   const breaks = {
       넘침: "document.querySelector('#main').insertAdjacentHTML('beforeend','<div style=\"width:900px;height:9px\">넓은 줄</div>')",
@@ -277,8 +279,27 @@ async function followStatus() {
     await wait(300);
     if (!(await place()).end) problems.push('지금 장면으로 돌아오지 않음');
   }
-  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  // On a phone the values stand under each other, so the list has to open right below the one pressed.
+  const phone = await chrome.tab(sizes[1]);
+  await visit(phone, { path: `/chat/${site.chats.ko.fork}`, language: 'ko' });
+  await phone.run(`${card('장소')}?.click()`);
+  await wait(300);
+  const gap = await phone.run(
+    `(document.querySelector('.chat-status-trail')?.getBoundingClientRect().top??Infinity)-${card('장소')}?.getBoundingClientRect().bottom`,
+  );
+  if (!(gap >= 0 && gap <= 12)) problems.push(`휴대폰에서 목록이 누른 값에서 ${gap}px 떨어져 열림`);
+  const over = await phone.run(
+    "(()=>{const edge=document.querySelector('.chat-status.is-open .chat-status-board').getBoundingClientRect().right;return Math.max(...[...document.querySelectorAll('.chat-status-trail, .chat-status-trail *')].map((item)=>item.getBoundingClientRect().right-edge))})()",
+  );
+  if (over > 0) problems.push(`휴대폰에서 목록이 상태창 밖으로 ${Math.round(over)}px 나감`);
+  writeFileSync(`${folder}status-follow-390-ko.png`, await phone.picture());
+  problems.push(
+    ...[...tab.errors, ...phone.errors].map(
+      (error) => `오류: ${error.split('\n')[0].slice(0, 160)}`,
+    ),
+  );
   tab.close();
+  phone.close();
   return problems;
 }
 /** The author looks at a published story and clears a draft. Only the draft goes, and it stays gone after a reload. */
