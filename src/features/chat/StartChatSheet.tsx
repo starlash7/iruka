@@ -1,7 +1,8 @@
 import { t } from '../../shared/language';
 import { pickModel, saveChatModel } from './chatModel';
+import { modelChoices } from './modelChoices';
 import { useState } from 'react';
-import { Button, Modal } from '../../ui';
+import { Button, Modal, Select } from '../../ui';
 import type { PublicWorkDetailDto } from '../../shared/contracts';
 import { useReader } from '../discover/ReaderProvider';
 import { useResource } from '../discover/useResource';
@@ -139,44 +140,31 @@ function StartChatForm({
       ) : (
         <div className="start-bar">
           <div className="start-options">
-            <label className="start-chip">
-              <UserRound size={14} />
-              <select
-                aria-label={t('페르소나')}
-                value={persona}
-                onChange={(event) => setPersona(event.target.value)}
-                disabled={busy || options.loading}
-              >
-                <option value="">{t('기본 페르소나')}</option>
-                {options.data?.personas.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="start-chip">
-              <Sparkles size={14} />
-              <select
-                aria-label={t('모델')}
-                value={selected?.id ?? ''}
-                onChange={(event) => setModel(event.target.value)}
-                disabled={busy || !models.length}
-              >
-                {!models.length && (
-                  <option value="">
-                    {options.loading ? t('모델 확인 중') : t('모델 준비 중')}
-                  </option>
-                )}
-                {options.data?.models.map((item) => (
-                  <option key={item.id} value={item.id} disabled={!item.available}>
-                    {item.name}
-                    {item.credits !== null ? t(' · {credits}펄', { credits: item.credits }) : ''}
-                    {item.available ? '' : t(' (준비 중)')}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              chip
+              icon={<UserRound size={14} aria-hidden="true" />}
+              label={t('페르소나')}
+              options={[
+                { value: '', label: t('기본 페르소나') },
+                ...(options.data?.personas ?? []).map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+              value={persona}
+              onChange={setPersona}
+              disabled={busy || options.loading}
+            />
+            <Select
+              chip
+              icon={<Sparkles size={14} aria-hidden="true" />}
+              label={t('모델')}
+              options={modelChoices(options.data?.models)}
+              value={selected?.id ?? ''}
+              placeholder={options.loading ? t('모델 확인 중') : t('모델 준비 중')}
+              onChange={setModel}
+              disabled={busy || !models.length}
+            />
             {options.data && (
               <span className="start-balance">
                 <PearlIcon size={13} />

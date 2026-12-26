@@ -22,6 +22,7 @@ const screens = ({ work, fresh, fork, end, old }) => [
   { name: 'ranking', path: '/ranking' },
   { name: 'ranking-foot', path: '/ranking', show: '.site-footer' },
   { name: 'search', path: '/search' },
+  { name: 'search-kind', path: '/search', press: '.discovery-filters .ui-select' },
   { name: 'tag', path: `/tags/${encodeURIComponent('로맨스')}` },
   { name: 'work', path: `/works/${work}` },
   {
@@ -36,6 +37,13 @@ const screens = ({ work, fresh, fork, end, old }) => [
     press: '.work-start-action button:last-of-type',
     within: 'dialog[open]',
   },
+  {
+    name: 'work-start-model',
+    path: `/works/${work}`,
+    press: '.work-start-action button:last-of-type',
+    then: 'dialog[open] .ui-select:last-of-type',
+    within: '.ui-select-list',
+  },
   { name: 'work-out', path: `/works/${work}`, out: true },
   { name: 'chat-fresh', path: `/chat/${fresh}` },
   { name: 'chat-fork', path: `/chat/${fork}` },
@@ -46,6 +54,13 @@ const screens = ({ work, fresh, fork, end, old }) => [
     path: `/chat/${fork}`,
     press: '.chat-header button[aria-expanded]',
     within: '.chat-settings',
+  },
+  {
+    name: 'chat-model',
+    path: `/chat/${fork}`,
+    press: '.chat-header button[aria-expanded]',
+    then: '.chat-settings .ui-select',
+    within: '.ui-select-list',
   },
   {
     name: 'chat-find',
@@ -67,6 +82,18 @@ const screens = ({ work, fresh, fork, end, old }) => [
     within: 'dialog[open]',
   },
   { name: 'editor', path: `/studio/${work}` },
+  {
+    name: 'editor-images',
+    path: `/studio/${work}`,
+    press: '[role="tab"][id$="-assets"]',
+  },
+  {
+    name: 'editor-more',
+    path: `/studio/${work}`,
+    press: '[role="tab"][id$="-advanced"]',
+    then: '.studio-advanced details:has(.studio-check) > summary',
+    show: '.studio-advanced .studio-check',
+  },
   { name: 'account', path: '/account' },
   { name: 'personas', path: '/personas' },
   { name: 'credits', path: '/credits' },
@@ -240,6 +267,96 @@ async function playMusic() {
   tab.close();
   return problems;
 }
+/** Picks a model with the keys alone, inside a dialog and inside the chat, and takes back a comment. */
+async function pickFromLists() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [],
+    open = "document.querySelector('.ui-select-list')",
+    active = "document.querySelector('.ui-select-list [data-active]')?.innerText??''",
+    said = (scope) => `[...document.querySelectorAll('${scope} .ui-select')].at(-1).innerText`,
+    expect = async (truth, problem) => {
+      if (!(await tab.until(truth, 2000))) problems.push(problem);
+    };
+  await visit(tab, {
+    path: `/works/${site.chats.ko.work}`,
+    press: '.work-start-action button:last-of-type',
+    language: 'ko',
+  });
+  await tab.until("document.querySelectorAll('dialog[open] .ui-select').length===2", 3000);
+  await tab.run("[...document.querySelectorAll('dialog[open] .ui-select')].at(-1).focus()");
+  await tab.key('ArrowDown');
+  await expect(open, '아래 화살표로 목록이 열리지 않음');
+  await tab.key('ArrowDown');
+  await expect(`(${active}).includes('Claude Opus')`, '화살표로 다음 모델에 가지 않음');
+  await tab.key('ArrowDown');
+  await expect(`(${active}).includes('Claude Opus')`, '준비 중인 모델에 멈춤');
+  await tab.key('Escape');
+  await expect(`!${open}&&document.querySelector('dialog[open]')`, 'Esc가 창까지 닫음');
+  await tab.key('ArrowDown');
+  await tab.key('End');
+  await tab.key('Enter');
+  await expect(
+    `!${open}&&${said('dialog[open]')}.includes('Claude Opus')`,
+    'Enter로 골라지지 않음',
+  );
+  await visit(tab, {
+    path: `/chat/${site.chats.ko.fork}`,
+    press: '.chat-header button[aria-expanded]',
+    then: '.chat-settings .ui-select',
+    language: 'ko',
+  });
+  const option = (word) =>
+    `[...document.querySelectorAll('.ui-select-list [role="option"]')].find((item)=>item.innerText.includes('${word}'))`;
+  await tab.run(`${option('Gemini Flash')}?.click()`);
+  await expect(open, '준비 중인 모델이 골라짐');
+  await tab.run(`${option('Claude Opus')}?.click()`);
+  await expect(
+    `!${open}&&document.querySelector('.chat-settings .ui-select').innerText.includes('Claude Opus')&&Object.keys(localStorage).some((key)=>key.includes('chat-model')&&localStorage[key]==='deep')`,
+    '대화 설정에서 고른 모델이 남지 않음',
+  );
+  await tab.run("document.querySelector('.chat-settings .ui-select').click()");
+  await tab.until(open, 1000);
+  await tab.run(
+    "document.querySelector('.chat-settings h2').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))",
+  );
+  await expect(`!${open}&&document.querySelector('.chat-settings')`, '밖을 눌러도 닫히지 않음');
+  await visit(tab, {
+    path: `/search?q=${encodeURIComponent('궁')}&endings=1`,
+    press: '.discovery-filters .ui-select',
+    language: 'ko',
+  });
+  await tab.run(`${option('스토리')}?.click()`);
+  await expect(
+    "(()=>{const found=new URLSearchParams(location.search);return found.get('mode')==='story'&&found.get('q')==='궁'&&found.get('endings')==='1'&&document.querySelector('.discovery-filters .ui-select').innerText.includes('스토리')})()",
+    '작품 유형을 고르면 다른 검색 조건이 사라짐',
+  );
+  await visit(tab, { path: `/works/${site.chats.ko.work}`, language: 'ko' });
+  await tab.until("document.querySelector('.work-comment-form textarea')", 3000);
+  await tab.run(
+    "(()=>{const field=document.querySelector('.work-comment-form textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,'지울 댓글');field.dispatchEvent(new Event('input',{bubbles:true}))})()",
+  );
+  await wait(100);
+  await tab.run("document.querySelector('.work-comment-form button').click()");
+  const mine = "document.querySelector('.work-comment-list button')";
+  await expect(mine, '댓글이 올라가지 않음');
+  await tab.run(`${mine}?.click()`);
+  await expect(
+    "document.querySelector('dialog[open] .ui-confirm')",
+    '댓글을 지우기 전에 묻지 않음',
+  );
+  if (
+    await tab.run(
+      "getComputedStyle(document.querySelector('dialog[open] h2'),'::before').content!=='none'",
+    )
+  )
+    problems.push('확인 창의 제목이 뒤 화면의 모양을 따라감');
+  writeFileSync(`${folder}work-comment-1280-ko.png`, await tab.picture());
+  await tab.run("document.querySelector('dialog[open] .ui-confirm .ui-button--primary')?.click()");
+  await expect(`!${mine}&&!document.querySelector('dialog[open]')`, '지운 댓글이 남음');
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
 let failed = 0,
   total = 0;
 try {
@@ -279,6 +396,7 @@ try {
     ['chat-change', changeLines],
     ['studio-clear', clearDraft],
     ['chat-music', playMusic],
+    ['pick-model', pickFromLists],
   ].filter(([name]) => name.includes(only))) {
     total++;
     const problems = await run();

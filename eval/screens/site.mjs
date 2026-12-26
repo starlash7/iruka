@@ -21,6 +21,12 @@ const kinds = {
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
 };
+const choice = {
+  maxContextTokens: 16000,
+  maxOutputCharacters: 8000,
+  reservedCredits: 3,
+  actualCredits: () => 2,
+};
 /** The real build of the app in front of the eval world. Only the login service is replaced; `.env` files are not read. */
 async function buildApp() {
   const outDir = mkdtempSync(join(tmpdir(), 'iruka-app-'));
@@ -87,7 +93,18 @@ async function prepareChats(world, name) {
 export const draftTitle = '쓰다 만 이야기';
 export async function openSite() {
   const browserFetch = globalThis.fetch,
-    [app, world] = await Promise.all([buildApp(), createWorld({ pearls: 200 })]);
+    [app, world] = await Promise.all([
+      buildApp(),
+      createWorld({
+        pearls: 200,
+        // A list worth opening: two to pick from and one that is not ready.
+        product: {
+          models: { deep: { ...choice, reservedCredits: 12 }, later: choice },
+          modelNames: { eval: 'Claude Haiku', deep: 'Claude Opus', later: 'Gemini Flash' },
+          availableModelIds: ['eval', 'deep'],
+        },
+      }),
+    ]);
   // The author of the works reads them too, so the studio and the editor have something to show.
   const {
       rows: [{ privy_did }],

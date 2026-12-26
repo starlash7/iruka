@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
-import { useState } from 'react';
-import { Button } from '../../ui';
+import { useState, type CSSProperties } from 'react';
+import { Button, Select } from '../../ui';
 import { defaultReading, saveReading, type Reading } from './reading';
 export function ReadingSettings({
   value,
@@ -33,20 +33,20 @@ export function ReadingSettings({
           max="24"
           step="1"
           value={value.fontSize}
+          style={{ '--filled': `${(value.fontSize - 14) * 10}%` } as CSSProperties}
           onChange={(event) => update({ ...value, fontSize: Number(event.target.value) })}
         />
       </label>
-      <label className="ui-field">
-        {t('줄 간격')}
-        <select
-          value={value.lineHeight}
-          onChange={(event) => update({ ...value, lineHeight: Number(event.target.value) })}
-        >
-          <option value={1.6}>{t('좁게')}</option>
-          <option value={1.85}>{t('기본')}</option>
-          <option value={2.1}>{t('넓게')}</option>
-        </select>
-      </label>
+      <Select
+        label={t('줄 간격')}
+        options={[
+          { value: '1.6', label: t('좁게') },
+          { value: '1.85', label: t('기본') },
+          { value: '2.1', label: t('넓게') },
+        ]}
+        value={String(value.lineHeight)}
+        onChange={(lineHeight) => update({ ...value, lineHeight: Number(lineHeight) })}
+      />
       <Button variant="ghost" onClick={() => update({ ...defaultReading })}>
         {t('기본값으로')}
       </Button>

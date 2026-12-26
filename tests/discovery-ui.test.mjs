@@ -139,29 +139,18 @@ test('search filters preserve query, tag, mode and endings; each link changes on
   const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(
     (match) => new URL(match[1].replaceAll('&amp;', '&'), 'https://local'),
   );
-  assert.equal(links.length, 6);
-  for (const link of links.slice(0, 5)) assert.equal(link.searchParams.get('q'), '달빛 & 별');
+  assert.equal(links.length, 3);
+  for (const link of links.slice(0, 2)) assert.equal(link.searchParams.get('q'), '달빛 & 별');
   assert.equal(links[0].searchParams.has('tag'), false, 'tag removal');
   assert.equal(links[0].searchParams.get('mode'), 'character');
   assert.equal(links[0].searchParams.get('endings'), '1');
   assert.equal(links[1].searchParams.has('endings'), false, 'endings toggle off');
   assert.equal(links[1].searchParams.get('tag'), '판타지');
   assert.equal(links[1].searchParams.get('mode'), 'character');
-  assert.deepEqual(
-    links.slice(2, 5).map((link) => link.searchParams.get('mode')),
-    [null, 'story', 'character'],
-  );
-  assert(
-    links
-      .slice(2, 5)
-      .every(
-        (link) =>
-          link.searchParams.get('tag') === '판타지' && link.searchParams.get('endings') === '1',
-      ),
-  );
-  assert.equal(links[5].pathname, '/search');
-  assert.equal(links[5].search, '');
-  assert.match(html, /<details[^>]*open/);
+  assert.equal(links[2].pathname, '/search');
+  assert.equal(links[2].search, '');
+  // Picking another kind keeps the rest too; eval:screens (pick-model) presses it.
+  assert.match(html, /role="combobox"[^>]*aria-label="작품 유형"[^>]*>.*캐릭터/);
   assert.match(html, /조건에 맞는 작품이 없어요/);
   const off = renderToStaticMarkup(
     createElement(modules.SearchPage.SearchResults, { query: '', tag: '', mode: '' }),

@@ -589,20 +589,6 @@
     min-height: 44px;
   }
 }
-.studio-delete {
-  display: grid;
-  gap: 20px;
-  padding-top: 10px;
-}
-.studio-delete p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.studio-delete-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
 .studio-list-page .studio-empty {
   border: 1px dashed var(--line);
   border-radius: 22px;
@@ -677,11 +663,6 @@
 }
 .studio-editor .studio-check {
   font-size: 13px;
-}
-.studio-editor .studio-check input {
-  accent-color: var(--accent);
-  width: 18px;
-  height: 18px;
 }
 .studio-image-field {
   background: var(--page);

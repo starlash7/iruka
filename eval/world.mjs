@@ -12,7 +12,13 @@ export const startingPearls = 30;
  * The real API, database, seed works and browser client. Only three things are replaced:
  * the paid model answers from a script (unless eval/live passes a real `model`), the login token is taken at face value, and the chain is eval/fakeChain.mjs.
  */
-export async function createWorld({ pearls = startingPearls, model: realModel, style } = {}) {
+/** `product` adds to what the server is started with. */
+export async function createWorld({
+  pearls = startingPearls,
+  model: realModel,
+  style,
+  product: extra = {},
+} = {}) {
   const db = await openDatabase();
   await migrateProductDatabase(db);
   const works = await importSeedWorks(db);
@@ -40,7 +46,10 @@ export async function createWorld({ pearls = startingPearls, model: realModel, s
         ...(style ? { style } : {}),
         ...(realModel ? { maxContextTokens: 32000 } : {}),
       },
+      ...extra.models,
     },
+    modelNames: extra.modelNames,
+    availableModelIds: extra.availableModelIds,
     testGrant: { amount: pearls, key: 'eval' },
     runSummaries: true,
     guest: { secret: 'eval-only-secret', dailyLimit: 5 },

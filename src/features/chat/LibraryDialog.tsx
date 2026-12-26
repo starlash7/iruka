@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useRef, useState } from 'react';
-import { Button, Modal } from '../../ui';
+import { Button, Modal, Select } from '../../ui';
 import type { ChatFolderDto } from '../../shared/contracts';
 import type { ChatSummary, ReaderApi } from '../discover/readerApi';
 
@@ -113,21 +113,16 @@ export function LibraryDialog({
           </label>
         )}
         {action.kind === 'chat-edit' && (
-          <label className="ui-field">
-            {t('폴더')}
-            <select
-              value={folderId}
-              disabled={busy}
-              onChange={(event) => setFolderId(event.target.value)}
-            >
-              <option value="">{t('미분류')}</option>
-              {folders.map((folder) => (
-                <option key={folder.id} value={folder.id}>
-                  {folder.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label={t('폴더')}
+            options={[
+              { value: '', label: t('미분류') },
+              ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
+            ]}
+            value={folderId}
+            disabled={busy}
+            onChange={setFolderId}
+          />
         )}
         {error && (
           <p role="alert" className="reader-error">

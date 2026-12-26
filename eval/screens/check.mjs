@@ -150,11 +150,11 @@ export async function findProblems(touch, within) {
       problems.push(`고르는 칩의 모양이 다름(${size}): ${name(element)}`);
   }
   // Something to type or pick in is one box, wherever it is. A field inside a bigger box (search, composer) wears none of its own.
-  for (const field of document.querySelectorAll('input,textarea,select')) {
+  for (const field of document.querySelectorAll('input,textarea,.ui-select')) {
     if (
       !visible(field) ||
       ['checkbox', 'radio', 'file', 'range'].includes(field.type) ||
-      field.closest('.start-chip')
+      field.matches('.ui-select--chip')
     )
       continue;
     const frame = field.closest('.ui-input-box'),
@@ -168,10 +168,26 @@ export async function findProblems(touch, within) {
       round !== (frame ? 22 : 12) ||
       (frame && own.borderTopWidth !== '0px') ||
       (!frame && field.offsetHeight < 48) ||
-      (field.matches('select') && !own.backgroundImage.includes('gradient')) ||
       own.fontSize !== (touch || field.closest('.chat-composer') ? '16px' : '14px')
     )
       problems.push(`입력칸의 모양이 다름(${round}px, ${own.fontSize}): ${name(field)}`);
+  }
+  // An open list floats over the page, all of it on the screen, with what is picked marked.
+  for (const list of document.querySelectorAll('.ui-select-list')) {
+    const box = list.getBoundingClientRect(),
+      style = getComputedStyle(list),
+      mark = list.querySelector('[aria-selected="true"] svg');
+    if (box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > innerHeight - 8)
+      problems.push('펼친 목록이 화면 밖으로 나감');
+    if (style.backgroundColor !== surface || style.boxShadow === 'none')
+      problems.push('펼친 목록의 모양이 다름');
+    if (mark && getComputedStyle(mark).visibility !== 'visible')
+      problems.push('고른 것에 표시가 없음');
+    if (
+      touch &&
+      [...list.querySelectorAll('[role="option"]')].some((option) => option.offsetHeight < 44)
+    )
+      problems.push('펼친 목록의 터치 영역이 작음');
   }
   // The language is changed at the top of every page, left of the bell, and only there.
   const top = document.querySelector('.reader-top');

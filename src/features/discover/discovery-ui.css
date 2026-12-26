@@ -62,20 +62,6 @@
 .discovery-filter-tag {
   max-width: 100%;
 }
-.discovery-type-filter {
-  margin-left: auto;
-  max-width: 100%;
-}
-.discovery-type-filter summary {
-  font-size: 14px;
-  color: var(--action-ink);
-  padding: 10px 4px;
-}
-.discovery-type-filter .reader-chips {
-  margin: 4px 0 0;
-  flex-wrap: wrap;
-  overflow: visible;
-}
 .discovery-page .reader-tagline {
   margin: 16px 0;
   font-size: 18px;

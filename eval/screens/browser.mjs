@@ -153,6 +153,19 @@ export async function startChrome(request = globalThis.fetch) {
             .identifier;
           await send('Page.navigate', { url });
         },
+        /** A key really pressed, so the browser does its own part too. */
+        async key(key) {
+          const code = { Enter: 13, Escape: 27, End: 35, ArrowDown: 40 }[key];
+          for (const type of ['keyDown', 'keyUp'])
+            await send('Input.dispatchKeyEvent', {
+              type,
+              key,
+              code: key,
+              windowsVirtualKeyCode: code,
+              ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}),
+            });
+          await wait(60);
+        },
         async until(expression, limit = 10000) {
           for (const end = Date.now() + limit; Date.now() < end; await wait(60))
             if (await run(`!!(${expression})`).catch(() => false)) return true;

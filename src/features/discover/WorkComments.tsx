@@ -5,7 +5,7 @@ import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import type { CommentItem } from './readerApi';
 import { timeAgo } from './timeAgo';
-import { Button } from '../../ui';
+import { Button, Confirm } from '../../ui';
 
 const limit = 300;
 /** Work comments: anyone reads, signed-in readers write, authors delete their own, the creator hides any. */
@@ -42,7 +42,8 @@ function CommentThread({
     [error, setError] = useState('');
   const [body, setBody] = useState(''),
     [busy, setBusy] = useState(false),
-    [formError, setFormError] = useState('');
+    [formError, setFormError] = useState(''),
+    [removing, setRemoving] = useState<CommentItem | null>(null);
   async function load(offset = 0) {
     setLoading(true);
     setError('');
@@ -73,17 +74,6 @@ function CommentThread({
       setFormError(error instanceof Error ? error.message : t('댓글을 남기지 못했어요.'));
     } finally {
       setBusy(false);
-    }
-  }
-  async function remove(item: CommentItem) {
-    if (!window.confirm(item.mine ? t('댓글을 삭제할까요?') : t('이 댓글을 작품에서 숨길까요?')))
-      return;
-    try {
-      await api.removeComment(workId, item.id);
-      setItems((current) => current.filter((entry) => entry.id !== item.id));
-      setTotal((value) => Math.max(0, value - 1));
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : t('댓글을 지우지 못했어요.'));
     }
   }
   return (
@@ -145,7 +135,7 @@ function CommentThread({
                 <strong>{fromApi(item.authorName)}</strong>
                 <time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time>
                 {(item.mine || item.canHide) && (
-                  <button type="button" onClick={() => void remove(item)}>
+                  <button type="button" onClick={() => setRemoving(item)}>
                     {item.mine ? t('삭제') : t('숨기기')}
                   </button>
                 )}
@@ -164,6 +154,21 @@ function CommentThread({
         >
           {t('댓글 더 보기')}
         </Button>
+      )}
+      {removing && (
+        <Confirm
+          title={removing.mine ? t('댓글 삭제') : t('댓글 숨기기')}
+          action={removing.mine ? t('삭제') : t('숨기기')}
+          busyAction={removing.mine ? t('삭제 중…') : t('처리 중…')}
+          onConfirm={async () => {
+            await api.removeComment(workId, removing.id);
+            setItems((current) => current.filter((entry) => entry.id !== removing.id));
+            setTotal((value) => Math.max(0, value - 1));
+          }}
+          onClose={() => setRemoving(null)}
+        >
+          {removing.mine ? t('댓글을 삭제할까요?') : t('이 댓글을 작품에서 숨길까요?')}
+        </Confirm>
       )}
     </>
   );

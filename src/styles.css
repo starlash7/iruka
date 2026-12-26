@@ -190,7 +190,7 @@ body {
 :where(small) {
   font-size: 12px;
 }
-:is(button, input, textarea, select):where(:not([data-astryx-theme] *)) {
+:is(button, input, textarea):where(:not([data-astryx-theme] *)) {
   font: inherit;
 }
 :is(h1, h2, h3, p):where(:not([data-astryx-theme] *)) {
@@ -364,7 +364,7 @@ h3:where(:not([data-astryx-theme] *)) {
   color: var(--danger);
 }
 .ui-field.ui-field
-  :is(input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, select) {
+  :is(input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, .ui-select) {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -379,20 +379,6 @@ h3:where(:not([data-astryx-theme] *)) {
 }
 .ui-field.ui-field textarea {
   resize: vertical;
-}
-.ui-field.ui-field select {
-  appearance: none;
-  height: 48px;
-  padding-block: 0;
-  padding-right: 36px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position:
-    calc(100% - 20px) 50%,
-    calc(100% - 15px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
 }
 .ui-input-box {
   min-width: 0;
@@ -417,8 +403,8 @@ h3:where(:not([data-astryx-theme] *)) {
 .ui-field ::placeholder {
   color: var(--muted);
 }
-.ui-field.ui-field
-  :is(input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, select):focus,
+.ui-field.ui-field input:where(:not([type='checkbox'], [type='radio'], [type='range'])):focus,
+.ui-field.ui-field :is(textarea, .ui-select):focus,
 .ui-input-box:focus-within {
   outline: 0;
   border-color: var(--accent);
@@ -427,9 +413,181 @@ h3:where(:not([data-astryx-theme] *)) {
 .ui-field.ui-field [aria-invalid='true'] {
   border-color: var(--danger);
 }
-.ui-field.ui-field :is(input, textarea, select):disabled {
+.ui-field.ui-field :is(input, textarea, .ui-select):disabled {
   background-color: var(--fill);
   color: var(--muted);
+}
+/* Picking from a list (Select.tsx). The list floats in the top layer, so its place is set in the component. */
+.ui-select.ui-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.ui-select > svg {
+  flex-shrink: 0;
+  color: var(--subtle);
+}
+.ui-select > svg:last-child {
+  transition: rotate 0.15s;
+}
+.ui-select[aria-expanded='true'] > svg:last-child {
+  rotate: 180deg;
+}
+.ui-select-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.ui-select, .ui-select-list) small {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ui-select.ui-select--chip {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 12px 0 14px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ui-select--chip:hover:not(:disabled),
+.ui-select--chip[aria-expanded='true'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.ui-select.ui-select--chip[aria-expanded='true'] {
+  outline: 0;
+  box-shadow: var(--ring);
+}
+.ui-select.ui-select--chip.is-empty {
+  color: var(--muted);
+}
+.ui-select-list {
+  position: fixed;
+  inset: auto;
+  z-index: 10;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  margin: 0;
+  padding: 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.ui-select-list > [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ui-select-list > [role='option'] > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ui-select-list > [role='option'] > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+  visibility: hidden;
+}
+.ui-select-list > [data-active] {
+  background: var(--accent-soft);
+}
+.ui-select-list > [aria-selected='true'] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ui-select-list > [aria-selected='true'] > svg {
+  visibility: visible;
+}
+.ui-select-list > [aria-disabled] {
+  color: var(--subtle);
+  cursor: default;
+}
+/* A tick, a slider and a number, drawn by us instead of the browser. */
+input[type='checkbox']:where(:not([data-astryx-theme] *)) {
+  flex-shrink: 0;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface) center / 14px no-repeat;
+  cursor: pointer;
+}
+input[type='checkbox']:where(:not([data-astryx-theme] *)):checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:where(:not([data-astryx-theme] *)):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+/* A browser drops a rule that names another browser's part, so each is written twice. `--filled` is how far it is. */
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--filled, 0%) no-repeat
+    var(--accent-fill);
+}
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--filled, 0%) no-repeat
+    var(--accent-fill);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 6px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 6px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+input[type='number'] {
+  appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
 }
 /* Parts of one page: a grey track, the open part is a white thumb. */
 :is(.ui-tabs [role='tablist'], .work-section-nav) {
@@ -500,6 +658,23 @@ h3:where(:not([data-astryx-theme] *)) {
 }
 .ui-modal-header h2 {
   margin: 0;
+}
+.ui-confirm {
+  display: grid;
+  gap: 20px;
+  padding-top: 10px;
+}
+.ui-confirm p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ui-confirm > p[role='alert'] {
+  color: var(--danger);
+}
+.ui-confirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .ui-work-card {
   overflow: hidden;

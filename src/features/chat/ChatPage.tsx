@@ -1,7 +1,8 @@
 import { t } from '../../shared/language';
+import { modelChoices } from './modelChoices';
 import { pickModel, readChatModel, saveChatModel } from './chatModel';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button } from '../../ui';
+import { Button, Select } from '../../ui';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useReplySuggestions, SuggestionChips, AssistButtons } from './ComposerAssist';
 import type { RoutePageProps } from '../../routes/paths';
@@ -372,41 +373,25 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   <Search size={16} aria-hidden="true" />
                   {t('대화에서 찾기')}
                 </Button>
-                <label className="ui-field">
-                  {t('대화 모델')}
-                  <select
-                    className="chat-model-select"
-                    aria-label={t('대화 모델')}
-                    value={selected?.id ?? ''}
-                    disabled={
-                      session.busy || models.loading || !models.data?.some((item) => item.available)
-                    }
-                    onChange={(event) => {
-                      setModel(event.target.value);
-                      try {
-                        saveChatModel(window.localStorage, params.chatId, event.target.value);
-                      } catch {}
-                    }}
-                  >
-                    {!selected && (
-                      <option value="" disabled>
-                        {models.loading
-                          ? t('모델 확인 중…')
-                          : models.error
-                            ? t('모델 조회 실패')
-                            : t('사용 가능한 모델 없음')}
-                      </option>
-                    )}
-                    {models.data?.map((item) => (
-                      <option key={item.id} value={item.id} disabled={!item.available}>
-                        {item.name}
-                        {item.credits !== null
-                          ? t(' · {credits}펄', { credits: item.credits })
-                          : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label={t('대화 모델')}
+                  options={modelChoices(models.data)}
+                  value={selected?.id ?? ''}
+                  placeholder={
+                    models.loading
+                      ? t('모델 확인 중…')
+                      : models.error
+                        ? t('모델 조회 실패')
+                        : t('사용 가능한 모델 없음')
+                  }
+                  disabled={session.busy || models.loading || !selected}
+                  onChange={(id) => {
+                    setModel(id);
+                    try {
+                      saveChatModel(window.localStorage, params.chatId, id);
+                    } catch {}
+                  }}
+                />
                 {balance.data && (
                   <span className="reader-balance">
                     {trialLogin && selected?.credits
