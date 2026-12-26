@@ -108,12 +108,14 @@ function Editor({ params, authEnabled = false }: RoutePageProps) {
         <span role="status">{editor.status}</span>
         <Button
           variant="secondary"
+          size="sm"
           disabled={!editor.draft || editor.busy || !!editor.recovery}
           onClick={() => void editor.save().catch(() => {})}
         >
           {t('초안 저장')}
         </Button>
         <Button
+          size="sm"
           disabled={!editor.draft || editor.busy || !!editor.recovery}
           onClick={() => void editor.publish()}
         >

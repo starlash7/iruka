@@ -1,8 +1,4 @@
 /* Shared visual language: one card, one chip, one tag color. Loaded after feature styles. */
-.reader {
-  --iruka-chip-h: 34px;
-  --iruka-tag: #8a6b78;
-}
 /* Cards: cover fills the frame on every grid, same radius and type as home shelves */
 .reader .discovery-grid .reader-cover img {
   object-fit: cover;
@@ -10,7 +6,7 @@
 }
 .reader .discovery-grid .reader-cover {
   border-radius: 12px;
-  background: #f3edf0;
+  background: var(--fill);
 }
 .reader .reader-work-copy h3 {
   font-size: 16px;
@@ -19,7 +15,7 @@
 }
 .reader .reader-work-copy p {
   font-size: 13px;
-  color: #716a76;
+  color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -27,7 +23,7 @@
 }
 .reader .reader-card-tags a,
 .reader .shelf-card [class*='supporting'] {
-  color: var(--iruka-tag);
+  color: var(--muted);
 }
 .reader .shelf-card-cover {
   border-radius: 12px;
@@ -37,53 +33,42 @@
 .reader .reader-chips button,
 .reader .discovery-filter-tag,
 .reader .discovery-type-filter a {
-  min-height: var(--iruka-chip-h);
+  flex-shrink: 0;
+  min-height: 36px;
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
-  border: 1px solid #eee;
-  background: #fff;
-  color: #716a76;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
   display: inline-flex;
   align-items: center;
 }
-.reader .reader-chips a:hover,
-.reader .reader-chips button:hover {
-  background: #fff5f8;
-  border-color: #f3c6d6;
-  color: #c2185b;
+.reader .reader-chips :is(a, button):hover:not(:disabled),
+.reader .discovery-filter-tag:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
 }
 .reader .reader-chips .is-selected,
 .reader .reader-chips [aria-pressed='true'],
 .reader .reader-chips [aria-current],
-.reader .discovery-filter-tag {
-  background: #ffe3ee;
-  border-color: #ffe3ee;
-  color: #c2185b;
+.reader .discovery-filter-tag.is-selected {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
 }
 /* Work-detail hashtags stay plain text links (not chips) */
-.reader .work-overview .reader-chips a {
+.reader .work-overview .reader-chips :is(a, button) {
   border: 0;
   background: none;
   padding: 6px 4px;
   min-height: 32px;
-  color: var(--iruka-tag);
-  font-weight: 500;
 }
-.reader .work-overview .reader-chips a:hover {
+.reader .work-overview .reader-chips :is(a, button):hover {
   background: none;
-  color: #c2185b;
-}
-.reader .ui-modal .ui-modal-close {
-  min-height: 36px;
-  padding: 0;
-  background: transparent;
-  color: #716a76;
-}
-.reader .ui-modal .ui-modal-close:hover {
-  background: #fff0f5;
-  color: #c2185b;
+  color: var(--accent-ink);
 }
 .reader .start-chip select {
   appearance: none;
@@ -102,7 +87,7 @@
 }
 .shelf-card-cover,
 .reader-cover {
-  background: #f7e8ee;
+  background: var(--fill);
 }
 @media (prefers-reduced-motion: reduce) {
   .work-cover-img {
@@ -114,13 +99,13 @@
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  background: #fff0f5;
+  background: var(--accent-soft);
 }
 .collection-heading:has(> .genre-face) {
   justify-content: flex-start;
 }
 .collection-heading > .genre-face {
   box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 5px #ffc4da;
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--accent-line);
 }

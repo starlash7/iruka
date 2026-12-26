@@ -1,9 +1,9 @@
 .my-profile {
   padding: 28px;
-  border: 1px solid var(--reader-line);
+  border: 1px solid var(--line);
   border-radius: 22px;
-  background: var(--reader-surface);
-  box-shadow: 0 10px 32px rgb(104 70 82 / 4%);
+  background: var(--surface);
+  box-shadow: 0 10px 32px #6846520a;
 }
 .profile-heading {
   display: grid;
@@ -54,13 +54,13 @@
   align-items: center;
   min-height: 76px;
   padding: 18px;
-  border: 1px solid var(--reader-line);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--reader-surface);
+  background: var(--surface);
 }
 .profile-links a:hover {
-  background: var(--reader-selected);
-  border-color: var(--reader-pink);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 .profile-links a > span {
   flex: 1;
@@ -69,7 +69,7 @@
 }
 .profile-links svg {
   flex-shrink: 0;
-  color: var(--reader-action);
+  color: var(--action-ink);
 }
 .profile-editor {
   max-width: 640px;
@@ -100,16 +100,16 @@
 .profile-field textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--reader-line);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
-  background: white;
-  color: var(--reader-ink);
+  background: var(--surface);
+  color: var(--ink);
   resize: vertical;
 }
 .profile-field small {
   text-align: right;
-  color: var(--reader-muted);
+  color: var(--muted);
   font-weight: 400;
   font-size: 12px;
 }
@@ -130,13 +130,13 @@
 }
 .profile-refresh {
   font-size: 12px;
-  color: var(--reader-muted);
+  color: var(--muted);
 }
 .profile-account-settings {
-  border: 1px solid var(--reader-line);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 8px 24px;
-  background: var(--reader-surface);
+  background: var(--surface);
 }
 .profile-account-settings > summary {
   font-size: 16px;
@@ -215,7 +215,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 .my-profile-cover {
   height: 132px;
   margin: 0 -28px 0;
-  background: #ffd1e1 url('/illustrations/profile-cover.webp') 50% 30% / cover;
+  background: var(--accent-line) url('/illustrations/profile-cover.webp') 50% 30% / cover;
 }
 .my-profile .profile-heading {
   position: relative;
@@ -227,9 +227,9 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   padding-top: 52px;
 }
 .my-profile .profile-heading > .reader-profile-avatar {
-  border: 4px solid #fff;
+  border: 4px solid var(--surface);
   box-shadow: 0 6px 18px #ff2d7a33;
-  background-color: #fff;
+  background-color: var(--surface);
 }
 .my-profile .profile-copy h2 {
   font-size: 20px;
@@ -238,7 +238,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 }
 .my-profile .profile-copy p {
   margin: 0;
-  color: var(--reader-muted, #8a7d84);
+  color: var(--muted);
 }
 .my-profile-stats {
   display: flex;
@@ -253,18 +253,18 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #fff0f5;
-  color: #c2185b;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   text-decoration: none;
   font-size: 13px;
 }
 .my-profile-stats b {
   font-size: 16px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--ink);
 }
 .my-profile-stats a:hover {
-  background: #ffe3ee;
+  background: var(--accent-fill);
 }
 @media (max-width: 700px) {
   .my-profile {
@@ -298,10 +298,10 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   align-items: center;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--reader-line, #f1e4ea);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
-  color: #18181b;
+  background: var(--surface);
+  color: var(--ink);
   text-decoration: none;
   transition:
     transform 0.15s ease,
@@ -310,7 +310,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 }
 .profile-quick-card:hover {
   transform: translateY(-2px);
-  border-color: #ffc6da;
+  border-color: var(--accent-line);
   box-shadow: 0 8px 20px #ff2d7a1f;
 }
 .profile-quick-icon {
@@ -320,31 +320,8 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 #ffffff55,
-    0 4px 10px var(--tone-shadow, #ff2d7a33);
-  background: var(--tone, linear-gradient(135deg, #ff5a95, #ff2d7a));
-}
-.profile-quick-card--chat {
-  --tone: linear-gradient(135deg, #ff7ab0, #ff2d7a);
-  --tone-shadow: #ff2d7a40;
-}
-.profile-quick-card--heart {
-  --tone: linear-gradient(135deg, #ff8a8a, #f43f5e);
-  --tone-shadow: #f43f5e40;
-}
-.profile-quick-card--pearl {
-  --tone: linear-gradient(135deg, #f5b3ff, #b46cff);
-  --tone-shadow: #b46cff40;
-}
-.profile-quick-card--persona {
-  --tone: linear-gradient(135deg, #9fb6ff, #6366f1);
-  --tone-shadow: #6366f140;
-}
-.profile-quick-card--studio {
-  --tone: linear-gradient(135deg, #ffd27a, #f59e0b);
-  --tone-shadow: #f59e0b40;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .profile-quick-text {
   display: grid;
@@ -358,7 +335,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 }
 .profile-quick-text small {
   font-size: 12px;
-  color: #716a76;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -368,7 +345,7 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   justify-content: flex-end;
   margin-top: 32px;
   padding-top: 16px;
-  border-top: 1px solid var(--reader-line, #f1e4ea);
+  border-top: 1px solid var(--line);
 }
 @media (max-width: 1100px) {
   .profile-quick {
@@ -392,17 +369,17 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   border: 0;
   background: none;
   padding: 4px 2px;
-  color: #978d99;
+  color: var(--subtle);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
 .profile-withdraw-link:hover {
-  color: #b42318;
+  color: var(--danger);
 }
 .my-profile--loading {
-  border: 1px solid var(--reader-line, #f1e4ea);
+  border: 1px solid var(--line);
 }
 .my-profile-skeleton {
   display: flex;
@@ -414,14 +391,19 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
 .my-profile-skeleton span {
   display: block;
   border-radius: 999px;
-  background: linear-gradient(100deg, #fbe9f0 30%, #fff4f8 50%, #fbe9f0 70%);
+  background: linear-gradient(
+    100deg,
+    var(--accent-fill) 30%,
+    var(--accent-soft) 50%,
+    var(--accent-fill) 70%
+  );
   background-size: 200% 100%;
   animation: masthead-shimmer 1.4s ease-in-out infinite;
 }
 .my-profile-skeleton span:first-child {
   width: 88px;
   height: 88px;
-  border: 4px solid #fff;
+  border: 4px solid var(--surface);
 }
 .my-profile-skeleton span:last-child {
   width: 180px;

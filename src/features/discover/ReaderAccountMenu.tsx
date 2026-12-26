@@ -17,7 +17,7 @@ export function ReaderAccountMenu() {
       {import.meta.env.VITE_PRIVY_APP_ID?.trim() ? (
         <PrivyReaderAccount />
       ) : (
-        <a className="reader-login" href={href('/login')}>
+        <a className="ui-button ui-button--primary reader-login" href={href('/login')}>
           {t('로그인')}
         </a>
       )}
@@ -47,14 +47,14 @@ function PrivyReaderAccount() {
   }
   if (!ready || (authenticated && !user))
     return (
-      <button className="reader-login" disabled>
+      <button className="ui-button ui-button--primary reader-login" disabled>
         {t('확인 중')}
       </button>
     );
   if (!authenticated || !user)
     return (
       <div>
-        <button className="reader-login" onClick={login}>
+        <button className="ui-button ui-button--primary reader-login" onClick={login}>
           {t('로그인')}
         </button>
         {error && <span role="alert">{error}</span>}

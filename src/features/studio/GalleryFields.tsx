@@ -54,6 +54,7 @@ export function GalleryFields({
             <div className="studio-toolbar">
               <Button
                 variant="ghost"
+                size="sm"
                 disabled={!index}
                 aria-label={t('{value} 앞으로 이동', { value: image.title || t('이미지') })}
                 onClick={() => move(index, -1)}
@@ -62,6 +63,7 @@ export function GalleryFields({
               </Button>
               <Button
                 variant="ghost"
+                size="sm"
                 disabled={index === gallery.length - 1}
                 aria-label={t('{value} 뒤로 이동', { value: image.title || t('이미지') })}
                 onClick={() => move(index, 1)}
@@ -70,6 +72,7 @@ export function GalleryFields({
               </Button>
               <Button
                 variant="ghost"
+                size="sm"
                 onClick={() =>
                   change((d) => {
                     d.publicSnapshot.gallery!.splice(index, 1);

@@ -5,6 +5,7 @@ import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import type { CommentItem } from './readerApi';
 import { timeAgo } from './timeAgo';
+import { Button } from '../../ui';
 
 const limit = 300;
 /** Work comments: anyone reads, signed-in readers write, authors delete their own, the creator hides any. */
@@ -104,9 +105,9 @@ function CommentThread({
             <span>
               {body.length}/{limit}
             </span>
-            <button type="submit" disabled={busy || !body.trim()}>
+            <Button type="submit" size="sm" disabled={busy || !body.trim()}>
               {busy ? t('등록 중') : t('등록')}
-            </button>
+            </Button>
           </div>
           {formError && (
             <p role="alert" className="work-comment-error">
@@ -115,21 +116,21 @@ function CommentThread({
           )}
         </form>
       ) : (
-        <button
-          type="button"
+        <Button
+          size="sm"
           className="work-comment-login"
           disabled={!ready || !login}
           onClick={login}
         >
           {t('로그인하고 댓글 남기기')}
-        </button>
+        </Button>
       )}
       {error ? (
         <p role="alert" className="work-comment-error">
           {error}
-          <button type="button" onClick={() => void load()}>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>
             {t('다시 시도')}
-          </button>
+          </Button>
         </p>
       ) : !loading && !items.length ? (
         <p className="work-comments-empty">
@@ -155,13 +156,14 @@ function CommentThread({
         </ul>
       )}
       {items.length < total && !loading && (
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           className="work-comments-more"
           onClick={() => void load(items.length)}
         >
           {t('댓글 더 보기')}
-        </button>
+        </Button>
       )}
     </>
   );

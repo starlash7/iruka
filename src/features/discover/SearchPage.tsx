@@ -58,7 +58,7 @@ export function SearchResults({ query = '', tag = '', mode = '', endings = false
       <div className="discovery-filters">
         {tag && (
           <a
-            className="discovery-filter-tag"
+            className="discovery-filter-tag is-selected"
             href={href(getSearchHref({ ...filters, tag: '' }))}
             aria-label={t('{tag} 태그 해제', { tag: tagLabel(tag) })}
           >

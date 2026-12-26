@@ -95,10 +95,10 @@ export default {
           weights.includes(Number(value)) && (Number(value) < 700 || largest(rule) >= 20),
       ),
       smallTitles: wrong.smallTitles.length === 0,
-      // ".reader button { font: inherit }" outranks ".ui-button", so the reader rule has to carry the weight itself.
+      // ".reader button { font: inherit }" outranks a single ".ui-button", so the rule that carries the weight names it twice.
       buttonWeight: rules.some(
         (rule) =>
-          rule.where.endsWith(' .reader .ui-button') && rule.read('font-weight').includes('600'),
+          rule.where.endsWith(' .ui-button.ui-button') && rule.read('font-weight').includes('600'),
       ),
       tenSizes:
         sizes.includes(small ? largest(small) : 0) &&

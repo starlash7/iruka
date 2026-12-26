@@ -45,7 +45,8 @@ export function Modal({
         <h2 id={titleId}>{title}</h2>
         <Button
           variant="ghost"
-          className="ui-modal-close"
+          icon
+          size="sm"
           aria-label={t('닫기')}
           title={t('닫기')}
           onClick={onClose}

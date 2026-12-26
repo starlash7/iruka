@@ -2,6 +2,7 @@ import { t } from './shared/language';
 import type { User } from '@privy-io/react-auth';
 
 import { ReaderAccountArt } from './features/discover/ReaderIdentity';
+import { Button } from './ui';
 
 export type AccountViewProps = {
   ready: boolean;
@@ -24,9 +25,9 @@ export function AccountView({
 }: AccountViewProps) {
   if (!ready || (authenticated && !user)) {
     return (
-      <button disabled type="button">
+      <Button variant="secondary" disabled>
         {t('계정 확인 중…')}
-      </button>
+      </Button>
     );
   }
 
@@ -52,21 +53,14 @@ export function AccountView({
               </>
             )}
           </dl>
-          <button
-            className="iruka-secondary-button"
-            disabled={busy}
-            onClick={onLogout}
-            type="button"
-          >
+          <Button variant="secondary" disabled={busy} onClick={onLogout}>
             {busy ? t('로그아웃 중…') : t('로그아웃')}
-          </button>
+          </Button>
         </>
       ) : (
         <>
           <p>{t('Google 또는 지갑으로 로그인')}</p>
-          <button className="iruka-action-button" onClick={onLogin} type="button">
-            {t('로그인')}
-          </button>
+          <Button onClick={onLogin}>{t('로그인')}</Button>
         </>
       )}
       {error && <p role="alert">{error}</p>}

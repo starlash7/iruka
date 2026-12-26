@@ -45,26 +45,27 @@ export function ChatLibrary() {
         </h2>
         <Button
           variant="secondary"
+          size="sm"
           onClick={(event) => open({ kind: 'folder-create' }, event.currentTarget)}
         >
           <FolderPlus size={17} />
           {t('새 폴더')}
         </Button>
       </div>
-      <nav className="library-folders" aria-label={t('대화 폴더')}>
+      <nav className="reader-chips library-folders" aria-label={t('대화 폴더')}>
         {[
           { id: '', name: t('전체') },
           { id: 'unfiled', name: t('미분류') },
           ...(folders.data ?? []),
         ].map((folder) => (
-          <Button
+          <button
             key={folder.id}
-            variant="ghost"
+            type="button"
             aria-pressed={folderId === folder.id}
             onClick={() => setFolderId(folder.id)}
           >
             {folder.name}
-          </Button>
+          </button>
         ))}
       </nav>
       {folders.loading && <p role="status">{t('폴더를 불러오는 중…')}</p>}
@@ -74,6 +75,7 @@ export function ChatLibrary() {
           <span>{selected.name}</span>
           <Button
             variant="ghost"
+            size="sm"
             onClick={(event) =>
               open({ kind: 'folder-edit', folder: selected }, event.currentTarget)
             }
@@ -82,6 +84,7 @@ export function ChatLibrary() {
           </Button>
           <Button
             variant="ghost"
+            size="sm"
             onClick={(event) =>
               open({ kind: 'folder-delete', folder: selected }, event.currentTarget)
             }
@@ -121,6 +124,7 @@ export function ChatLibrary() {
               <div className="library-chat-tools">
                 <Button
                   variant="ghost"
+                  size="sm"
                   disabled={folders.loading || !!folders.error}
                   aria-label={t('{title} 이름·폴더 변경', { title: item.title })}
                   onClick={(event) => open({ kind: 'chat-edit', chat: item }, event.currentTarget)}
@@ -130,6 +134,7 @@ export function ChatLibrary() {
                 </Button>
                 <Button
                   variant="ghost"
+                  size="sm"
                   aria-label={t('{title} 대화 삭제', { title: item.title })}
                   onClick={(event) =>
                     open({ kind: 'chat-delete', chat: item }, event.currentTarget)

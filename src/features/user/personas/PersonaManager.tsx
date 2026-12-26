@@ -139,6 +139,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
               <div className="persona-actions">
                 <Button
                   variant="secondary"
+                  size="sm"
                   aria-label={t('{name} 수정', { name: persona.name })}
                   onClick={() => openEditor(persona)}
                 >
@@ -146,6 +147,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
                 </Button>
                 <Button
                   variant="ghost"
+                  size="sm"
                   aria-label={t('{name} 삭제', { name: persona.name })}
                   onClick={() => {
                     setError('');

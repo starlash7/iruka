@@ -340,7 +340,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
           <button
             ref={settingsButton}
             type="button"
-            className="ui-button ui-button--ghost"
+            className="ui-button ui-button--ghost ui-button--icon"
             aria-label={t('대화 설정')}
             title={t('대화 설정')}
             aria-expanded={panel}
@@ -536,9 +536,9 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
               {session.view.messages.length <= 1 && !suggestions.items.length && (
                 <div className="reader-chips chat-suggestions">
                   {session.view.suggestedReplies.map((reply) => (
-                    <Button
+                    <button
                       key={reply}
-                      variant="secondary"
+                      type="button"
                       disabled={session.busy}
                       onClick={() => {
                         setDraft(reply);
@@ -546,7 +546,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                       }}
                     >
                       {reply}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               )}
@@ -593,11 +593,16 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   onNarration={insertNarration}
                 />
                 {session.busy ? (
-                  <Button className="chat-send" onClick={session.stop}>
+                  <Button size="sm" className="chat-send" onClick={session.stop}>
                     {t('중단')}
                   </Button>
                 ) : (
-                  <Button className="chat-send" type="submit" disabled={disabled || !draft.trim()}>
+                  <Button
+                    size="sm"
+                    className="chat-send"
+                    type="submit"
+                    disabled={disabled || !draft.trim()}
+                  >
                     {t('보내기')}
                   </Button>
                 )}

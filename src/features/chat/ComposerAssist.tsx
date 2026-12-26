@@ -41,9 +41,9 @@ export function SuggestionChips({
   return (
     <div className="reader-chips chat-suggestions" aria-label={t('추천 답변')}>
       {suggestions.items.map((item) => (
-        <Button key={item} variant="secondary" disabled={disabled} onClick={() => onPick(item)}>
+        <button key={item} type="button" disabled={disabled} onClick={() => onPick(item)}>
           {item}
-        </Button>
+        </button>
       ))}
       {suggestions.error && <p role="alert">{suggestions.error}</p>}
     </div>
@@ -64,8 +64,9 @@ export function AssistButtons({
   return (
     <>
       <Button
-        type="button"
         variant="ghost"
+        icon
+        size="sm"
         className="chat-assist chat-assist--narration"
         aria-label={t('상황 묘사')}
         title={t('행동·상황을 *로 감싸 지문으로 써요')}
@@ -75,8 +76,9 @@ export function AssistButtons({
         *
       </Button>
       <Button
-        type="button"
         variant="ghost"
+        icon
+        size="sm"
         className="chat-assist"
         aria-label={suggestions.loading ? t('추천 답변 만드는 중') : t('추천 답변')}
         title={t('추천 답변')}

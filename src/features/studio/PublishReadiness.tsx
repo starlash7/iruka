@@ -77,7 +77,7 @@ export function PublishReadiness({
     <ul>
       {items.map((item) => (
         <li key={`${item.field} ${item.label}`}>
-          <Button variant="ghost" disabled={disabled} onClick={() => onSelect(item)}>
+          <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onSelect(item)}>
             {item.label}
           </Button>
         </li>

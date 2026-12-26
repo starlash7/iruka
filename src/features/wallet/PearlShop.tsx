@@ -123,17 +123,19 @@ export function PearlShop({
       ) : (
         <>
           <div className="pearl-assets" role="group" aria-label={t('결제 코인')}>
-            {(['BNB', 'USDT'] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={asset === item}
-                disabled={step.state === 'busy'}
-                onClick={() => setAsset(item)}
-              >
-                {item}
-              </button>
-            ))}
+            <span className="reader-chips">
+              {(['BNB', 'USDT'] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={asset === item}
+                  disabled={step.state === 'busy'}
+                  onClick={() => setAsset(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </span>
             {asset === 'BNB' ? (
               <a href={bnbFaucet} target="_blank" rel="noreferrer">
                 {t('테스트 BNB 받기')}

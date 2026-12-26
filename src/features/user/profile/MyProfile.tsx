@@ -111,7 +111,6 @@ export function MyProfile({
             label: t('내 대화'),
             note: t('이어서 플레이'),
             Icon: MessageCircle,
-            tone: 'chat',
           },
           {
             path: '/favorites',
@@ -120,7 +119,6 @@ export function MyProfile({
               ? t('{length}개', { length: favorites.data.length })
               : t('모아보기'),
             Icon: Heart,
-            tone: 'heart',
           },
           {
             path: '/credits',
@@ -129,28 +127,21 @@ export function MyProfile({
               ? t('{available} 펄', { available: balance.data.available })
               : t('잔액 확인'),
             Icon: PearlIcon,
-            tone: 'pearl',
           },
           {
             path: '/personas',
             label: t('페르소나'),
             note: t('이야기 속 나'),
             Icon: Users,
-            tone: 'persona',
           },
           {
             path: '/studio',
             label: t('내 작품'),
             note: t('스튜디오'),
             Icon: BookOpen,
-            tone: 'studio',
           },
-        ].map(({ path, label, note, Icon, tone }) => (
-          <a
-            key={path}
-            href={href(path)}
-            className={`profile-quick-card profile-quick-card--${tone}`}
-          >
+        ].map(({ path, label, note, Icon }) => (
+          <a key={path} href={href(path)} className="profile-quick-card">
             <span className="profile-quick-icon">
               <Icon size={22} strokeWidth={2.2} />
             </span>

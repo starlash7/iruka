@@ -85,6 +85,89 @@ export async function findProblems(touch, within) {
   for (const image of document.images)
     if (visible(image) && image.complete && !image.naturalWidth)
       problems.push(`그림이 안 나옴: ${image.getAttribute('src')?.slice(0, 80)}`);
+  // One role, one look (design.md): a button has one of three sizes, a row of choices is chips, and tabs sit on one track.
+  const root = getComputedStyle(document.documentElement),
+    probe = document.body.appendChild(document.createElement('i')),
+    paint = (role) => {
+      probe.style.color = root.getPropertyValue(`--${role}`);
+      return getComputedStyle(probe).color;
+    },
+    [accent, surface, fill, picked, pickedInk, muted] = [
+      'accent',
+      'surface',
+      'fill',
+      'accent-fill',
+      'accent-ink',
+      'muted',
+    ].map(paint);
+  probe.remove();
+  const look = (element) => {
+      const style = getComputedStyle(element);
+      return {
+        size: `${style.minHeight}/${style.fontSize}/${style.fontWeight}`,
+        back: style.backgroundColor,
+        color: style.color,
+        round: parseFloat(style.borderTopLeftRadius) >= 18,
+      };
+    },
+    sizes = [`${touch ? 44 : 36}px/13px/600`, '44px/14px/600', '48px/16px/600'];
+  for (const element of document.querySelectorAll('.ui-button'))
+    if (visible(element) && element.innerText.trim() && !element.matches('.ui-button--icon')) {
+      const { size, round } = look(element);
+      if (!sizes.includes(size) || !round)
+        problems.push(`정해 둔 버튼 크기가 아님(${size}): ${name(element)}`);
+    }
+  for (const element of document.querySelectorAll('button,a,a span'))
+    if (
+      visible(element) &&
+      element.innerText.trim() &&
+      element.offsetHeight >= 28 &&
+      element.offsetWidth >= 56 &&
+      look(element).back === accent &&
+      !element.matches('.ui-button')
+    )
+      problems.push(`공용 버튼이 아닌데 버튼처럼 생김: ${name(element)}`);
+  for (const element of document.querySelectorAll('[aria-pressed],.reader-chips > *')) {
+    const row = element.parentElement;
+    if (
+      !visible(element) ||
+      !element.innerText.trim() ||
+      !element.matches('a,button') ||
+      element.querySelector('img') ||
+      row.closest('.work-overview') ||
+      (!row.matches('.reader-chips') && row.querySelectorAll(':scope > [aria-pressed]').length < 2)
+    )
+      continue;
+    const chosen = element.matches('[aria-pressed="true"],[aria-current],.is-selected'),
+      { size, back, color, round } = look(element);
+    if (
+      size !== `${touch ? 44 : 36}px/13px/500` ||
+      !round ||
+      back !== (chosen ? picked : surface) ||
+      (!element.disabled && color !== (chosen ? pickedInk : muted))
+    )
+      problems.push(`고르는 칩의 모양이 다름(${size}): ${name(element)}`);
+  }
+  const saving = [...document.querySelectorAll('.studio-save-bar .ui-button')].filter(visible);
+  if (new Set(saving.map((button) => button.offsetTop)).size > 1)
+    problems.push('저장과 발행 버튼이 한 줄에 있지 않음');
+  for (const track of document.querySelectorAll('[role="tablist"],.work-section-nav')) {
+    if (!visible(track)) continue;
+    const { back, round } = look(track);
+    if (back !== fill || !round) problems.push(`탭 바탕의 모양이 다름: ${name(track)}`);
+    const tops = [...track.children].map((tab) => tab.offsetTop);
+    if (new Set(tops).size > 1) problems.push(`탭이 여러 줄로 접힘: ${name(track)}`);
+    for (const tab of track.querySelectorAll('[role="tab"],a')) {
+      const chosen = tab.matches('[aria-selected="true"]'),
+        { size, back, round } = look(tab);
+      if (
+        size !== `${touch ? 44 : 36}px/13px/500` ||
+        !round ||
+        (chosen ? back !== surface : back !== 'rgba(0, 0, 0, 0)')
+      )
+        problems.push(`탭의 모양이 다름(${size}): ${name(tab)}`);
+    }
+  }
   // The arrows of a row come first: going through its cards swipes the row to the end, where the arrow goes away.
   const controls = [
     ...((within && document.querySelector(within)) || document).querySelectorAll(

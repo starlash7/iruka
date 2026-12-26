@@ -55,7 +55,10 @@ export function HomeMasthead({
             {t('이야기')}
           </h1>
           <p>{t('당신의 선택이 결말을 바꿔요.')}</p>
-          <a className="home-masthead-link" href="#home-works">
+          <a
+            className="ui-button ui-button--primary ui-button--sm home-masthead-link"
+            href="#home-works"
+          >
             {t('이야기 둘러보기')}
             <ArrowRight size={18} aria-hidden="true" />
           </a>
@@ -120,7 +123,7 @@ export function HomeMasthead({
                     {item.title}
                   </strong>
                   <span className="home-masthead-tagline">{item.tagline ?? item.description}</span>
-                  <span className="home-masthead-link">
+                  <span className="ui-button ui-button--primary ui-button--sm home-masthead-link">
                     {t('자세히 보기')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </span>

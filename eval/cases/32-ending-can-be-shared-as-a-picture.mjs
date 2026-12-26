@@ -196,9 +196,9 @@ export default {
       await server.close();
     }
     const main = (html) =>
-      [...html.matchAll(/<(button|a)[^>]*class="[^"]*is-main[^"]*"[^>]*>(.*?)<\/\1>/g)].map(
-        (item) => item[2].replace(/<[^>]*>/g, ''),
-      );
+      [
+        ...html.matchAll(/<(button|a)[^>]*class="[^"]*ui-button--primary[^"]*"[^>]*>(.*?)<\/\1>/g),
+      ].map((item) => item[2].replace(/<[^>]*>/g, ''));
     const segments = (picture) => {
       const row = picture.bars.filter((item) => item.height <= 20);
       return {

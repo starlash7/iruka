@@ -24,7 +24,7 @@
 .brand-kit-eyebrow,
 .brand-kit-kicker {
   margin: 0;
-  color: var(--blue);
+  color: var(--accent-line);
   font-size: 11px;
   font-weight: 500;
 }
@@ -125,7 +125,7 @@
 }
 
 .brand-kit-asset-preview-mark {
-  background: var(--soft);
+  background: var(--page);
 }
 
 .brand-kit-asset-preview-mark img {
@@ -181,12 +181,12 @@
   gap: 7px;
   min-height: 36px;
   padding: 0 12px;
-  color: var(--blue);
+  color: var(--accent-line);
   font-size: 12px;
   font-weight: 400;
   border: 1px solid rgba(22, 119, 255, 0.18);
   border-radius: var(--radius-pill);
-  background: var(--sky);
+  background: var(--accent-soft);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -255,13 +255,13 @@
 }
 
 .brand-kit-guidance-icon-do {
-  color: var(--blue);
-  background: var(--sky);
+  color: var(--accent-line);
+  background: var(--accent-soft);
   border-color: rgba(22, 119, 255, 0.18);
 }
 
 .brand-kit-guidance-icon-avoid {
-  color: #b42318;
+  color: var(--danger);
   background: #fef3f2;
   border-color: rgba(240, 68, 56, 0.16);
 }

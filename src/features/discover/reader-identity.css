@@ -31,14 +31,14 @@
   width: 46px;
   height: 46px;
   padding: 2px;
-  border: 1px solid #f2b8ce;
+  border: 1px solid var(--accent-line);
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   cursor: pointer;
 }
 .reader-profile-trigger:hover,
 .reader-profile-trigger[aria-expanded='true'] {
-  box-shadow: 0 0 0 4px #fff0f5;
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .reader-profile-popover {
   position: absolute;
@@ -46,11 +46,11 @@
   top: calc(100% + 12px);
   width: min(288px, calc(100vw - 32px));
   padding: 12px;
-  border: 1px solid #eee7eb;
+  border: 1px solid var(--line);
   border-radius: 22px;
-  background: white;
-  box-shadow: 0 16px 44px #3d52651a;
-  color: #18181b;
+  background: var(--surface);
+  box-shadow: 0 16px 44px #6846521a;
+  color: var(--ink);
 }
 .reader-profile-popover[hidden] {
   display: none;
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 12px;
   padding: 6px 4px 16px;
-  border-bottom: 1px solid #eee7eb;
+  border-bottom: 1px solid var(--line);
 }
 .reader-profile-identity strong {
   font-size: 14px;
@@ -78,14 +78,14 @@
   text-align: left;
   border: 0;
   border-radius: 12px;
-  background: white;
-  color: #18181b;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 14px;
   justify-content: flex-start !important;
 }
 .reader-profile-popover a:hover,
 .reader-profile-popover button:hover {
-  background: #fff0f5;
+  background: var(--accent-soft);
   cursor: pointer;
 }
 .reader-profile-popover img {
@@ -95,18 +95,7 @@
 }
 .reader-profile-popover p {
   font-size: 13px;
-  color: #b42318;
-}
-.reader-login {
-  border: 0;
-  border-radius: 999px;
-  background: #f8c9da;
-  color: #18181b;
-  padding: 8px 14px;
-  min-height: 44px;
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
+  color: var(--danger);
 }
 .reader-account-art {
   height: 160px;
@@ -114,7 +103,7 @@
   overflow: hidden;
   border-radius: 18px;
   margin-bottom: 24px;
-  background: #eaf4ff;
+  background: var(--accent-soft);
 }
 .reader-account-ocean {
   position: absolute;
@@ -136,11 +125,8 @@
   height: 64px;
   margin-bottom: 16px;
 }
-.reader-login:hover:not(:disabled) {
-  background: #f2b8ce;
-}
 .reader-profile-trigger:hover:not(:disabled) {
-  background: white;
+  background: var(--surface);
 }
 @media (max-width: 480px) {
   .app-header:has(.reader-login) .brand span,
@@ -151,7 +137,7 @@
 
 .reader-profile-settings {
   padding-left: 32px;
-  background: #fff0f5;
+  background: var(--accent-soft);
   border-radius: 12px;
 }
 .reader-profile-settings :is(a, button) {
@@ -169,15 +155,15 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #fff0f5;
-  color: #684652;
+  background: var(--accent-soft);
+  color: var(--action-ink);
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   align-self: center;
 }
 .reader-credits:hover {
-  background: #f8c9da;
+  background: var(--accent-line);
 }
 @media (max-width: 800px) {
   .reader-top-actions .reader-credits {

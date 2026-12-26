@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
 import { ChevronRight, GitBranch, Share2, Trophy } from 'lucide-react';
-import { Modal } from '../../ui';
+import { Button, Modal } from '../../ui';
 import { useReader } from '../discover/ReaderProvider';
 import { storyArt } from '../media/storyArt';
 import type { EndingCollection } from '../discover/readerApi';
@@ -81,19 +81,20 @@ export function EndingCard({
           </div>
           <div className="ending-buttons">
             {onReturn && (
-              <button type="button" className="is-main" onClick={onReturn}>
+              <Button size="lg" onClick={onReturn}>
                 <GitBranch size={17} aria-hidden="true" />
                 {t('갈림길로 돌아가기')}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              className={onReturn ? undefined : 'is-main is-wide'}
+            <Button
+              size="lg"
+              variant={onReturn ? 'secondary' : 'primary'}
+              className={onReturn ? undefined : 'is-wide'}
               onClick={() => setSharing(true)}
             >
               <Share2 size={17} aria-hidden="true" />
               {t('엔딩 공유')}
-            </button>
+            </Button>
           </div>
           <Modal open={sharing} title={t('엔딩 공유')} onClose={() => setSharing(false)}>
             {sharing && (
