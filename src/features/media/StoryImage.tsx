@@ -117,22 +117,24 @@ export function StoryImage({
           {t('이미지 불러오는 중…')}
         </div>
       )}
-      <Modal open={open} title={alt} onClose={close}>
-        {open && source && (
-          <div className="story-lightbox">
-            <Button
-              variant="secondary"
-              aria-pressed={actual}
-              onClick={() => setActual((value) => !value)}
-            >
-              {actual ? t('화면에 맞추기') : t('원본 크기')}
-            </Button>
-            <div className="story-lightbox-scroll" tabIndex={0} aria-label={t('확대 이미지')}>
-              <img className={actual ? 'is-actual' : ''} src={source} alt={alt} />
+      {zoomable && (
+        <Modal open={open} title={alt} onClose={close}>
+          {open && source && (
+            <div className="story-lightbox">
+              <Button
+                variant="secondary"
+                aria-pressed={actual}
+                onClick={() => setActual((value) => !value)}
+              >
+                {actual ? t('화면에 맞추기') : t('원본 크기')}
+              </Button>
+              <div className="story-lightbox-scroll" tabIndex={0} aria-label={t('확대 이미지')}>
+                <img className={actual ? 'is-actual' : ''} src={source} alt={alt} />
+              </div>
             </div>
-          </div>
-        )}
-      </Modal>
+          )}
+        </Modal>
+      )}
     </figure>
   );
 }

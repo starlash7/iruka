@@ -525,10 +525,17 @@ export async function findProblems(touch, within) {
     const boards = [...document.querySelectorAll('.chat-message .chat-status')];
     if (boards.length > 1 && boards.slice(0, -1).some((board) => board.offsetHeight > 48))
       problems.push('지난 상태창이 접히지 않음');
-    const values = boards.length ? [...boards.at(-1).querySelectorAll('dd')] : [];
+    const values = boards.length
+      ? [...boards.at(-1).querySelectorAll('.chat-status-words strong')]
+      : [];
     if (boards.length && !values.length) problems.push('마지막 상태창이 펼쳐져 있지 않음');
     if (values.some((value) => parseFloat(getComputedStyle(value).fontSize) < 14))
       problems.push('상태창의 값이 이름표만큼 작음');
+    const cards = boards.length ? [...boards.at(-1).querySelectorAll('.chat-status-item')] : [];
+    if (cards.some((card) => !card.querySelector('.chat-status-picture :is(svg, img)')))
+      problems.push('상태창의 값에 그림이 없음');
+    if (cards.some((card) => !card.matches('button')))
+      problems.push('마지막 상태창의 값을 누를 수 없음');
     if (
       boards.some(
         (board) =>

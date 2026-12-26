@@ -11,7 +11,8 @@ import { followsLatest, literalPattern } from './reading';
 import { safeArt, storyArt } from '../media/storyArt';
 import { StoryImage } from '../media/StoryImage';
 import { lineSpans, quotedSpeech, splitPassages, withoutMarks } from './passages';
-import { StatusPanel } from './StatusPanel';
+import { StatusPanel, type StatusHistory } from './StatusPanel';
+import { pointTrail, valueTrail } from './statusKind';
 import { EpisodeComplete, StoryEffects, branchStory, lastFork } from './EpisodeProgress';
 import { EndingCard } from './EndingCard';
 import type { Episode, StoryStat } from '../../shared/episodes';
@@ -66,10 +67,44 @@ export function MessageList({
     const reached = branchStory(episodes, stats, path, live).stats;
     return stats.map((stat) => ({ ...stat, value: reached[stat.id] ?? stat.initial }));
   };
+  const [shown, setShown] = useState<string | null>(null);
+  /** The status window's way back to the scene where a value changed. */
+  const history: StatusHistory = {
+    ofValue: (label) => valueTrail(branch, label),
+    ofPoint: (id) =>
+      pointTrail(
+        branch,
+        stats.find((stat) => stat.id === id)!,
+      ),
+    scene: (id) => {
+      const at = branch.findIndex((message) => message.id === id),
+        before = branch.slice(0, at),
+        last = before.at(-1),
+        { index, total } = branchStory(episodes, stats, before);
+      return {
+        name: total
+          ? t('{number}화', { number: Math.min(index + 1, total) })
+          : t('{value}번째 장면', {
+              value: before.filter((message) => message.role === 'assistant').length + 1,
+            }),
+        // The reader knows a scene by what they did in it.
+        said: last?.role === 'user' ? last.content.split('\n').map(withoutMarks).join(' ') : '',
+      };
+    },
+    goTo: (id) => {
+      const scene = viewport.current?.querySelector(`[data-message-id="${CSS.escape(id)}"]`);
+      if (!scene) return;
+      follow.current = false;
+      scene.scrollIntoView({ block: 'start' });
+      setShown(id);
+      setBelow(true);
+    },
+  };
   function scrollToLatest() {
     viewport.current?.scrollTo({ top: viewport.current.scrollHeight, behavior: 'instant' });
     follow.current = true;
     setBelow(false);
+    setShown(null);
   }
   // A chat that has only its opening scene starts at the top, so it is read from the beginning.
   const opening = branch.length < 2 && !busy && !preview.text;
@@ -131,7 +166,10 @@ export function MessageList({
             fromBottom,
           });
           top.current = el.scrollTop;
-          if (fromBottom < 90) setBelow(false);
+          if (fromBottom < 90) {
+            setBelow(false);
+            setShown(null);
+          }
         }}
       >
         {artUrl && <SceneArt url={artUrl} title={episodes[0]?.title} />}
@@ -150,7 +188,7 @@ export function MessageList({
               );
           return (
             <article
-              className={`chat-message chat-message--${message.role}${message.id === searchId ? ' chat-message--found' : ''}`}
+              className={`chat-message chat-message--${message.role}${message.id === searchId || message.id === shown ? ' chat-message--found' : ''}`}
               data-message-id={message.id}
               aria-label={message.role === 'user' ? t('나') : undefined}
               data-ai-generated={isAiGenerated(message) || undefined}
@@ -172,6 +210,8 @@ export function MessageList({
                 open={message.id === activeId && !writing}
                 story={message.story}
                 gauges={gauges(branch.slice(0, position + 1))}
+                characters={characters}
+                history={message.id === activeId && !writing ? history : undefined}
               />
               <StoryEffects story={message.story} episodes={episodes} />
               <div className="chat-message-tools">
@@ -311,6 +351,7 @@ export function MessageList({
           open
           story={preview.story}
           gauges={gauges(branch, preview)}
+          characters={characters}
         />
         <StoryEffects story={preview.story} episodes={episodes} />
         {preview.episode && (
@@ -327,7 +368,7 @@ export function MessageList({
       </div>
       {below && !search && (
         <Button className="chat-latest" variant="secondary" size="sm" onClick={scrollToLatest}>
-          {t('새 응답 ↓')}
+          {shown ? t('지금 장면으로 ↓') : t('새 응답 ↓')}
         </Button>
       )}
     </div>

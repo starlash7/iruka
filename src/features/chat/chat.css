@@ -90,6 +90,7 @@
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%) !important;
+  box-shadow: var(--shadow-lg);
 }
 .chat-settings {
   position: absolute;
@@ -759,6 +760,9 @@
   .chat-room--stage .chat-composer {
     padding-left: var(--gutter);
     padding-right: calc(var(--gutter) + var(--stage));
+  }
+  .chat-room--stage .chat-latest {
+    left: calc((100% - var(--stage)) / 2);
   }
   .chat-stage {
     position: absolute;

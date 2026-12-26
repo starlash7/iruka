@@ -247,6 +247,40 @@ async function changeLines() {
   tab.close();
   return problems;
 }
+/** A value of the status window is pressed: it says when it changed and leads to that scene, and one press leads back. */
+async function followStatus() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [];
+  await visit(tab, { path: `/chat/${site.chats.ko.fork}`, language: 'ko' });
+  const card = (label) =>
+    `[...document.querySelectorAll('.chat-status.is-open button.chat-status-item')].find((item)=>item.innerText.includes('${label}'))`;
+  if (!(await tab.run(`!!${card('단서')}`))) problems.push('누를 수 있는 점수가 없음');
+  else {
+    const faces = await tab.run(`${card('의심받는')}.querySelectorAll('img').length`);
+    if (faces !== 1) problems.push(`의심받는 사람의 얼굴이 ${faces}개`);
+    await tab.run(`${card('단서')}.click()`);
+    await wait(200);
+    const told = await tab.run(
+      "[...document.querySelectorAll('.chat-status-trail button')].map((item)=>item.innerText.replace(/\\s+/g,' ').trim())",
+    );
+    if (!told[0]?.startsWith('1화 +3 그릇을 들어') || told.length !== 1)
+      problems.push(`단서가 바뀐 장면이 다름: ${told.join()}`);
+    writeFileSync(`${folder}status-follow-1280-ko.png`, await tab.picture());
+    await tab.run("document.querySelector('.chat-status-trail button')?.click()");
+    await wait(300);
+    const place = () =>
+      tab.run(
+        "(()=>{const list=document.querySelector('.chat-messages'),scene=document.querySelector('.chat-message--found');return {seen:!!scene&&Math.abs(scene.getBoundingClientRect().top-list.getBoundingClientRect().top)<60,end:list.scrollHeight-list.clientHeight-list.scrollTop<90}})()",
+      );
+    if (!(await place()).seen) problems.push('눌러도 그 장면으로 가지 않음');
+    await tab.run("document.querySelector('.chat-latest')?.click()");
+    await wait(300);
+    if (!(await place()).end) problems.push('지금 장면으로 돌아오지 않음');
+  }
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
 /** The author looks at a published story and clears a draft. Only the draft goes, and it stays gone after a reload. */
 async function clearDraft() {
   const tab = await chrome.tab(sizes[1]),
@@ -495,6 +529,7 @@ try {
   );
   for (const [name, run] of [
     ['chat-change', changeLines],
+    ['chat-status', followStatus],
     ['studio-clear', clearDraft],
     ['chat-music', playMusic],
     ['pick-model', pickFromLists],
