@@ -125,7 +125,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
       )}
       {!loading && !loadError && !personas.length && (
         <div className="reader-state reader-state--empty">
-          <StateArtwork kind="account" />
+          <StateArtwork kind="persona" />
           <h2>{t('이야기 속 나를 만들어 보세요')}</h2>
           <p>{t('아직 페르소나가 없어요. 이름과 소개를 저장하면 새 대화에서 선택할 수 있어요.')}</p>
         </div>

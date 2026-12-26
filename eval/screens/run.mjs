@@ -288,17 +288,16 @@ async function pickFromLists() {
   await expect(open, '아래 화살표로 목록이 열리지 않음');
   await tab.key('ArrowDown');
   await expect(`(${active}).includes('Claude Opus')`, '화살표로 다음 모델에 가지 않음');
+  await tab.key('End');
+  await expect(`(${active}).includes('GPT mini')`, 'End가 마지막 모델로 가지 않음');
   await tab.key('ArrowDown');
-  await expect(`(${active}).includes('Claude Opus')`, '준비 중인 모델에 멈춤');
+  await expect(`(${active}).includes('GPT mini')`, '준비 중인 모델에 멈춤');
   await tab.key('Escape');
   await expect(`!${open}&&document.querySelector('dialog[open]')`, 'Esc가 창까지 닫음');
   await tab.key('ArrowDown');
   await tab.key('End');
   await tab.key('Enter');
-  await expect(
-    `!${open}&&${said('dialog[open]')}.includes('Claude Opus')`,
-    'Enter로 골라지지 않음',
-  );
+  await expect(`!${open}&&${said('dialog[open]')}.includes('GPT mini')`, 'Enter로 골라지지 않음');
   await visit(tab, {
     path: `/chat/${site.chats.ko.fork}`,
     press: '.chat-header button[aria-expanded]',

@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { MessageCircle } from 'lucide-react';
+import { Chat } from '../../ui/icons';
 import { Button } from '../../ui';
 import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
@@ -40,7 +40,7 @@ function NewConversation({
       disabled={!published}
       aria-describedby={!published ? 'work-start-unavailable' : undefined}
     >
-      <MessageCircle size={18} aria-hidden="true" />
+      <Chat size={18} aria-hidden="true" />
       {hasPrevious ? t('새 대화') : t('대화 시작')}
     </Button>
   );

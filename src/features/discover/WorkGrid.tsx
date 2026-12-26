@@ -1,5 +1,5 @@
 import { t, tagLabel } from '../../shared/language';
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '../../ui/icons';
 import type { PublicWorkDto } from '../../shared/contracts';
 import { useReader } from './ReaderProvider';
 import { useState } from 'react';

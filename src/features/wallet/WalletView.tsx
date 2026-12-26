@@ -1,6 +1,6 @@
 import { locale, t } from '../../shared/language';
 import type { ReactNode } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Refresh } from '../../ui/icons';
 import { PearlIcon } from '../../ui/PearlIcon';
 import { StateArtwork } from '../../ui/StateArtwork';
 import { Button, Page } from '../../ui';
@@ -47,7 +47,7 @@ export function WalletView({
       description={t('이야기를 이어가는 데 쓴 펄을 확인하세요.')}
       actions={
         <Button variant="secondary" disabled={busy} onClick={onRefresh}>
-          <RefreshCw size={16} />
+          <Refresh size={16} />
           {t('새로고침')}
         </Button>
       }

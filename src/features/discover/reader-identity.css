@@ -88,10 +88,9 @@
   background: var(--accent-soft);
   cursor: pointer;
 }
-.reader-profile-popover img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+.reader-profile-popover :is(a, button) > svg:first-child {
+  flex-shrink: 0;
+  color: var(--muted);
 }
 .reader-profile-popover p {
   font-size: 13px;

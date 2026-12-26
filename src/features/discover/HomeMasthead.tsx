@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from '../../ui/icons';
 import { officialTag, type PublicWorkDto } from '../../shared/contracts';
 import { useReader } from './ReaderProvider';
 import { pickBannerWorks, safeUrl } from './buildHomeShelves';

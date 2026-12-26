@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { Banner } from '@astryxdesign/core/Banner';
-import { Wallet } from 'lucide-react';
+import { Wallet } from '../../ui/icons';
 import { useReader } from '../discover/ReaderProvider';
 import { storyArt } from '../media/storyArt';
 import { IrukaTheme } from '../../ui/IrukaTheme';

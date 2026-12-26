@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { FolderPlus, Pencil, Trash2, ArrowRight } from 'lucide-react';
+import { ArrowRight, FolderPlus, Pencil, Trash } from '../../ui/icons';
 import { storyPreview } from '../media/storyLine';
 import { WorkCover } from '../discover/WorkGrid';
 import { useEffect, useRef, useState } from 'react';
@@ -140,7 +140,7 @@ export function ChatLibrary() {
                     open({ kind: 'chat-delete', chat: item }, event.currentTarget)
                   }
                 >
-                  <Trash2 size={16} />
+                  <Trash size={16} />
                   <span>{t('삭제')}</span>
                 </Button>
               </div>

@@ -8,7 +8,7 @@ import type { StudioListItem } from './types';
 import './studio.css';
 import { StudioSession } from './StudioSession';
 import { StoredImage } from './ImageField';
-import { BookOpen, Plus, ArrowUpRight, Trash2 } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Plus, Trash } from '../../ui/icons';
 import { StateArtwork } from '../../ui/StateArtwork';
 import { SettlementPanel } from './SettlementPanel';
 import { InsightsOverview } from './InsightsOverview';
@@ -178,7 +178,7 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
                     aria-label={t('{name} 삭제', { name: w.title || t('제목 없는 작품') })}
                     onClick={() => setRemoving(w)}
                   >
-                    <Trash2 size={15} aria-hidden="true" />
+                    <Trash size={15} aria-hidden="true" />
                     {t('삭제')}
                   </button>
                 )}

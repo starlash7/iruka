@@ -176,7 +176,7 @@ export async function findProblems(touch, within) {
   for (const list of document.querySelectorAll('.ui-select-list')) {
     const box = list.getBoundingClientRect(),
       style = getComputedStyle(list),
-      mark = list.querySelector('[aria-selected="true"] svg');
+      mark = list.querySelector('[aria-selected="true"] > svg:last-child');
     if (box.left < 8 || box.right > width - 8 || box.top < 8 || box.bottom > innerHeight - 8)
       problems.push('펼친 목록이 화면 밖으로 나감');
     if (style.backgroundColor !== surface || style.boxShadow === 'none')

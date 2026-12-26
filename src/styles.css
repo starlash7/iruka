@@ -434,6 +434,14 @@ h3:where(:not([data-astryx-theme] *)) {
 .ui-select[aria-expanded='true'] > svg:last-child {
   rotate: 180deg;
 }
+.model-logo {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.ui-select-list > [aria-disabled] > .model-logo {
+  opacity: 0.4;
+}
 .ui-select-value {
   flex: 1;
   overflow: hidden;
@@ -502,7 +510,7 @@ h3:where(:not([data-astryx-theme] *)) {
   flex: 1;
   overflow-wrap: anywhere;
 }
-.ui-select-list > [role='option'] > svg {
+.ui-select-list > [role='option'] > svg:last-child {
   flex-shrink: 0;
   color: var(--accent);
   visibility: hidden;
@@ -514,7 +522,7 @@ h3:where(:not([data-astryx-theme] *)) {
   color: var(--accent-ink);
   font-weight: 600;
 }
-.ui-select-list > [aria-selected='true'] > svg {
+.ui-select-list > [aria-selected='true'] > svg:last-child {
   visibility: visible;
 }
 .ui-select-list > [aria-disabled] {

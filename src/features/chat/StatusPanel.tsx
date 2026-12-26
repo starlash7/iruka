@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '../../ui/icons';
 export function parseStatus(text: string) {
   const lines = text
     .split(/\n|\s+·\s+|\s*\|\s*/)

@@ -1,7 +1,7 @@
 import { locale, t } from '../../shared/language';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getAccessToken, usePrivy, useWallets } from '@privy-io/react-auth';
-import { ExternalLink, ShieldCheck, Wallet } from 'lucide-react';
+import { ExternalLink, Verified, Wallet } from '../../ui/icons';
 import type { Hex } from 'viem';
 import { ApiClientError, createApiClient } from '../../shared/apiClient';
 import { Button } from '../../ui';
@@ -252,7 +252,7 @@ export function SettlementView({ data, claim }: { data: Settlements; claim: Reac
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <ShieldCheck size={12} />
+                      <Verified size={12} />
                       {t('기록 확인됨')}
                       <ExternalLink size={11} />
                     </a>
@@ -262,7 +262,7 @@ export function SettlementView({ data, claim }: { data: Settlements; claim: Reac
                       disabled={state === 'checking'}
                       onClick={() => void check(item)}
                     >
-                      <ShieldCheck size={12} />
+                      <Verified size={12} />
                       {state === 'checking'
                         ? t('확인 중…')
                         : state === 'fail'

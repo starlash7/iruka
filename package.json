@@ -33,7 +33,6 @@
     "@privy-io/react-auth": "^3.35.2",
     "@stylexjs/stylex": "^0.19.1",
     "jose": "^6.2.15",
-    "lucide-react": "^0.468.0",
     "postgres": "^3.4.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

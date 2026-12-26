@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash } from '../../ui/icons';
 import { Button } from '../../ui';
 import type { StoryMemoryDto } from '../../shared/contracts';
 import type { ReaderApi } from '../discover/readerApi';
@@ -169,7 +169,7 @@ export function MemoryList({
                                 setActive({ id: note.id, kind: 'delete', text: '' });
                               }}
                             >
-                              <Trash2 size={14} aria-hidden="true" />
+                              <Trash size={14} aria-hidden="true" />
                             </button>
                           </span>
                         </>

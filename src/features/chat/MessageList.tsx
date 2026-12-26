@@ -3,7 +3,7 @@ import { isAiGenerated } from './aiDisclosure';
 import { parseStoryLine } from '../media/storyLine';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../ui';
-import { RotateCcw, Pencil, Split, Trash2 } from 'lucide-react';
+import { Pencil, Retry, Split, Trash } from '../../ui/icons';
 import type { ReaderMessage as MessageDto } from '../discover/readerApi';
 import { getMessageBranch, getSiblingMessages, latestLeaf } from './messageTree';
 import type { StreamPreview } from './useChatSession';
@@ -174,7 +174,7 @@ export function MessageList({
                       }
                       onClick={() => onAction('regenerate', message)}
                     >
-                      <RotateCcw size={15} />
+                      <Retry size={15} />
                     </Button>
                   )}
                 {message.role === 'user' && (
@@ -202,7 +202,7 @@ export function MessageList({
                   disabled={busy || actionsDisabled}
                   onClick={() => onAction('branch', message)}
                 >
-                  <Split size={15} style={{ transform: 'rotate(90deg)' }} />
+                  <Split size={15} />
                 </Button>
                 <Button
                   variant="ghost"
@@ -217,7 +217,7 @@ export function MessageList({
                     onAction('delete', message);
                   }}
                 >
-                  <Trash2 size={15} />
+                  <Trash size={15} />
                 </Button>
               </div>
               {message.status && (

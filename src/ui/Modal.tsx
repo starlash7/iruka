@@ -1,6 +1,6 @@
 import { t } from '../shared/language';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import { Button } from './Button';
 
 export function Modal({

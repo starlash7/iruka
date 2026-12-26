@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb } from '../../ui/icons';
 import { Button } from '../../ui';
 import type { ReaderApi } from '../discover/readerApi';
 type Suggestions = { items: string[]; loading: boolean; error: string; request: () => void };

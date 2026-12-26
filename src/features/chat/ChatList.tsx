@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../ui/icons';
 import { storyPreview } from '../media/storyLine';
 import { WorkCover } from '../discover/WorkGrid';
 import { CollectionHeading } from '../discover/CollectionHeading';

@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { BookOpen, Flag, MessageSquareText, UsersRound } from 'lucide-react';
+import { BookOpen, ChatText, Episodes, Finish, Users } from '../../ui/icons';
 import { WorkShare } from './WorkShare';
 import { officialTag } from '../../shared/contracts';
 import { ApiClientError } from '../../shared/apiClient';
@@ -137,25 +137,25 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
                     </li>
                     {work.endingCount > 0 && (
                       <li className="work-endings">
-                        <Flag size={13} aria-hidden="true" />
+                        <Finish size={13} aria-hidden="true" />
                         {t('엔딩 {endingCount}개', { endingCount: work.endingCount })}
                       </li>
                     )}
                     {!!work.snapshot?.characters.length && (
                       <li>
-                        <UsersRound size={13} aria-hidden="true" />
+                        <Users size={13} aria-hidden="true" />
                         {t('등장인물 {length}명', { length: work.snapshot.characters.length })}
                       </li>
                     )}
                     {!!work.snapshot?.episodes?.length && (
                       <li>
-                        <Flag size={13} aria-hidden="true" />
+                        <Episodes size={13} aria-hidden="true" />
                         {t('{length}화 구성', { length: work.snapshot.episodes.length })}
                       </li>
                     )}
                     {(work.snapshot?.openings.length ?? 0) > 1 && (
                       <li>
-                        <MessageSquareText size={13} aria-hidden="true" />
+                        <ChatText size={13} aria-hidden="true" />
                         {t('시작 상황 {length}개', { length: work.snapshot!.openings.length })}
                       </li>
                     )}

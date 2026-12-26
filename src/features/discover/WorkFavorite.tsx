@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useRef, useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Heart } from '../../ui/icons';
 import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
 import { useResource } from './useResource';
@@ -74,7 +74,7 @@ function FavoriteControl({ workId }: { workId: string }) {
         disabled={state.loading || busy || !!state.error}
         onClick={() => void toggle()}
       >
-        <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
+        <Heart size={16} weight={saved ? 'fill' : 'bold'} />
         {saved ? t('찜한 작품') : t('찜하기')}
       </Button>
       {(error || state.error) && (

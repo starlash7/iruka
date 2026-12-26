@@ -1,6 +1,6 @@
 import { locale, t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Verified } from '../../ui/icons';
 import { ApiClientError, createApiClient } from '../../shared/apiClient';
 import { Button, Page } from '../../ui';
 import { verifyCheckpoint, type PublicLedger } from './chainLedger';
@@ -128,7 +128,7 @@ export function LedgerView({ data }: { data: PublicLedger }) {
                 <div className="credit-entry-value">
                   {state === 'ok' ? (
                     <span role="status" className="entry-verify entry-verify--ok">
-                      <ShieldCheck size={12} />
+                      <Verified size={12} />
                       {t('체인과 같아요')}
                     </span>
                   ) : (
@@ -138,7 +138,7 @@ export function LedgerView({ data }: { data: PublicLedger }) {
                       disabled={state === 'checking'}
                       onClick={() => void check(item)}
                     >
-                      <ShieldCheck size={12} />
+                      <Verified size={12} />
                       {state ? label[state] : t('체인과 대조')}
                     </button>
                   )}

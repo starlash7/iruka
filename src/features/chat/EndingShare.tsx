@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { Check, Download, Link2, Share2 } from 'lucide-react';
+import { Check, Download, Link, Share } from '../../ui/icons';
 import { Button } from '../../ui';
 import { createEndingImage, shareEnding, type EndingCardInfo } from './endingImage';
 
@@ -89,7 +89,7 @@ export function EndingShareOptions({
       <div className="ending-buttons">
         {canShare && (
           <Button size="lg" className="is-wide" disabled={!image && !failed} onClick={onShare}>
-            <Share2 size={17} aria-hidden="true" />
+            <Share size={17} aria-hidden="true" />
             {t('공유하기')}
           </Button>
         )}
@@ -112,7 +112,7 @@ export function EndingShareOptions({
           {copy === 'copied' ? (
             <Check size={17} aria-hidden="true" />
           ) : (
-            <Link2 size={17} aria-hidden="true" />
+            <Link size={17} aria-hidden="true" />
           )}
           <span aria-live="polite">
             {copy === 'copied'

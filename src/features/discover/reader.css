@@ -589,7 +589,6 @@
 }
 .reader-mobile-nav a[aria-current] svg {
   color: var(--accent-ink);
-  fill: #ff2d7a40;
 }
 .reader-account-panel {
   max-width: 520px;
@@ -659,19 +658,17 @@
   align-items: center;
 }
 .reader-sidebar nav a svg {
-  stroke-width: 2.1;
   color: var(--muted);
 }
 .reader-sidebar nav a[aria-current] svg {
   color: var(--accent-ink);
-  fill: #ff2d7a2e;
 }
 .reader-sidebar nav a:hover svg {
   color: var(--accent-ink);
 }
 .reader-nav-mark {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 .reader-wordmark {
   column-gap: 10px;
@@ -791,9 +788,15 @@
   max-width: 100%;
   object-fit: contain;
 }
-.state-artwork--icon {
-  width: 112px;
-  height: 112px;
+.state-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--accent);
 }
 .reader-sidebar .state-artwork {
   display: none;

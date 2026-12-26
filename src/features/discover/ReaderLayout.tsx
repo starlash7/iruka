@@ -2,7 +2,7 @@ import { t } from '../../shared/language';
 import { HomeSearch } from './HomeSearch';
 import { officialTag } from '../../shared/contracts';
 import type { ReactNode } from 'react';
-import { Compass, House, MessageCircle, PenLine, Search, UserRound } from 'lucide-react';
+import { Chat, Compass, House, Pen, Search, User } from '../../ui/icons';
 import { useReader } from './ReaderProvider';
 import { ChatList } from '../chat/ChatList';
 import './reader.css';
@@ -13,8 +13,8 @@ import { HeaderNotifications } from './HeaderNotifications';
 import { HeaderCredits } from './HeaderCredits';
 import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { SiteFooter } from '../../ui/SiteFooter';
-const IrukaMark = (_props: { size?: number }) => (
-  <img className="reader-nav-mark" src="/brand/iruka-logomark.svg" alt="" width="20" height="20" />
+const IrukaMark = (_props: { size?: number; weight?: string }) => (
+  <img className="reader-nav-mark" src="/brand/iruka-logomark.svg" alt="" width="22" height="22" />
 );
 export function ReaderLayout({
   children,
@@ -60,18 +60,18 @@ export function ReaderLayout({
                 label: 'Iruka ONLY',
                 Icon: IrukaMark,
               },
-              { id: 'chats', path: '/chats', label: t('내 대화'), Icon: MessageCircle },
-              { id: 'studio', path: '/studio', label: t('스튜디오'), Icon: PenLine },
+              { id: 'chats', path: '/chats', label: t('내 대화'), Icon: Chat },
+              { id: 'studio', path: '/studio', label: t('스튜디오'), Icon: Pen },
             ].map(({ id, path, label, Icon }) => (
               <a key={id} href={href(path)} aria-current={active === id ? 'page' : undefined}>
-                <Icon size={20} />
+                <Icon size={22} weight={active === id ? 'fill' : 'bold'} />
                 {label}
               </a>
             ))}
           </nav>
           <ChatList compact />
           <a className="reader-account" href={href('/account')}>
-            <UserRound size={18} />
+            <User size={18} />
             {t('내 계정')}
           </a>
         </aside>
@@ -127,19 +127,19 @@ export function ReaderLayout({
       </div>
       <nav className="reader-mobile-nav" aria-label={t('모바일 메뉴')}>
         <a href={href('/')} aria-current={active === 'home' ? 'page' : undefined}>
-          <House size={20} />
+          <House size={24} weight={active === 'home' ? 'fill' : 'bold'} />
           {t('홈')}
         </a>
         <a href={href('/chats')} aria-current={active === 'chats' ? 'page' : undefined}>
-          <MessageCircle size={20} />
+          <Chat size={24} weight={active === 'chats' ? 'fill' : 'bold'} />
           {t('대화')}
         </a>
         <a href={href('/studio')} aria-current={active === 'studio' ? 'page' : undefined}>
-          <PenLine size={20} />
+          <Pen size={24} weight={active === 'studio' ? 'fill' : 'bold'} />
           {t('만들기')}
         </a>
         <a href={href('/account')} aria-current={active === 'account' ? 'page' : undefined}>
-          <UserRound size={20} />
+          <User size={24} weight={active === 'account' ? 'fill' : 'bold'} />
           {t('계정')}
         </a>
       </nav>

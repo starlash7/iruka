@@ -4,7 +4,7 @@ import { StoryImage } from '../media/StoryImage';
 import { StoryText, hasInlineStoryImage } from '../media/StoryText';
 import { WorkCover } from './WorkGrid';
 import { loadPublicImage } from '../media/publicImages';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '../../ui/icons';
 import './work-detail.css';
 const introductionImages = (work: PublicWorkDetailDto) =>
   (work.snapshot?.gallery ?? []).filter(

@@ -1,6 +1,6 @@
 import { t } from '../../../shared/language';
 import { useRef, useState } from 'react';
-import { BookOpen, MessageCircle, Users, Heart, Pencil } from 'lucide-react';
+import { Chat, Heart, Mask, Pen, Pencil } from '../../../ui/icons';
 import { Button } from '../../../ui';
 import { PearlIcon } from '../../../ui/PearlIcon';
 import { ReaderAvatar } from '../../discover/ReaderIdentity';
@@ -82,7 +82,7 @@ export function MyProfile({
                 <span>{t('보유 펄')}</span>
               </a>
               <a href={href('/favorites')}>
-                <Heart size={16} />
+                <Heart size={16} weight="fill" />
                 <b>{favorites.data?.length ?? '–'}</b>
                 <span>{t('찜한 작품')}</span>
               </a>
@@ -110,7 +110,7 @@ export function MyProfile({
             path: '/chats',
             label: t('내 대화'),
             note: t('이어서 플레이'),
-            Icon: MessageCircle,
+            Icon: Chat,
           },
           {
             path: '/favorites',
@@ -132,18 +132,18 @@ export function MyProfile({
             path: '/personas',
             label: t('페르소나'),
             note: t('이야기 속 나'),
-            Icon: Users,
+            Icon: Mask,
           },
           {
             path: '/studio',
             label: t('내 작품'),
             note: t('스튜디오'),
-            Icon: BookOpen,
+            Icon: Pen,
           },
         ].map(({ path, label, note, Icon }) => (
           <a key={path} href={href(path)} className="profile-quick-card">
             <span className="profile-quick-icon">
-              <Icon size={22} strokeWidth={2.2} />
+              <Icon size={24} weight="fill" />
             </span>
             <span className="profile-quick-text">
               <b>{label}</b>

@@ -24,5 +24,4 @@ Built-in `image_gen` 사용. CLI/API fallback 없음. 생성 전 `npm run build`
 | public/illustrations/covers-*.webp | 빈 화면 | 우리 작품 표지 3장을 로그인 화면처럼 부채꼴로 합성 |
 | public/illustrations/genres/*.webp | 장르 칩·태그 화면 | 그 태그가 달린 우리 작품의 캐릭터 프로필을 얼굴 중심으로 자름. 연결표는 src/ui/genreArt.ts |
 | public/illustrations/profile-cover.webp | 내 계정 배경 | 「악역 영애는 차를 끓인다」 배너 |
-| public/assets/iruka-icon-*.webp | 메뉴·빈 화면 | 기존 파란 3D 아이콘의 색만 브랜드 핑크로 바꿈 |
 | public/brand/iruka-wordmark-small.webp, apple-touch-icon.png | 로고 글자, 홈 화면 아이콘 | 기존 로고를 비율 그대로 줄임 |

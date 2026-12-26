@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useState } from 'react';
-import { GitBranch, Flag, Check } from 'lucide-react';
+import { Check, Finish, Fork } from '../../ui/icons';
 import type { Episode } from '../../shared/episodes';
 import { ReaderSession } from './ReaderSession';
 import { useReader } from './ReaderProvider';
@@ -83,7 +83,7 @@ function MapBody({
                   {episode.title}
                   {episode.final && (
                     <em className="work-episode-final">
-                      <Flag size={11} aria-hidden="true" />
+                      <Finish size={11} aria-hidden="true" />
                       {t('엔딩')}
                     </em>
                   )}
@@ -92,7 +92,7 @@ function MapBody({
                 {!!episode.choice?.options.length && (
                   <div className="work-episode-choice">
                     <p>
-                      <GitBranch size={13} aria-hidden="true" />
+                      <Fork size={13} aria-hidden="true" />
                       {episode.choice.prompt || t('갈림길')}
                     </p>
                     <ul>

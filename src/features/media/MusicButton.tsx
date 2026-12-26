@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useEffect, useRef, useState } from 'react';
-import { Music } from 'lucide-react';
+import { Music } from '../../ui/icons';
 import { Button } from '../../ui';
 import type { StoryMusic } from './storyMusic';
 /** Plays the story's song on repeat. Never starts by itself, and rests while the reader is on another tab. */
@@ -52,7 +52,7 @@ export function MusicButton({ music }: { music: StoryMusic }) {
           } else play();
         }}
       >
-        <Music size={20} aria-hidden="true" />
+        <Music size={20} weight={on ? 'fill' : 'bold'} aria-hidden="true" />
       </Button>
     </span>
   );

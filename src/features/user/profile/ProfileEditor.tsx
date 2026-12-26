@@ -1,6 +1,6 @@
 import { t } from '../../../shared/language';
 import { useRef, useState, type FormEvent } from 'react';
-import { Camera, Trash2 } from 'lucide-react';
+import { Camera, Trash } from '../../../ui/icons';
 import type { ProfileDto } from '../../../shared/contracts';
 import { Button } from '../../../ui';
 import { ReaderAvatar } from '../../discover/ReaderIdentity';
@@ -87,7 +87,7 @@ export function ProfileEditor({
                   setDraft((value) => ({ ...value, avatar: null }));
                 }}
               >
-                <Trash2 size={18} />
+                <Trash size={18} />
               </Button>
             )}
             <p>{preparing ? t('이미지 준비 중…') : t('PNG, JPG, WebP · 최대 5MB')}</p>
