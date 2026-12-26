@@ -1,7 +1,7 @@
 import { t, tagLabel } from '../../shared/language';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
-import { Button, Input } from '../../ui';
+import { Button } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { ReaderLayout } from './ReaderLayout';
 import { useReader } from './ReaderProvider';
@@ -31,10 +31,14 @@ export function SearchForm({
     navigate(getSearchHref({ query, mode, tag, endings }));
   }
   return (
-    <form className="reader-search" onSubmit={submit} role="search">
+    <form className="ui-input-box reader-search" onSubmit={submit} role="search">
       <Search size={20} aria-hidden="true" />
-      <Input
-        label={t('작품 검색')}
+      <label className="home-sr-only" htmlFor="search-query">
+        {t('작품 검색')}
+      </label>
+      <input
+        id="search-query"
+        type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         maxLength={200}

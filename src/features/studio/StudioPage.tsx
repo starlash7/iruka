@@ -122,7 +122,7 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
             </button>
           ))}
         </div>
-        <label className="studio-field">
+        <label className="ui-field">
           {t('내 작품 검색')}
           <input
             type="search"

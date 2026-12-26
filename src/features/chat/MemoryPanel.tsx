@@ -92,15 +92,17 @@ export function MemoryList({
                     <li key={note.id}>
                       {mine?.kind === 'edit' ? (
                         <>
-                          <textarea
-                            autoFocus
-                            aria-label={t('기억 내용')}
-                            rows={3}
-                            maxLength={200}
-                            value={mine.text}
-                            disabled={busy}
-                            onChange={(event) => setActive({ ...mine, text: event.target.value })}
-                          />
+                          <label className="ui-field">
+                            <textarea
+                              autoFocus
+                              aria-label={t('기억 내용')}
+                              rows={3}
+                              maxLength={200}
+                              value={mine.text}
+                              disabled={busy}
+                              onChange={(event) => setActive({ ...mine, text: event.target.value })}
+                            />
+                          </label>
                           <div>
                             <Button
                               size="sm"

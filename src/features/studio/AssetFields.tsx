@@ -99,7 +99,7 @@ export function AssetFields({
         </Button>
       </details>
       <div className="studio-list-controls">
-        <label className="studio-field">
+        <label className="ui-field">
           {t('이미지 검색')}
           <input
             type="search"
@@ -109,7 +109,7 @@ export function AssetFields({
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <label className="studio-field">
+        <label className="ui-field">
           {t('사용 상태')}
           <select value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value="all">{t('전체')}</option>
@@ -194,7 +194,7 @@ export function AssetFields({
               </div>
               {current.asset.url && (
                 <>
-                  <label className="studio-field">
+                  <label className="ui-field">
                     {t('이미지 연결 위치')}
                     <select
                       value={placement}

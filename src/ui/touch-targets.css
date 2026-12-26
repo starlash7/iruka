@@ -39,8 +39,7 @@
     .footer-column a,
     .home-shelf-heading button,
     .chat-memory-groups button,
-    .reader-mobile-brand,
-    button[lang]
+    .reader-mobile-brand
   ) {
     min-width: 44px !important;
   }
@@ -58,5 +57,9 @@
   /* The taller hit area overlaps the existing gap, so messages do not move apart. */
   .chat-message .chat-message-tools {
     margin-block: 6px -12px !important;
+  }
+  /* On a picture they stand on a panel of their own, which must not touch what follows. */
+  .chat-room--art .chat-message .chat-message-tools {
+    margin-block: 8px !important;
   }
 }

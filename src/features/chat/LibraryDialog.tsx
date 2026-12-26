@@ -100,7 +100,7 @@ export function LibraryDialog({
               : t('폴더를 삭제해도 대화는 지워지지 않고 미분류로 옮겨져요.')}
           </p>
         ) : (
-          <label className="reader-field">
+          <label className="ui-field">
             {isChat ? t('대화 이름') : t('폴더 이름')}
             <input
               autoFocus
@@ -113,7 +113,7 @@ export function LibraryDialog({
           </label>
         )}
         {action.kind === 'chat-edit' && (
-          <label className="reader-field">
+          <label className="ui-field">
             {t('폴더')}
             <select
               value={folderId}

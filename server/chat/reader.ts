@@ -16,12 +16,23 @@ export function createReaderService(db: Database, safety?: SafetyService) {
       cover_url: string | null;
       public_snapshot: Record<string, unknown>;
       endings: Array<{ id: string; text?: string }> | null;
+      latest_snapshot: Record<string, unknown> | null;
     }>(
-      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,v.public_snapshot,v.private_config->'endings' AS endings
+      `SELECT COALESCE(c.title,v.private_config->'workMetadata'->>'title',w.title) AS title,COALESCE(v.private_config->'workMetadata'->>'coverUrl',w.cover_url) AS cover_url,v.public_snapshot,v.private_config->'endings' AS endings,
+        (SELECT public_snapshot FROM work_versions WHERE work_id=w.id AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1) AS latest_snapshot
        FROM chats c JOIN works w ON w.id=c.work_id JOIN work_versions v ON v.id=c.work_version_id WHERE c.id=$1`,
       [chatId],
     );
     const snapshot = projectPublicSnapshot(rows[0].public_snapshot);
+    // A chat keeps the version it began on. Pictures that version did not have yet come from the one published now.
+    const latest = projectPublicSnapshot(rows[0].latest_snapshot ?? {});
+    const characters = snapshot.characters.map((character) => ({
+      ...character,
+      imageUrl:
+        character.imageUrl ??
+        latest.characters.find((item) => item.id === character.id)?.imageUrl ??
+        null,
+    }));
     const endings = rows[0].endings ?? [];
     // The author's ending text leaves the server only for an ending this conversation reached.
     const endingText = (id: string) =>
@@ -49,8 +60,11 @@ export function createReaderService(db: Database, safety?: SafetyService) {
       chat,
       title: rows[0].title,
       coverUrl: rows[0].cover_url ?? null,
-      bannerUrl: bannerFields(rows[0].public_snapshot).bannerUrl ?? null,
-      characters: snapshot.characters,
+      bannerUrl:
+        bannerFields(rows[0].public_snapshot).bannerUrl ??
+        bannerFields(rows[0].latest_snapshot).bannerUrl ??
+        null,
+      characters,
       messages: messages.map((message) => {
         const presentation = presentations.find((p) => p.messageId === message.id);
         const ending = presentation?.endings[0],

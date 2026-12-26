@@ -71,7 +71,7 @@ export function EditorFields({
           }
         />
         {renderImage?.({ kind: 'cover' }, t('표지 이미지'), d.coverUrl)}
-        <label className="studio-field">
+        <label className="ui-field">
           {t('이야기 구성')}
           <select
             value={d.mode}
@@ -518,7 +518,7 @@ export function EditorFields({
                         })
                       }
                     />
-                    <label className="studio-field">
+                    <label className="ui-field">
                       {t('고르면 이어질 회차')}
                       <select
                         value={option.next ?? ''}
@@ -605,7 +605,7 @@ export function EditorFields({
             />
             <div className="studio-stat-range">
               {(['initial', 'min', 'max'] as const).map((key) => (
-                <label key={key} className="studio-field">
+                <label key={key} className="ui-field">
                   {{ initial: t('시작값'), min: t('최소'), max: t('최대') }[key]}
                   <input
                     type="number"
@@ -759,7 +759,7 @@ export function EditorFields({
                 })
               }
             />
-            <label className="studio-field">
+            <label className="ui-field">
               {t('우선순위')}
               <input
                 type="number"
@@ -927,7 +927,7 @@ export function EditorFields({
                   {stats.map((st) => {
                     const cond = rule.stats?.find((c) => c.id === st.id);
                     return (
-                      <label key={st.id} className="studio-field">
+                      <label key={st.id} className="ui-field">
                         {t('{value} 최소값 (비우면 조건 없음)', { value: st.label || st.id })}
                         <input
                           type="number"

@@ -17,7 +17,7 @@ export function MessageSearch({
 }) {
   return (
     <section className="chat-search" aria-label={t('대화 검색')}>
-      <label>
+      <label className="ui-field">
         {t('메시지 검색')}
         <input
           autoFocus

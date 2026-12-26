@@ -17,7 +17,7 @@ export function Text({
 }) {
   const id = useId();
   return (
-    <div className="studio-field">
+    <div className="ui-field">
       <label htmlFor={id}>{label}</label>
       <textarea
         id={id}

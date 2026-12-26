@@ -1,4 +1,5 @@
 import { language, t, tagLabel } from '../../shared/language.ts';
+import { storyName } from '../media/storyArt.ts';
 import { officialTag, type PublicWorkDto } from '../../shared/contracts.ts';
 /** wide: key-art cards. rank: big numbers, real activity only. poster: covers. spotlight: one lead work beside covers. */
 export type ShelfLayout = 'wide' | 'rank' | 'poster' | 'spotlight';
@@ -105,8 +106,7 @@ export function pickBannerWorks(works: readonly PublicWorkDto[], failed: readonl
     (language() === 'en' && isEnglish(work) ? -4 : 0) +
     (work.tags.includes(officialTag) ? 0 : 2) +
     (work.endingCount > 0 ? 0 : 1);
-  const story = (work: PublicWorkDto) =>
-      /^\/stories\/([\w-]+?)(?:-en)?\//.exec(work.coverUrl ?? '')?.[1] ?? work.id,
+  const story = (work: PublicWorkDto) => storyName(work.coverUrl) ?? work.id,
     seen = new Set<string>();
   return [...works]
     .sort((a, b) => rank(a) - rank(b))

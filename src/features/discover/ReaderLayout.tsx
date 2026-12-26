@@ -11,6 +11,7 @@ import './polish.css';
 import { ReaderAccountMenu } from './ReaderAccountMenu';
 import { HeaderNotifications } from './HeaderNotifications';
 import { HeaderCredits } from './HeaderCredits';
+import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { SiteFooter } from '../../ui/SiteFooter';
 const IrukaMark = (_props: { size?: number }) => (
   <img className="reader-nav-mark" src="/brand/iruka-logomark.svg" alt="" width="20" height="20" />
@@ -102,11 +103,14 @@ export function ReaderLayout({
                 </span>
               )}
               <div className="reader-top-actions">
-                {!headerSearch && (
-                  <a aria-label={t('작품 검색')} href={href('/search')}>
-                    <Search size={21} />
-                  </a>
-                )}
+                <a
+                  className={headerSearch ? 'reader-search-link' : undefined}
+                  aria-label={t('작품 검색')}
+                  href={href('/search')}
+                >
+                  <Search size={21} />
+                </a>
+                <LanguageSwitch />
                 {active !== 'login' && (
                   <>
                     <HeaderNotifications />

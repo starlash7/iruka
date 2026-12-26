@@ -178,7 +178,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
             disabled={busy}
             autoFocus
           />
-          <label className="persona-field">
+          <label className="ui-field">
             {t('소개')}
             <textarea
               value={description}

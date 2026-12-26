@@ -78,6 +78,18 @@ export async function createWorld({ pearls = startingPearls, model: realModel, s
       await product.maintain();
       return asked;
     },
+    /** Makes a chat look as if it began on the story's first version, before it had pictures. The database forbids this, so its guard is off for this one line. */
+    async beganBeforeArt(chatId) {
+      await db.query('SET session_replication_role = replica');
+      try {
+        await db.query(
+          'UPDATE chats c SET work_version_id=(SELECT id FROM work_versions WHERE work_id=c.work_id ORDER BY version LIMIT 1) WHERE id=$1',
+          [chatId],
+        );
+      } finally {
+        await db.query('SET session_replication_role = origin');
+      }
+    },
     workId: (slug) => works.find((work) => work.slug === slug).id,
     close: () => db.close(),
     /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */

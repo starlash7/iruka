@@ -1,5 +1,6 @@
 import { t } from '../../shared/language';
 import { GitBranch, ChevronRight } from 'lucide-react';
+import { storyArt } from '../media/storyArt';
 import type { Episode, StoryStat, StoryStep } from '../../shared/episodes';
 import { storyState } from '../../shared/episodes';
 import type { ReaderMessage } from '../discover/readerApi';
@@ -144,16 +145,19 @@ export function ChoiceCards({
 export function EpisodeComplete({
   episodes,
   episodeId,
+  artUrl,
 }: {
   episodes: readonly Episode[];
   episodeId: string;
+  artUrl?: string;
 }) {
   const index = episodes.findIndex((item) => item.id === episodeId);
   if (index < 0) return null;
   const episode = episodes[index],
     next = episode.choice?.options.length ? null : episode.final ? null : episodes[index + 1];
   return (
-    <section className="chat-episode-complete">
+    <section className={`chat-episode-complete${artUrl ? ' has-art' : ''}`}>
+      {artUrl && <img {...storyArt(artUrl, 740)} alt="" decoding="async" />}
       <span>{t('{value}화 완료', { value: index + 1 })}</span>
       <h2>{episode.title}</h2>
       {!episode.choice?.options.length && (

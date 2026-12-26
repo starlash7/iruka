@@ -1,6 +1,5 @@
 import { t } from '../../shared/language';
 import { useEffect, useId, useRef, useState } from 'react';
-import { LanguageSwitch } from '../../ui/LanguageSwitch';
 import { usePrivy } from '@privy-io/react-auth';
 import { LogOut, ChevronDown } from 'lucide-react';
 import { useReaderLogin } from './useReaderLogin';
@@ -150,7 +149,6 @@ export function ReaderProfileMenu({
             <a href={href('/favorites')}>{t('찜한 작품')}</a>
             <a href={href('/personas')}>{t('페르소나 관리')}</a>
             <a href={href('/credits')}>{t('내 펄')}</a>
-            <LanguageSwitch />
           </div>
         )}
         <button disabled={busy} onClick={onLogout}>

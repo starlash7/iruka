@@ -66,33 +66,8 @@
   gap: var(--space-4);
   padding-top: var(--space-6);
 }
-.studio-field {
-  display: grid;
-  gap: var(--space-2);
-  font-weight: 500;
-  min-width: 0;
-}
-.studio-field textarea,
-.studio-field select,
-.studio-field input {
-  width: 100%;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 400;
-}
-.studio-field textarea {
+.studio-editor .ui-field textarea {
   min-height: 150px;
-  resize: vertical;
-}
-.studio-field small {
-  color: var(--muted);
-  text-align: right;
-  font-weight: 400;
 }
 .studio-group {
   border: 1px solid var(--line);
@@ -208,11 +183,6 @@
   height: 100%;
   object-fit: contain;
 }
-.studio-image-field input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-}
 .studio-image-field small {
   color: var(--muted);
 }
@@ -270,7 +240,7 @@
   flex-wrap: wrap;
   margin: 0 0 24px;
 }
-.studio-list-controls .studio-field {
+.studio-list-controls .ui-field {
   width: min(100%, 320px);
 }
 .studio-work-list {
@@ -555,10 +525,6 @@
   margin-bottom: 24px;
   align-items: center;
 }
-.studio-list-page .studio-list-controls .studio-field {
-  font-size: 12px;
-  gap: 6px;
-}
 .reader .studio-status-filter {
   margin: 0;
   padding: 0;
@@ -572,7 +538,7 @@
 }
 .studio-work-list .studio-work:hover {
   border-color: var(--line-strong);
-  box-shadow: 0 6px 24px #68465208;
+  box-shadow: var(--shadow-md);
 }
 .studio-work-copy .studio-work-state {
   background: var(--accent-soft);
@@ -709,32 +675,6 @@
   grid-column: 2;
   grid-row: 1/4;
 }
-.studio-editor .ui-field input,
-.studio-editor .studio-field :is(input, textarea, select) {
-  border-color: var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 14px;
-}
-.studio-editor .studio-field :is(input, select) {
-  min-height: 48px;
-}
-.studio-editor .ui-field label,
-.studio-editor .studio-field {
-  font-size: 13px;
-}
-.studio-editor .ui-field p,
-.studio-editor .studio-field small {
-  font-size: 11px;
-  text-align: right;
-  color: var(--muted);
-}
-.studio-editor .ui-field {
-  gap: 8px;
-}
-.studio-editor .ui-field input {
-  min-height: 48px;
-}
 .studio-editor .studio-check {
   font-size: 13px;
 }
@@ -765,10 +705,6 @@
 .studio-editor .studio-group {
   background: var(--page);
   border-radius: 18px;
-}
-.studio-editor .studio-group .ui-field input,
-.studio-editor .studio-group textarea {
-  background: var(--surface);
 }
 .studio-advanced > details {
   background: var(--page);
@@ -825,7 +761,7 @@
     width: 180px;
     aspect-ratio: 2/3;
   }
-  .studio-list-page .studio-list-controls .studio-field {
+  .studio-list-page .studio-list-controls .ui-field {
     width: 100%;
   }
   .studio-work-list .studio-work {

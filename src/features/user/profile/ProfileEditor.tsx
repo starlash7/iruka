@@ -93,7 +93,7 @@ export function ProfileEditor({
             <p>{preparing ? t('이미지 준비 중…') : t('PNG, JPG, WebP · 최대 5MB')}</p>
           </div>
         </div>
-        <label className="profile-field">
+        <label className="ui-field">
           {t('닉네임')}
           <input
             autoFocus
@@ -104,7 +104,7 @@ export function ProfileEditor({
           />
           <small>{draft.nickname.length}/30</small>
         </label>
-        <label className="profile-field">
+        <label className="ui-field">
           {t('자기소개')}
           <textarea
             rows={4}

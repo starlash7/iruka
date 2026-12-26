@@ -9,7 +9,7 @@ import { getMessageBranch, getSiblingMessages, latestLeaf } from './messageTree'
 import type { StreamPreview } from './useChatSession';
 import { ChatImage } from './ChatImage';
 import { followsLatest, literalPattern } from './reading';
-import { storyArt } from '../media/storyArt';
+import { safeArt, storyArt } from '../media/storyArt';
 import { StoryImage } from '../media/StoryImage';
 import { StatusPanel } from './StatusPanel';
 import { EpisodeComplete, StoryEffects, lastFork } from './EpisodeProgress';
@@ -33,8 +33,11 @@ export function MessageList({
   workTitle,
   after,
   coverUrl = null,
+  artUrl,
 }: {
   coverUrl?: string | null;
+  /** The wide picture of the story: it opens the first scene and closes every episode. */
+  artUrl?: string;
   workId?: string;
   workTitle?: string;
   after?: ReactNode;
@@ -125,6 +128,7 @@ export function MessageList({
           if (fromBottom < 90) setBelow(false);
         }}
       >
+        {artUrl && <SceneArt url={artUrl} title={episodes[0]?.title} />}
         {!branch.length && !busy && (
           <div className="reader-state">{t('첫 메시지를 보내 이야기를 시작하세요.')}</div>
         )}
@@ -221,7 +225,11 @@ export function MessageList({
               )}
               <StoryEffects story={message.story} stats={stats} episodes={episodes} />
               {message.episode && (
-                <EpisodeComplete episodes={episodes} episodeId={message.episode.id} />
+                <EpisodeComplete
+                  episodes={episodes}
+                  episodeId={message.episode.id}
+                  artUrl={artUrl}
+                />
               )}
               {message.ending && (
                 <EndingCard
@@ -275,7 +283,9 @@ export function MessageList({
         ))}
         {preview.status && <StatusPanel text={preview.status} open />}
         <StoryEffects story={preview.story} stats={stats} episodes={episodes} />
-        {preview.episode && <EpisodeComplete episodes={episodes} episodeId={preview.episode.id} />}
+        {preview.episode && (
+          <EpisodeComplete episodes={episodes} episodeId={preview.episode.id} artUrl={artUrl} />
+        )}
         {preview.ending && (
           <EndingCard
             live
@@ -291,6 +301,20 @@ export function MessageList({
         </Button>
       )}
     </div>
+  );
+}
+/** The story's picture above its first line, like the opening page of a chapter. */
+function SceneArt({ url, title }: { url: string; title?: string }) {
+  return (
+    <figure className="chat-scene">
+      <img {...storyArt(url, 740)} alt="" decoding="async" />
+      {title && (
+        <figcaption>
+          <span>{t('{value}화', { value: 1 })}</span>
+          {title}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 export function Highlight({ text, query }: { text: string; query: string }) {
@@ -316,43 +340,60 @@ export function Narrative({
   characters?: Array<{ name: string; imageUrl: string | null }>;
 }) {
   const render = (text: string) => <Highlight text={text} query={search} />;
+  // Lines of narration between two speakers stand on one panel, so they stay readable over the picture.
+  const passages: Array<{ speaker?: string; lines: string[] }> = [];
+  for (const line of content.split('\n')) {
+    const parsed = parseStoryLine(line),
+      last = passages.at(-1);
+    if (parsed.kind === 'dialogue')
+      passages.push({ speaker: parsed.speaker, lines: [parsed.text] });
+    else if (last && last.speaker === undefined) last.lines.push(line);
+    else if (line.trim()) passages.push({ lines: [line] });
+  }
   return (
     <div className="chat-narrative">
-      {content.split('\n').map((line, index) => {
-        const parsed = parseStoryLine(line);
-        const dialogue = parsed.kind === 'dialogue' ? [line, parsed.speaker, parsed.text] : null;
-        const character = dialogue ? characters.filter((item) => item.name === dialogue[1]) : [];
-        return dialogue ? (
+      {passages.map(({ speaker, lines }, index) => {
+        if (speaker === undefined) {
+          while (!lines.at(-1)!.trim()) lines.pop();
+          return (
+            <div className="chat-prose" key={index}>
+              {lines.map((line, position) => {
+                if (!line.trim()) return <div className="chat-blank" key={position} />;
+                const parsed = parseStoryLine(line);
+                return (
+                  <p key={position}>
+                    {parsed.kind === 'narration' ? (
+                      <em>{render(parsed.text)}</em>
+                    ) : (
+                      render(parsed.text || '\u00a0')
+                    )}
+                  </p>
+                );
+              })}
+            </div>
+          );
+        }
+        const portraits = characters.filter((item) => item.name === speaker);
+        return (
           <div className="chat-dialogue" key={index}>
             <div className="chat-character-heading">
-              {character.length === 1 && character[0].imageUrl && (
+              {portraits.length === 1 && portraits[0].imageUrl && (
                 <StoryImage
                   className="chat-character-portrait"
-                  url={character[0].imageUrl}
+                  url={portraits[0].imageUrl}
                   alt=""
                   zoomable={false}
                 />
               )}
-              <strong className="chat-character">{render(dialogue[1])}</strong>
+              <strong className="chat-character">{render(speaker)}</strong>
             </div>
-            <p>{render(dialogue[2])}</p>
+            <p>{render(lines[0])}</p>
           </div>
-        ) : !line.trim() ? (
-          <div className="chat-blank" key={index} />
-        ) : (
-          <p key={index}>
-            {parsed.kind === 'narration' ? (
-              <em>{render(parsed.text)}</em>
-            ) : (
-              render(parsed.text || '\u00a0')
-            )}
-          </p>
         );
       })}
     </div>
   );
 }
-const safeArt = (url?: string | null) => !!url && /^(https:\/\/|\/[^/])/.test(url);
 function Speaker({
   coverUrl,
   label,

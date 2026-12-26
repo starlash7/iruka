@@ -1,7 +1,4 @@
-import { createServer } from 'vite';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-const resource = (data) => ({ data, loading: false, error: null, reload() {} });
+import { openChatRoom, resource } from '../chatRoom.mjs';
 export default {
   title: '대화 화면에는 이야기와 입력창만 남는다',
   input:
@@ -19,56 +16,16 @@ export default {
     const { recordingList } = await import('../../scripts/media/recordingList.ts');
     const view = await (await world.reader('case-19').open('last-train-dungeon')).view(),
       voices = (await recordingList()).map((item) => item.id);
-    const state = (globalThis.__chatRoom = {
-      session: {
-        view,
-        preview: { text: '', images: [], status: '', ending: null },
-        busy: false,
-        locked: false,
-        loading: false,
-        notice: '',
-        reload() {},
-        mutate() {},
-        send() {},
-      },
-      models: resource([{ id: 'm', name: '모델 이름', credits: 3, available: true }]),
-      balance: resource({ available: 30 }),
-    });
-    const server = await createServer({
-      appType: 'custom',
-      logLevel: 'error',
-      optimizeDeps: { noDiscovery: true },
-      server: { hmr: false, middlewareMode: true },
-      plugins: [
-        {
-          name: 'chat-room',
-          enforce: 'pre',
-          transform(_code, id) {
-            if (id.endsWith('/chat/useChatSession.ts'))
-              return 'export const useChatSession=()=>globalThis.__chatRoom.session;';
-            if (id.endsWith('/discover/useResource.ts'))
-              return 'export const useResource=load=>load();';
-            if (id.endsWith('/discover/ReaderProvider.tsx'))
-              return 'export const useReader=()=>({api:{getModels:()=>globalThis.__chatRoom.models,getBalance:()=>globalThis.__chatRoom.balance},href:path=>path,navigate(){}});';
-            if (id.endsWith('/discover/ReaderLayout.tsx'))
-              return 'export const ReaderLayout=({children})=>children;';
-            if (id.endsWith('/media/storyMedia.json'))
-              return JSON.stringify({ voices, motions: [] });
-          },
-        },
-      ],
-    });
+    const room = await openChatRoom(view, { voices });
     try {
-      const { ChatRoom } = await server.ssrLoadModule('/src/features/chat/ChatPage.tsx');
-      const draw = () => renderToStaticMarkup(createElement(ChatRoom, { params: { chatId: 'c' } })),
-        html = draw();
+      const html = room.draw();
       const shown = html.replace(
           /<details(?![^>]* open)[^>]*>(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g,
           '$1',
         ),
         text = shown.replace(/<[^>]*>/g, '\n'),
         header = /<header[\s\S]*?<\/header>/.exec(html)[0];
-      state.balance = resource({ available: 1 });
+      room.state.balance = resource({ available: 1 });
       return {
         titleOnce: text.split(view.title).length === 2,
         toolsTucked: !/펄/.test(text) && !/모델 이름/.test(text),
@@ -81,11 +38,10 @@ export default {
           html.split('AI 음성으로 듣기').length > 1 &&
           html.split('listen-button').length === 2 &&
           header.includes('listen-button'),
-        shortageTold: draw().includes('펄이 부족해요.'),
+        shortageTold: room.draw().includes('펄이 부족해요.'),
       };
     } finally {
-      delete globalThis.__chatRoom;
-      await server.close();
+      await room.close();
     }
   },
 };

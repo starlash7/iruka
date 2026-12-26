@@ -11,7 +11,9 @@ import { ReaderLayout } from '../discover/ReaderLayout';
 import { useReader } from '../discover/ReaderProvider';
 import { useResource } from '../discover/useResource';
 import { ResourceState } from '../discover/ResourceState';
-import { storyArt } from '../media/storyArt';
+import { safeArt, storyArt } from '../media/storyArt';
+import { storyMusic } from '../media/storyMusic';
+import { MusicButton } from '../media/MusicButton';
 import { useChatSession } from './useChatSession';
 import { MessageList } from './MessageList';
 import { EpisodeProgress, ChoiceCards, branchStory, readOptions } from './EpisodeProgress';
@@ -36,7 +38,6 @@ function fitText(el: HTMLTextAreaElement) {
   if (empty) el.value = '';
   el.style.height = `${height}px`;
 }
-const safeArt = (url?: string | null) => !!url && /^(https:\/\/|\/[^/])/.test(url);
 export default function ChatPage(props: RoutePageProps) {
   return (
     <ReaderSession enabled={props.authEnabled}>
@@ -280,6 +281,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
     ? getMessageBranch(session.view.messages, session.view.chat.activeMessageId)[0]?.content
     : undefined;
   const art = [session.view?.bannerUrl, session.view?.coverUrl].find(safeArt);
+  const music = storyMusic(session.view?.coverUrl);
   const speaker = session.view
     ? currentSpeaker(
         [
@@ -337,6 +339,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
             )}
           </div>
           {opening && <ListenButton content={opening} />}
+          {music && <MusicButton key={music.url} music={music} />}
           <button
             ref={settingsButton}
             type="button"
@@ -369,7 +372,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   <Search size={16} aria-hidden="true" />
                   {t('대화에서 찾기')}
                 </Button>
-                <label className="reader-field">
+                <label className="ui-field">
                   {t('대화 모델')}
                   <select
                     className="chat-model-select"
@@ -420,6 +423,15 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   chatId={session.view.chat.id}
                 />
                 <MemoPanel key={session.view.chat.id} api={api} view={session.view} />
+                {music && (
+                  <p className="chat-music-credit">
+                    {t('배경 음악')} ·{' '}
+                    <a href={music.source} target="_blank" rel="noreferrer">
+                      {music.title}
+                    </a>
+                    , {music.author} (CC0)
+                  </p>
+                )}
                 <details>
                   <summary>{t('플레이 가이드')}</summary>
                   <p className="reader-prose">
@@ -457,6 +469,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                 ) : null
               }
               coverUrl={session.view.coverUrl ?? null}
+              artUrl={art}
               workId={session.view.chat.workId}
               workTitle={session.view.title}
               episodes={session.view.episodes ?? []}
@@ -559,7 +572,7 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                 }}
               />
               <form
-                className="chat-composer-box"
+                className="ui-input-box ui-input-box--story chat-composer-box"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void send();
