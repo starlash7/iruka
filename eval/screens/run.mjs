@@ -12,6 +12,7 @@ const sizes = [
   { width: 360, height: 740, touch: true },
   { width: 390, height: 844, touch: true },
   { width: 1280, height: 900, touch: false },
+  { width: 1920, height: 1080, touch: false },
 ];
 const site = await openSite(),
   chrome = await startChrome(site.browserFetch);
@@ -68,9 +69,21 @@ const screens = ({ work, fresh, fork, end, old }) => [
     press: '.chat-header button[aria-expanded]',
     then: '.chat-find',
   },
+  {
+    name: 'chat-delete',
+    path: `/chat/${fork}`,
+    press: '.chat-message:last-of-type .chat-message-tools button:last-of-type',
+    within: 'dialog[open]',
+  },
   { name: 'chat-old', path: `/chat/${old}` },
   { name: 'chat-turned', path: `/chat/${fork}`, from: 900 },
   { name: 'chats', path: '/chats' },
+  {
+    name: 'chats-edit',
+    path: '/chats',
+    press: '.library-chat-tools button',
+    within: 'dialog[open]',
+  },
   { name: 'favorites', path: '/favorites' },
   { name: 'notifications', path: '/notifications' },
   { name: 'studio', path: '/studio' },
@@ -96,6 +109,12 @@ const screens = ({ work, fresh, fork, end, old }) => [
   },
   { name: 'account', path: '/account' },
   { name: 'personas', path: '/personas' },
+  {
+    name: 'personas-new',
+    path: '/personas',
+    press: '.page-heading .ui-button--primary',
+    within: 'dialog[open]',
+  },
   { name: 'credits', path: '/credits' },
   { name: 'ledger', path: '/ledger' },
   { name: 'login', path: '/login', out: true },
@@ -148,6 +167,10 @@ async function prove() {
         'document.querySelector(\'#main\').insertAdjacentHTML(\'beforeend\',\'<div role="tablist"><button role="tab" aria-selected="true">첫 탭</button></div>\')',
       '입력칸의 모양':
         "document.querySelector('#main').insertAdjacentHTML('beforeend','<input value=\"따로 만든 입력칸\" style=\"height:48px\">')",
+      '두 줄로 잘림':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<p style=\"width:50px;word-break:break-all\">달이 없는 밤이었어요</p>')",
+      '흐려 읽기':
+        "document.querySelector('#main').insertAdjacentHTML('beforeend','<p style=\"color:#bbb;background:#fff\">흐린 글</p>')",
       '맨 아래에도':
         "document.querySelector('#main').insertAdjacentHTML('beforeend','<div class=\"site-footer\"><button lang=\"en\">English</button></div>')",
     },
@@ -179,8 +202,8 @@ async function changeLines() {
       ),
     dropAnswer = async () => {
       await tab.run(`${tool('삭제')}.click()`);
-      await tab.until("document.querySelector('dialog[open] .reader-start button')", 2000);
-      await tab.run("document.querySelector('dialog[open] .reader-start button').click()");
+      await tab.until("document.querySelector('dialog[open] .ui-button--danger')", 2000);
+      await tab.run("document.querySelector('dialog[open] .ui-button--danger').click()");
       return tab.until(`${lines}.at(-1).classList.contains('chat-message--user')`, 4000);
     };
   await visit(tab, { path: `/chat/${site.chats.ko.sent}`, language: 'ko' });
@@ -231,16 +254,56 @@ async function clearDraft() {
   )
     problems.push('카드의 버튼과 링크 글자 모양이 서로 다름');
   await tab.run(`${card(draftTitle)}?.querySelector('.studio-work-delete')?.click()`);
-  if (!(await tab.until("document.querySelector('dialog[open] .ui-button--primary')", 2000)))
+  if (!(await tab.until("document.querySelector('dialog[open] .ui-button--danger')", 2000)))
     problems.push('삭제하기 전에 묻지 않음');
   else {
-    await tab.run("document.querySelector('dialog[open] .ui-button--primary').click()");
+    await tab.run("document.querySelector('dialog[open] .ui-button--danger').click()");
     if (!(await tab.until(`!${card(draftTitle)}&&!document.querySelector('dialog[open]')`, 4000)))
       problems.push('지운 초안이 목록에 남음');
     await visit(tab, { path: '/studio', language: 'ko' });
     await tab.until("document.querySelector('.studio-work')", 4000);
     if ((await tab.run(`!!${card(draftTitle)}`)) || (await cards()) !== before - 1)
       problems.push('다시 열면 목록이 다름');
+  }
+  problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  tab.close();
+  return problems;
+}
+/** What is pressed answers under the finger: the same 2px whatever its size, back when let go, and only the color when the reader asked for less motion. */
+async function answerPress() {
+  const tab = await chrome.tab(sizes[1]),
+    problems = [],
+    look = (selector) =>
+      tab.run(
+        `(()=>{const item=document.querySelector(${JSON.stringify(selector)}),style=getComputedStyle(item),box=item.getBoundingClientRect();return {tall:item.offsetHeight,wide:item.offsetWidth,lost:item.offsetHeight-box.height,color:style.filter+style.backgroundColor}})()`,
+      );
+  for (const [path, selectors] of [
+    ['/', ['.home-tags a', '.home-masthead a', '.shelf-card', '.reader-notice-bell']],
+    [`/works/${site.chats.ko.work}`, ['.work-start-action .ui-button', '.work-section-nav a']],
+  ]) {
+    await visit(tab, { path, language: 'ko' });
+    for (const selector of selectors)
+      for (const moving of [true, false]) {
+        await tab.move(moving);
+        await tab.run(
+          `document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center',behavior:'instant'})`,
+        );
+        // The page must not leave when the press ends.
+        await tab.run("window.addEventListener('click',(event)=>event.preventDefault(),true)");
+        const before = await look(selector);
+        await tab.hold(selector, true);
+        const held = await look(selector),
+          base = Math.max(before.tall, before.wide / 4, 24),
+          due = moving ? (2 / base) * before.tall : 0;
+        if (Math.abs(held.lost - due) > 0.3)
+          problems.push(
+            `누르면 ${due.toFixed(1)}px 줄어야 하는데 ${held.lost.toFixed(1)}px: ${selector}`,
+          );
+        if (held.color === before.color) problems.push(`눌러도 색이 그대로: ${selector}`);
+        await tab.hold(selector, false);
+        const after = await look(selector);
+        if (after.lost > 0.1) problems.push(`손을 떼도 줄어든 채 남음: ${selector}`);
+      }
   }
   problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
   tab.close();
@@ -350,7 +413,7 @@ async function pickFromLists() {
   )
     problems.push('확인 창의 제목이 뒤 화면의 모양을 따라감');
   writeFileSync(`${folder}work-comment-1280-ko.png`, await tab.picture());
-  await tab.run("document.querySelector('dialog[open] .ui-confirm .ui-button--primary')?.click()");
+  await tab.run("document.querySelector('dialog[open] .ui-confirm .ui-button--danger')?.click()");
   await expect(`!${mine}&&!document.querySelector('dialog[open]')`, '지운 댓글이 남음');
   problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
   tab.close();
@@ -396,6 +459,7 @@ try {
     ['studio-clear', clearDraft],
     ['chat-music', playMusic],
     ['pick-model', pickFromLists],
+    ['press', answerPress],
   ].filter(([name]) => name.includes(only))) {
     total++;
     const problems = await run();

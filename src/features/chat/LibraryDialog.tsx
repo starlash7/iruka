@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useRef, useState } from 'react';
-import { Button, Modal, Select } from '../../ui';
+import { Button, Confirm, Modal, Select, showSnackbar } from '../../ui';
 import type { ChatFolderDto } from '../../shared/contracts';
 import type { ChatSummary, ReaderApi } from '../discover/readerApi';
 
@@ -29,18 +29,37 @@ export function LibraryDialog({
     [error, setError] = useState('');
   const lock = useRef(false),
     form = useRef<HTMLFormElement>(null);
-  const removing = action.kind.endsWith('delete'),
-    isChat = action.kind.startsWith('chat');
-  const title =
-    action.kind === 'chat-edit'
+  if (action.kind === 'chat-delete' || action.kind === 'folder-delete') {
+    const isChat = 'chat' in action;
+    return (
+      <Confirm
+        title={isChat ? t('대화 삭제') : t('폴더 삭제')}
+        action={t('삭제')}
+        busyAction={t('삭제 중…')}
+        onConfirm={async () => {
+          if ('chat' in action) await api.deleteChat(action.chat.chat.id);
+          else await api.deleteFolder(action.folder.id);
+          showSnackbar(t('삭제했어요.'));
+          // Its button is gone with it, so the focus is the caller's to place, not to give back.
+          lock.current = true;
+          onSaved();
+        }}
+        onClose={() => {
+          if (!lock.current) onClose();
+        }}
+      >
+        {isChat
+          ? t('대화를 삭제하면 보관함에서 다시 이어갈 수 없어요. 삭제할까요?')
+          : t('폴더를 삭제해도 대화는 지워지지 않고 미분류로 옮겨져요.')}
+      </Confirm>
+    );
+  }
+  const isChat = action.kind === 'chat-edit',
+    title = isChat
       ? t('대화 이름·폴더 변경')
-      : action.kind === 'chat-delete'
-        ? t('대화 삭제')
-        : action.kind === 'folder-create'
-          ? t('새 폴더')
-          : action.kind === 'folder-edit'
-            ? t('폴더 이름 변경')
-            : t('폴더 삭제');
+      : action.kind === 'folder-create'
+        ? t('새 폴더')
+        : t('폴더 이름 변경');
   async function save() {
     if (lock.current) return;
     lock.current = true;
@@ -54,17 +73,11 @@ export function LibraryDialog({
             folderId: folderId || null,
           });
           break;
-        case 'chat-delete':
-          await api.deleteChat(action.chat.chat.id);
-          break;
         case 'folder-create':
           await api.saveFolder(name.trim());
           break;
         case 'folder-edit':
           await api.saveFolder(name.trim(), action.folder.id);
-          break;
-        case 'folder-delete':
-          await api.deleteFolder(action.folder.id);
           break;
       }
       form.current?.closest('dialog')?.close();
@@ -78,7 +91,7 @@ export function LibraryDialog({
   }
   return (
     <Modal
-      initialFocus={removing ? undefined : 'input'}
+      initialFocus="input"
       open
       title={title}
       onClose={() => {
@@ -93,25 +106,17 @@ export function LibraryDialog({
           void save();
         }}
       >
-        {removing ? (
-          <p>
-            {isChat
-              ? t('대화를 삭제하면 보관함에서 다시 이어갈 수 없어요. 삭제할까요?')
-              : t('폴더를 삭제해도 대화는 지워지지 않고 미분류로 옮겨져요.')}
-          </p>
-        ) : (
-          <label className="ui-field">
-            {isChat ? t('대화 이름') : t('폴더 이름')}
-            <input
-              autoFocus
-              value={name}
-              maxLength={isChat ? 80 : 50}
-              required
-              disabled={busy}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-        )}
+        <label className="ui-field">
+          {isChat ? t('대화 이름') : t('폴더 이름')}
+          <input
+            autoFocus
+            value={name}
+            maxLength={isChat ? 80 : 50}
+            required
+            disabled={busy}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
         {action.kind === 'chat-edit' && (
           <Select
             label={t('폴더')}
@@ -129,8 +134,8 @@ export function LibraryDialog({
             {error}
           </p>
         )}
-        <Button type="submit" disabled={busy || (!removing && !name.trim())}>
-          {busy ? t('처리 중…') : removing ? t('삭제') : t('저장')}
+        <Button type="submit" disabled={busy || !name.trim()}>
+          {busy ? t('처리 중…') : t('저장')}
         </Button>
       </form>
     </Modal>

@@ -45,12 +45,15 @@
   display: inline-flex;
   align-items: center;
 }
-.reader .reader-chips :is(a, button):hover:not(:disabled),
-.reader .discovery-filter-tag:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent-ink);
+@media (hover: hover) {
+  .reader .reader-chips :is(a, button):hover:not(:disabled),
+  .reader .discovery-filter-tag:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent-ink);
+  }
 }
+
 .reader .reader-chips .is-selected,
 .reader .reader-chips [aria-pressed='true'],
 .reader .reader-chips [aria-current],
@@ -59,17 +62,7 @@
   border-color: var(--accent-fill);
   color: var(--accent-ink);
 }
-/* Work-detail hashtags stay plain text links (not chips) */
-.reader .work-overview .reader-chips :is(a, button) {
-  border: 0;
-  background: none;
-  padding: 6px 4px;
-  min-height: 32px;
-}
-.reader .work-overview .reader-chips :is(a, button):hover {
-  background: none;
-  color: var(--accent-ink);
-}
+
 /* Covers fade in once decoded over a soft tint, instead of popping in over an empty box. */
 .work-cover-img {
   opacity: 0;

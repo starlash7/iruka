@@ -13,13 +13,11 @@ const introductionImages = (work: PublicWorkDetailDto) =>
 /** A work without a longer description or pictures for it has no introduction to show. */
 export const hasIntroduction = (work: PublicWorkDetailDto) =>
   !!work.description.trim() || !!introductionImages(work).length;
-export function WorkPresentation({
-  work,
-  loadImage,
-}: {
+type Props = {
   work: PublicWorkDetailDto;
   loadImage?: (url: string, signal?: AbortSignal) => Promise<Blob>;
-}) {
+};
+export function WorkPresentation({ work, loadImage }: Props) {
   const snapshot = work.snapshot,
     gallery = snapshot?.gallery ?? [],
     imageLoader = loadImage ?? loadPublicImage;
@@ -37,30 +35,6 @@ export function WorkPresentation({
                 url={item.imageUrl}
                 alt={item.title || work.title}
               />
-            ))}
-          </div>
-        </section>
-      )}
-      {!!snapshot?.characters.length && (
-        <section className="reader-detail-section" id="work-characters">
-          <h2>{t('등장인물')}</h2>
-          <div className="work-cast">
-            {snapshot.characters.map((character) => (
-              <article key={character.id}>
-                <div className="work-cast-portrait">
-                  {character.imageUrl ? (
-                    <StoryImage
-                      loadImage={imageLoader}
-                      url={character.imageUrl}
-                      alt={character.name}
-                    />
-                  ) : (
-                    <WorkCover url={null} title={character.name} />
-                  )}
-                </div>
-                <strong>{character.name}</strong>
-                {character.caption && <p>{character.caption}</p>}
-              </article>
             ))}
           </div>
         </section>
@@ -119,15 +93,41 @@ export function WorkPresentation({
           ))}
         </section>
       )}
-      {snapshot?.playGuide && (
-        <details className="reader-detail-section work-guide" id="work-guide" open>
-          <summary>
-            {t('플레이 가이드')}
-            <ChevronDown className="work-chevron" size={18} aria-hidden="true" />
-          </summary>
-          <p className="reader-prose">{snapshot.playGuide}</p>
-        </details>
-      )}
     </>
   );
+}
+export function WorkCast({ work, loadImage = loadPublicImage }: Props) {
+  const characters = work.snapshot?.characters ?? [];
+  return characters.length ? (
+    <section className="reader-detail-section" id="work-characters">
+      <h2>{t('등장인물')}</h2>
+      <div className="work-cast">
+        {characters.map((character) => (
+          <article key={character.id}>
+            <div className="work-cast-portrait">
+              {character.imageUrl ? (
+                <StoryImage loadImage={loadImage} url={character.imageUrl} alt={character.name} />
+              ) : (
+                <WorkCover url={null} title={character.name} />
+              )}
+            </div>
+            <strong>{character.name}</strong>
+            {character.caption && <p>{character.caption}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  ) : null;
+}
+export function WorkGuide({ work }: Props) {
+  const guide = work.snapshot?.playGuide;
+  return guide ? (
+    <details className="reader-detail-section work-guide" id="work-guide" open>
+      <summary>
+        {t('플레이 가이드')}
+        <ChevronDown className="work-chevron" size={18} aria-hidden="true" />
+      </summary>
+      <p className="reader-prose">{guide}</p>
+    </details>
+  ) : null;
 }

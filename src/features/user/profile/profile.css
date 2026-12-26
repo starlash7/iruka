@@ -58,10 +58,13 @@
   border-radius: 18px;
   background: var(--surface);
 }
-.profile-links a:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
+@media (hover: hover) {
+  .profile-links a:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+  }
 }
+
 .profile-links a > span {
   flex: 1;
   min-width: 0;
@@ -243,9 +246,12 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   font-weight: 600;
   color: var(--ink);
 }
-.my-profile-stats a:hover {
-  background: var(--accent-fill);
+@media (hover: hover) {
+  .my-profile-stats a:hover {
+    background: var(--accent-fill);
+  }
 }
+
 @media (max-width: 700px) {
   .my-profile {
     padding: 0 18px 18px;
@@ -288,11 +294,14 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
     box-shadow 0.15s ease,
     border-color 0.15s ease;
 }
-.profile-quick-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-line);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) {
+  .profile-quick-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-md);
+  }
 }
+
 .profile-quick-icon {
   flex: none;
   display: grid;
@@ -337,6 +346,9 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+  .profile-quick-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .profile-quick-card {
     padding: 12px;
   }
@@ -349,15 +361,18 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   border: 0;
   background: none;
   padding: 4px 2px;
-  color: var(--subtle);
+  color: var(--muted);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.profile-withdraw-link:hover {
-  color: var(--danger);
+@media (hover: hover) {
+  .profile-withdraw-link:hover {
+    color: var(--danger);
+  }
 }
+
 .my-profile--loading {
   border: 1px solid var(--line);
 }

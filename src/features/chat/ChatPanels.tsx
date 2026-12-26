@@ -1,6 +1,6 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
-import { Button, Modal } from '../../ui';
+import { Button, Confirm, Modal, showSnackbar } from '../../ui';
 import type { MessageDto } from '../../shared/contracts';
 import type { ChatView, ReaderApi } from '../discover/readerApi';
 export function MemoPanel({ api, view }: { api: ReaderApi; view: ChatView }) {
@@ -12,7 +12,7 @@ export function MemoPanel({ api, view }: { api: ReaderApi; view: ChatView }) {
     setStatus('');
     try {
       await api.saveMemo(view.chat.id, memo);
-      setStatus(t('저장했어요.'));
+      showSnackbar(t('저장했어요.'));
     } catch (error) {
       setStatus(error instanceof Error ? error.message : t('저장하지 못했어요.'));
     } finally {
@@ -38,7 +38,7 @@ export function MemoPanel({ api, view }: { api: ReaderApi; view: ChatView }) {
       <Button disabled={busy} onClick={save}>
         {busy ? t('저장 중…') : t('메모 저장')}
       </Button>
-      <p role="status">{status}</p>
+      {status && <p role="alert">{status}</p>}
     </details>
   );
 }
@@ -51,15 +51,30 @@ export function MessageDialog({
 }: {
   action: { kind: 'edit' | 'delete'; message: MessageDto } | null;
   onClose: () => void;
-  onConfirm: (content: string) => Promise<void>;
+  /** Answers `false` when it did not work; `error` then says why. */
+  onConfirm: (content: string) => Promise<boolean>;
   busy: boolean;
   error?: Error | null;
 }) {
+  if (action?.kind === 'delete')
+    return (
+      <Confirm
+        title={t('메시지 삭제')}
+        action={t('삭제')}
+        busyAction={t('삭제 중…')}
+        waiting={busy}
+        failure={error?.message}
+        onConfirm={() => onConfirm(action.message.content)}
+        onClose={onClose}
+      >
+        {t('이 메시지와 이어지는 분기를 삭제할까요?')}
+      </Confirm>
+    );
   return (
     <Modal
-      initialFocus={action?.kind === 'edit' ? 'textarea' : undefined}
+      initialFocus="textarea"
       open={!!action}
-      title={action?.kind === 'edit' ? t('메시지 수정') : t('메시지 삭제')}
+      title={t('메시지 수정')}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -67,8 +82,8 @@ export function MessageDialog({
       {action && (
         <>
           <MessageForm
-            key={`${action.kind}-${action.message.id}`}
-            action={action}
+            key={action.message.id}
+            message={action.message}
             onConfirm={onConfirm}
             busy={busy}
           />
@@ -83,34 +98,30 @@ export function MessageDialog({
   );
 }
 function MessageForm({
-  action,
+  message,
   onConfirm,
   busy,
 }: {
-  action: { kind: 'edit' | 'delete'; message: MessageDto };
-  onConfirm: (content: string) => Promise<void>;
+  message: MessageDto;
+  onConfirm: (content: string) => Promise<boolean>;
   busy: boolean;
 }) {
-  const [content, setContent] = useState(action.message.content);
+  const [content, setContent] = useState(message.content);
   return (
     <div className="reader reader-start">
-      {action.kind === 'edit' ? (
-        <label className="ui-field">
-          {t('내용')}
-          <textarea
-            autoFocus
-            rows={6}
-            value={content}
-            maxLength={8000}
-            onChange={(event) => setContent(event.target.value)}
-            disabled={busy}
-          />
-        </label>
-      ) : (
-        <p>{t('이 메시지와 이어지는 분기를 삭제할까요?')}</p>
-      )}
+      <label className="ui-field">
+        {t('내용')}
+        <textarea
+          autoFocus
+          rows={6}
+          value={content}
+          maxLength={8000}
+          onChange={(event) => setContent(event.target.value)}
+          disabled={busy}
+        />
+      </label>
       <Button disabled={busy || !content.trim()} onClick={() => void onConfirm(content)}>
-        {busy ? t('처리 중…') : action.kind === 'edit' ? t('수정 저장') : t('삭제')}
+        {busy ? t('처리 중…') : t('수정 저장')}
       </Button>
     </div>
   );

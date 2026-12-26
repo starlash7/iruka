@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
-/** Asks once more before something that cannot be taken back. Stays open with the reason when it fails. */
+/** Asks once more before something that cannot be taken back. Stays open with the reason when it fails: thrown here, or `false` when the caller shows its own `failure`. */
 export function Confirm({
   title,
   children,
@@ -11,6 +11,8 @@ export function Confirm({
   busyAction,
   onConfirm,
   onClose,
+  waiting = false,
+  failure = '',
 }: {
   title: string;
   children: ReactNode;
@@ -18,15 +20,19 @@ export function Confirm({
   busyAction: string;
   onConfirm: () => Promise<unknown>;
   onClose: () => void;
+  waiting?: boolean;
+  failure?: string;
 }) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+  const [asked, setBusy] = useState(false),
+    [reason, setError] = useState(''),
+    busy = asked || waiting,
+    error = reason || failure;
   async function confirm() {
     setBusy(true);
     setError('');
     try {
-      await onConfirm();
-      onClose();
+      if ((await onConfirm()) !== false) return onClose();
+      setBusy(false);
     } catch (error) {
       setError((error as Error).message);
       setBusy(false);
@@ -35,6 +41,7 @@ export function Confirm({
   return (
     <Modal
       open
+      ask
       title={title}
       initialFocus=".ui-confirm button"
       onClose={() => {
@@ -48,7 +55,7 @@ export function Confirm({
           <Button variant="secondary" disabled={busy} onClick={onClose}>
             {t('취소')}
           </Button>
-          <Button disabled={busy} onClick={() => void confirm()}>
+          <Button variant="danger" disabled={busy} onClick={() => void confirm()}>
             {busy ? busyAction : action}
           </Button>
         </div>

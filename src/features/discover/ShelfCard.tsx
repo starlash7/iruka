@@ -21,7 +21,7 @@ export function ShelfCard({ work, rank }: { work: PublicWorkDto; rank?: number }
             {rank}
           </span>
         )}
-        <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title} width={168} />
+        <WorkCover key={work.coverUrl} url={work.coverUrl} title={work.title} width={240} />
         {official && (
           <span className="shelf-card-only">
             <span>
@@ -31,7 +31,13 @@ export function ShelfCard({ work, rank }: { work: PublicWorkDto; rank?: number }
         )}
         {isNewWork(work) && <span className="work-new-badge">NEW</span>}
       </span>
-      <Text weight="semibold" display="block" maxLines={2} hasTruncateTooltip={false}>
+      <Text
+        weight="semibold"
+        display="block"
+        maxLines={2}
+        hasTruncateTooltip={false}
+        className="shelf-card-title"
+      >
         {work.title}
       </Text>
       <Text type="supporting" display="block" maxLines={1} hasTruncateTooltip={false}>

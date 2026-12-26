@@ -66,8 +66,11 @@
   gap: var(--space-4);
   padding-top: var(--space-6);
 }
-.studio-editor .ui-field textarea {
+/* The box grows with what is written, up to a point where it scrolls. */
+.studio-editor .ui-field.ui-field textarea {
+  field-sizing: content;
   min-height: 150px;
+  max-height: 420px;
 }
 .studio-group {
   border: 1px solid var(--line);
@@ -263,10 +266,10 @@
   overflow: hidden;
   background: var(--page);
 }
-.studio-work-cover img {
+.studio-work-cover.studio-work-cover img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 .studio-work-cover > span {
   display: grid;
@@ -511,6 +514,8 @@
   height: 100px;
 }
 .studio-work-cover .studio-stored-image {
+  /* Not a grid: a grid row takes the picture's own height and leaves a gap at the rounded corners. */
+  display: block;
   height: 100%;
 }
 .studio-image-frame > .studio-stored-image {
@@ -536,10 +541,13 @@
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.studio-work-list .studio-work:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) {
+  .studio-work-list .studio-work:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+  }
 }
+
 .studio-work-copy .studio-work-state {
   background: var(--accent-soft);
   color: var(--muted);
@@ -580,9 +588,12 @@
 .studio-work-actions > :not(.studio-work-edit) {
   position: relative;
 }
-.studio-work-list .studio-work-actions > :hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .studio-work-list .studio-work-actions > :hover {
+    color: var(--ink);
+  }
 }
+
 @media (pointer: coarse) {
   .studio-work-list .studio-work-actions > * {
     min-width: 44px;
@@ -711,10 +722,13 @@
   box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent-soft);
 }
-.studio-image-overview > button:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .studio-image-overview > button:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
 }
+
 @media (max-width: 1100px) {
   .studio-editor [data-editor-section='basic'] {
     grid-template-columns: minmax(0, 1fr) 220px;
@@ -742,7 +756,7 @@
     width: 180px;
     aspect-ratio: 2/3;
   }
-  .studio-list-page .studio-list-controls .ui-field {
+  .studio-list-controls.studio-list-controls .ui-field {
     width: 100%;
   }
   .studio-work-list .studio-work {
@@ -826,7 +840,7 @@
 }
 .studio-settlement-totals {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0 0 14px;
 }
@@ -897,7 +911,7 @@
 .studio-settlement-list li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
@@ -1024,7 +1038,6 @@
   margin: 12px 0;
   border-collapse: collapse;
   font-size: 12px;
-  word-break: keep-all;
 }
 .studio-overview th,
 .studio-overview td {
@@ -1043,4 +1056,8 @@
 .studio-overview th:last-child,
 .studio-overview td:last-child {
   padding-left: 14px;
+}
+/* A cover fills its frame as it does everywhere a reader sees it. */
+.studio-editor [data-editor-section='basic'] > .studio-image-field img {
+  object-fit: cover;
 }

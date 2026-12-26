@@ -2,7 +2,7 @@ import { locale, t } from '../../shared/language';
 import { useEffect, useState } from 'react';
 import { ExternalLink, Verified } from '../../ui/icons';
 import { ApiClientError, createApiClient } from '../../shared/apiClient';
-import { Button, Page } from '../../ui';
+import { Button, Loading, Page } from '../../ui';
 import { verifyCheckpoint, type PublicLedger } from './chainLedger';
 import './wallet.css';
 
@@ -46,7 +46,7 @@ export default function LedgerPage() {
       ) : data ? (
         <LedgerView data={data} />
       ) : (
-        <p role="status">{t('장부 기록을 불러오는 중…')}</p>
+        <Loading>{t('장부 기록을 불러오는 중…')}</Loading>
       )}
     </Page>
   );

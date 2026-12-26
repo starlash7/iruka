@@ -14,7 +14,6 @@
 }
 .work-start-action {
   margin-top: 16px;
-  box-shadow: var(--shadow-lg);
 }
 .work-action-error {
   font-size: 12px;
@@ -26,10 +25,6 @@
 .work-overview .reader-tagline {
   margin: 12px 0;
   color: var(--muted);
-}
-.work-overview .reader-chips {
-  gap: 8px;
-  margin: 18px 0 24px;
 }
 .work-page .reader-detail-section {
   scroll-margin-top: 24px;
@@ -47,20 +42,16 @@
   margin-top: 4px;
 }
 @media (max-width: 800px) {
-  .work-page {
-    padding-bottom: 160px;
-  }
   .work-start-action {
     position: fixed;
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    left: 16px;
-    right: 16px;
+    /* It stands on the menu, so no line of the page shows between the two. */
+    bottom: var(--bottom-nav);
+    left: 0;
+    right: 0;
     z-index: 4;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 22px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
     background: var(--surface);
-    box-shadow: var(--shadow-lg);
   }
   .work-conversation-buttons {
     display: grid;
@@ -71,12 +62,6 @@
     margin: 8px 0 0;
     text-align: center;
     font-size: 12px;
-  }
-}
-@media (max-width: 480px) {
-  .work-overview .reader-chips {
-    margin: 12px 0 0;
-    gap: 4px;
   }
 }
 .work-introduction-images {
@@ -159,10 +144,6 @@
   font-size: 14px;
   line-height: 1.7;
 }
-.work-overview .reader-chips {
-  margin: 16px 0;
-  gap: 6px;
-}
 .work-page .reader-detail-section {
   padding: 32px 0;
 }
@@ -244,21 +225,11 @@
   .work-overview h1 {
     font-size: 24px;
   }
-  .work-start-action {
-    bottom: calc(76px + env(safe-area-inset-bottom));
-  }
-  .work-page {
-    padding-bottom: 120px !important;
-  }
 }
 @media (max-width: 480px) {
   .work-overview .reader-tagline {
     font-size: 12px;
     margin-block: 10px;
-  }
-  .work-overview .reader-chips {
-    grid-column: 1/-1;
-    margin-bottom: 12px;
   }
   .work-overview .work-creator {
     font-size: 11px;
@@ -292,12 +263,6 @@
   }
   .work-gallery .story-image-trigger > img {
     aspect-ratio: 1;
-  }
-  .work-start-action {
-    left: 12px;
-    right: 12px;
-    padding: 10px;
-    border-radius: 18px;
   }
 }
 /* Detail page (2026-11 refresh): tinted hero card, pill actions, segmented tabs, accent-bar section cards. */
@@ -342,8 +307,8 @@
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 7px;
-  border-radius: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
   background: #120a0fe6;
   color: var(--accent);
   font-size: 11px;
@@ -385,28 +350,23 @@
 .work-page .work-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 20px;
   margin: 12px 0 0;
 }
-.work-page .work-tags a {
-  min-height: 0;
+.work-page .work-tags :is(a, button) {
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
   font-size: 13px;
-  color: var(--subtle);
+  color: var(--muted);
 }
-.work-page .work-tags a:hover {
-  color: var(--accent-ink);
+@media (hover: hover) {
+  .work-page .work-tags a:hover {
+    color: var(--accent-ink);
+  }
 }
-.work-page .work-tags button {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: var(--subtle);
-}
+
 .work-page .work-start-action {
   margin-top: 26px;
 }
@@ -432,11 +392,17 @@
 .work-favorite {
   flex-shrink: 0;
 }
-.work-page .work-favorite-button:hover,
 .work-page .work-favorite-button[aria-pressed='true'] {
   color: var(--accent-ink);
   border-color: var(--accent-line);
 }
+@media (hover: hover) {
+  .work-page .work-favorite-button:hover {
+    color: var(--accent-ink);
+    border-color: var(--accent-line);
+  }
+}
+
 .work-favorite-button[aria-pressed='true'] svg {
   color: var(--accent);
 }
@@ -518,11 +484,12 @@
   padding-bottom: 16px;
   background: var(--surface);
 }
+/* The tall press area leans into the card's own padding, so the title sits as high as the other cards' titles. */
 .work-page .work-guide > summary {
-  margin-bottom: 0;
+  margin-block: -11px;
 }
 .work-page .work-guide[open] > summary {
-  margin-bottom: 14px;
+  margin-bottom: 5px;
 }
 .work-page .work-guide .reader-prose {
   margin: 0;
@@ -616,9 +583,12 @@
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.start-opening:hover {
-  border-color: var(--accent-line);
+@media (hover: hover) {
+  .start-opening:hover {
+    border-color: var(--accent-line);
+  }
 }
+
 .start-opening.is-active {
   border-color: var(--accent);
   box-shadow: var(--ring);
@@ -696,7 +666,7 @@
   margin: 0;
   text-align: center;
   font-size: 11px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 .start-flow .reader-error {
   margin: 0;
@@ -769,9 +739,12 @@
   cursor: pointer;
   padding: 4px 6px;
 }
-.work-comment-meta button:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .work-comment-meta button:hover {
+    color: var(--accent);
+  }
 }
+
 .work-comment-list p {
   margin: 6px 0 0;
   font-size: 14px;
@@ -829,7 +802,7 @@
   padding: 2px 0;
   border-radius: 999px;
   background: var(--accent-fill);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -966,16 +939,6 @@
 }
 
 /* ---- Polish pass ---- */
-@media (max-width: 800px) {
-  .work-page .work-start-action {
-    background: var(--surface);
-    backdrop-filter: none;
-    border-color: var(--line);
-  }
-  .work-page {
-    padding-bottom: 160px;
-  }
-}
 .work-guide .reader-prose {
   max-width: none;
 }
@@ -1018,6 +981,7 @@
 }
 /* Reached endings show the picture; the badge sits in the corner so it never covers a face. */
 .work-endings li:has(.work-ending-art) {
+  min-height: 0;
   aspect-ratio: 4/5;
 }
 .work-endings li:has(.work-ending-art) > svg {
@@ -1113,7 +1077,6 @@
   line-height: 1.3;
   color: white;
   text-shadow: 0 3px 18px #000a;
-  word-break: keep-all;
 }
 .work-page .work-hero .reader-tagline {
   font-size: 18px;
@@ -1142,9 +1105,12 @@
 .reader .work-hero .work-tags :is(a, button) {
   color: #ffffffc7;
 }
-.reader .work-hero .work-tags :is(a, button):hover {
-  color: white;
+@media (hover: hover) {
+  .reader .work-hero .work-tags :is(a, button):hover {
+    color: white;
+  }
 }
+
 .work-hero .work-action-error {
   color: white;
 }
@@ -1202,5 +1168,66 @@
   }
   .work-page .work-cast strong {
     font-size: 14px;
+  }
+}
+
+/* On a computer who is in it, its endings and how to play stand beside the story. On a phone everything is one column in reading order. */
+.work-columns {
+  display: flex;
+  flex-direction: column;
+}
+.work-main,
+.work-aside {
+  display: contents;
+}
+#work-characters {
+  order: 1;
+}
+#work-gallery {
+  order: 2;
+}
+#work-openings {
+  order: 3;
+}
+#work-guide {
+  order: 4;
+}
+#work-episodes {
+  order: 5;
+}
+#work-endings {
+  order: 6;
+}
+#work-comments {
+  order: 7;
+}
+@media (min-width: 1101px) {
+  .work-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 32%);
+    gap: 16px;
+    align-items: start;
+  }
+  .work-main,
+  .work-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* Nothing to stand beside it: the story takes the whole width. */
+  .work-aside:empty {
+    display: none;
+  }
+  .work-columns:has(> .work-aside:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work-page .work-aside .work-cast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-aside .work-endings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-aside .work-endings li:has(.work-ending-art) {
+    aspect-ratio: 1;
   }
 }

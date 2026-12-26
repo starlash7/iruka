@@ -1,6 +1,6 @@
 import { locale, t } from '../../shared/language';
 import { useEffect, useMemo, useState } from 'react';
-import { Page, Button, Confirm } from '../../ui';
+import { Page, Button, Confirm, Loading, showSnackbar } from '../../ui';
 import type { RoutePageProps } from '../../routes/paths';
 import { createStudioClient } from './client';
 import { makeDraft } from './draft';
@@ -92,7 +92,7 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
           )}
         </div>
       )}
-      {loading && <p role="status">{t('불러오는 중…')}</p>}
+      {loading && <Loading>{t('불러오는 중…')}</Loading>}
       {!loading && works.some((work) => work.published) && (
         <>
           <InsightsOverview enabled={authEnabled} />
@@ -195,6 +195,7 @@ function StudioList({ authEnabled }: { authEnabled: boolean }) {
           onConfirm={async () => {
             await client.remove(removing.id);
             setWorks((items) => items.filter((item) => item.id !== removing.id));
+            showSnackbar(t('삭제했어요.'));
           }}
           onClose={() => setRemoving(null)}
         >

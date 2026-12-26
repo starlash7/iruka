@@ -1,10 +1,8 @@
 import { t } from '../../shared/language';
-import { useState } from 'react';
-import { Check, Share } from '../../ui/icons';
-import { Button } from '../../ui';
+import { Share } from '../../ui/icons';
+import { Button, showSnackbar } from '../../ui';
 /** Shares the work link: the system share sheet where available, otherwise copies it. */
 export function WorkShare({ title }: { title: string }) {
-  const [copied, setCopied] = useState(false);
   async function share() {
     const url = window.location.href.split('?')[0];
     try {
@@ -13,16 +11,15 @@ export function WorkShare({ title }: { title: string }) {
         return;
       }
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      showSnackbar(t('링크 복사됨'));
     } catch {
       /* dismissed */
     }
   }
   return (
     <Button variant="secondary" size="sm" onClick={() => void share()}>
-      {copied ? <Check size={16} /> : <Share size={16} />}
-      {copied ? t('링크 복사됨') : t('공유')}
+      <Share size={16} />
+      {t('공유')}
     </Button>
   );
 }

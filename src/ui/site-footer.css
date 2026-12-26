@@ -81,11 +81,14 @@
   border: 0;
   background: none;
 }
-.site-footer .footer-column a:hover {
-  color: var(--action-ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .site-footer .footer-column a:hover {
+    color: var(--action-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
+
 /* Mouse pointers get compact rows; touch keeps 44px targets. */
 @media (pointer: fine) {
   .site-footer .footer-column a {
@@ -106,7 +109,10 @@
 }
 @media (max-width: 800px) {
   .reader:not(.reader--chat) .site-footer {
-    margin-bottom: 80px;
+    margin-bottom: var(--bottom-nav);
+  }
+  .reader:has(.work-start-action) .site-footer.site-footer {
+    margin-bottom: calc(var(--bottom-nav) + 72px);
   }
 }
 @media (max-width: 480px) {

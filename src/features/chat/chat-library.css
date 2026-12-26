@@ -4,9 +4,12 @@
   justify-content: space-between;
   gap: 12px;
 }
-.library-heading h2 {
-  font-size: 20px;
-  margin: 0;
+.library-heading .ui-button {
+  flex: none;
+}
+/* Takes the focus only when the thing that had it is gone, so it needs no ring of its own. */
+.chat-library:focus {
+  outline: none;
 }
 .library-folder-tools {
   display: flex;
@@ -86,9 +89,6 @@
     justify-content: flex-end;
   }
 }
-.library-heading {
-  margin-bottom: 4px;
-}
 .reader .library-folders {
   flex-wrap: wrap;
   overflow: visible;
@@ -100,9 +100,12 @@
   border-radius: 18px;
   transition: border-color 0.15s;
 }
-.library-chats > li:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .library-chats > li:hover {
+    border-color: var(--line-strong);
+  }
 }
+
 .library-chat-link {
   display: flex;
   align-items: center;

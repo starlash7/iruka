@@ -1,7 +1,7 @@
 import { t } from '../../shared/language';
 import { useState } from 'react';
 import { Pencil, Trash } from '../../ui/icons';
-import { Button } from '../../ui';
+import { Button, Loading } from '../../ui';
 import type { StoryMemoryDto } from '../../shared/contracts';
 import type { ReaderApi } from '../discover/readerApi';
 import { useResource } from '../discover/useResource';
@@ -70,7 +70,7 @@ export function MemoryList({
     }
   }
   if (error) return <p role="alert">{error}</p>;
-  if (!notes) return <p role="status">{t('불러오는 중…')}</p>;
+  if (!notes) return <Loading>{t('불러오는 중…')}</Loading>;
   return (
     <div className="chat-memory-groups">
       <p>

@@ -5,7 +5,7 @@ export function WorkTags({ tags }: { tags: string[] }) {
   const { href } = useReader();
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="reader-chips work-tags">
+    <div className="work-tags">
       {(expanded ? tags : tags.slice(0, 6)).map((tag) => (
         <a key={tag} href={href(`/tags/${encodeURIComponent(tag)}`)}>
           #{tagLabel(tag)}

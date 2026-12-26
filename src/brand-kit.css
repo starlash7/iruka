@@ -204,11 +204,12 @@
   justify-content: center;
   min-width: 58px;
 }
-
-.brand-kit-download:hover,
-.brand-kit-copy:hover {
-  background: #dcecff;
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .brand-kit-download:hover,
+  .brand-kit-copy:hover {
+    background: #dcecff;
+    transform: translateY(-1px);
+  }
 }
 
 .brand-kit-color-grid {

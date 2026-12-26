@@ -42,7 +42,7 @@ export function HomeShelves({ shelves }: { shelves: readonly HomeShelf[] }) {
 }
 function Posters({ shelf, works }: { shelf: HomeShelf; works: readonly PublicWorkDto[] }) {
   return works.length ? (
-    <Carousel aria-label={shelf.title} gap={3} hasSnap>
+    <Carousel aria-label={shelf.title} gap={3} hasSnap hasEdgeFade={false}>
       {works.map((work, index) =>
         shelf.layout === 'wide' ? (
           <FeatureCard key={work.id} work={work} />

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Refresh } from '../../ui/icons';
 import { PearlIcon } from '../../ui/PearlIcon';
 import { StateArtwork } from '../../ui/StateArtwork';
-import { Button, Page } from '../../ui';
+import { Button, Loading, Page } from '../../ui';
 import type { CreditBalanceDto } from '../../shared/contracts';
 import type { CreditHistoryEntry } from '../../../server/credits/index';
 import './wallet.css';
@@ -52,7 +52,7 @@ export function WalletView({
         </Button>
       }
     >
-      {busy && <p role="status">{t('불러오는 중…')}</p>}
+      {busy && <Loading>{t('불러오는 중…')}</Loading>}
       {error && (
         <div className="credit-error" role="alert">
           <p>{error}</p>

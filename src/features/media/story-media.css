@@ -36,10 +36,15 @@
   opacity: 0;
   transition: opacity 0.15s;
 }
-.story-image-trigger:hover .story-image-hint,
 .story-image-trigger:focus-visible .story-image-hint {
   opacity: 1;
 }
+@media (hover: hover) {
+  .story-image-trigger:hover .story-image-hint {
+    opacity: 1;
+  }
+}
+
 .story-image-state {
   display: grid;
   place-items: center;

@@ -1,7 +1,7 @@
 import { t } from '../../../shared/language';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { StateArtwork } from '../../../ui/StateArtwork';
-import { Button, Input, Modal } from '../../../ui';
+import { Button, Confirm, Input, Loading, Modal, Page, showSnackbar } from '../../../ui';
 import type { PersonaDto } from '../../../shared/contracts';
 import { validatePersona, type PersonaClient } from './client';
 import './personas.css';
@@ -17,9 +17,8 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
   const pending = useRef(false);
-  const newButton = useRef<HTMLDivElement>(null);
+  const newButton = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -39,22 +38,15 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
       active = false;
     };
   }, [client, revision]);
-  useEffect(() => {
-    if (deleting || notice !== t('삭제했어요.')) return;
-    const frame = requestAnimationFrame(() => newButton.current?.querySelector('button')?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [deleting, notice]);
   function openEditor(persona: PersonaDto | 'new') {
     setName(persona === 'new' ? '' : persona.name);
     setDescription(persona === 'new' ? '' : persona.description);
     setError('');
-    setNotice('');
     setEditor(persona);
   }
   function closeDialog() {
     if (pending.current) return;
     setEditor(null);
-    setDeleting(null);
     setError('');
   }
   async function savePersona(event: FormEvent) {
@@ -79,7 +71,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
           : items.map((item) => (item.id === saved.id ? saved : item)),
       );
       setEditor(null);
-      setNotice(t('저장했어요.'));
+      showSnackbar(t('저장했어요.'));
     } catch {
       setError(t('저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'));
     } finally {
@@ -87,34 +79,29 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
       setBusy(false);
     }
   }
-  async function deletePersona() {
-    if (pending.current || !deleting) return;
-    pending.current = true;
-    setBusy(true);
-    setError('');
-    try {
-      await client.remove(deleting.id);
-      setPersonas((items) => items.filter((item) => item.id !== deleting.id));
-      setDeleting(null);
-      setNotice(t('삭제했어요.'));
-    } catch {
-      setError(t('삭제하지 못했어요. 다시 시도해 주세요.'));
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
+  async function deletePersona({ id }: PersonaDto) {
+    await client.remove(id).catch(() => {
+      throw new Error(t('삭제하지 못했어요. 다시 시도해 주세요.'));
+    });
+    setPersonas((items) => items.filter((item) => item.id !== id));
+    showSnackbar(t('삭제했어요.'));
+    // The button that opened the question is gone with its card.
+    requestAnimationFrame(() => newButton.current?.querySelector('button')?.focus());
   }
   return (
-    <div className="personas">
-      <div ref={newButton}>
-        <Button disabled={loading || !!loadError} onClick={() => openEditor('new')}>
-          {t('새 페르소나')}
-        </Button>
-      </div>
-      <p role="status" className="persona-notice">
-        {notice}
-      </p>
-      {loading && <p role="status">{t('불러오는 중…')}</p>}
+    <Page
+      className="personas"
+      title={t('내 페르소나')}
+      description={t('이야기 속 나의 모습을 관리하는 곳이에요.')}
+      actions={
+        <span ref={newButton}>
+          <Button disabled={loading || !!loadError} onClick={() => openEditor('new')}>
+            {t('새 페르소나')}
+          </Button>
+        </span>
+      }
+    >
+      {loading && <Loading>{t('불러오는 중…')}</Loading>}
       {loadError && (
         <div>
           <p role="alert">{loadError}</p>
@@ -149,11 +136,7 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
                   variant="ghost"
                   size="sm"
                   aria-label={t('{name} 삭제', { name: persona.name })}
-                  onClick={() => {
-                    setError('');
-                    setNotice('');
-                    setDeleting(persona);
-                  }}
+                  onClick={() => setDeleting(persona)}
                 >
                   {t('삭제')}
                 </Button>
@@ -199,33 +182,17 @@ export function PersonaManager({ client }: { client: PersonaClient }) {
           </div>
         </form>
       </Modal>
-      <Modal
-        initialFocus="[data-dialog-cancel]"
-        open={!!deleting}
-        title={t('페르소나 삭제')}
-        onClose={closeDialog}
-      >
-        <div className="persona-form" aria-busy={busy}>
-          <p className="persona-description">
-            {t('‘{name}’ 페르소나를 삭제할까요?', { name: deleting?.name })}
-          </p>
-          {error && <p role="alert">{error}</p>}
-          <div className="persona-actions">
-            <Button
-              variant="secondary"
-              data-dialog-cancel
-              autoFocus
-              disabled={busy}
-              onClick={closeDialog}
-            >
-              {t('취소')}
-            </Button>
-            <Button disabled={busy} onClick={deletePersona}>
-              {busy ? t('삭제 중…') : t('삭제')}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    </div>
+      {deleting && (
+        <Confirm
+          title={t('페르소나 삭제')}
+          action={t('삭제')}
+          busyAction={t('삭제 중…')}
+          onConfirm={() => deletePersona(deleting)}
+          onClose={() => setDeleting(null)}
+        >
+          {t('‘{name}’ 페르소나를 삭제할까요?', { name: deleting.name })}
+        </Confirm>
+      )}
+    </Page>
   );
 }

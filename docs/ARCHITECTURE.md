@@ -98,7 +98,7 @@ Messages point to their parent, so a chat is a tree and a path is a walk from on
 
 <img src="assets/readme-quality-en.webp" alt="How quality is checked. Every change passes behavior, screen and code checks, and readings with a real model turn into new checks">
 
-`npm run eval` runs core behavior against the real API, an in-memory database and the official manuscripts, with scripted model answers. It answers yes or no, for example whether a promise from the first scene still reaches the model once the scene itself no longer fits. `npm run eval:screens` opens the main screens in a real browser at three widths and two languages. How well a real model follows its brief is judged separately: `npm run eval:live` has the live model read two stories and a different model grade them, after that grader has shown it can tell a broken chat from a good one.
+`npm run eval` runs core behavior against the real API, an in-memory database and the official manuscripts, with scripted model answers. It answers yes or no, for example whether a promise from the first scene still reaches the model once the scene itself no longer fits. `npm run eval:screens` opens the main screens in a real browser at four widths and two languages. How well a real model follows its brief is judged separately: `npm run eval:live` has the live model read two stories and a different model grade them, after that grader has shown it can tell a broken chat from a good one.
 
 ## Measurements
 

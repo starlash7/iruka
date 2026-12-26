@@ -6,6 +6,11 @@
   line-height: 1.5;
   min-height: 100dvh;
 }
+/* In a dialog it is a form, not a page: only as tall as what it holds. */
+.ui-modal .reader.reader {
+  min-height: 0;
+  background: none;
+}
 .reader * {
   box-sizing: border-box;
 }
@@ -111,11 +116,17 @@
   font-weight: 500;
   font-size: 14px;
 }
-.reader-sidebar nav a[aria-current],
-.reader-sidebar nav a:hover {
+.reader-sidebar nav a[aria-current] {
   background: var(--accent-soft);
   color: var(--action-ink);
 }
+@media (hover: hover) {
+  .reader-sidebar nav a:hover {
+    background: var(--accent-soft);
+    color: var(--action-ink);
+  }
+}
+
 .reader-account {
   display: flex;
   gap: 10px;
@@ -225,10 +236,13 @@
   object-fit: cover;
   display: block;
 }
-.reader-cover:hover {
-  outline: 2px solid var(--action-ink);
-  outline-offset: 3px;
+@media (hover: hover) {
+  .reader-cover:hover {
+    outline: 2px solid var(--action-ink);
+    outline-offset: 3px;
+  }
 }
+
 .reader-cover-fallback {
   height: 100%;
   min-height: 80px;
@@ -258,13 +272,24 @@
 .reader-card-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 20px;
   margin-top: 5px;
   font-size: 12px;
   color: var(--muted);
 }
+/* Tags are words in a row: they start at the edge of the text above, and a finger may land in the space between them. */
 .reader-card-tags a {
+  position: relative;
   padding: 8px 0;
+}
+.reader-card-tags a::after,
+.work-page .work-tags :is(a, button)::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: max(100% + 16px, 44px);
+  translate: -50%;
 }
 .reader-rank {
   position: absolute;
@@ -434,6 +459,11 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+@media (min-width: 1700px) {
+  .reader-work-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 @media (max-width: 1050px) {
   .reader-layout {
     grid-template-columns: 200px minmax(0, 1fr);
@@ -472,8 +502,8 @@
     justify-content: space-around;
     background: var(--surface);
     border-top: 1px solid var(--line);
-    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
-    box-shadow: var(--shadow-sm);
+    height: var(--bottom-nav);
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom));
   }
   .reader-mobile-nav a {
     display: flex;
@@ -534,9 +564,6 @@
   }
 }
 
-.reader .ui-modal {
-}
-
 .reader-top-actions {
   display: flex;
   gap: 12px;
@@ -568,13 +595,19 @@
 .reader-cover img {
   transition: transform 0.2s ease;
 }
-.reader-cover:hover img {
-  transform: scale(1.025);
+@media (hover: hover) {
+  .reader-cover:hover img {
+    transform: scale(1.025);
+  }
 }
-.reader-work h3 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+
+@media (hover: hover) {
+  .reader-work h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
+
 .reader-sidebar nav a[aria-current] {
   font-weight: 600;
 }
@@ -643,8 +676,10 @@
   .reader-cover img {
     transition: none;
   }
-  .reader-cover:hover img {
-    transform: none;
+  @media (hover: hover) {
+    .reader-cover:hover img {
+      transform: none;
+    }
   }
 }
 /* Shared shell and collection rhythm. Feature pages use the same content rails. */
@@ -663,9 +698,12 @@
 .reader-sidebar nav a[aria-current] svg {
   color: var(--accent-ink);
 }
-.reader-sidebar nav a:hover svg {
-  color: var(--accent-ink);
+@media (hover: hover) {
+  .reader-sidebar nav a:hover svg {
+    color: var(--accent-ink);
+  }
 }
+
 .reader-nav-mark {
   width: 22px;
   height: 22px;
@@ -920,19 +958,11 @@
   .reader-feature-content {
     min-height: calc(100dvh - 68px);
   }
-  .reader:not(.reader--chat) {
-    padding-bottom: 72px;
-  }
-  /* Room for the bottom menu, which a dialog does not have. */
-  .ui-modal .reader:not(.reader--chat) {
-    padding-bottom: 0;
-  }
   .reader-top-actions a {
     min-width: 44px;
   }
   .reader-mobile-nav {
     box-shadow: var(--shadow-sm);
-    padding-top: 7px;
   }
   .reader-work-grid--small .reader-work {
     display: block;
@@ -1052,9 +1082,12 @@
   color: inherit;
   text-decoration: none;
 }
-.notice-list a:hover {
-  border-color: var(--accent-line);
+@media (hover: hover) {
+  .notice-list a:hover {
+    border-color: var(--accent-line);
+  }
 }
+
 .notice-list li.is-unread a {
   background: var(--accent-soft);
   border-color: var(--accent-line);
@@ -1095,32 +1128,36 @@
   }
 }
 
-/* --bleed pulls a banner from the content column out to both edges of the page area. */
-.reader-content {
+/* The search on top, the page and the footer stand in one column, so they keep one left edge on any screen.
+   --bleed pulls a banner from that column out to both edges of the page area. */
+.reader-main {
   --rail: 224px;
   --side: 40px;
-  --column: 1240px;
-  --bleed: calc(min(0px, (var(--column) - 100vw + var(--rail))/2) - var(--side));
-}
-.reader-content.work-page {
-  --column: 1000px;
-}
-.reader-main {
+  --column: 1560px;
+  --edge: calc(max(0px, (100% - var(--column)) / 2) + var(--side));
+  --bleed: calc(min(0px, (var(--column) - 100vw + var(--rail)) / 2) - var(--side));
   overflow-x: clip;
 }
+.reader-content.reader-content {
+  max-width: var(--column);
+}
+.reader-top.reader-top,
+.site-footer.site-footer {
+  padding-inline: var(--edge);
+}
 @media (max-width: 1050px) {
-  .reader-content {
+  .reader-main {
     --rail: 200px;
     --side: 24px;
   }
 }
 @media (max-width: 800px) {
-  .reader-content {
+  .reader-main {
     --rail: 0px;
   }
 }
 @media (max-width: 480px) {
-  .reader-content {
+  .reader-main {
     --side: 16px;
   }
 }

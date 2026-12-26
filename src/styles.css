@@ -41,6 +41,10 @@
   --shadow-art: 0 10px 32px #0007;
   --shadow-accent: 0 4px 14px #ff2d7a38;
   --ring: 0 0 0 3px var(--accent-fill);
+  /* How things come and go (design.md): quick for a touch, slower for a window. */
+  --ease-in: cubic-bezier(0, 0, 0.15, 1);
+  /* How tall the menu at the bottom of a phone is, with the round edge of the screen under it. */
+  --bottom-nav: calc(57px + max(8px, env(safe-area-inset-bottom)));
 }
 * {
   box-sizing: border-box;
@@ -48,14 +52,25 @@
 body {
   margin: 0;
   min-width: 0;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  /* Korean may break anywhere by default, which cuts words in two; and the last line keeps more than one word. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+:where(h1, h2, h3) {
+  text-wrap: balance;
 }
 a:where(:not([data-astryx-theme] *)) {
   color: var(--action-ink);
   text-decoration: none;
 }
-a:where(:not([data-astryx-theme] *)):hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a:where(:not([data-astryx-theme] *)):hover {
+    text-decoration: underline;
+  }
 }
+
 :is(button, input):where(:not([data-astryx-theme] *)) {
   font: inherit;
 }
@@ -68,9 +83,12 @@ button:where(:not([data-astryx-theme] *)) {
   background: var(--accent-line);
   cursor: pointer;
 }
-button:where(:not([data-astryx-theme] *)):hover:not(:disabled) {
-  background: var(--accent-line);
+@media (hover: hover) {
+  button:where(:not([data-astryx-theme] *)):hover:not(:disabled) {
+    background: var(--accent-line);
+  }
 }
+
 button:where(:not([data-astryx-theme] *)):disabled {
   color: var(--muted);
   background: var(--accent-soft);
@@ -311,6 +329,10 @@ h3:where(:not([data-astryx-theme] *)) {
   background: var(--surface);
   color: var(--action-ink);
 }
+.ui-button--danger.ui-button--danger {
+  background: var(--danger);
+  color: white;
+}
 .ui-button--ghost.ui-button--ghost {
   background: transparent;
   color: var(--action-ink);
@@ -466,11 +488,17 @@ h3:where(:not([data-astryx-theme] *)) {
   font-size: 13px;
   font-weight: 500;
 }
-.ui-select--chip:hover:not(:disabled),
 .ui-select--chip[aria-expanded='true'] {
   border-color: var(--accent-line);
   background: var(--accent-soft);
 }
+@media (hover: hover) {
+  .ui-select--chip:hover:not(:disabled) {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+}
+
 .ui-select.ui-select--chip[aria-expanded='true'] {
   outline: 0;
   box-shadow: var(--ring);
@@ -628,10 +656,13 @@ input[type='number']::-webkit-inner-spin-button {
   white-space: nowrap;
   text-decoration: none;
 }
-.ui-tabs [role='tablist'] > [role='tab']:hover:not([aria-selected='true']),
-.work-section-nav.work-section-nav > a:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .ui-tabs [role='tablist'] > [role='tab']:hover:not([aria-selected='true']),
+  .work-section-nav.work-section-nav > a:hover {
+    color: var(--ink);
+  }
 }
+
 .ui-tabs [role='tablist'] > [role='tab'][aria-selected='true'] {
   background: var(--surface);
   color: var(--action-ink);
@@ -654,6 +685,10 @@ input[type='number']::-webkit-inner-spin-button {
   border-radius: var(--radius-xl);
   color: var(--ink);
   background: var(--surface);
+  overscroll-behavior: contain;
+}
+.ui-modal--ask {
+  width: min(400px, calc(100% - 32px));
 }
 .ui-modal::backdrop {
   background: #120a0f66;
@@ -663,8 +698,9 @@ input[type='number']::-webkit-inner-spin-button {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
+  margin-bottom: 8px;
 }
-.ui-modal-header h2 {
+.ui-modal-header.ui-modal-header h2 {
   margin: 0;
 }
 .ui-confirm {
@@ -683,6 +719,103 @@ input[type='number']::-webkit-inner-spin-button {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+/* On a phone a window comes up from the bottom, where the thumb is. A question stays in the middle, its answers side by side. */
+@media (max-width: 600px) {
+  .ui-modal:not(.ui-modal--ask),
+  .chat-room .chat-settings {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    margin: 0;
+    padding: 20px 16px max(24px, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .ui-confirm > div > .ui-button {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-modal,
+  .chat-settings {
+    animation: ui-rise 0.25s var(--ease-in);
+  }
+  .ui-modal::backdrop {
+    animation: ui-appear 0.25s var(--ease-in);
+  }
+  @media (max-width: 600px) {
+    .ui-modal:not(.ui-modal--ask),
+    .chat-room .chat-settings {
+      animation: ui-slide 0.3s var(--ease-in);
+    }
+  }
+}
+@keyframes ui-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes ui-slide {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes ui-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* A quick answer never shows that it was waited for. */
+.ui-loading {
+  animation: ui-appear 0.2s 0.4s both;
+}
+/* Says what just worked, above whatever stands at the bottom of the page. */
+.ui-snackbar {
+  position: fixed;
+  inset: auto 16px calc(var(--below, 0px) + 24px);
+  width: fit-content;
+  max-width: min(480px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 12px 18px 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--night);
+  color: white;
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ui-snackbar:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-snackbar > svg {
+  flex-shrink: 0;
+  color: var(--accent-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-snackbar {
+    animation: ui-rise 0.2s var(--ease-in);
+  }
+}
+body:has(.chat-composer) {
+  --below: 96px;
+}
+@media (max-width: 800px) {
+  body:has(.reader-mobile-nav) {
+    --below: var(--bottom-nav);
+  }
+  body:has(.work-start-action) {
+    --below: calc(var(--bottom-nav) + 72px);
+  }
+  body:has(.chat-composer) {
+    --below: 96px;
+  }
 }
 .ui-work-card {
   overflow: hidden;
@@ -737,7 +870,4 @@ input[type='number']::-webkit-inner-spin-button {
   .empty-state {
     padding: var(--space-6);
   }
-}
-.ui-modal-header {
-  align-items: center;
 }

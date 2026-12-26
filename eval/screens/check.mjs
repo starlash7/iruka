@@ -87,10 +87,13 @@ export async function findProblems(touch, within) {
       problems.push(`그림이 안 나옴: ${image.getAttribute('src')?.slice(0, 80)}`);
   // One role, one look (design.md): a button has one of three sizes, a row of choices is chips, and tabs sit on one track.
   const root = getComputedStyle(document.documentElement),
-    probe = document.body.appendChild(document.createElement('i')),
+    probe = document.createElement('i'),
     paint = (role) => {
+      document.body.append(probe);
       probe.style.color = root.getPropertyValue(`--${role}`);
-      return getComputedStyle(probe).color;
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
     },
     [accent, surface, fill, picked, pickedInk, muted, edge] = [
       'accent',
@@ -101,7 +104,6 @@ export async function findProblems(touch, within) {
       'muted',
       'line-strong',
     ].map(paint);
-  probe.remove();
   const look = (element) => {
       const style = getComputedStyle(element);
       return {
@@ -188,6 +190,241 @@ export async function findProblems(touch, within) {
       [...list.querySelectorAll('[role="option"]')].some((option) => option.offsetHeight < 44)
     )
       problems.push('펼친 목록의 터치 영역이 작음');
+  }
+  // Korean breaks between words, never inside one, and every word stands out enough from what it is written on (SEED: Lc 60).
+  const flat = (color) => (color.match(/[\d.]+/g) ?? []).map(Number),
+    light = ([red, green, blue]) => {
+      const sum =
+        0.2126729 * (red / 255) ** 2.4 +
+        0.7151522 * (green / 255) ** 2.4 +
+        0.072175 * (blue / 255) ** 2.4;
+      return sum > 0.022 ? sum : sum + (0.022 - sum) ** 1.414;
+    },
+    // APCA 0.1.9, the measure the guide uses.
+    contrast = (words, ground) => {
+      const [ink, back] = [light(words), light(ground)],
+        gap =
+          back > ink
+            ? (back ** 0.56 - ink ** 0.57) * 1.14 - 0.027
+            : (ink ** 0.62 - back ** 0.65) * 1.14 - 0.027;
+      return Math.max(0, gap * 100);
+    },
+    ground = (element) => {
+      for (let parent = element; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent),
+          color = flat(style.backgroundColor);
+        // On a picture the ground differs from spot to spot, so that is looked at in the pictures.
+        if (
+          style.backgroundImage !== 'none' ||
+          (color.length === 4 && color[3] > 0) ||
+          parent.matches('.reader--chat,.work-hero,[class*="card-cover"],[class*="masthead"]') ||
+          [...parent.children].some(
+            (item) =>
+              item.tagName === 'IMG' &&
+              !item.contains(element) &&
+              getComputedStyle(item).position === 'absolute',
+          )
+        )
+          return null;
+        if (color.length === 3) return color;
+      }
+      return null;
+    },
+    texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+    const element = node.parentElement;
+    if (
+      !node.data.trim() ||
+      element.closest('script,style,.home-sr-only,.reader-cover-fallback') ||
+      !visible(element)
+    )
+      continue;
+    // A line may turn after a slash or a middle dot, as in "신뢰·평판".
+    for (const { 0: word, index } of node.data.matchAll(/[^\s/·]+/g)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const parts = [...range.getClientRects()].filter((box) => box.width > 1),
+        lines = new Set(parts.map((box) => Math.round(box.top)));
+      if (lines.size < 2) continue;
+      // A word wider than its box has to turn somewhere.
+      let block = element;
+      while (getComputedStyle(block).display === 'inline') block = block.parentElement;
+      const style = getComputedStyle(block),
+        room = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (parts.reduce((sum, box) => sum + box.width, 0) < room)
+        problems.push(`낱말이 두 줄로 잘림: "${word}" ${name(element).split(' ')[0]}`);
+    }
+    if (element.closest(':disabled,[aria-disabled="true"]')) continue;
+    const back = ground(element),
+      ink = flat(getComputedStyle(element).color);
+    if (back && ink.length === 3 && contrast(ink, back) < 60)
+      problems.push(
+        `글이 흐려 읽기 어려움(Lc ${Math.round(contrast(ink, back))}): "${node.data.trim().slice(0, 20)}"`,
+      );
+  }
+  // On a phone a window comes up from the bottom, within reach of the thumb. Only a question stands in the middle.
+  const asks = document.querySelector('dialog[open] .ui-confirm');
+  if (width <= 600)
+    for (const sheet of document.querySelectorAll('dialog[open],.chat-settings')) {
+      if (!visible(sheet) || sheet.querySelector('.ui-confirm')) continue;
+      const box = sheet.getBoundingClientRect();
+      if (Math.abs(box.bottom - innerHeight) > 1 || box.left > 1 || box.right < width - 1)
+        problems.push('휴대폰에서 창이 아래에 붙지 않음');
+      if (box.height > innerHeight * 0.9 + 1)
+        problems.push('아래에서 올라온 창이 화면의 90%를 넘음');
+      if (!sheet.querySelector(`button[aria-label]`))
+        problems.push('아래에서 올라온 창에 닫기가 없음');
+    }
+  // One line of words needs one line of height, and the close button stands on the line of the title.
+  for (const item of document.querySelectorAll(
+    'dialog[open] :is(input,.ui-select,.ui-button),.chat-settings :is(input,.ui-select,.ui-button)',
+  ))
+    if (visible(item) && item.offsetHeight > 80)
+      problems.push(`창 안의 칸이나 버튼이 늘어남(${item.offsetHeight}px): ${name(item)}`);
+  for (const head of document.querySelectorAll('.ui-modal-header')) {
+    const [title, close] = [head.querySelector('h2'), head.querySelector('button')];
+    if (!title || !close || !visible(close)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const line = range.getClientRects()[0],
+      box = close.getBoundingClientRect(),
+      off = Math.round(box.top + box.height / 2 - (line.top + line.height / 2));
+    if (Math.abs(off) > 2) problems.push(`닫기 버튼이 제목 줄과 어긋남(${off}px)`);
+  }
+  if (asks) {
+    const last = [...asks.querySelectorAll('.ui-button')].at(-1);
+    if (getComputedStyle(last).backgroundColor !== paint('danger'))
+      problems.push(`지우는 버튼이 다른 버튼과 구별되지 않음: ${name(last)}`);
+  }
+  // The start button and the menu under it are one block: no line of the story shows between them.
+  const start = document.querySelector('.work-start-action'),
+    under = document.querySelector('.reader-mobile-nav');
+  if (start && under && visible(under) && getComputedStyle(start).position === 'fixed') {
+    const gap = under.getBoundingClientRect().top - start.getBoundingClientRect().bottom;
+    if (gap > 0.1 || gap < -2)
+      problems.push(`시작 버튼과 아래 메뉴 사이로 글이 보임(${Math.round(gap)}px)`);
+  }
+  // At the end of the page the wave stands on the menu, with no empty band under it.
+  const foot = document.querySelector('.site-footer');
+  if (foot && under && visible(under)) {
+    const spare =
+        document.documentElement.scrollHeight - scrollY - foot.getBoundingClientRect().bottom,
+      need = under.offsetHeight + (start ? start.offsetHeight : 0);
+    if (Math.abs(spare - need) > 4)
+      problems.push(`페이지 끝과 아래 메뉴 사이가 비거나 겹침(${Math.round(spare - need)}px)`);
+  }
+  // On a computer the search on top, the page and the footer share one left edge, however wide the screen.
+  const page = document.querySelector('.reader-content');
+  if (width > 1000 && page && foot && !page.querySelector('.login-panel,.login-card')) {
+    const inside = (element, side) =>
+        element.getBoundingClientRect()[side] +
+        parseFloat(getComputedStyle(element)[side === 'left' ? 'paddingLeft' : 'paddingRight']) *
+          (side === 'left' ? 1 : -1),
+      top = document.querySelector('.reader-top');
+    for (const side of ['left', 'right']) {
+      const edges = [top, page, foot].map((element) => Math.round(inside(element, side)));
+      if (Math.max(...edges) - Math.min(...edges) > 1)
+        problems.push(
+          `머리, 본문, 푸터의 ${side === 'left' ? '왼쪽' : '오른쪽'} 선이 다름(${edges.join(', ')})`,
+        );
+    }
+    if (edgesOff(document.querySelector('.work-main'), document.querySelector('.work-aside')))
+      problems.push('작품 화면의 오른쪽이 비어 있음');
+    // A row of covers shows whole covers; the arrow says there is more.
+    for (const row of document.querySelectorAll('.home-shelf [aria-roledescription="carousel"]')) {
+      const { right } = row.getBoundingClientRect();
+      if (
+        [...row.querySelectorAll('.shelf-card,.feature-card')].some((card) => {
+          const box = card.getBoundingClientRect();
+          return box.left < right - 1 && box.right > right + 1;
+        })
+      )
+        problems.push(`줄 끝의 표지가 잘림: ${row.getAttribute('aria-label')}`);
+      // Few works get larger cards, so the row is not left half empty.
+      const cards = [...row.querySelectorAll('.shelf-card,.feature-card,.shelf-spotlight-card')];
+      if (cards.at(-1)?.getBoundingClientRect().right < right - 60)
+        problems.push(`줄의 오른쪽이 비어 있음: ${row.getAttribute('aria-label')}`);
+    }
+  }
+  // Cards in one list keep apart: a minimum height with a fixed shape once made endings lie on each other.
+  for (const list of document.querySelectorAll('.work-endings,.work-cast,.reader-work-grid')) {
+    const boxes = [...list.children].map((item) => item.getBoundingClientRect());
+    if (
+      boxes.some(
+        (box, i) => i && box.top < boxes[i - 1].bottom - 1 && box.left < boxes[i - 1].right - 1,
+      )
+    )
+      problems.push(`카드끼리 겹침: ${list.className}`);
+  }
+  // On a computer a box for long writing shows a few lines of it, not one and a half.
+  if (width > 1000)
+    for (const box of document.querySelectorAll('.studio-editor .ui-field textarea'))
+      if (visible(box) && box.clientHeight < 120)
+        problems.push(`긴 글 칸이 낮음(${box.clientHeight}px): ${name(box)}`);
+  // An ending's badge never lies on its name.
+  for (const ending of document.querySelectorAll('.work-endings li')) {
+    const badge = ending.querySelector(':scope > svg')?.getBoundingClientRect();
+    if (!badge) continue;
+    for (const text of ending.querySelectorAll('span,strong')) {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const words = range.getBoundingClientRect();
+      if (words.right > badge.left && words.left < badge.right && words.top < badge.bottom - 1)
+        problems.push(`엔딩 이름이 표시에 가려짐: ${text.textContent}`);
+    }
+  }
+  // The page's own title already says what the list is.
+  if (document.querySelector('.library-heading h2'))
+    problems.push('내 대화 화면의 제목이 두 번 나옴');
+  // Badges that stand together have one shape.
+  const badges = [...document.querySelectorAll('.home-masthead-badge,.work-new-badge,.work-only')];
+  if (new Set(badges.map((badge) => getComputedStyle(badge).borderRadius)).size > 1)
+    problems.push('배지 모양이 서로 다름');
+  function edgesOff(main, aside) {
+    return (
+      document.querySelector('.work-hero') &&
+      (!main ||
+        !aside ||
+        aside.getBoundingClientRect().left < main.getBoundingClientRect().right ||
+        Math.abs(aside.getBoundingClientRect().right - inner(page)) > 1)
+    );
+  }
+  function inner(element) {
+    return (
+      element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight)
+    );
+  }
+  // The words of a badge stand in its middle.
+  for (const badge of document.querySelectorAll(
+    '.shelf-card-only,.work-only,.work-new-badge,.home-masthead-badge',
+  )) {
+    if (!visible(badge)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(badge);
+    const words = range.getBoundingClientRect(),
+      box = badge.getBoundingClientRect(),
+      off = words.top + words.height / 2 - (box.top + box.height / 2);
+    if (Math.abs(off) > 1)
+      problems.push(`표시 글자가 가운데에서 벗어남(${off.toFixed(1)}px): ${name(badge)}`);
+  }
+  // Tags start where the text above them starts and stand evenly apart.
+  for (const row of document.querySelectorAll('.work-tags,.reader-card-tags')) {
+    const tags = [...row.children].filter(visible).map((item) => {
+      const range = document.createRange();
+      range.selectNodeContents(item);
+      return range.getBoundingClientRect();
+    });
+    if (!tags.length) continue;
+    if (Math.abs(tags[0].left - row.getBoundingClientRect().left) > 1)
+      problems.push('태그가 위 글보다 안쪽에서 시작함');
+    const gaps = tags
+      .slice(1)
+      .flatMap((box, index) =>
+        Math.abs(box.top - tags[index].top) < 2 ? [Math.round(box.left - tags[index].right)] : [],
+      );
+    if (gaps.length && Math.max(...gaps) - Math.min(...gaps, 20) > 2)
+      problems.push(`태그 사이가 고르지 않음(${gaps.join(', ')}px)`);
   }
   // The language is changed at the top of every page, left of the bell, and only there.
   const top = document.querySelector('.reader-top');

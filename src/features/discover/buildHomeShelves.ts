@@ -48,14 +48,16 @@ export function buildHomeShelves({
   only: readonly PublicWorkDto[];
   ranking: readonly PublicWorkDto[];
 }): HomeShelf[] {
+  const english = uniqueWorks(works.filter(isEnglish));
   const shelves: HomeShelf[] = [
     ...(language() === 'en'
       ? [
           {
             id: 'english',
-            layout: 'poster' as const,
+            // Three covers leave half of a computer's row empty; three large cards fill it.
+            layout: english.length > 3 ? ('poster' as const) : ('wide' as const),
             title: t('영어로 읽을 수 있는 이야기'),
-            works: uniqueWorks(works.filter(isEnglish)),
+            works: english,
             moreHref: `/tags/${englishTag}`,
           },
         ]

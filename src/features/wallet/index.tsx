@@ -11,7 +11,7 @@ import { WalletView } from './WalletView';
 import { PearlShop } from './PearlShop';
 import { EntryVerify } from './EntryVerify';
 import type { PackagesDto } from './chainLedger';
-import { Page } from '../../ui';
+import { Loading, Page } from '../../ui';
 
 export default function WalletPage({ authEnabled }: RoutePageProps) {
   if (!authEnabled)
@@ -27,7 +27,7 @@ function AuthenticatedWallet() {
   if (!ready)
     return (
       <Page title={t('내 펄')}>
-        <p role="status">{t('로그인을 확인하는 중…')}</p>
+        <Loading>{t('로그인을 확인하는 중…')}</Loading>
       </Page>
     );
   if (!authenticated || !user)

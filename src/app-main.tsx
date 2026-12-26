@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { privyConfig } from './privyConfig';
+import { answerPresses } from './ui/press';
+import { Snackbar } from './ui/Snackbar';
 import './styles.css';
 import './ui/touch-targets.css';
 
@@ -17,5 +19,11 @@ export function renderApplication(root: HTMLElement) {
     <App />
   );
 
-  ReactDOM.createRoot(root).render(<React.StrictMode>{app}</React.StrictMode>);
+  answerPresses();
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
+      {app}
+      <Snackbar />
+    </React.StrictMode>,
+  );
 }
