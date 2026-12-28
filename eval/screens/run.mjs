@@ -331,6 +331,75 @@ async function survive() {
   tab.close();
   return problems;
 }
+/** What an older version of the site left in the browser may not fit this one. The reader should not notice. */
+async function outdated() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [];
+  for (const left of ['{"old":true}', '[{"id":"old"}]'])
+    for (const path of ['/', '/search']) {
+      await tab.open(
+        site.url + path,
+        `for(const key of ['works','works-only','ranking'])localStorage.setItem('iruka:cache:'+key,'${left}')`,
+      );
+      if (!(await tab.until(`!document.querySelector('.screen-guard')&&${ready}`, 8000)))
+        problems.push(`옛 목록 ${left}이 남아 있으면 ${path}가 열리지 않음`);
+    }
+  tab.close();
+  return problems;
+}
+/** Chrome's own translation swaps our words for its tags. Reading and writing go on all the same. */
+async function translated() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [],
+    // Like Chrome it goes on while the page is still filling up, and leaves words it already did alone.
+    translate = `setInterval(()=>{if(!document.body)return;const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),texts=[];while(walk.nextNode())if(walk.currentNode.data.trim()&&!walk.currentNode.parentElement.closest('font,script,style,textarea'))texts.push(walk.currentNode);for(const text of texts){const word=document.createElement('font');word.textContent=text.data;text.replaceWith(word)}},15)`,
+    write = (field, text) =>
+      `(()=>{const field=document.querySelector('${field}');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,'${text}');field.dispatchEvent(new Event('input',{bubbles:true}))})()`;
+  for (const [path, field, send] of [
+    [`/works/${site.chats.ko.work}`, '.work-comment-form textarea'],
+    [`/chat/${site.chats.ko.old}`, '.chat-composer textarea', '.chat-send'],
+  ]) {
+    await visit(tab, { path, language: 'ko', before: translate });
+    if (!(await tab.until(`document.querySelector('${field}')`, 3000))) {
+      problems.push(`번역하면 ${path.split('/')[1]} 화면이 깨짐`);
+      continue;
+    }
+    if (!(await tab.run("!!document.querySelector('#main font')"))) problems.push('번역되지 않음');
+    await tab.run(write(field, '번역된 화면에서 쓴 말'));
+    await wait(150);
+    // A comment is only written: posting one would make the next check wait for its turn.
+    if (send) await tab.run(`document.querySelector('${send}')?.click()`);
+    const kept = send
+      ? "document.querySelector('.chat-messages')?.innerText.includes('번역된 화면에서 쓴 말')"
+      : `document.querySelector('${field}')?.value==='번역된 화면에서 쓴 말'`;
+    if (!(await tab.until(kept, 4000)))
+      problems.push(`번역된 ${path.split('/')[1]} 화면에서 쓴 말이 사라짐`);
+    await wait(500);
+    problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+  }
+  tab.close();
+  return problems;
+}
+/** The page arrives and the app does not. That used to stay white for good. */
+async function noApp() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [];
+  await tab.block(['*/assets/app-main-*.js']);
+  await tab.open(site.url, '');
+  if (
+    !(await tab.until(
+      "(()=>{const link=document.querySelector('.boot a');return link&&getComputedStyle(link).visibility==='visible'&&document.querySelector('.boot').innerText.includes('불러오지 못했어요')})()",
+      5000,
+    ))
+  )
+    problems.push('앱을 받지 못했는데 안내가 없음');
+  writeFileSync(`${folder}no-app-1280-ko.png`, await tab.picture());
+  await tab.block([]);
+  await tab.run("document.querySelector('.boot a')?.click()");
+  if (!(await tab.until(ready, 8000))) problems.push('새로고침해도 홈이 열리지 않음');
+  tab.close();
+  return problems;
+}
 /** The author looks at a published story and clears a draft. Only the draft goes, and it stays gone after a reload. */
 async function clearDraft() {
   const tab = await chrome.tab(sizes[1]),
@@ -581,6 +650,9 @@ try {
     ['chat-change', changeLines],
     ['chat-status', followStatus],
     ['screen-guard', survive],
+    ['guard-outdated', outdated],
+    ['guard-translated', translated],
+    ['guard-no-app', noApp],
     ['studio-clear', clearDraft],
     ['chat-music', playMusic],
     ['pick-model', pickFromLists],

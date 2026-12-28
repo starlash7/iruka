@@ -18,7 +18,13 @@ import { buildHomeShelves, getUsefulTags } from './buildHomeShelves';
 import { GenreFace } from '../../ui/GenreFace';
 import './home-discovery.css';
 /** The login service answers a moment late. Its own stored key tells which title to start with, so the page does not jump. */
-const mayBeSignedIn = () => !!localStorage.getItem('privy:token');
+const mayBeSignedIn = () => {
+  try {
+    return !!localStorage.getItem('privy:token');
+  } catch {
+    return false;
+  }
+};
 export default function HomePage(_props: RoutePageProps) {
   const { api, href } = useReader();
   const works = useResource(() => api.listWorks(), [api], 'works');
