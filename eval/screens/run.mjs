@@ -278,6 +278,13 @@ async function followStatus() {
     await tab.run("document.querySelector('.chat-latest')?.click()");
     await wait(300);
     if (!(await place()).end) problems.push('지금 장면으로 돌아오지 않음');
+    // Closing the list once took the whole screen down: Chrome's scroll calls return a promise, and React ran it as a cleanup.
+    await tab.run(`${card('단서')}?.click()`);
+    await wait(200);
+    if (await tab.run("!!document.querySelector('.chat-status-trail')"))
+      problems.push('다시 눌러도 목록이 닫히지 않음');
+    if (!(await tab.run("!!document.querySelector('.chat-composer textarea')")))
+      problems.push('목록을 닫으면 화면이 백지가 됨');
   }
   // On a phone the values stand under each other, so the list has to open right below the one pressed.
   const phone = await chrome.tab(sizes[1]);
@@ -300,6 +307,28 @@ async function followStatus() {
   );
   tab.close();
   phone.close();
+  return problems;
+}
+/** One broken line in a chat must not leave the reader with an empty page: they are told, and refreshing brings the chat back. */
+async function survive() {
+  const tab = await chrome.tab(sizes[2]),
+    problems = [],
+    path = `/chat/${site.chats.ko.fork}`,
+    chat = "!!document.querySelector('.chat-composer textarea')";
+  await tab.open(
+    site.url + path,
+    `localStorage.setItem('iruka-language','ko');localStorage.setItem('signed-in','${site.reader}');
+    if(!sessionStorage.getItem('broken')){sessionStorage.setItem('broken','1');const real=window.fetch;window.fetch=async(...asked)=>{const answer=await real(...asked);if(!answer.ok||!answer.url.endsWith('/view'))return answer;const body=await answer.json();(body.data??body).messages[0].content=null;return new Response(JSON.stringify(body),{headers:answer.headers})}}`,
+  );
+  if (!(await tab.until("document.querySelector('.screen-guard button')", 8000)))
+    problems.push('화면이 깨졌는데 안내가 없음');
+  else {
+    writeFileSync(`${folder}screen-guard-1280-ko.png`, await tab.picture());
+    problems.push(...(await check(tab, false)));
+    await tab.run("document.querySelector('.screen-guard button').click()");
+    if (!(await tab.until(chat, 8000))) problems.push('새로고침해도 대화로 돌아오지 않음');
+  }
+  tab.close();
   return problems;
 }
 /** The author looks at a published story and clears a draft. Only the draft goes, and it stays gone after a reload. */
@@ -551,6 +580,7 @@ try {
   for (const [name, run] of [
     ['chat-change', changeLines],
     ['chat-status', followStatus],
+    ['screen-guard', survive],
     ['studio-clear', clearDraft],
     ['chat-music', playMusic],
     ['pick-model', pickFromLists],

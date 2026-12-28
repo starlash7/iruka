@@ -871,3 +871,16 @@ body:has(.chat-composer) {
     padding: var(--space-6);
   }
 }
+.screen-guard {
+  min-height: 100dvh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.screen-guard p {
+  margin: 0;
+}

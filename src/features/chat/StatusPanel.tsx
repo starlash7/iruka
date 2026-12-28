@@ -254,7 +254,10 @@ function Trail({
 }) {
   const box = useRef<HTMLDivElement>(null);
   // It opens below what was pressed, which can be under the edge of the chat.
-  useEffect(() => box.current?.scrollIntoView({ block: 'nearest' }), [label]);
+  // The braces matter: Chrome answers a scroll with a promise, and React would call it as this effect's cleanup.
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: 'nearest' });
+  }, [label]);
   return (
     <div
       className="chat-status-trail"
