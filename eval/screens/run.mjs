@@ -611,6 +611,109 @@ async function pickFromLists() {
   tab.close();
   return problems;
 }
+/** The row of parts on a story page says where the reader is, keeps that part in view, and shows how much of the row is out of sight. */
+async function followParts() {
+  const problems = [],
+    here = "document.querySelector('.work-section-nav [aria-current]')",
+    now = `${here}?.getAttribute('href')??''`;
+  for (const size of [sizes[1], sizes[2]]) {
+    const tab = await chrome.tab(size),
+      say = (problem) => problems.push(`${size.width}: ${problem}`);
+    await visit(tab, { path: `/works/${site.chats.ko.work}`, language: 'ko' });
+    const parts = await tab.run(
+      "[...document.querySelectorAll('.work-section-nav a')].map((item)=>item.getAttribute('href'))",
+    );
+    if ((await tab.run(now)) !== parts[0]) say('처음에 첫 탭이 표시되지 않음');
+    for (const part of parts) {
+      await tab.run(`document.querySelector('.work-section-nav a[href="${part}"]').click()`);
+      if (!(await tab.until(`(${now})==='${part}'`, 2000))) say(`눌러도 표시가 안 옮겨감: ${part}`);
+      const seen = `(()=>{const item=${here}?.getBoundingClientRect(),row=document.querySelector('.work-section-nav').getBoundingClientRect();return !!item&&item.left>=row.left-1&&item.right<=row.right+1})()`;
+      if (!(await tab.until(seen, 2000))) say(`표시된 탭이 줄 밖에 있음: ${part}`);
+    }
+    if (size.touch) {
+      // Read down with a finger: the mark follows, one part after another and never back.
+      await tab.run("window.scrollTo(0,0);window.dispatchEvent(new Event('touchmove'))");
+      const passed = [];
+      for (let y = 0; y < 60; y++) {
+        await tab.run(`window.scrollTo(0,${y * 250})`);
+        await wait(30);
+        const part = await tab.run(now);
+        if (part !== passed.at(-1)) passed.push(part);
+      }
+      const order = passed.map((part) => parts.indexOf(part));
+      if (passed.length < parts.length - 2 || order.some((at, i) => i && at < order[i - 1]))
+        say(`내려 읽어도 표시가 차례로 따라오지 않음: ${passed.join(' ')}`);
+      const thumb =
+        "(()=>{const bar=document.querySelector('.work-section-bar');if(!bar||!bar.checkVisibility())return null;const box=bar.getBoundingClientRect(),inner=bar.firstElementChild.getBoundingClientRect();return [(inner.left-box.left)/box.width,inner.width/box.width]})()";
+      await tab.run("document.querySelector('.work-section-nav').scrollLeft=0");
+      await wait(100);
+      const start = await tab.run(thumb);
+      await tab.run("document.querySelector('.work-section-nav').scrollLeft=9999");
+      await wait(100);
+      const end = await tab.run(thumb);
+      if (!start || start[0] > 0.02 || start[1] > 0.95) say('줄이 이어진다는 막대가 없음');
+      else if (!end || Math.abs(end[0] + end[1] - 1) > 0.02) say('막대가 줄을 따라가지 않음');
+    } else if (await tab.run("!!document.querySelector('.work-section-bar')?.checkVisibility()"))
+      say('다 보이는데 막대가 있음');
+    problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+    tab.close();
+  }
+  return problems;
+}
+/** After the language is changed the stories follow it too, wherever that edition exists; what exists in Korean only says so. */
+async function readInOneLanguage() {
+  const problems = [],
+    editions = { ko: '달 없는 궁', en: 'The Moonless Palace' };
+  for (const [language, other] of [
+    ['ko', 'en'],
+    ['en', 'ko'],
+  ]) {
+    const tab = await chrome.tab(sizes[2]),
+      say = (problem) => problems.push(`${language}: ${problem}`),
+      foreign = language === 'en' ? '/[가-힣]/' : '/^[^가-힣]+$/';
+    await visit(tab, { path: `/works/${site.chats[other].work}`, language });
+    if (
+      !(await tab.until(
+        `document.querySelector('.work-overview h1')?.innerText==='${editions[language]}'`,
+        4000,
+      ))
+    )
+      say('다른 언어판의 작품 페이지가 그대로 열림');
+    else if (!(await tab.run(`location.pathname==='/works/${site.chats[language].work}'`)))
+      say('작품은 바뀌었는데 주소가 그대로임');
+    for (const path of [
+      '/',
+      '/search',
+      '/ranking',
+      '/tags/Iruka%20ONLY',
+      `/tags/${encodeURIComponent('미스터리')}`,
+    ]) {
+      await visit(tab, { path, language });
+      await wait(300);
+      const shown = await tab.run('document.querySelector("#main").innerText');
+      if (shown.includes(editions[other])) say(`두 언어판이 섞임: ${decodeURIComponent(path)}`);
+      const unmarked = await tab.run(
+        `[...document.querySelectorAll('.reader-work')].filter((card)=>${foreign}.test(card.querySelector('h3').innerText)&&!card.querySelector('.work-language')).length`,
+      );
+      if (unmarked)
+        say(`다른 언어인데 표시가 없는 작품 ${unmarked}편: ${decodeURIComponent(path)}`);
+    }
+    await visit(tab, { path: '/', language });
+    const banner = await tab.run(
+      `[...document.querySelectorAll('.home-masthead-title')].filter((item)=>${foreign}.test(item.innerText)).length`,
+    );
+    if (banner) say(`홈 배너에 다른 언어 작품 ${banner}편`);
+    if (
+      await tab.run(
+        `document.querySelector('.reader-chat-list')?.innerText.includes('${editions[other]}')`,
+      )
+    )
+      say('이어하기에 다른 언어의 대화가 섞임');
+    problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));
+    tab.close();
+  }
+  return problems;
+}
 let failed = 0,
   total = 0;
 try {
@@ -657,6 +760,8 @@ try {
     ['chat-music', playMusic],
     ['pick-model', pickFromLists],
     ['press', answerPress],
+    ['work-parts', followParts],
+    ['one-language', readInOneLanguage],
   ].filter(([name]) => name.includes(only))) {
     total++;
     const problems = await run();

@@ -658,12 +658,15 @@ input[type='number']::-webkit-inner-spin-button {
 }
 @media (hover: hover) {
   .ui-tabs [role='tablist'] > [role='tab']:hover:not([aria-selected='true']),
-  .work-section-nav.work-section-nav > a:hover {
+  .work-section-nav.work-section-nav > a:hover:not([aria-current]) {
     color: var(--ink);
   }
 }
 
-.ui-tabs [role='tablist'] > [role='tab'][aria-selected='true'] {
+:is(
+  .ui-tabs [role='tablist'] > [role='tab'][aria-selected='true'],
+  .work-section-nav.work-section-nav > a[aria-current]
+) {
   background: var(--surface);
   color: var(--action-ink);
   box-shadow: var(--shadow-sm);

@@ -557,7 +557,7 @@ export async function findProblems(touch, within) {
     const tops = [...track.children].map((tab) => tab.offsetTop);
     if (new Set(tops).size > 1) problems.push(`탭이 여러 줄로 접힘: ${name(track)}`);
     for (const tab of track.querySelectorAll('[role="tab"],a')) {
-      const chosen = tab.matches('[aria-selected="true"]'),
+      const chosen = tab.matches('[aria-selected="true"],[aria-current]'),
         { size, back, round } = look(tab);
       if (
         size !== `${touch ? 44 : 36}px/13px/500` ||

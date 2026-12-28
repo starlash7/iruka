@@ -1,5 +1,5 @@
 import { t } from '../../shared/language';
-import { BookOpen, ChatText, Episodes, Finish, Users } from '../../ui/icons';
+import { BookOpen, ChatText, Episodes, Finish, Globe, Users } from '../../ui/icons';
 import { WorkShare } from './WorkShare';
 import { officialTag } from '../../shared/contracts';
 import { ApiClientError } from '../../shared/apiClient';
@@ -10,7 +10,9 @@ import { useReader } from './ReaderProvider';
 import { useResource } from './useResource';
 import { ResourceState } from './ResourceState';
 import { MotionArt } from '../media/MotionArt';
-import { storyArt } from '../media/storyArt';
+import { storyArt, storyName } from '../media/storyArt';
+import { isEnglish, isOwnLanguage, ownEdition } from './editions';
+import { WorkSectionNav } from './WorkSectionNav';
 import { WorkCover } from './WorkGrid';
 import { StartChatSheet } from '../chat/StartChatSheet';
 import { WorkConversationActions } from './WorkConversationActions';
@@ -24,16 +26,18 @@ import './work-detail.css';
 
 export default function WorkPage({ params, authEnabled = false }: RoutePageProps) {
   const { api, href } = useReader();
-  // A malformed id is just a missing work to the reader.
-  const state = useResource(
-    () =>
-      api.getWork(params.id).catch((error) => {
-        throw error instanceof ApiClientError && error.status === 400
-          ? new ApiClientError('NOT_FOUND', t('작품을 찾을 수 없어요.'), 404, error.requestId)
-          : error;
-      }),
-    [api, params.id],
-  );
+  const state = useResource(async () => {
+    const work = await api.getWork(params.id).catch((error) => {
+      // A malformed id is just a missing work to the reader.
+      throw error instanceof ApiClientError && error.status === 400
+        ? new ApiClientError('NOT_FOUND', t('작품을 찾을 수 없어요.'), 404, error.requestId)
+        : error;
+    });
+    // A link to the other edition, or a change of language on this page, opens the story in the reader's language.
+    if (isOwnLanguage(work) || !storyName(work.coverUrl)) return work;
+    const own = ownEdition(work, await api.listWorks().catch(() => []));
+    return own === work ? work : api.getWork(own.id).catch(() => work);
+  }, [api, params.id]);
   const [starting, setStarting] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -54,16 +58,25 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
   }
   const work = state.data;
   useEffect(() => {
+    if (!work || work.id === params.id) return;
+    const { search, hash } = window.location;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      href(`/works/${encodeURIComponent(work.id)}`) + search + hash,
+    );
+  }, [work, params.id, href]);
+  useEffect(() => {
     if (!work) return;
     document.title = `${work.title} | Iruka`;
     return () => {
       document.title = 'Iruka';
     };
   }, [work]);
+  // The order in which a phone shows them, so the mark moves along the row while reading down.
   const sections = [
     { id: 'work-introduction', label: t('작품 소개'), visible: !!work && hasIntroduction(work) },
     { id: 'work-characters', label: t('등장인물'), visible: !!work?.snapshot?.characters.length },
-    { id: 'work-episodes', label: t('회차'), visible: !!work?.snapshot?.episodes?.length },
     {
       id: 'work-gallery',
       label: t('작품 이미지'),
@@ -71,6 +84,7 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
     },
     { id: 'work-openings', label: t('시작 상황'), visible: !!work?.snapshot?.openings.length },
     { id: 'work-guide', label: t('플레이 가이드'), visible: !!work?.snapshot?.playGuide },
+    { id: 'work-episodes', label: t('회차'), visible: !!work?.snapshot?.episodes?.length },
     {
       id: 'work-endings',
       label: t('엔딩 모음'),
@@ -131,6 +145,12 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
                       (work.tags.includes(officialTag) ? t('Iruka 오리지널') : '')}
                   </p>
                   <ul className="work-facts">
+                    {!isOwnLanguage(work) && (
+                      <li className="work-language">
+                        <Globe size={13} aria-hidden="true" />
+                        {isEnglish(work) ? t('영어') : t('한국어')}
+                      </li>
+                    )}
                     <li>
                       <BookOpen size={13} aria-hidden="true" />
                       {work.mode === 'story' ? t('스토리') : t('캐릭터')}
@@ -184,13 +204,7 @@ export default function WorkPage({ params, authEnabled = false }: RoutePageProps
                 </div>
               </section>
 
-              <nav className="work-section-nav" aria-label={t('작품 정보')}>
-                {sections.map((section) => (
-                  <a key={section.id} href={`#${section.id}`}>
-                    {section.label}
-                  </a>
-                ))}
-              </nav>
+              <WorkSectionNav sections={sections} />
               <div className="work-columns">
                 <div className="work-main">
                   <WorkPresentation work={work} />

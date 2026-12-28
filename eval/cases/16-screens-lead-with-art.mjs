@@ -26,7 +26,7 @@ export default {
     thinRankHidden: '집계된 작품이 두 개뿐이면 순위 줄을 숨기고, 세 개부터 보여 주는가?',
     bannerArtDiffers: '홈 배너 여섯 작품의 그림이 서로 다른가? (언어판은 하나만)',
     oneEdition:
-      '영어판과 한국어판이 다 있는 이야기는 읽는 언어의 것만 나오고, 영어 홈에서는 영어 줄의 이야기가 아래 줄에 다시 나오지 않는가? 한 언어뿐인 이야기는 그대로 나오는가?',
+      '영어판과 한국어판이 다 있는 이야기는 읽는 언어의 것만 나오고, 영어 홈에서는 영어 줄의 이야기가 아래 줄에 다시 나오지 않고 한국어뿐인 이야기는 한 줄에 모이는가(20편까지)? 한 언어뿐인 이야기는 그대로 나오는가?',
     stylesClose: '화면 CSS 파일마다 여는 괄호와 닫는 괄호 수가 같은가?',
     worksHaveBanner: '모든 작품 상세에 쓸 배너 주소와 파일이 있는가?',
   },
@@ -100,7 +100,9 @@ export default {
             first.id === 'english' &&
             differ(home) &&
             differ(buildHomeShelves({ works, only, ranking: [] })) &&
-            rest.length >= 3 &&
+            // Korean titles under several headings read as a half-translated page, so they share one shelf that says so.
+            rest.map((shelf) => shelf.id).join() === 'korean' &&
+            rest[0].works.length === Math.min(20, works.length - 2 * translated.length) &&
             !rest.some((shelf) => translated.some((name) => named(shelf.works, name)))
           );
         } finally {

@@ -11,6 +11,7 @@ import { WorkPages } from './WorkPages';
 import { getSearchHref, type SearchFilters } from './searchHref';
 import { HomeMasthead } from './HomeMasthead';
 import { useResource } from './useResource';
+import { englishTag, ownEditions, ownLanguageFirst } from './editions';
 import './home-discovery.css';
 export function SearchForm({
   initial = '',
@@ -56,6 +57,10 @@ export function SearchResults({ query = '', tag = '', mode = '', endings = false
     60,
     (work) => work.id,
   );
+  // The other edition may answer to a different name or tag, so it is looked up among all works.
+  const all = useResource(() => api.listWorks(), [api], 'works');
+  const found = state.data ?? [],
+    works = ownLanguageFirst(tag === englishTag ? found : ownEditions(found, all.data ?? found));
   const filters = { query, tag, mode, endings };
   return (
     <>
@@ -90,18 +95,15 @@ export function SearchResults({ query = '', tag = '', mode = '', endings = false
         />
       </div>
       <WorkPages
-        state={state}
+        state={{ ...state, data: state.data && works, loading: state.loading || all.loading }}
         artwork="search"
         empty={t('조건에 맞는 작품이 없어요. 다른 검색어나 태그로 찾아보세요.')}
       />
-      {!state.loading &&
-        !state.error &&
-        !state.data?.length &&
-        (query || tag || mode || endings) && (
-          <a className="discovery-filter-tag" href={href('/search')}>
-            {t('검색 조건 초기화')}
-          </a>
-        )}
+      {!state.loading && !state.error && !works.length && (query || tag || mode || endings) && (
+        <a className="discovery-filter-tag" href={href('/search')}>
+          {t('검색 조건 초기화')}
+        </a>
+      )}
     </>
   );
 }

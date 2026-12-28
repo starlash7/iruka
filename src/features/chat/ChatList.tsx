@@ -6,6 +6,7 @@ import { CollectionHeading } from '../discover/CollectionHeading';
 import { useEffect, useState } from 'react';
 import { useReader } from '../discover/ReaderProvider';
 import { useResource } from '../discover/useResource';
+import { ownChats } from '../discover/editions';
 import { ResourceState } from '../discover/ResourceState';
 import { ReaderLayout } from '../discover/ReaderLayout';
 import { ReaderSession } from '../discover/ReaderSession';
@@ -63,7 +64,7 @@ function RecentChats({ compact, hideWhenEmpty }: { compact: boolean; hideWhenEmp
         />
       ) : (
         <ul>
-          {(compact ? state.data : latestPerWork(state.data)).map(
+          {ownChats(compact ? state.data : latestPerWork(state.data)).map(
             ({ chat, title, preview, coverUrl }) => (
               <li key={chat.id}>
                 <a href={href(`/chat/${encodeURIComponent(chat.id)}`)}>
