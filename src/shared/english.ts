@@ -849,6 +849,9 @@ export const english = {
   문의하기: 'Contact us',
   '‘{name}’ 페르소나를 삭제할까요?': 'Delete the persona ‘{name}’?',
   '영어로 읽을 수 있는 이야기': 'Stories in English',
+  '한국어로 읽을 수 있는 이야기': 'Stories in Korean',
+  한국어: 'Korean',
+  영어: 'English',
   '{n}회': '{n}',
   '(이름 없음)': '(no name)',
 };

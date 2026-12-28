@@ -4,6 +4,7 @@ import type { PublicWorkDto } from '../../shared/contracts';
 import { useReader } from './ReaderProvider';
 import { useState } from 'react';
 import { storyArt } from '../media/storyArt';
+import { isEnglish, isOwnLanguage } from './editions';
 export function WorkGridLoading() {
   return (
     <div role="status" aria-live="polite" aria-label={t('작품을 불러오는 중')}>
@@ -77,6 +78,9 @@ export function WorkGrid({ works, ranked = false }: { works: PublicWorkDto[]; ra
             <h3>
               <a href={href(`/works/${encodeURIComponent(work.id)}`)}>{work.title}</a>
             </h3>
+            {!isOwnLanguage(work) && (
+              <span className="work-language">{isEnglish(work) ? t('영어') : t('한국어')}</span>
+            )}
             {work.creatorName && <span className="reader-work-creator">{work.creatorName}</span>}
             <p>{work.description}</p>
             <div className="reader-card-tags">

@@ -6,9 +6,13 @@ import { useResource } from './useResource';
 import { ResourceState } from './ResourceState';
 import { CollectionHeading } from './CollectionHeading';
 import { WorkGrid } from './WorkGrid';
+import { ownEditions } from './editions';
 export default function RankingPage(_props: RoutePageProps) {
   const { api } = useReader();
-  const state = useResource(() => api.getRanking(), [api]);
+  const state = useResource(async () => {
+    const [ranked, all] = await Promise.all([api.getRanking(), api.listWorks().catch(() => [])]);
+    return ownEditions(ranked, all);
+  }, [api]);
   return (
     <ReaderLayout active="ranking">
       <div className="reader-content discovery-page">

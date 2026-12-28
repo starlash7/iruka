@@ -406,11 +406,33 @@
 .work-favorite-button[aria-pressed='true'] svg {
   color: var(--accent);
 }
-.work-page .work-section-nav {
+.work-sections {
   position: sticky;
   top: 8px;
   z-index: 3;
+  width: max-content;
+  max-width: 100%;
   margin: 28px 0 8px;
+}
+/* More of the row waits at the side: where the reader is in it, on the row's own lower edge. */
+.work-section-bar {
+  position: absolute;
+  right: 22px;
+  bottom: 3px;
+  left: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  pointer-events: none;
+}
+.work-section-bar > span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.work-sections:has(> .work-section-bar:not([hidden])) .work-section-nav {
+  padding-bottom: 9px;
 }
 .work-page .reader-detail-section {
   margin-top: 16px;
