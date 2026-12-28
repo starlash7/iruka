@@ -102,6 +102,9 @@ export async function startChrome(request = globalThis.fetch) {
         { send, socket } = await connect(
           `ws://127.0.0.1:${port}/devtools/page/${targetId}`,
           ({ method, params }) => {
+            // "Leave without saving?" would hold the page until somebody answers.
+            if (method === 'Page.javascriptDialogOpening')
+              void send('Page.handleJavaScriptDialog', { accept: true });
             if (method === 'Runtime.exceptionThrown')
               errors.push(
                 params.exceptionDetails.exception?.description ?? params.exceptionDetails.text,
@@ -153,6 +156,8 @@ export async function startChrome(request = globalThis.fetch) {
             .identifier;
           await send('Page.navigate', { url });
         },
+        /** Files the page will not get, as when the connection drops halfway. */
+        block: (urls) => send('Network.setBlockedURLs', { urls }),
         /** A key really pressed, so the browser does its own part too. */
         async key(key) {
           const code = { Enter: 13, Escape: 27, End: 35, ArrowDown: 40 }[key];

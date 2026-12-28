@@ -11,6 +11,7 @@
     "eval": "node --experimental-strip-types eval/run.mjs",
     "eval:safe": "node eval/safe.mjs",
     "eval:screens": "node --experimental-strip-types eval/screens/run.mjs",
+    "eval:roam": "node --experimental-strip-types eval/screens/roam.mjs",
     "eval:live": "node --experimental-strip-types eval/live/run.mjs",
     "eval:compare": "node --experimental-strip-types eval/live/compare.mjs",
     "dev:web": "vite --host 127.0.0.1",

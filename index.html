@@ -19,9 +19,64 @@
     <link rel="icon" type="image/svg+xml" href="/brand/iruka-logomark.svg" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <title>Iruka</title>
+    <style>
+      /* Until the app has arrived, and when it does not. The app replaces it. */
+      .boot {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+        font: 400 16px/1.6 system-ui, sans-serif;
+        color: #716a76;
+      }
+      .boot img {
+        opacity: 0;
+        animation: boot 0.3s 0.5s forwards;
+      }
+      .boot div {
+        visibility: hidden;
+        animation: boot-late 0s 12s forwards;
+      }
+      #root[data-failed] .boot div {
+        visibility: visible;
+      }
+      #root[data-failed] .boot img {
+        opacity: 1;
+      }
+      .boot p {
+        margin: 0;
+      }
+      .boot a {
+        color: #e8005f;
+        font-weight: 600;
+      }
+      @keyframes boot {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-late {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <img src="/brand/iruka-logomark.svg" alt="Iruka" width="56" height="56" />
+        <div>
+          <p>화면을 불러오지 못했어요. <span lang="en">The page did not load.</span></p>
+          <a href="">새로고침 · <span lang="en">Refresh</span></a>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

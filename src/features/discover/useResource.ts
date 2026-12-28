@@ -10,6 +10,15 @@ const readCache = <T>(key?: string): T | null => {
     return null;
   }
 };
+/** What an older version of the site stored may not fit the screens of this one. */
+export const forgetCache = () => {
+  try {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith('iruka:cache:')) localStorage.removeItem(key);
+  } catch {
+    /* storage blocked: nothing was kept */
+  }
+};
 const writeCache = (key: string | undefined, data: unknown) => {
   if (!key) return;
   try {
