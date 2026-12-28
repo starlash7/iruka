@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { privyConfig } from './privyConfig';
 import { answerPresses } from './ui/press';
+import { ScreenGuard } from './ui/ScreenGuard';
 import { Snackbar } from './ui/Snackbar';
 import './styles.css';
 import './ui/touch-targets.css';
@@ -22,7 +23,7 @@ export function renderApplication(root: HTMLElement) {
   answerPresses();
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      {app}
+      <ScreenGuard>{app}</ScreenGuard>
       <Snackbar />
     </React.StrictMode>,
   );

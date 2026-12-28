@@ -840,6 +840,8 @@ export const english = {
   '서버 응답을 확인할 수 없습니다.': "Could not read the server's response.",
   '등록 이미지 주소를 확인해 주세요.': 'Check the address of the uploaded image.',
   '페이지를 찾을 수 없어요': 'Page not found',
+  '화면을 보여 주다가 문제가 생겼어요. 새로고침해 주세요.':
+    'Something went wrong while showing this page. Please refresh.',
   홈으로: 'Home',
   서비스: 'Services',
   문의: 'Contact',
