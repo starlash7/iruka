@@ -1,19 +1,9 @@
-/* Approved Iruka brand tint; artwork and custom profile photos retain their colors. */
-:root {
-  --iruka-brand-tint: hue-rotate(112deg) saturate(0.65);
-}
-:is(.reader, .app-shell) :is(.reader-brand-name, .reader-account-ocean) {
-  filter: var(--iruka-brand-tint);
-}
-.reader .reader-account-art {
-  background: var(--accent-soft);
-}
-:is(.reader, .app-shell) :focus-visible {
+.reader :focus-visible {
   outline: 3px solid var(--action-ink);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.reader, .app-shell) :is(button, a) {
+  .reader :is(button, a) {
     transition: none !important;
   }
 }

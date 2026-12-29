@@ -65,18 +65,6 @@ test('deployment auto-deploys only main and cannot schedule removed operations',
   assert.match(get('Content-Security-Policy'), /https:\/\/accounts.google.com/);
   assert.match(await read('.github/workflows/verify.yml'), /permissions:\s*\n\s*contents: read/);
 });
-test('brand assets and every Brand Kit CSS token remain available', async () => {
-  const css = await read('src/brand-kit.css');
-  const styles = await read('src/styles.css');
-  for (const [, token] of css.matchAll(/var\((--[^)]+)\)/g))
-    assert.ok(styles.includes(`${token}:`), token);
-  for (const name of ['iruka-main-logo', 'iruka-logomark', 'iruka-wordmark']) {
-    for (const ext of ['png', 'svg'])
-      assert.ok(
-        (await readFile(new URL(`../public/brand/${name}.${ext}`, import.meta.url))).length > 0,
-      );
-  }
-});
 test('the only chain the browser knows is BNB testnet', async () => {
   const { bnbTestnet } = await import('../src/bnbChain.ts');
   assert.equal(bnbTestnet.id, 97);

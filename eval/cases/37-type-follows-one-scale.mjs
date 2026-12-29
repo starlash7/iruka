@@ -8,7 +8,7 @@ export const sizes = [11, 12, 13, 14, 16, 18, 20, 24, 28, 32],
   lines = [1, 1.3, 1.5, 1.7],
   corners = [0, 8, 12, 18, 22];
 // Rank numbers and the balance are pictures made of digits, not text to read.
-const display = /shelf-card-rank|credit-balance|brand-kit/;
+const display = /shelf-card-rank|credit-balance/;
 export default {
   title: '글자와 모서리가 어느 화면에서나 한 가지 규칙을 따른다',
   input: '모든 화면의 CSS에서 글꼴, 굵기, 크기, 줄 간격, 자간, 글자색, 모서리를 모은다.',

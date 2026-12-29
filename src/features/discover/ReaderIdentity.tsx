@@ -1,5 +1,5 @@
 import characters from './assets/account-idols-transparent.png';
-import ocean from './assets/iruka-entry-sky-ocean.png';
+import ocean from './assets/account-sky-pink.webp';
 import './reader-identity.css';
 import './reader-brand-effects.css';
 export function ReaderAvatar({ identity, image }: { identity: string; image?: string | null }) {

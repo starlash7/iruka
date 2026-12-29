@@ -291,7 +291,6 @@ export const english = {
   '내 계정: {name}': 'My account: {name}',
   설정: 'Settings',
   '페르소나 관리': 'Manage personas',
-  '개발 미리보기 · 테스트 응답': 'Development preview · test replies',
   'AI 스토리 채팅': 'AI story chat',
   '작품 메뉴': 'Story menu',
   홈: 'Home',

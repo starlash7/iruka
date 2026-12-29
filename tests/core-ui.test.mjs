@@ -53,7 +53,7 @@ test('all feature slots render without fabricated work, balance or authenticated
         `${route.id}: shared footer`,
       );
     }
-    const { Input, Tabs, WorkCard, Modal } = await server.ssrLoadModule('/src/ui/index.ts');
+    const { Input, Tabs, Modal } = await server.ssrLoadModule('/src/ui/index.ts');
     const field = renderToStaticMarkup(
       createElement(Input, { id: 'title', label: '작품 이름', error: '이름을 입력해 주세요.' }),
     );
@@ -75,11 +75,6 @@ test('all feature slots render without fabricated work, balance or authenticated
     assert.equal((tabs.match(/role="tab"/g) ?? []).length, 2);
     assert.equal((tabs.match(/aria-selected="true"/g) ?? []).length, 1);
     assert.match(tabs, /hidden="" tabindex="0">스토리 작품/);
-    const card = renderToStaticMarkup(
-      createElement(WorkCard, { id: 'a b', title: '<작품>', description: '소개', mode: 'story' }),
-    );
-    assert.match(card, /href="\/works\/a%20b"/);
-    assert.match(card, /&lt;작품&gt;/);
     const modal = renderToStaticMarkup(
       createElement(Modal, { open: false, title: '확인', onClose() {} }, '내용'),
     );

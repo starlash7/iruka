@@ -26,7 +26,6 @@ export interface ModelRuntime {
   safety: SafetyService;
   models: Readonly<Record<string, ChatPolicy>>;
 }
-export type OpenAIRuntime = ModelRuntime;
 /** Server-owned model ids only (never caller input). OpenAI stays pinned; Claude/Gemini ids follow vendor naming. */
 const providers = {
   openai: {

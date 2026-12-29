@@ -2,7 +2,6 @@ import { t } from '../../shared/language';
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { Button } from '../../ui';
-import { useReader } from '../discover/ReaderProvider';
 import { useReaderLogin } from '../discover/useReaderLogin';
 import { loadGuestTrial, readGuest, startGuestTrial, type GuestTrial } from '../auth/guestSession';
 
@@ -17,8 +16,6 @@ export function StartChatAccess({
   children: Render;
   onLoginPending: (pending: boolean) => void;
 }) {
-  const { development } = useReader();
-  if (development) return <>{children({})}</>;
   if (!authEnabled) return <p role="status">{t('로그인 설정이 필요해요.')}</p>;
   return <AuthenticatedStart onLoginPending={onLoginPending}>{children}</AuthenticatedStart>;
 }

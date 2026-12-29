@@ -82,9 +82,6 @@
 .login-brand img {
   object-fit: contain;
 }
-.login-brand img:last-child {
-  filter: var(--iruka-brand-tint);
-}
 .login-title {
   margin: 0;
   font-size: 24px;

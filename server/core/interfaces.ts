@@ -119,7 +119,4 @@ export interface CreditsServiceDependencies {
 }
 export type CreateChatService = (dependencies: ChatServiceDependencies) => StreamService;
 export type CreateStudioService = (dependencies: StudioServiceDependencies) => StudioService;
-export type CreateDiscoveryService = (
-  dependencies: DiscoveryServiceDependencies,
-) => DiscoveryService;
 export type CreateCreditsService = (dependencies: CreditsServiceDependencies) => CreditsService;

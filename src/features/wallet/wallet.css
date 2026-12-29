@@ -1,8 +1,3 @@
-.credit-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--space-4);
-}
 .credit-balance {
   display: grid;
 }
@@ -90,10 +85,6 @@
 }
 .credit-history time {
   font-size: 11px;
-}
-.credit-entry-value .ui-chip {
-  font-size: 11px;
-  background: var(--fill);
 }
 @media (max-width: 480px) {
   .credit-balance > div {

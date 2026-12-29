@@ -3,7 +3,6 @@ import { getReaderToken } from '../auth/guestSession';
 import { createReaderApi, type ReaderApi } from './readerApi';
 export interface ReaderEnvironment {
   api: ReaderApi;
-  development: boolean;
   href: (path: string) => string;
   navigate: (path: string) => void;
 }
@@ -13,7 +12,6 @@ const api = createReaderApi({
 });
 const production: ReaderEnvironment = {
   api,
-  development: false,
   href: (path) => path,
   navigate: (path) => {
     window.location.assign(path);
@@ -22,20 +20,15 @@ const production: ReaderEnvironment = {
 export function ReaderProvider({
   children,
   api,
-  development = false,
   href = (path: string) => path,
   navigate = (path: string) => window.location.assign(href(path)),
 }: {
   children: ReactNode;
   api: ReaderApi;
-  development?: boolean;
   href?: (path: string) => string;
   navigate?: (path: string) => void;
 }) {
-  const value = useMemo(
-    () => ({ api, development, href, navigate }),
-    [api, development, href, navigate],
-  );
+  const value = useMemo(() => ({ api, href, navigate }), [api, href, navigate]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useReader() {

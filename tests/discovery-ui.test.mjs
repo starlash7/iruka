@@ -108,13 +108,13 @@ test('masthead only features actual usable covers and never adds unavailable wor
     createElement(modules.HomeMasthead.HomeMasthead, {
       works: [
         work('story', 'none'),
-        { ...work('story', 'cover'), coverUrl: '/brand/iruka-logomark.png' },
+        { ...work('story', 'cover'), coverUrl: '/brand/iruka-logomark.svg' },
         { ...work('story', 'unsafe'), coverUrl: 'javascript:alert(1)' },
       ],
     }),
   );
   assert.equal((html.match(/home-masthead-slide/g) || []).length, 1);
-  assert.match(html, /iruka-logomark\.png/);
+  assert.match(html, /iruka-logomark\.svg/);
   assert.doesNotMatch(html, /다음 작품/);
   assert.doesNotMatch(html, /javascript:/);
 });
