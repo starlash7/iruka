@@ -150,7 +150,7 @@ test('restoring or signed-out sessions do not mount private start-sheet requests
   }
 });
 
-test('authenticated and explicit development sessions can open start options', () => {
+test('an authenticated session can open start options', () => {
   globalThis.__accountWorkTest.resource = {
     data: {
       personas: [],
@@ -168,17 +168,6 @@ test('authenticated and explicit development sessions can open start options', (
   };
   assert.match(
     render(h(StartChatSheet, { open: true, authEnabled: true, work, onClose() {} })),
-    /이 상황으로 시작|대화 기능 준비 중/,
-  );
-  globalThis.__accountWorkTest.session = { ready: true, authenticated: false, user: null };
-  assert.match(
-    render(
-      h(
-        ReaderProvider,
-        { api: {}, development: true },
-        h(StartChatSheet, { open: true, work, onClose() {} }),
-      ),
-    ),
     /이 상황으로 시작|대화 기능 준비 중/,
   );
 });

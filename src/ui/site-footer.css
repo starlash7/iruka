@@ -43,9 +43,6 @@
   object-fit: contain;
   flex-shrink: 0;
 }
-.footer-wordmark {
-  filter: var(--iruka-brand-tint);
-}
 .site-footer .footer-brand p {
   margin: 0;
   font-size: 12px;

@@ -1,5 +1,3 @@
-import { t } from '../shared/language';
-import { StateArtwork } from './StateArtwork';
 import type { ReactNode } from 'react';
 export function Page({
   title,
@@ -25,15 +23,5 @@ export function Page({
       </header>
       {children}
     </section>
-  );
-}
-export function EmptyState({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="empty-state">
-      <StateArtwork />
-      <span className="ui-chip">{t('준비 중')}</span>
-      <h2>{title}</h2>
-      <p>{description}</p>
-    </div>
   );
 }

@@ -3,12 +3,6 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.discovery-page .reader-title {
-  margin-bottom: 20px;
-}
-.discovery-page .reader-title h1 {
-  margin-bottom: 0;
-}
 .discovery-grid {
   align-items: start;
 }
@@ -73,27 +67,11 @@
   margin: 12px 0 0;
   overflow-wrap: anywhere;
 }
-.discovery-page .reader-characters > div {
-  width: 100px;
-  min-width: 0;
-}
-.discovery-page .reader-characters strong {
-  display: block;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
 .discovery-page .reader-detail-section details + details {
   margin-top: 8px;
 }
 .discovery-page .reader-detail-section summary {
   line-height: 1.5;
-}
-.discovery-empty {
-  text-align: center;
-  padding-bottom: 32px;
-}
-.discovery-empty .reader-state {
-  padding-bottom: 16px;
 }
 .reader-work-skeleton {
   min-width: 0;
@@ -128,18 +106,8 @@
   .discovery-grid .reader-work p {
     font-size: 13px;
   }
-  .discovery-page .reader-detail-cover {
-    width: min(180px, 60%);
-    justify-self: center;
-  }
   .discovery-page .reader-tagline {
     font-size: 14px;
-  }
-  .discovery-page .reader-characters {
-    gap: 18px;
-  }
-  .discovery-type-filter .reader-chips a {
-    padding-inline: 12px;
   }
 }
 

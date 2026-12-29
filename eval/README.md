@@ -86,6 +86,7 @@ npm run eval:compare  # 이야기 레이어가 있을 때와 없을 때의 비�
 | 51-details-follow-the-guide | 누름 반응, 지우기 전 확인, 끝났다는 알림, 기다리는 표시를 한 곳에서 만들고, 마우스 모양이 휴대폰에 남지 않음 |
 | 52-speech-is-told-from-narration | 지문, 인물의 대사, 독자의 행동과 말을 갈라 저마다 다른 모양으로 보이고 별표가 남지 않음 |
 | 53-status-is-a-picture-to-press | 상태창의 값마다 뜻에 맞는 그림이 있고, 실제로 바뀐 장면만 되짚음 |
+| 54-one-pink-brand | 파란 로고, 색조 필터로 칠한 그림, 쓰지 않는 그림과 CSS 클래스가 남지 않음 |
 
 ## 케이스 추가
 

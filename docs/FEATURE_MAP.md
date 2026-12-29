@@ -5,7 +5,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| src/main.tsx | 브랜드 자료 hash 진입점과 앱 lazy 로드 |
+| src/main.tsx | 앱 lazy 로드 |
 | src/app-main.tsx, privyConfig.ts | Google·지갑 인증 provider, 자동 지갑 생성 off |
 | src/features/auth/** | Google·지갑 공통 로그인, 안전한 작품 복귀 |
 | src/AuthActions.tsx, PrivyAuthActions.tsx, AccountView.tsx | 지갑에 의존하지 않는 로그인·계정 상태 |
@@ -55,7 +55,7 @@
 | server/product/modelRuntime.ts | 명시적 로컬 서버 정책으로만 실제 모델 어댑터 조합; 기본 비활성화 |
 | scripts/dev.mjs, migrate.ts | Vite/API 함께 실행, 실제 DB 마이그레이션 |
 | tests/core-* | DB/인증/권한/API/SSE/UI/멱등성 검증 |
-| src/BrandKitView.tsx, brand-kit.css, public/brand | 기존 브랜드 자료 |
+| public/brand | 로고와 공유 그림 |
 | src/bnbChain.ts | BNB Smart Chain 테스트넷 정의. 충전, 기록 확인, 정산 수령이 쓴다 |
 
 파일 소유권·공개 함수·route export를 처음 정한 기록은 [공통 인계](archive/pivot/FOUNDATION_HANDOFF.md), [API](archive/pivot/API_CONTRACT.md),

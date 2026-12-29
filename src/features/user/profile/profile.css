@@ -40,40 +40,6 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.profile-activity {
-  padding: 32px 0;
-}
-.profile-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.profile-links a {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 76px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-}
-@media (hover: hover) {
-  .profile-links a:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent-line);
-  }
-}
-
-.profile-links a > span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.profile-links svg {
-  flex-shrink: 0;
-  color: var(--action-ink);
-}
 .profile-editor {
   max-width: 640px;
 }
@@ -115,24 +81,6 @@
   font-size: 12px;
   color: var(--muted);
 }
-.profile-account-settings {
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 8px 24px;
-  background: var(--surface);
-}
-.profile-account-settings > summary {
-  font-size: 16px;
-  padding: 14px 0;
-}
-.profile-account-settings .account-content {
-  margin-top: 16px;
-}
-.profile-account-settings .account-content h2 {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
 img.reader-profile-avatar.reader-profile-avatar-custom {
   object-fit: cover;
   image-rendering: auto;
@@ -164,16 +112,6 @@ img.reader-profile-avatar.reader-profile-avatar-custom {
   }
   .profile-copy h2 {
     font-size: 20px;
-  }
-  .profile-links {
-    grid-template-columns: 1fr;
-  }
-  .profile-links a {
-    min-height: 64px;
-    padding: 14px 16px;
-  }
-  .profile-account-settings {
-    padding-inline: 20px;
   }
   .profile-photo-row {
     align-items: flex-start;

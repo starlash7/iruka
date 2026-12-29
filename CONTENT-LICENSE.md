@@ -12,11 +12,10 @@ Every story manuscript, character, setting, picture, logo and sound in these pat
 - `public/stories/`
 - `public/illustrations/`
 - `public/brand/`
-- `public/iruka-logo.png`
+- `public/favicon.ico`
 - `docs/assets/`
 - `docs/gitbook/images/`
 - `src/features/discover/assets/`
-- `src/features/discover/__fixtures__/`
 - `src/ui/footer-wave.svg`
 
 The same goes for passages of these stories quoted elsewhere in the repository, such as in tests and documents.

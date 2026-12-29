@@ -18,8 +18,6 @@ export function ReaderSession({
   children,
   enabled = !!import.meta.env.VITE_PRIVY_APP_ID?.trim(),
 }: Props) {
-  const { development } = useReader();
-  if (development) return <>{children({ ready: true, identity: 'development' })}</>;
   if (!enabled) return <>{children({ ready: true, identity: null })}</>;
   return <PrivySession>{children}</PrivySession>;
 }

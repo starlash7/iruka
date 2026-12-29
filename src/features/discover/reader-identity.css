@@ -138,13 +138,6 @@
   }
 }
 
-@media (max-width: 480px) {
-  .app-header:has(.reader-login) .brand span,
-  .app-header:has(.reader-profile) .brand span {
-    display: none;
-  }
-}
-
 .reader-profile-settings {
   padding-left: 32px;
   background: var(--accent-soft);

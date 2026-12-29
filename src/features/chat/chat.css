@@ -2,9 +2,6 @@
   height: var(--reader-viewport, 100dvh);
   min-height: 380px;
 }
-.reader--chat:has(.reader-dev) .reader-main {
-  height: calc(var(--reader-viewport, 100dvh) - 30px);
-}
 .chat-room {
   height: 100%;
   display: flex;
@@ -76,14 +73,6 @@
   align-items: center;
   gap: 12px;
   font-size: 13px;
-}
-.chat-image {
-  display: block;
-  width: 100%;
-  max-height: 420px;
-  object-fit: contain;
-  border-radius: 18px;
-  margin: 16px 0;
 }
 .chat-latest {
   position: absolute;

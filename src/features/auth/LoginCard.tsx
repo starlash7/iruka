@@ -68,7 +68,7 @@ export function LoginCard({ disabled = false, busy, message, error, onGoogle, on
           <div className="login-form-panel">
             <a className="login-brand" href={href('/')} aria-label={t('Iruka 홈')}>
               <img src="/brand/iruka-logomark.svg" alt="" width="38" height="38" />
-              <img src="/brand/iruka-wordmark-small.webp" alt="Iruka" width="112" height="35" />
+              <img src="/brand/iruka-wordmark-pink.webp" alt="Iruka" width="112" height="35" />
             </a>
             <h2 className="login-title">{t('나만의 이야기를 시작해요')}</h2>
             <p className="login-lead">

@@ -1,4 +1,4 @@
-import type { DiscoveryService, DiscoveryServiceDependencies } from '../core/interfaces.ts';
+import type { DiscoveryServiceDependencies } from '../core/interfaces.ts';
 import type { PublicWorkDetailDto, PublicWorkDto } from '../../src/shared/contracts.ts';
 import { projectPublicSnapshot } from '../core/publicSnapshot.ts';
 import { endingCountColumn } from '../core/works.ts';

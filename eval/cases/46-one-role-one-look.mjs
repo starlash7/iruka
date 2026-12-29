@@ -1,8 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 
 const root = new URL('../../src/', import.meta.url);
-// The font file list, the theme a tool generates and the brand page are not drawn from the palette.
-const apart = /pretendard\.css$|themes\/iruka\/iruka\.css$|brand-kit\.css$/;
+// The font file list and the theme a tool generates are not drawn from the palette.
+const apart = /pretendard\.css$|themes\/iruka\/iruka\.css$/;
 const full = (hex) => {
   const digits = hex.slice(1).toLowerCase(),
     long = digits.length < 5 ? [...digits].map((digit) => digit + digit).join('') : digits;

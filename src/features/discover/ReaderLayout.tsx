@@ -27,23 +27,18 @@ export function ReaderLayout({
   chat?: boolean;
   headerSearch?: ReactNode;
 }) {
-  const { href, development } = useReader();
+  const { href } = useReader();
   // Every browsing page shares home's header search so the top bar reads the same everywhere.
   headerSearch ??= !chat && active !== 'login' ? <HomeSearch /> : undefined;
   return (
     <div className={`reader ${chat ? 'reader--chat' : ''} ${headerSearch ? 'reader--home' : ''}`}>
-      {development && (
-        <div className="reader-dev" role="status">
-          {t('개발 미리보기 · 테스트 응답')}
-        </div>
-      )}
       <div className="reader-layout">
         <aside className="reader-sidebar">
           <a className="reader-wordmark" href={href('/')}>
             <img src="/brand/iruka-logomark.svg" alt="" width="42" height="42" />
             <img
               className="reader-brand-name"
-              src="/brand/iruka-wordmark-small.webp"
+              src="/brand/iruka-wordmark-pink.webp"
               alt="Iruka"
               width="120"
               height="37"

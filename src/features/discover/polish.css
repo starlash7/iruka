@@ -31,8 +31,7 @@
 /* Chips: one size; selected = pink tint, idle = white with hairline */
 .reader .reader-chips a,
 .reader .reader-chips button,
-.reader .discovery-filter-tag,
-.reader .discovery-type-filter a {
+.reader .discovery-filter-tag {
   flex-shrink: 0;
   min-height: 36px;
   padding: 6px 14px;
