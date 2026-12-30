@@ -122,7 +122,7 @@ const screens = ({ work, fresh, fork, end, old }) => [
 ];
 const ready =
   "document.querySelector('#main')?.innerText.trim().length>20&&!document.querySelector('#main [aria-busy=\"true\"]')&&document.fonts.status==='loaded'";
-async function visit(tab, { path, press, then, show, out, from, language, before = '' }) {
+async function visit(tab, { path, press, then, within, show, out, from, language, before = '' }) {
   if (from) await tab.resize({ width: from });
   await tab.open(
     site.url + path,
@@ -131,10 +131,14 @@ async function visit(tab, { path, press, then, show, out, from, language, before
   const problems = (await tab.until(ready)) ? [] : ['화면이 10초 안에 다 뜨지 않음'];
   if (from) await tab.resize();
   for (const target of [press, then].filter(Boolean)) {
-    if (await tab.until(`document.querySelector(${JSON.stringify(target)})`, 3000))
-      await tab.run(`document.querySelector(${JSON.stringify(target)}).click()`);
+    // A picker is locked while its choices load, and pressing it then opens nothing.
+    const found = `document.querySelector(${JSON.stringify(`:is(${target}):not(:disabled)`)})`;
+    if (await tab.until(found, 3000)) await tab.run(`${found}.click()`);
     else problems.push(`누를 것이 없음: ${target}`);
   }
+  // Without its panel the whole page would be judged, and a closed panel looks like dozens of covered buttons.
+  if (within && !(await tab.until(`document.querySelector(${JSON.stringify(within)})`, 3000)))
+    problems.push(`열리지 않음: ${within}`);
   if (show && !(await tab.until(`document.querySelector('${show}')`, 3000)))
     problems.push(`보여 줄 것이 없음: ${show}`);
   if (show) await tab.run(`document.querySelector('${show}').scrollIntoView({ block: 'center' })`);
