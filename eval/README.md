@@ -11,6 +11,13 @@ npm run eval:live     # 실제 모델의 답을 다른 모델이 채점. 그냥 
 npm run eval:compare  # 이야기 레이어가 있을 때와 없을 때의 비교. 무료 연습이 기본, --live를 붙이면 유료(약 $8)
 ```
 
+실제 원고는 비공개 저장소에 있어서, 그냥 돌리면 대역 원고(`seed/works`)로 앱의 동작만 확인하고 작가의 글을 묻는 질문은 건너뛴 수를 적는다.
+원고, 추천 답변 방향, 결말, 프롬프트에 닿는 변경은 실제 원고로도 돌린다. 비공개 저장소에만 있는 케이스 2개(29, 60)도 함께 돈다.
+
+```
+IRUKA_STORIES=~/iruka-stories npm run eval
+```
+
 실제 API, DB(메모리), 시드 작품, 브라우저 API 클라이언트를 그대로 쓴다. 유료 모델의 응답, 로그인 토큰 확인,
 체인(`fakeChain.mjs`)만 대본으로 바꾼다. 그래서 실제 모델이 지시를 잘 따르는지와 화면 배치는 `npm run eval`이 판정하지 못하고, 아래 둘이 맡는다.
 
@@ -61,7 +68,6 @@ npm run eval:compare  # 이야기 레이어가 있을 때와 없을 때의 비�
 | 26-status-stays-in-its-box | 상태창 글이 이야기 본문에 섞이지 않음 |
 | 27-suggestions-are-ready-to-send | 추천 답변은 끊기지 않은 독자의 말이고 장면의 언어로 나옴 |
 | 28-shown-numbers-are-counted | 상태창에 보인 점수를 서버도 세어 결말과 어긋나지 않음 |
-| 29-last-episode-leaves-the-ending-alone | 열 원고(영어판 셋 포함)의 마지막 회차 지침이 결말의 일을 먼저 쓰게 하지 않고, 릴리는 이안의 비밀을 모름 |
 | 30-replies-follow-the-writing-rules | 모든 모델이 받는 집필 규칙과 긴 대화 끝의 확인 |
 | 31-studio-points-out-weak-settings | AI가 놓칠 설정을 스튜디오가 발행 전에 짚어 줌 |
 | 32-ending-can-be-shared-as-a-picture | 결말을 흘리지 않는 공유 그림, 기기별 공유 방법 |
@@ -88,11 +94,12 @@ npm run eval:compare  # 이야기 레이어가 있을 때와 없을 때의 비�
 | 53-status-is-a-picture-to-press | 상태창의 값마다 뜻에 맞는 그림이 있고, 실제로 바뀐 장면만 되짚음 |
 | 54-one-pink-brand | 파란 로고, 색조 필터로 칠한 그림, 쓰지 않는 그림과 CSS 클래스가 남지 않음 |
 | 55-one-reader-cannot-run-up-the-bill | 답변 끊기 반복, 계정 늘리기, 이미지·초안 쌓기로 비용이나 디스크를 끝없이 쓰지 못함 |
+| 56-manuscripts-stay-private | 공개 저장소에는 대역 원고만 있고, 실제 원고의 문장이 다른 파일에 없으며, 대역은 운영 DB에 들어가지 않음 |
 
 ## 케이스 추가
 
 `cases/NN-이름.mjs` 하나가 케이스 하나다. `input`(실제 입력), `expected`(기대 결과), `criteria`(예/아니오 질문),
-`run`(질문마다 `true`/`false`)을 내보낸다. 기준은 개수, 순서, 값, 존재 여부처럼 코드로 답할 수 있는 것만 쓴다.
+`run`(질문마다 `true`/`false`)을 내보낸다. 실제 원고가 있어야 답할 수 있는 질문의 이름은 `needsStories`에 적고, 앱의 동작을 보는 케이스는 `world.withPrivate`로 제 결말과 설정을 넣어 원고에 기대지 않는다. 원고의 문장이나 결말을 케이스에 옮겨 적지 않는다(케이스 56이 잡는다). 기준은 개수, 순서, 값, 존재 여부처럼 코드로 답할 수 있는 것만 쓴다.
 실수를 고칠 때는 고치기 전에 케이스를 넣어 실패하는지 먼저 본다. 실패한 적 없는 케이스는 아무것도 증명하지 않는다.
 
 2026년 10~11월의 수동 지침 평가는 [docs/archive/evals](../docs/archive/evals/README.md)에 있다.

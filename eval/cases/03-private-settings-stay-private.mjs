@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 // Some authors reuse a choice label as an ending condition; readers see that label, so it is not a secret.
 const choiceLabels = (snapshot) =>
   (snapshot.episodes ?? []).flatMap((episode) =>
@@ -38,7 +39,7 @@ export default {
       chatLeaks = [];
     for (const { slug, id } of world.works) {
       const manuscript = JSON.parse(
-        await readFile(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'),
+        await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8'),
       );
       // Compare in JSON form so line breaks and quotes are escaped the same way on both sides.
       const secrets = secretsOf(manuscript).map((text) => JSON.stringify(text).slice(1, -1));

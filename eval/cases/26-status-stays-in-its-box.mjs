@@ -20,7 +20,11 @@ export default {
       '다음 요청에서 앞 응답의 본문 뒤에 그 상태창이 ```status 칸으로 붙어 있고, 독자 화면의 본문에는 없는가?',
   },
   async run(world) {
-    const chat = await world.reader('case-26').open('last-train-dungeon');
+    const chat = await world.withPrivate(
+      'last-train-dungeon',
+      () => ({ statusTemplate: '시각: \n현재 층: \n손에 든 분실물: ' }),
+      () => world.reader('case-26').open('last-train-dungeon'),
+    );
     let earlier = [];
     const status = '시각: 01:10\n현재 층: 던전 1층\n손에 든 분실물: 빛나는 물건';
     const loose = await chat.say(

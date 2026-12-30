@@ -1,26 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { types, completed } from '../world.mjs';
-// One route per ending: the option picked, the stat markers the model earns, and the ending the manuscript promises.
-// Case 22 walks the same routes in the English editions.
-export const routes = {
-  'moonless-palace': [
-    ['tell-king', 'clue', 3, 'truth'],
-    ['tell-king', 'clue', 2, 'unfinished'],
-    ['go-alone', 'clue', 0, 'shadow-deal'],
-  ],
-  'villainess-tea': [
-    ['stay', 'trust', 3, 'end-stay'],
-    ['stay', 'trust', 2, 'end-stay-cold'],
-    ['leave', 'fame', 2, 'end-leave'],
-    ['leave', 'fame', 1, 'end-leave-quiet'],
-  ],
-  'last-train-dungeon': [
-    ['up', 'bond', 3, 'end-up'],
-    ['up', 'bond', 2, 'end-up-alone'],
-    ['down', 'pass', 2, 'end-down'],
-    ['down', 'pass', 1, 'end-down-lost'],
-  ],
-};
+import { storiesRoot } from '../../scripts/seed/stories.ts';
+import { routesTo } from '../routes.mjs';
+/** Case 22 walks the same works in their English editions. */
+export const featured = ['moonless-palace', 'villainess-tea', 'last-train-dungeon'];
 const placeholders = [
   '캐릭터답게 생생한 말투',
   '당신의 선택이 이 이야기의 결말이 되었다',
@@ -31,7 +14,7 @@ const words = (text) => text.replace(/\s/g, '').length;
 export default {
   title: '먼저 보여줄 세 작품은 틀 문장 없이 모든 결말에 닿는다',
   input:
-    '「달 없는 궁」「악역 영애는 차를 끓인다」「막차는 던전행」의 원고를 읽고, 결말마다 정해 둔 길로 한 번씩 끝까지 간다.',
+    '「달 없는 궁」「악역 영애는 차를 끓인다」「막차는 던전행」의 원고를 읽고, 결말마다 원고의 규칙대로 고르고 모은 길로 한 번씩 끝까지 간다.',
   expected:
     '틀 문장이 없고, 말투·회차 지침·결말 글이 충분히 길고, 11개 길이 각각 약속한 결말로 끝난다.',
   criteria: {
@@ -40,14 +23,14 @@ export default {
     guidesWritten: '모든 회차에 공백 빼고 120자 이상의 진행 지침이 있는가?',
     endingsWritten: '모든 결말 글이 공백 빼고 100자 이상인가?',
     openingHasScene: '첫 메시지에 지문과 인물 대사가 모두 있고 추천 답변이 3개인가?',
-    everyEndingCovered: '원고의 모든 결말이 길 목록에 있는가?',
     everyRouteEndsRight: '11개 길이 모두 약속한 결말과 그 글로 끝나는가?',
   },
+  needsStories: ['noPlaceholders', 'charactersWritten', 'guidesWritten', 'endingsWritten'],
   async run(world) {
     const works = await Promise.all(
-      Object.keys(routes).map(async (slug) => [
+      featured.map(async (slug) => [
         slug,
-        await readFile(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'),
+        await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8'),
       ]),
     );
     const all = works.map(([slug, text]) => ({ slug, text, ...JSON.parse(text) })),
@@ -55,7 +38,7 @@ export default {
     const wrong = [];
     let count = 0;
     for (const work of all)
-      for (const [optionId, stat, amount, endingId] of routes[work.slug]) {
+      for (const [optionId, stat, amount, endingId] of routesTo(work)) {
         const { episodes } = work.publicSnapshot,
           fork = episodes.findIndex((item) => item.choice),
           option = episodes[fork].choice.options.find((item) => item.id === optionId);
@@ -110,11 +93,6 @@ export default {
             /^\*.+\*$/m.test(item.firstMessage) &&
             /^@.+@/m.test(item.firstMessage) &&
             item.suggestedReplies.length === 3,
-        ),
-      ),
-      everyEndingCovered: every((work) =>
-        work.privateConfig.endings.every((item) =>
-          routes[work.slug].some((route) => route[3] === item.id),
         ),
       ),
       everyRouteEndsRight: count === 11 && !wrong.length,

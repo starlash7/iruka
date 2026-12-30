@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { completed } from '../world.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 export default {
   title: '결말에 닿으면 작가가 쓴 결말 글이 보인다',
   input:
@@ -9,15 +10,12 @@ export default {
   criteria: {
     everyTurnCompletes: '다섯 번의 응답이 모두 completed로 끝났는가?',
     hiddenBefore: '끝나기 전 화면 데이터에 결말 글이 0개인가?',
-    textShown: '마지막 메시지의 결말 글이 원고의 shadow-deal 글과 같은가?',
+    textShown: '마지막 메시지의 결말 글이 원고에 적힌 그 길의 결말 글과 같은가?',
     othersHidden: '끝난 뒤 화면 데이터에 다른 결말의 글과 결말 조건이 0개인가?',
   },
   async run(world) {
     const { endings } = JSON.parse(
-      await readFile(
-        new URL('../../seed/works/moonless-palace/work.json', import.meta.url),
-        'utf8',
-      ),
+      await readFile(new URL('moonless-palace/work.json', storiesRoot), 'utf8'),
     ).privateConfig;
     const chat = await world.reader('case-06').open('moonless-palace'),
       inJson = (text) => JSON.stringify(text).slice(1, -1);
@@ -28,10 +26,10 @@ export default {
       await chat.say('홀로 범인을 쫓는다', '후원으로 향한다.'),
     ];
     const before = JSON.stringify(await chat.view());
-    turns.push(await chat.say('한씨를 부른다', '한씨가 돌아선다.\n{{episode:ep-5}}'));
+    turns.push(await chat.say('등불을 든다', '발소리가 멎는다.\n{{episode:ep-5}}'));
     const view = await chat.view(),
       after = JSON.stringify(view),
-      seen = endings.find((item) => item.id === 'shadow-deal');
+      seen = endings.find((item) => item.rule?.choices.includes('go-alone'));
     return {
       everyTurnCompletes: turns.every(completed),
       hiddenBefore: endings.every((item) => !before.includes(inJson(item.text))),

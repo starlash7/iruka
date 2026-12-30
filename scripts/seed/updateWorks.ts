@@ -7,6 +7,7 @@ import {validateDraft} from '../../server/studio/validate.ts';
 import {ApiError} from '../../server/core/errors.ts';
 import type {StudioDraft} from '../../src/features/studio/types.ts';
 import {applySeedPresentation,writing} from './attachArtwork.ts';
+import {storiesRoot} from './stories.ts';
 const digest=(text:string)=>createHash('sha256').update(text).digest('hex');
 /** Publishes a rewritten seed manuscript as a new version of the already imported work. `previous` returns the
  * manuscript that was imported; anything edited since then is refused, never overwritten. Existing chats keep
@@ -14,7 +15,7 @@ const digest=(text:string)=>createHash('sha256').update(text).digest('hex');
 export async function updateSeedWorks(db:Database,slugs:readonly string[],previous:(slug:string)=>Promise<string>){return db.transaction(async tx=>{
  await tx.query('SELECT pg_advisory_xact_lock(2026101404)');const result=[];
  for(const slug of slugs){
-  const read=(file:string)=>readFile(new URL(`../../seed/works/${slug}/${file}`,import.meta.url),'utf8');
+  const read=(file:string)=>readFile(new URL(`${slug}/${file}`,storiesRoot),'utf8');
   const source=await read('work.json'),hash=digest(source);
   const row=(await tx.query<{work_id:string;source_hash:string;owner_id:string}>('SELECT i.work_id,i.source_hash,w.owner_id FROM studio_seed_imports i JOIN works w ON w.id=i.work_id WHERE i.slug=$1',[slug])).rows[0];
   if(!row)throw new ApiError('NOT_FOUND',`${slug}: 가져온 적이 없는 시드 작품이에요.`);

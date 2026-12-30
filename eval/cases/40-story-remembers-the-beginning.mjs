@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { getProductionModels } from '../../server/production/modelCatalog.ts';
 import { completed } from '../world.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 const pad = (text) => `${text}\n${'궁궐의 밤은 길고 등불은 낮게 흔들린다. '.repeat(270)}`;
 const card = (kind, about, text, updates = null) => ({ kind, about, text, updates });
 export default {
@@ -32,10 +33,7 @@ export default {
   async run(world) {
     const { recall, parseNotes, currentNotes } = await import('../../server/chat/storyMemory.ts');
     const work = JSON.parse(
-      await readFile(
-        new URL('../../seed/works/moonless-palace/work.json', import.meta.url),
-        'utf8',
-      ),
+      await readFile(new URL('moonless-palace/work.json', storiesRoot), 'utf8'),
     );
     const label = work.publicSnapshot.episodes
       .flatMap((item) => item.choice?.options ?? [])

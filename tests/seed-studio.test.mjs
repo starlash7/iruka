@@ -9,17 +9,19 @@ import { createHash } from 'node:crypto';
 import { createStudioService } from '../server/studio/index.ts';
 import { updateSeedWorks } from '../scripts/seed/updateWorks.ts';
 import { getPublicWork } from '../server/core/works.ts';
+import { hasStories, storiesRoot } from '../scripts/seed/stories.ts';
 test('real manuscript seeds validate, import once and keep private fields out of public responses', async () => {
   const db = await createTestDatabase();
   try {
     await migrateStudio(db);
     for (const slug of seedSlugs) {
-      const text = await readFile(`seed/works/${slug}/work.json`, 'utf8');
+      const text = await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8');
       const draft = validateDraft(JSON.parse(text), true);
-      const csv = await readFile(`seed/works/${slug}/assets.csv`, 'utf8');
+      const csv = await readFile(new URL(`${slug}/assets.csv`, storiesRoot), 'utf8');
       for (const a of draft.assets ?? []) assert.ok(csv.includes(`${a.id},${a.code},`));
       assert.doesNotMatch(text, /\{\{img::|(?<!\{)\{user\}(?!\})/);
-      assert.ok(draft.privateConfig.systemPrompt.length > 1000);
+      // A stand-in is short on purpose; only the author's own prompt has a length to keep.
+      if (hasStories) assert.ok(draft.privateConfig.systemPrompt.length > 1000);
     }
     const first = await importSeedWorks(db),
       second = await importSeedWorks(db);
@@ -33,8 +35,16 @@ test('real manuscript seeds validate, import once and keep private fields out of
       const pub = JSON.stringify(await getPublicWork(db, row.id));
       assert.doesNotMatch(
         pub,
-        /systemPrompt|hiddenContext|openingContexts|condition|privateConfig|CL12|M-Y 남성|초기 모듈 감사/,
+        /systemPrompt|hiddenContext|openingContexts|condition|privateConfig/,
       );
+      const { privateConfig } = JSON.parse(
+        await readFile(new URL(`${row.slug}/work.json`, storiesRoot), 'utf8'),
+      );
+      for (const secret of [
+        privateConfig.systemPrompt,
+        ...privateConfig.endings.flatMap((ending) => [ending.condition, ending.text]),
+      ])
+        assert.ok(!pub.includes(JSON.stringify(secret).slice(1, -1)));
     }
   } finally {
     await db.close();
@@ -45,7 +55,7 @@ test('a rewritten seed is published as a new version, and a manuscript edited in
   try {
     await migrateStudio(db);
     const slug = 'villainess-tea',
-      source = await readFile(`seed/works/${slug}/work.json`, 'utf8');
+      source = await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8');
     const id = (await importSeedWorks(db)).find((x) => x.slug === slug).id;
     const owner = (await db.query('SELECT owner_id FROM works WHERE id=$1', [id])).rows[0].owner_id;
     const service = createStudioService({ db, officialUserIds: [owner] });

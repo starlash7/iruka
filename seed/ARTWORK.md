@@ -25,7 +25,8 @@ The Vite development server denies raw seed/ paths (including /@fs aliases), so
 private image files and manuscript JSON cannot bypass the media API through its
 static file server. Intentionally public files under public/stories remain served.
 
-`work.json` manuscripts and existing seed hashes are preserved. Each
+The `work.json` files here hold what the site shows and stand-in private settings; the
+manuscripts are in a private repository (`scripts/seed/stories.ts`). Each
 `presentation.json` declares explicit public images and captions. After a local
 seed import, artwork can be deliberately attached with Node 24:
 

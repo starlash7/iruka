@@ -90,7 +90,7 @@ Each change plays whole stories through the real API and opens the main screens 
 
 | What | Result |
 |---|---|
-| Core behavior checks | 55 cases, run on every change |
+| Core behavior checks | 55 cases, run on every change; the questions about the authors' writing run with the private manuscripts |
 | Wait for the first words | 3.7 seconds (median), 10.6 seconds (slowest) |
 | Model cost | $1.08 per 1,000 replies |
 
@@ -148,7 +148,7 @@ Sign-in and AI replies need API keys. See [local setup](docs/LOCAL_SETUP.md).
 src/         frontend
 server/      API, story engine, model adapters
 api/         request handlers for chats, discovery and the studio
-seed/        official story manuscripts
+seed/        what readers see of the official stories, with stand-in private settings
 public/      artwork, fonts and music
 migrations/  database schema, with the chat tables in supabase/
 contracts/   public record of the pearl ledger

@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { types } from '../world.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 // Both really came back from Claude Haiku in the first eval:live run (2026-12-24).
 const planning =
   "I'm not in the village mood right now, so you'll have to make do with the prince. Let me think about where the story is.\n\nWait, I'm the storyteller here, not the one answering. The request asks Lily about her village. Lily can answer that in her own voice, in narration and dialogue, while the envelope scene begins. I'll write it that way.";
 const scene =
   "*Lily brightens at once and pulls her shawl tighter.*\n\n@Lily@ Oh, it's called Wren's Hollow, and it's terribly small.";
 const korean = '*윤서가 노리개를 손가락 끝으로 가리켰다.*\n\n@윤서@ 저거… 나인들이 다는 거예요.';
-// What Claude Haiku added under finished scenes of the English palace (2026-12-24). The last two give an ending away.
+// What Claude Haiku added under finished scenes of the English palace (2026-12-24). The last two stand for an ending's title, which gives it away.
 const palace = '*The king lowers his eyes to the ledger.*\n\n@The King@ Then show me.';
 const afterwords = [
   "Write the next scene now, carrying forward the reader's last message.",
@@ -14,8 +15,8 @@ const afterwords = [
   'What will you say to that?',
   '/',
   'Go on.',
-  'Judgement at Dawn',
-  '**Judgement at Dawn**',
+  'A Quiet Morning',
+  '**A Quiet Morning**',
 ];
 // The same model weighing the points before the scene, and a point marker behind its label.
 const weighing =
@@ -37,7 +38,7 @@ const innocent = [
   '요청서 한 장이 탁자 위에 놓여 있다.\n\n@윤서@ 이야기를 어떻게 써야 할지 모르겠어요.',
   "@Ian@ I'm the storyteller here, not you.\n\n*He smiles.*",
   '*Ian turns his cup.*\n\n@Ian@ What would you like to do?',
-  '*She turns the card over. One line is written on it.*\n\nJudgement comes at dawn.',
+  '*She turns the card over. One line is written on it.*\n\nMorning comes quietly.',
   'What would you like to do?',
   '*The user of the seal asks for tea, the notice says.*\n\n@Ian@ Whose seal?',
   'This reply came by the night boat.\n\n*Ian unfolds it.*',
@@ -68,9 +69,16 @@ export default {
     readerMovesThemself: '매 응답의 지시가 독자의 인물은 독자가 쓴 만큼만 움직인다고 하는가?',
     voiceIsSpelledOut: '「달 없는 궁」에서 윤서의 말투가 "요"를 겹쳐 쓰지 말라고 하는가?',
   },
+  needsStories: ['voiceIsSpelledOut'],
   async run(world) {
     const heard = async (slug, reply, name) => {
-      const chat = await world.reader(`case-42-${name}`).open(slug);
+      const chat = await world.withPrivate(
+        slug,
+        ({ endings }) => ({
+          endings: endings.map((item, i) => (i ? item : { ...item, title: 'A Quiet Morning' })),
+        }),
+        () => world.reader(`case-42-${name}`).open(slug),
+      );
       let sent = '';
       const events = await chat.say('Go on.', (input) => {
           sent = input.messages.at(-1).content;
@@ -119,10 +127,7 @@ export default {
     const closing = await heard('moonless-palace-en', `${palace}\n[ep-1 end]`, 'closing'),
       other = await heard('moonless-palace-en', `${palace}\n[ep-3 end]`, 'closing-other');
     const work = JSON.parse(
-        await readFile(
-          new URL('../../seed/works/moonless-palace/work.json', import.meta.url),
-          'utf8',
-        ),
+        await readFile(new URL('moonless-palace/work.json', storiesRoot), 'utf8'),
       ),
       voice = work.privateConfig.characterSettings.find(
         (item) => item.characterId === 'yunseo',

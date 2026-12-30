@@ -12,7 +12,9 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 
 ## 공식 작품 넣기
 
-`seed/works`의 공식 작품은 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/seed-production.ts --production`으로 넣는다(`DATABASE_URL`은 비워 둔다). 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 운영에 없는 작품만 만들고 그림을 연결하며, 이미 있는 작품은 건드리지 않는다. 운영의 두 공식 작품은 2026-11-17에 운영자 계정으로 소유자를 옮겼다. 이미 넣은 작품의 원고를 고쳤다면 `SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/update-works.ts --production <운영에 있는 원고의 커밋> <작품 폴더 이름>…`으로 새 버전을 낸다. 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 스튜디오에서 고친 작품은 덮어쓰지 않고, 진행 중인 대화는 시작한 버전을 유지한다. Railway Postgres는 내부망 전용이라 실행하는 동안만 TCP 프록시를 열고 끝나면 지운다.
+실제 원고는 비공개 저장소 `starlash7/iruka-stories`에 있고, 공개 저장소의 `seed/works`에는 독자에게 보이는 정보와 대역 비공개 설정만 있다. 프롬프트와 결말 조건이 공개되면 작품이 망가지기 때문이다. 아래 두 명령은 `IRUKA_STORIES=<비공개 저장소를 받은 폴더>`가 없으면 시작하지 않는다. 원고를 고치면 비공개 저장소에 커밋한 뒤 `IRUKA_STORIES=… node --experimental-strip-types scripts/seed/make-stand-ins.ts`로 대역을 다시 만든다.
+
+공식 작품은 `IRUKA_STORIES=… SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/seed-production.ts --production`으로 넣는다(`DATABASE_URL`은 비워 둔다). 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 운영에 없는 작품만 만들고 그림을 연결하며, 이미 있는 작품은 건드리지 않는다. 운영의 두 공식 작품은 2026-11-17에 운영자 계정으로 소유자를 옮겼다. 이미 넣은 작품의 원고를 고쳤다면 `IRUKA_STORIES=… SEED_DATABASE_URL=… node --experimental-strip-types scripts/seed/update-works.ts --production <운영에 있는 원고의 비공개 저장소 커밋> <작품 폴더 이름>…`으로 새 버전을 낸다. 먼저 그대로 돌려 결과만 보고(모두 되돌린다), 괜찮으면 `--apply`를 붙인다. 스튜디오에서 고친 작품은 덮어쓰지 않고, 진행 중인 대화는 시작한 버전을 유지한다. Railway Postgres는 내부망 전용이라 실행하는 동안만 TCP 프록시를 열고 끝나면 지운다.
 
 ## 환경변수
 

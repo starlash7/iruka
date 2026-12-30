@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { types, completed } from '../world.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 const window = (...lines) => `\n\n\`\`\`status\n${lines.join('\n')}\n\`\`\``;
 export default {
   title: '상태창에 보인 숫자는 서버도 세고, 결말도 그 숫자로 정해진다',
@@ -43,6 +45,10 @@ export default {
     await say(deep.label, '*The train sinks.*');
     for (let left = 5; left >= 0; left--)
       await say('I walk on.', `*A lamp goes out.*${left ? '' : '\n{{episode:ep-4}}'}`);
+    const { endings } = JSON.parse(
+        await readFile(new URL('last-train-dungeon-en/work.json', storiesRoot), 'utf8'),
+      ).privateConfig,
+      earned = endings.find(({ rule }) => rule?.choices.includes(deep.id) && rule.stats);
     return {
       everyTurnCompletes: turns.every(completed),
       countedOnce: first === 1,
@@ -52,7 +58,7 @@ export default {
         turns
           .flatMap((turn) => types(turn, 'ending'))
           .map((event) => event.endingId)
-          .join() === 'end-down',
+          .join() === earned.id,
     };
   },
 };

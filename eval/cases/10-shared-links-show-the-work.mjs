@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import middleware from '../../middleware.ts';
 import { english } from '../../src/shared/english.ts';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 /** Width and height from a JPEG's own frame header. */
 function jpegSize(file) {
   for (let at = 2; at + 9 < file.length; at += 2 + file.readUInt16BE(at + 2))
@@ -72,12 +73,7 @@ export default {
       const pages = await Promise.all(
         publicWorks.map(async (work) => ({
           work,
-          seed: JSON.parse(
-            await readFile(
-              new URL(`../../seed/works/${work.slug}/work.json`, import.meta.url),
-              'utf8',
-            ),
-          ),
+          seed: JSON.parse(await readFile(new URL(`${work.slug}/work.json`, storiesRoot), 'utf8')),
           ...(await open(`/works/${work.id}`)),
         })),
       );

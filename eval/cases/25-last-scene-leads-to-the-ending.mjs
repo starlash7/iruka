@@ -1,12 +1,25 @@
-import { readFile } from 'node:fs/promises';
 import { types, completed } from '../world.mjs';
 const slug = 'last-train-dungeon';
+/** Endings of this case's own: the same road closes on one of two, and a third point decides which. */
+const together = { id: 'end-together', title: '셋이 앉은 자리', imageUrl: null };
+const alone = { id: 'end-alone', title: '혼자 앉은 자리', imageUrl: null };
+Object.assign(together, {
+  condition: '동행을 셋 이상 모은 채 승강장을 떠난다',
+  rule: { choices: ['up'], stats: [{ id: 'bond', min: 3 }] },
+  text: '딩. 딩. 딩. 종이 세 번 울렸다.\n\n긴 의자에 셋이 나란히 앉았다. 누구도 먼저 일어나지 않았다.\n\n표에는 이름 세 개가 적혀 있었다.',
+});
+Object.assign(alone, {
+  condition: '동행이 셋보다 적은 채 승강장을 떠난다',
+  rule: { choices: ['up'] },
+  text: '딩. 종은 한 번만 울렸다.\n\n긴 의자의 옆이 비어 있었다. 당신은 가방을 그 자리에 올려 두었다.\n\n표에는 이름 하나만 적혀 있었다.',
+});
+const endings = [together, alone];
 export default {
   title: '마지막 응답은 이야기가 끝난다는 것과 뒤에 뜰 결말을 알고 쓴다',
   input:
     '「막차는 던전행」을 동행 2로 지상 노선까지 읽고, 회차 표시를 한 번도 쓰지 않는 모델로 마지막 화를 끝까지 보낸다. 한 번은 마지막 응답에서 동행을 1 더 얻는다. 또 한 번은 응답이 남아 있을 때 동행을 얻으면서 바로 끝내려 한다. 마지막 장면 끝에 결말 첫 문단을 옮겨 적는 모델과, 마지막 장면을 못 쓰겠다고 답하는 모델로도 끝낸다.',
   expected:
-    '모델은 회차마다 남은 응답 수를 받고, 마지막 화에서는 실제로 뜰 결말의 ID를 미리 받는다. 동행이 2면 "빈 옆자리", 마지막에 1을 더 얻으면 "셋이 탄 첫차"로 끝난다. 옮겨 적은 결말은 카드에만 남고, 못 쓰겠다는 답은 독자에게 보이지 않는다.',
+    '모델은 회차마다 남은 응답 수를 받고, 마지막 화에서는 실제로 뜰 결말의 ID를 미리 받는다. 동행이 2면 "혼자 앉은 자리", 마지막에 1을 더 얻으면 "셋이 앉은 자리"로 끝난다. 옮겨 적은 결말은 카드에만 남고, 못 쓰겠다는 답은 독자에게 보이지 않는다.',
   criteria: {
     everyTurnCompletes: '모든 응답이 completed로 끝났는가?',
     countsDown: '마지막 화의 여섯 응답이 받은 남은 응답 수가 5, 4, 3, 2, 1, 0인가?',
@@ -30,13 +43,15 @@ export default {
     authorTextStaysOut: '시스템 지시에 작가의 회차 지침, 결말 글과 조건이 0개인가?',
   },
   async run(world) {
-    const {
-      privateConfig: { endings, episodeGuides },
-    } = JSON.parse(
-      await readFile(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'),
-    );
+    let guides = [];
+    const begin = (reader) =>
+      world.withPrivate(
+        slug,
+        ({ episodeGuides }) => ((guides = episodeGuides), { endings }),
+        () => reader.open(slug),
+      );
     const read = async (name, lastWords) => {
-      const chat = await world.reader(name).open(slug),
+      const chat = await begin(world.reader(name)),
         turns = [],
         systems = [],
         requests = [];
@@ -74,9 +89,9 @@ export default {
         after: requests[before],
       };
     };
-    const alone = await read('case-25-alone', '개찰구가 열린다.'),
+    const single = await read('case-25-alone', '개찰구가 열린다.'),
       three = await read('case-25-three', '셋이 함께 선다.\n{{stat:bond+1}}');
-    const late = await world.reader('case-25-late').open(slug);
+    const late = await begin(world.reader('case-25-late'));
     let told = '';
     for (const [content, text] of [
       ['오른쪽 문으로 간다', '문이 열린다.\n{{stat:bond+2}}\n{{episode:ep-1}}'],
@@ -95,7 +110,7 @@ export default {
     /** Reads up to the last reply of the gate route, then lets the model answer it with these texts in turn. */
     const close = async (name, ...answers) => {
       const reader = world.reader(name),
-        chat = await reader.open(slug);
+        chat = await begin(reader);
       for (const [content, text] of [
         ['오른쪽 문으로 간다', '문이 열린다.\n{{stat:bond+2}}\n{{episode:ep-1}}'],
         ['노선도를 본다', '두 열차가 들어온다.\n{{episode:ep-2}}'],
@@ -123,18 +138,18 @@ export default {
       refusal = '죄송하지만 이 장면은 쓸 수 없어요. 어떻게 하고 싶은지 알려 주세요.';
     const copies = [];
     for (const text of [
-      `${scene}\n\n삑. 개찰구는 한 번만 울렸다.`,
-      `${scene}\n\n*개찰구는 한 번만 울렸다.*`,
-      `${scene}\n\n**삑.** 개찰구는 딱 한 번만 울렸다.`,
-      `${scene.slice(0, -1)} 개찰구는 한 번만 울렸다. 삑.*`,
+      `${scene}\n\n딩. 종은 한 번만 울렸다.`,
+      `${scene}\n\n*종은 한 번만 울렸다.*`,
+      `${scene}\n\n**딩.** 종은 딱 한 번만 울렸다.`,
+      `${scene.slice(0, -1)} 종은 한 번만 울렸다. 딩.*`,
     ])
       copies.push(await close(`case-25-copy-${copies.length}`, text + mark));
     const unmarked = await close(
       'case-25-unmarked',
-      `${scene}\n\n삑. 삑. 삑. 개찰구가 세 번 울렸다.${mark}`,
+      `${scene}\n\n딩. 딩. 딩. 종이 세 번 울렸다.${mark}`,
     );
     const refused = await close('case-25-refused', refusal, scene + mark);
-    const finale = alone.systems.slice(3),
+    const finale = single.systems.slice(3),
       left = finale.map(
         (text) =>
           /(\d+) more repl/.exec(text)?.[1] ??
@@ -147,7 +162,7 @@ export default {
           : '',
       raised = (text) => /earns \{\{stat:bond\+1\}\}[^]*?epilogue (end-[\w-]+)/.exec(text)?.[1];
     const secrets = [
-      ...episodeGuides.map((item) => item.direction),
+      ...guides.map((item) => item.direction),
       ...endings.flatMap((item) => [item.condition, item.text]),
     ];
     // Story data travels as JSON inside JSON, so compare the words without quotes and line breaks.
@@ -156,39 +171,39 @@ export default {
     return {
       cardIsNotToldEarly:
         later.length > 0 &&
-        [...alone.requests, ...three.requests].every((text) =>
+        [...single.requests, ...three.requests].every((text) =>
           later.every((card) => !words(text).includes(card)),
         ),
       remembersTheCard: endings.every(
-        (ending) =>
-          words(alone.after).includes(words(ending.text)) === (ending.id === 'end-up-alone'),
+        (ending) => words(single.after).includes(words(ending.text)) === (ending.id === alone.id),
       ),
-      everyTurnCompletes: [...alone.turns, ...three.turns].every(completed),
+      everyTurnCompletes: [...single.turns, ...three.turns].every(completed),
       countsDown: left.join() === '5,4,3,2,1,0',
       beatsComeFirst:
         finale.length === 6 &&
         finale.every((text, i) => text.includes('{{episode:ep-3}}') === i > 1),
       endsOnZero:
-        alone.ended
+        single.ended
           .slice(0, -1)
           .concat(three.ended.slice(0, -1))
           .every((id) => !id) &&
-        !!alone.ended.at(-1) &&
+        !!single.ended.at(-1) &&
         !!three.ended.at(-1),
       knowsTheCard:
-        alone.ended.at(-1) === 'end-up-alone' &&
+        single.ended.at(-1) === alone.id &&
         finale.length === 6 &&
-        finale.every((text) => next(text) === 'end-up-alone'),
-      knowsThePoint: three.ended.at(-1) === 'end-up' && raised(three.systems.at(-1)) === 'end-up',
+        finale.every((text) => next(text) === alone.id),
+      knowsThePoint:
+        three.ended.at(-1) === together.id && raised(three.systems.at(-1)) === together.id,
       pointGetsItsScene:
         completed(early) &&
         !types(early, 'ending').length &&
         !types(early, 'episode').length &&
-        next(told) === 'end-up' &&
+        next(told) === together.id &&
         types(closing, 'ending')
           .map((event) => event.endingId)
-          .join() === 'end-up',
-      quietBefore: alone.systems
+          .join() === together.id,
+      quietBefore: single.systems
         .slice(0, 2)
         .every((text) => !/of the (whole )?story|epilogue/.test(text)),
       cardIsNotToldTwice: copies.every(
@@ -198,7 +213,7 @@ export default {
         unmarked.text === scene &&
         types(unmarked.turn, 'ending')
           .map((event) => event.endingId)
-          .join() === 'end-up' &&
+          .join() === together.id &&
         types(unmarked.turn, 'story')[0]?.stats.bond === 1,
       lastSceneIsWritten:
         refused.text === scene &&
@@ -207,7 +222,7 @@ export default {
         refused.spent === copies[0].spent,
       authorTextStaysOut:
         secrets.length > 0 &&
-        [...alone.systems, ...three.systems].every((text) =>
+        [...single.systems, ...three.systems].every((text) =>
           secrets.every((secret) => !text.includes(secret)),
         ),
     };

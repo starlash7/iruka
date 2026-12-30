@@ -1,19 +1,15 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { types, completed } from '../world.mjs';
-import { routes } from './07-featured-works-are-written.mjs';
-const hangul = /[가-힣]/,
-  originals = Object.keys(routes);
-// Lines Claude Haiku really wrote. The guard against leaking the author's notes blocks 64 letters in a row, which is only a dozen English words.
-const spoken = {
-  'moonless-palace-en': [
-    'Two people check every bowl. Never go to the east palace at night. Never repeat what you hear in these halls. Someone has already broken the first one.',
-  ],
-  'villainess-tea-en': [
-    '*Lily runs out to fetch the sweets and throws the shop door wide open.*',
-    "@Ian@ You don't have to drink. Why didn't you tell me first?",
-  ],
-};
+import { hasStories, storiesRoot } from '../../scripts/seed/stories.ts';
+import { routesTo } from '../routes.mjs';
+import { featured as originals } from './07-featured-works-are-written.mjs';
+const hangul = /[가-힣]/;
+// Lines Claude Haiku really wrote that come close to the author's notes; they are kept next to the manuscripts.
+// The guard against leaking the notes blocks 64 letters in a row, which is only a dozen English words.
+const spoken = hasStories
+  ? JSON.parse(await readFile(new URL('../eval/spoken.json', storiesRoot), 'utf8'))
+  : {};
 /** The parts a translation must not touch: ids, numbers and what leads where. */
 const skeleton = (work) =>
   JSON.stringify({
@@ -52,9 +48,10 @@ export default {
     staysInStory: '새 영어판 두 편이 지문·대사·상태창만 쓰고 독자를 "you"로 부르라고 하는가?',
     coverWithoutKoreanTitle: '표지가 있고, 한국어 제목이 박힌 한국어판 표지와 다른 파일인가?',
   },
+  needsStories: ['toldToWriteEnglish', 'spokenLinesPass', 'staysInStory'],
   async run(world) {
     const url = (file) => new URL(`../../${file}`, import.meta.url),
-      read = (slug, file) => readFile(url(`seed/works/${slug}/${file}`), 'utf8');
+      read = (slug, file) => readFile(new URL(`${slug}/${file}`, storiesRoot), 'utf8');
     const { getStylePreset, stylePresetIds } = await import('../../server/models/stylePresets.ts');
     const { getPrivateTexts } = await import('../../server/chat/privateSettings.ts'),
       { containsPrivateOutput } = await import('../../server/chat/privateOutput.ts');
@@ -106,7 +103,7 @@ export default {
         (await hash(JSON.parse(await read(original, 'presentation.json')).coverUrl))
       )
         covers.push(slug);
-      for (const [i, [optionId, stat, amount, endingId]] of routes[original].entries()) {
+      for (const [i, [optionId, stat, amount, endingId]] of routesTo(work).entries()) {
         const chat = await world.reader(`case-22-${++count}`).open(slug),
           option = episodes[fork].choice.options.find((item) => item.id === optionId),
           turns = [];
@@ -116,7 +113,7 @@ export default {
               if (
                 !at &&
                 !input.messages.some((message) =>
-                  message.content.includes('Write everything in natural English'),
+                  message.content.includes('everything in natural English'),
                 )
               )
                 untold.push(slug);

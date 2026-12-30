@@ -16,9 +16,7 @@ export interface StyleScenario {
   systemPrompt: string;
 }
 /** Fixed scenes from the original seed works: each opening with its first two suggested replies. */
-export async function loadSeedScenarios(
-  root = new URL('../../seed/works/', import.meta.url),
-): Promise<StyleScenario[]> {
+export async function loadSeedScenarios(root: URL): Promise<StyleScenario[]> {
   const scenarios: StyleScenario[] = [];
   for (const slug of (await readdir(root)).sort()) {
     const work = JSON.parse(await readFile(new URL(`${slug}/work.json`, root), 'utf8'));

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { types, completed } from '../world.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 // Phrases the draft generator put into every work. The two commissioned originals were written by hand in another layout.
 const placeholders = [
   '캐릭터답게 생생한 말투',
@@ -40,13 +41,20 @@ export default {
       '26개 작품의 모든 회차에(회차가 없으면 작품에) 추천 답변 방향이 3개씩 있는가?',
     directionsDiffer: '추천 답변 방향이 모두 서로 다른가?',
   },
+  needsStories: [
+    'noPlaceholders',
+    'charactersWritten',
+    'voicesDiffer',
+    'guidesWritten',
+    'endingsWritten',
+    'conditionsNotLabels',
+    'directionsWritten',
+    'directionsDiffer',
+  ],
   async run(world) {
     const all = await Promise.all(
       world.works.map(async ({ slug }) => {
-        const text = await readFile(
-          new URL(`../../seed/works/${slug}/work.json`, import.meta.url),
-          'utf8',
-        );
+        const text = await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8');
         return { slug, text, ...JSON.parse(text) };
       }),
     );
