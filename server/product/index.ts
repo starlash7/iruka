@@ -8,6 +8,8 @@ import { createChatDatabase } from '../chat/database.ts';
 import { createChatService, type ChatOptions } from '../chat/index.ts';
 import { createCreditsService } from '../credits/index.ts';
 import { createCreditsHandler } from '../credits/http.ts';
+import { createFreeGrant, type FreeGrant } from '../credits/freeGrant.ts';
+import { addressKey } from '../security/clientAddress.ts';
 import { createDiscoveryService } from '../discover/index.ts';
 import { createDiscoverHandler } from '../../api/discover/index.ts';
 import { createStudioHandler } from '../../api/studio/handler.ts';
@@ -37,7 +39,7 @@ export interface ProductOptions extends ChatOptions {
   /** Ids that can answer now; other listed models show as unavailable. Omit when every listed model is mounted. */
   availableModelIds?: readonly string[];
   /** Explicit local/test fixture policy. Never read grant values from a request. */
-  testGrant?: { amount: number; key: string | (() => string) };
+  testGrant?: FreeGrant;
   /** Trial reading without a login. Omit to require a login for every conversation. */
   guest?: GuestOptions;
   /** BNB Smart Chain ledger contract: pearl purchases, checkpoint anchoring, proofs and creator claims. Omit to keep chain features off. */
@@ -51,6 +53,7 @@ export interface ProductOptions extends ChatOptions {
 export function createProduct(options: ProductOptions) {
   const db = createChatDatabase(options.db),
     credits = createCreditsService({ db });
+  const giveFreePearls = options.testGrant && createFreeGrant(db, credits, options.testGrant);
   const assets = async (versionId: string) => {
     const { rows } = await db.query<{
       assets: Array<{ code: string; url: string | null; label: string }>;
@@ -101,7 +104,13 @@ export function createProduct(options: ProductOptions) {
       })
     : undefined;
   const creditHandler = createCreditsHandler({ ...shared, credits, onchain });
-  const core = createApiHandler({ ...shared, stream, credits, discovery });
+  const core = createApiHandler({
+    ...shared,
+    stream,
+    credits,
+    discovery,
+    imageStorage: options.imageStorage,
+  });
   const library = createLibraryHandler(shared),
     community = createCommunityHandler(shared);
   return {
@@ -132,7 +141,7 @@ export function createProduct(options: ProductOptions) {
         // Local integration grants are idempotent, independent of repeated balance reads.
         // Grant only where the balance is read or spent (balance, history, new turns), not on every authenticated call.
         if (
-          options.testGrant &&
+          giveFreePearls &&
           !isGuest &&
           request.headers.has('authorization') &&
           (path === '/api/me/credits' ||
@@ -140,24 +149,10 @@ export function createProduct(options: ProductOptions) {
             (request.method === 'POST' && /^\/api\/chats\/[^/]+\/turns$/.test(path)))
         ) {
           const identity = await authenticateRequest(request, options.verifyToken);
-          const user = await getOrCreateUser(db, identity.privyDid);
-          // A login withdrawn in the last 24 hours rejoins without a new free grant.
-          const rejoined =
-            (
-              await db.query(
-                "SELECT 1 FROM account_erasures WHERE did_hash=encode(sha256(convert_to($1,'UTF8')),'hex') AND erased_at>now()-interval '24 hours' LIMIT 1",
-                [identity.privyDid],
-              )
-            ).rows.length > 0;
-          if (!rejoined)
-            await credits.grantFreeCredits({
-              userId: user.id,
-              credits: options.testGrant.amount,
-              grantKey:
-                typeof options.testGrant.key === 'function'
-                  ? options.testGrant.key()
-                  : options.testGrant.key,
-            });
+          await giveFreePearls(
+            await getOrCreateUser(db, identity.privyDid),
+            addressKey(request.headers.get('x-iruka-client-ip')),
+          );
         }
         if (path === '/api/chats' || path.startsWith('/api/chats/')) return chat(request);
         if (communityPath.test(path)) return community(request);

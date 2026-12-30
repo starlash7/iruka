@@ -11,6 +11,8 @@ export type EventPayload = ChatEvent extends infer E
     ? Omit<E, 'requestId' | 'sequence'>
     : never
   : never;
+/** A stopped or failed reply gives its pearls back but has already cost a model call, so a day only allows this many. */
+const unfinishedPerDay = 30;
 export async function claimTurn(
   db: Database,
   credits: CreditsService,
@@ -24,6 +26,15 @@ export async function claimTurn(
     const turn = await beginTurnRequest(tx, input);
     if (turn.state === 'replay') return { ...turn, ...state, path: [] as MessageDto[] };
     if (turn.state === 'in_progress') throw new ApiError('CONFLICT', '같은 요청이 진행 중이에요.');
+    const { rows } = await tx.query<{ n: number }>(
+      "SELECT count(*)::int AS n FROM turn_requests WHERE user_id=$1 AND status IN ('failed','aborted') AND created_at>=date_trunc('day',now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul'",
+      [input.userId],
+    );
+    if (rows[0].n >= unfinishedPerDay)
+      throw new ApiError(
+        'RATE_LIMITED',
+        '오늘 멈추거나 실패한 답변이 너무 많아요. 내일 다시 시도해 주세요.',
+      );
     await assertIdle(tx, input.chatId);
     const path = await loadPath(tx, input.chatId, state.chat.activeMessageId);
     const parent = input.body.parentMessageId,

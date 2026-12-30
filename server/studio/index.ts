@@ -6,6 +6,7 @@ import { getCreatorWork } from '../core/works.ts';
 import type { StudioDraft, StudioWork, StudioAsset } from '../../src/features/studio/types.ts';
 import { isOfficialTag, officialTag, validateDraft } from './validate.ts';
 import { isBundledStoryImage } from '../media/bundled.ts';
+const worksPerOwner = 100;
 async function lockWork(db: Database, userId: string, id: string) {
   requireId(id);
   requireId(userId);
@@ -153,6 +154,15 @@ export function createStudioService({
           if (draft.revision !== undefined)
             checkRevision(draft.revision, (await readDraft(tx, id)).revision);
         } else {
+          const { rows } = await tx.query<{ n: number }>(
+            'SELECT count(*)::int AS n FROM works WHERE owner_id=$1',
+            [userId],
+          );
+          if (rows[0].n >= worksPerOwner && !officialUserIds.includes(userId))
+            throw new ApiError(
+              'INVALID_REQUEST',
+              `작품은 ${worksPerOwner}개까지 만들 수 있어요. 쓰지 않는 초안을 지워 주세요.`,
+            );
           id = (
             await tx.query<{ id: string }>(
               'INSERT INTO works(owner_id,mode,title) VALUES($1,$2,$3) RETURNING id',

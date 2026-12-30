@@ -10,6 +10,7 @@ import { getProfile, saveProfile } from './core/profile.ts';
 import { getPublicWork, getCreatorWork, projectPublicWork } from './core/works.ts';
 import { getOwnedChat, createChat } from './core/chats.ts';
 import { createEventResponse } from './core/sse.ts';
+import type { ImageStorage } from './media/storage.ts';
 import type { StreamService, CreditsService, DiscoveryService } from './core/interfaces.ts';
 export interface ApiDependencies {
   db: Database;
@@ -17,9 +18,17 @@ export interface ApiDependencies {
   stream?: StreamService;
   credits?: CreditsService;
   discovery?: DiscoveryService;
+  imageStorage?: ImageStorage;
 }
 /** A–D inject implementations at construction; no environment-controlled auth bypass. */
-export function createApiHandler({ db, verifyToken, stream, credits, discovery }: ApiDependencies) {
+export function createApiHandler({
+  db,
+  verifyToken,
+  stream,
+  credits,
+  discovery,
+  imageStorage,
+}: ApiDependencies) {
   return async (request: Request): Promise<Response> => {
     const requestId = randomUUID();
     try {
@@ -41,7 +50,11 @@ export function createApiHandler({ db, verifyToken, stream, credits, discovery }
       if (path === '/api/me' && method === 'DELETE') {
         if ((await readJson(request)).confirm !== '탈퇴')
           throw new ApiError('INVALID_REQUEST', '탈퇴 확인이 필요해요.');
-        await eraseAccount(db, user.id);
+        // The account is already gone, so a failed file cleanup must not look like a failed withdrawal.
+        for (const workId of await eraseAccount(db, user.id))
+          await imageStorage
+            ?.removeWork(workId)
+            .catch(() => console.error('Withdrawn draft image cleanup failed; files left behind'));
         return jsonResponse({ deleted: true }, requestId);
       }
       if (path === '/api/me/profile') {

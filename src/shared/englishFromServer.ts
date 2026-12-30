@@ -23,6 +23,12 @@ export const englishFromServer: Record<string, string> = {
   '이미 확정된 요청 결과를 바꿀 수 없어요.': 'A finished request cannot be changed.',
   '서버 인증 설정이 필요해요.': 'Sign-in is not set up on the server.',
   '로그인이 필요해요.': 'Please sign in.',
+  '오늘 멈추거나 실패한 답변이 너무 많아요. 내일 다시 시도해 주세요.':
+    'Too many replies were stopped or failed today. Please try again tomorrow.',
+  '오늘 올릴 수 있는 이미지 용량을 모두 사용했어요. 내일 다시 올려 주세요.':
+    "You have used today's image upload space. Please upload again tomorrow.",
+  '작품은 {count}개까지 만들 수 있어요. 쓰지 않는 초안을 지워 주세요.':
+    'You can make up to {count} stories. Delete drafts you do not use.',
   '계정을 찾을 수 없어요.': 'Account not found.',
   '탈퇴 확인이 필요해요.': 'Confirm that you want to delete your account.',
   '진행 중인 응답이 끝난 뒤 다시 시도해 주세요.': 'Try again when the current reply is finished.',

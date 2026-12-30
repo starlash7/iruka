@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { createNodeServer } from '../server/nodeServer.ts';
 import { createRequestGuard } from '../server/security/requestGuard.ts';
 import { jsonResponse, errorResponse } from '../server/core/http.ts';
+import { ApiError } from '../server/core/errors.ts';
 
 async function serve(handler, options, run) {
   const server = createNodeServer(handler, options);
@@ -191,12 +192,47 @@ test('request guard expires counters, independently limits writes, and bounds cl
   const read = guard.acquire('one', 'GET');
   assert.equal(read.allowed, true);
   read.release();
+  // A full table keeps whoever is being served and drops the oldest idle address, so switching addresses locks nobody out.
+  const busy = guard.acquire('one', 'GET');
+  assert.equal(busy.allowed, true);
   assert.equal(guard.acquire('two', 'GET').allowed, false);
+  busy.release();
   time = 1000;
   const second = guard.acquire('two', 'POST');
   assert.equal(second.allowed, true);
   second.release();
+  const third = guard.acquire('three', 'GET');
+  assert.equal(third.allowed, true);
+  third.release();
   assert.throws(() => createRequestGuard({ clients: 0 }));
+});
+test('every address of one IPv6 customer shares one limit', async () => {
+  const proxySecret = 'p'.repeat(32);
+  await serve(
+    async () => jsonResponse('ok', 'test'),
+    { proxySecret, limits: { requests: 2 } },
+    async (origin) => {
+      const from = async (ip) =>
+        (
+          await fetch(origin + '/api/test', {
+            headers: { 'x-iruka-proxy': proxySecret, 'x-iruka-client-ip': ip },
+          })
+        ).status;
+      assert.equal(await from('2001:db8:1:2::1'), 200);
+      assert.equal(await from('2001:0db8:1:2:aaaa:bbbb:cccc:dddd'), 200);
+      assert.equal(await from('2001:db8:1:2::3'), 429);
+      assert.equal(await from('2001:db8:1:3::1'), 200);
+    },
+  );
+});
+test('an unexpected failure leaves a trace without what the reader wrote', (t) => {
+  const lines = [];
+  t.mock.method(console, 'error', (line) => lines.push(line));
+  errorResponse(Object.assign(Error('READER_SECRET'), { code: '23505' }), 'request-1');
+  errorResponse(new ApiError('NOT_FOUND', 'READER_SECRET'), 'request-2');
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /23505.*request-1/);
+  assert.doesNotMatch(lines[0], /READER_SECRET/);
 });
 test('JSON, error and bridge failure responses prevent caching/executable content and hide exceptions', async () => {
   for (const response of [

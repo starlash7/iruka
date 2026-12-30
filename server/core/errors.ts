@@ -36,3 +36,15 @@ export function toApiError(error: unknown): ApiError {
     ? error
     : new ApiError('INTERNAL_ERROR', '요청을 처리하지 못했어요.');
 }
+/** Leaves a trace of failures nobody planned for. Names and places only: messages can carry what a reader wrote. */
+export function logUnexpected(error: unknown, requestId?: string) {
+  if (error instanceof ApiError || error instanceof ServiceUnavailableError) return;
+  const { name, code, stack } = (error ?? {}) as { name?: string; code?: unknown; stack?: string };
+  if (name === 'AbortError') return;
+  const place = /\/((?:server|api)\/[\w/.-]+:\d+)/.exec(stack ?? '')?.[1];
+  console.error(
+    ['Unexpected error', name, typeof code === 'string' ? code : '', place, requestId]
+      .filter(Boolean)
+      .join(' '),
+  );
+}

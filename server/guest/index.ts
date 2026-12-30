@@ -8,6 +8,8 @@ import { ApiError } from '../core/errors.ts';
 import { jsonResponse, readJson, requireText } from '../core/http.ts';
 import { appendEntry } from '../credits/ledger.ts';
 import { copyChat } from '../chat/conversations.ts';
+import { addressKey } from '../security/clientAddress.ts';
+import { createDailyCounter } from '../security/dailyCounter.ts';
 
 export interface GuestOptions {
   /** Signs guest tokens. Changing it ends every running trial. */
@@ -24,23 +26,6 @@ const prefix = 'guest.',
 const needLogin = () => new ApiError('UNAUTHORIZED', '로그인이 필요해요.');
 export const isGuestRequest = (request: Request) =>
   !!request.headers.get('authorization')?.startsWith(`Bearer ${prefix}`);
-const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-/** One IPv6 customer usually holds a whole /64, so its addresses count as one. */
-function addressKey(value: string | null) {
-  const ip = value?.trim() || 'unknown';
-  if (!ip.includes(':') || ip.includes('.')) return ip;
-  const [head, tail] = ip.toLowerCase().split('::'),
-    left = head ? head.split(':') : [],
-    right = tail ? tail.split(':') : [];
-  return [
-    ...left,
-    ...(tail === undefined ? [] : Array(Math.max(0, 8 - left.length - right.length)).fill('0')),
-    ...right,
-  ]
-    .slice(0, 4)
-    .map((part) => part.replace(/^0+(?=.)/, ''))
-    .join(':');
-}
 /** Trial reading without a login. A guest is a user row with a signed token and a one-time grant; it can only talk.
  * Everything else asks for a login, and logging in moves the conversations into the account. */
 export function createGuestService({
@@ -54,16 +39,8 @@ export function createGuestService({
   turnCredits: number;
   options: GuestOptions;
 }) {
-  // In memory on purpose: visitor addresses are never written down. A restart resets it; the daily limit is in the database.
-  let day = '';
-  const used = new Map<string, number>();
-  const addressUse = (key: string) => {
-    if (day !== kstDay()) {
-      day = kstDay();
-      used.clear();
-    }
-    return used.get(key) ?? 0;
-  };
+  // The daily limit is in the database; only the per-address count is in memory.
+  const used = createDailyCounter();
   const sign = (id: string) =>
     createHmac('sha256', options.secret).update(`iruka-guest:${id}`).digest('base64url');
   const issuedToday = async (tx: Database) =>
@@ -91,13 +68,13 @@ export function createGuestService({
     return { id: row.id, did };
   }
   async function issue(address: string) {
-    if (addressUse(address) >= guestLimits.perAddress)
+    if (used.get(address) >= guestLimits.perAddress)
       throw new ApiError(
         'RATE_LIMITED',
         '오늘 체험을 모두 사용했어요. 로그인하면 계속할 수 있어요.',
       );
     // Counted before the insert so simultaneous requests cannot slip through.
-    used.set(address, addressUse(address) + 1);
+    used.add(address);
     const id = randomUUID();
     try {
       await db.transaction(async (tx) => {
@@ -116,7 +93,7 @@ export function createGuestService({
         });
       });
     } catch (error) {
-      used.set(address, addressUse(address) - 1);
+      used.add(address, -1);
       throw error;
     }
     return { token: `${prefix}${id}.${sign(id)}`, turns: guestTurns };
@@ -206,7 +183,7 @@ export function createGuestService({
           {
             turns: guestTurns,
             available:
-              addressUse(addressKey(request.headers.get('x-iruka-client-ip'))) <
+              used.get(addressKey(request.headers.get('x-iruka-client-ip'))) <
                 guestLimits.perAddress && (await issuedToday(db)) < options.dailyLimit,
           },
           requestId,

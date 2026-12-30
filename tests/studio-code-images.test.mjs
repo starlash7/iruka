@@ -7,28 +7,7 @@ import { createMediaService } from '../server/media/index.ts';
 import { makeDraft } from '../src/features/studio/draft.ts';
 import { createChat } from '../server/core/chats.ts';
 import { createProduct } from '../server/product/index.ts';
-import { deflateSync, crc32 } from 'node:zlib';
-function png(red) {
-  const part = (type, data) => {
-    const b = Buffer.alloc(data.length + 12);
-    b.writeUInt32BE(data.length);
-    b.write(type, 4);
-    data.copy(b, 8);
-    b.writeUInt32BE(crc32(b.subarray(4, -4)), b.length - 4);
-    return b;
-  };
-  const h = Buffer.alloc(13);
-  h.writeUInt32BE(1);
-  h.writeUInt32BE(1, 4);
-  h[8] = 8;
-  h[9] = 6;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    part('IHDR', h),
-    part('IDAT', deflateSync(Buffer.from([0, red, 40, 50, 255]))),
-    part('IEND', Buffer.alloc(0)),
-  ]);
-}
+import { png } from './fixtures/png.mjs';
 test('named code uploads are immutable, retry-safe and preserve published and pinned images', async () => {
   const db = await openDatabase();
   try {

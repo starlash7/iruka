@@ -4,6 +4,7 @@ import type { ImageStorage } from './storage.ts';
 import { normalizePng } from './png.ts';
 import { ApiError } from '../core/errors.ts';
 import { requireId } from '../core/http.ts';
+import { createDailyCounter } from '../security/dailyCounter.ts';
 import type { StudioAsset } from '../../src/features/studio/types.ts';
 import type { PublicWorkSnapshot } from '../../src/shared/contracts.ts';
 import { readPrivateStoryImage } from './bundled.ts';
@@ -20,7 +21,26 @@ async function requireOwner(db: Database, userId: string, workId: string, lock =
   if (row.owner_id !== userId)
     throw new ApiError('FORBIDDEN', '작성자만 이미지를 등록할 수 있어요.');
 }
-export function createMediaService({ db, storage }: { db: Database; storage: ImageStorage }) {
+export function createMediaService({
+  db,
+  storage,
+  dailyBytes = 200 * 1024 * 1024,
+}: {
+  db: Database;
+  storage: ImageStorage;
+  /** What one author can store in a day. The disk is shared by every work. */
+  dailyBytes?: number;
+}) {
+  const stored = createDailyCounter();
+  const store = async (userId: string, key: string, bytes: Uint8Array) => {
+    if (stored.get(userId) + bytes.length > dailyBytes)
+      throw new ApiError(
+        'RATE_LIMITED',
+        '오늘 올릴 수 있는 이미지 용량을 모두 사용했어요. 내일 다시 올려 주세요.',
+      );
+    stored.add(userId, bytes.length);
+    await storage.put(key, bytes);
+  };
   return {
     requireOwner: (userId: string, workId: string) => requireOwner(db, userId, workId),
     async uploadAssetImage(
@@ -64,7 +84,7 @@ export function createMediaService({ db, storage }: { db: Database; storage: Ima
             'INVALID_REQUEST',
             '이전 버전을 포함해 작품 이미지는 200개까지 등록할 수 있어요.',
           );
-        await storage.put(key, bytes);
+        await store(userId, key, bytes);
         return (
           await tx.query<StudioAsset>(
             'INSERT INTO studio_assets(work_id,owner_id,code,label,url,revision) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code,label,url,revision',
@@ -109,7 +129,7 @@ export function createMediaService({ db, storage }: { db: Database; storage: Ima
         if (count >= 200)
           throw new ApiError('INVALID_REQUEST', '작품 이미지는 200개까지 등록할 수 있어요.');
         // Check capacity under the work lock before allocating immutable storage.
-        await storage.put(key, bytes);
+        await store(userId, key, bytes);
         return (
           await tx.query<StudioAsset>(
             'INSERT INTO studio_assets(work_id,owner_id,code,label,url) VALUES($1,$2,$3,$4,$5) RETURNING id,code,label,url',

@@ -1,5 +1,5 @@
 import { apiSecurityHeaders } from '../security/headers.ts';
-import { ApiError, toApiError } from './errors.ts';
+import { ApiError, logUnexpected, toApiError } from './errors.ts';
 export function jsonResponse(data: unknown, requestId: string, status = 200) {
   return new Response(JSON.stringify({ data, requestId }), {
     status,
@@ -12,6 +12,7 @@ export function jsonResponse(data: unknown, requestId: string, status = 200) {
   });
 }
 export function errorResponse(error: unknown, requestId: string) {
+  logUnexpected(error, requestId);
   const safe = toApiError(error);
   return new Response(
     JSON.stringify({ error: { code: safe.code, message: safe.message }, requestId }),

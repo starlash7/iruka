@@ -28,7 +28,7 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `OPENAI_API_KEY` | 아니오 | 대화 안전 검사(OpenAI moderation)와 GPT 모델. 없으면 대화 기능 전체가 꺼진다(503) |
 | `ANTHROPIC_API_KEY` | 아니오 | Claude Haiku/Sonnet/Opus 5.5 |
 | `GEMINI_API_KEY`, `GEMINI_FLASH_MODEL`, `GEMINI_PRO_MODEL` | 아니오 | Gemini. 모델 id(`gemini-…`)를 넣은 항목만 열린다 |
-| `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함 |
+| `DAILY_FREE_CREDITS` | 아니오 | 기본 30. 로그인 사용자에게 한국 시간 하루 1회 지급. 0이면 지급 안 함. 비용 상한으로 하루 200계정, 한 주소에서 20계정까지만 지급(`server/production/modelCatalog.ts`) |
 | `GUEST_DAILY_TRIALS` | 아니오 | 기본 0(꺼짐). 로그인 없는 체험을 한국 시간 하루에 몇 개까지 새로 열지 정한다. `API_PROXY_SECRET`이 있어야 켜진다([결정](decisions/2026-12-22-guest-trial.md)) |
 | `BNB_LEDGER_ADDRESS` | BNB 연동 시 | BNB 테스트넷에 배포한 `IrukaLedger` 주소. 없으면 충전·기록·정산이 꺼진다. 예전 `IRUKA_LEDGER_ADDRESS`는 읽지 않는다 |
 | `CHAIN_KEEPER_KEY` | BNB 연동 시 | 체크포인트를 기록하고 정산 받을 지갑에 서명하는 키퍼 키. 테스트 BNB가 조금 필요하다. 없으면 충전 확인만 된다 |
