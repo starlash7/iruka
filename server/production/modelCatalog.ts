@@ -3,6 +3,7 @@ import { createModelCatalog, type ModelEntry } from '../models/catalog.ts';
 import { getStylePreset } from '../models/stylePresets.ts';
 import { createOpenAIModeration } from './moderation.ts';
 import type { ProductOptions } from '../product/index.ts';
+import { kstDay } from '../security/dailyCounter.ts';
 /** Market-style flat price per turn (1 credit ≈ 10 KRW, like other Korean story-chat platforms): light models ~30,
  * mid ~100, top ~250 KRW. Ordered cheapest first; the first available entry is what readers get by default and also
  * keeps the story memory (one call per six exchanges, paid by us, see server/chat/storyMemory.ts). `paused` models stay listed but cannot be chosen: OpenAI has had no paid balance since
@@ -52,8 +53,10 @@ export function getProductionModels(env: NodeJS.ProcessEnv): Partial<ProductOpti
   if (!Number.isSafeInteger(daily) || daily < 0 || daily > 1000)
     throw new Error('DAILY_FREE_CREDITS must be 0-1000');
   // One grant key per KST day; repeated requests the same day are idempotent. Granted even while chat is off.
-  const dayKey = () => `daily-${new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)}`;
-  const grant = daily ? { testGrant: { amount: daily, key: dayKey } } : {};
+  // Accounts are free to make, so what they can cost together has a ceiling: at 30 pearls, 200 accounts are about 60,000 KRW of replies.
+  const grant = daily
+    ? { testGrant: { amount: daily, key: () => `daily-${kstDay()}`, perAddress: 20, perKey: 200 } }
+    : {};
   // The whole lineup is always listed; models without a key (or without moderation) show as unavailable.
   const listed = {
     models: Object.fromEntries(lineup.map((item) => [item.id, policyFor(item.credits)])),

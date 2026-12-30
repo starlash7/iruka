@@ -35,12 +35,15 @@ export function createRequestGuard(overrides: Partial<RequestLimits> = {}, now =
         if (entries.size >= limits.clients)
           for (const [key, value] of entries)
             if (!value.active && time - value.started >= limits.windowMs) entries.delete(key);
+        // Someone switching addresses must not lock everyone else out, so the oldest idle one makes room.
         if (entries.size >= limits.clients)
-          return {
-            allowed: false,
-            reason: 'capacity',
-            retryAfter: Math.ceil(limits.windowMs / 1000),
-          };
+          for (const [key, value] of entries)
+            if (!value.active) {
+              entries.delete(key);
+              break;
+            }
+        if (entries.size >= limits.clients)
+          return { allowed: false, reason: 'capacity', retryAfter: 1 };
         entry = { started: time, requests: 0, writes: 0, active: 0 };
         entries.set(client, entry);
       }

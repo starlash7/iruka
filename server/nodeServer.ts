@@ -2,9 +2,10 @@ import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
 import { once } from 'node:events';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { ApiError } from './core/errors.ts';
+import { ApiError, logUnexpected } from './core/errors.ts';
 import { errorResponse } from './core/http.ts';
 import { apiSecurityHeaders } from './security/headers.ts';
+import { addressKey } from './security/clientAddress.ts';
 import { createRequestGuard, type RequestLimits } from './security/requestGuard.ts';
 export interface HttpSecurityOptions {
   allowedOrigins?: readonly string[];
@@ -31,7 +32,7 @@ function getClientAddress(
           .map((value) => value.trim())
           .filter(Boolean)
       : [];
-  return (chain.length ? chain[Math.max(0, chain.length - hops)] : socketAddress) ?? 'unknown';
+  return addressKey(chain.length ? chain[Math.max(0, chain.length - hops)] : socketAddress);
 }
 
 /** Bridge Node streaming requests/responses without buffering SSE. */
@@ -75,7 +76,7 @@ export function createNodeServer(
           return;
         }
         const ip = req.headers['x-iruka-client-ip'];
-        clientKey = typeof ip === 'string' && ip ? `client:${ip}` : 'client:unknown';
+        clientKey = `client:${addressKey(typeof ip === 'string' ? ip : null)}`;
       }
       // Browser origins must be explicitly allowed. Bearer clients without Origin still authenticate normally.
       if (req.headers.origin && !allowedOrigins.has(req.headers.origin)) {
@@ -149,7 +150,8 @@ export function createNodeServer(
           }
         }
         res.end();
-      } catch {
+      } catch (error) {
+        logUnexpected(error);
         if (!res.headersSent) {
           const response = errorResponse(
             new ApiError('INTERNAL_ERROR', '요청을 처리하지 못했어요.'),

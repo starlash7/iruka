@@ -6,9 +6,11 @@ import { createProduct } from '../server/product/index.ts';
 import { TestModelService } from '../server/core/testAdapters.ts';
 import { createReaderApi } from '../src/features/discover/readerApi.ts';
 import { makeDraft } from '../src/features/studio/draft.ts';
+import { png } from './fixtures/png.mjs';
 
 async function setup(
   model = new TestModelService(['READER_PRIVATE_REPLY'], { inputTokens: 3, outputTokens: 2 }),
+  imageStorage,
 ) {
   const db = await openDatabase();
   await migrateProductDatabase(db);
@@ -26,6 +28,7 @@ async function setup(
       },
     },
     testGrant: { amount: 20, key: 'erasure' },
+    imageStorage,
   });
   const request = async (path, method = 'GET', body, token = 'reader') =>
     product.handler(
@@ -287,6 +290,48 @@ test('withdrawal waits for running replies and rejects unauthenticated requests'
         )
       ).status,
       401,
+    );
+  } finally {
+    restore();
+    await db.close();
+  }
+});
+test('withdrawal removes drafts nobody ever read, with their images, and keeps published works', async () => {
+  const files = new Map();
+  const { db, request, product, restore } = await setup(undefined, {
+    put: async (key, bytes) => void files.set(key, bytes),
+    get: async (key) => files.get(key) ?? null,
+    removeWork: async (id) => {
+      for (const key of files.keys()) if (key.startsWith(id)) files.delete(key);
+    },
+  });
+  try {
+    const published = await publishWork(request, 'creator', '도서관 이야기'),
+      draft = (await (await request('/api/studio/works', 'POST', makeDraft(), 'creator')).json())
+        .data.work.id;
+    for (const id of [published, draft]) {
+      const response = await product.handler(
+        new Request(`http://local/api/studio/works/${id}/images`, {
+          method: 'POST',
+          headers: { authorization: 'Bearer creator', 'content-type': 'image/png' },
+          body: png(),
+        }),
+      );
+      assert.equal(response.status, 201);
+    }
+    assert.equal((await erase(request, 'creator')).status, 200);
+    assert.deepEqual(
+      [...files.keys()].map((key) => key.split('/')[0]),
+      [published],
+    );
+    const left = await db.query('SELECT id FROM works');
+    assert.deepEqual(
+      left.rows.map((row) => row.id),
+      [published],
+    );
+    assert.equal(
+      (await db.query('SELECT 1 FROM studio_assets WHERE work_id=$1', [draft])).rows.length,
+      0,
     );
   } finally {
     restore();

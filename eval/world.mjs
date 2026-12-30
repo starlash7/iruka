@@ -77,6 +77,8 @@ export async function createWorld({
     call,
     handle: (request) => product.handler(request),
     maintain: () => product.maintain(),
+    /** What the scripted model writes from now on, for cases that call the API themselves. */
+    answer: (next) => void (reply = next),
     /** Runs the background work once. `answer` writes the story memory; returns the requests it was asked with. */
     async remember(answer) {
       const asked = [];

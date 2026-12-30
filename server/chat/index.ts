@@ -4,7 +4,7 @@ import type {
   StreamService,
   StreamTurnInput,
 } from '../core/interfaces.ts';
-import { ApiError, toApiError } from '../core/errors.ts';
+import { ApiError, logUnexpected, toApiError } from '../core/errors.ts';
 import { requireId, requireText } from '../core/http.ts';
 import { requireChatDatabase } from './database.ts';
 import { check } from './engine/check.ts';
@@ -94,6 +94,7 @@ export function createChatService(
     { turnId }: Claim,
     { cancelled, error }: { cancelled: boolean; error?: unknown },
   ) {
+    if (!cancelled) logUnexpected(error, input.requestId);
     const { code, message } = toApiError(error);
     return settleTurn(db, credits, {
       ...input,
