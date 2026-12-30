@@ -102,6 +102,31 @@ export async function createWorld({
       }
     },
     workId: (slug) => works.find((work) => work.slug === slug).id,
+    /**
+     * Publishes a work with other private settings while `run` opens its chats, then puts the author's back.
+     * A chat stays on the version it began with. For cases about the engine, which should not depend on what an author wrote.
+     */
+    async withPrivate(slug, change, run) {
+      const workId = works.find((work) => work.slug === slug).id;
+      const {
+        rows: [{ private_config: original }],
+      } = await db.query(
+        'SELECT private_config FROM work_versions WHERE work_id=$1 ORDER BY version DESC LIMIT 1',
+        [workId],
+      );
+      const publish = (config) =>
+        db.query(
+          `INSERT INTO work_versions(work_id,version,public_snapshot,private_config,published_at)
+   SELECT work_id,version+1,public_snapshot,$2::jsonb,now() FROM work_versions WHERE work_id=$1 ORDER BY version DESC LIMIT 1`,
+          [workId, JSON.stringify(config)],
+        );
+      await publish({ ...original, ...change(original) });
+      try {
+        return await run();
+      } finally {
+        await publish(original);
+      }
+    },
     close: () => db.close(),
     /** A signed-in reader. Each case uses its own name so cases do not share chats or pearls. */
     reader(name) {

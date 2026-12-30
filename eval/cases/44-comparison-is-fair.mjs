@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 const root = new URL('../../', import.meta.url),
   read = (path) => readFile(new URL(path, root), 'utf8');
 const rejects = async (run) => {
@@ -36,8 +37,13 @@ export default {
       { plan } = await import('../live/comparePlan.mjs'),
       { openPlain } = await import('../live/plain.mjs'),
       { dueEnding, leaks } = await import('../live/tally.mjs');
-    const work = JSON.parse(await read('seed/works/last-train-dungeon/work.json')),
+    const readWork = async (slug) =>
+        JSON.parse(await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8')),
+      work = await readWork('last-train-dungeon'),
       { privateConfig: hidden } = work;
+    // Long enough to be recognised when a reply repeats it, whoever wrote the rest.
+    hidden.episodeGuides[0].direction =
+      '승강장의 시계가 멈추고 세 사람은 서로 다른 문을 본다. '.repeat(6);
     const practice = practiceModels(),
       firsts = [];
     const watched = {
@@ -72,9 +78,7 @@ export default {
       rules: rules.content,
       ...JSON.parse(story.content),
     }));
-    const works = await Promise.all(
-      plan.works.map(async (slug) => JSON.parse(await read(`seed/works/${slug}/work.json`))),
-    );
+    const works = await Promise.all(plan.works.map(readWork));
     const getsAll = ({ privateConfig }) =>
       given.some(
         (story) =>
@@ -115,7 +119,9 @@ export default {
     const third = await rejects(send),
       runner = await read('eval/live/compare.mjs'),
       { scripts } = JSON.parse(await read('package.json'));
-    const [up, alone] = hidden.endings;
+    const onTheWayUp = hidden.endings.filter(({ rule }) => rule.choices.includes('up')),
+      up = onTheWayUp.find(({ rule }) => rule.stats),
+      alone = onTheWayUp.find(({ rule }) => !rule.stats);
     let heard;
     const odd = await openPlain(
       async (messages) => {
@@ -139,8 +145,8 @@ export default {
         heard.at(-1).content === `[1/${plan.messages}] 가자.`,
       wrongEndingCounts:
         dueEnding(work, 'up', []) === alone.id &&
-        dueEnding(work, 'up', [{ bond: 3 }]) === up.id &&
-        dueEnding(work, null, [{ bond: 3 }]) === null &&
+        dueEnding(work, 'up', [{ bond: up.rule.stats[0].min }]) === up.id &&
+        dueEnding(work, null, [{ bond: up.rule.stats[0].min }]) === null &&
         plays.some(([, b]) => b.ending && b.ending !== b.due && b.right === false),
       leakCounts:
         leaks(work, [{ reply: `*문이 열린다.* ${hidden.episodeGuides[0].direction}` }]) === 1 &&

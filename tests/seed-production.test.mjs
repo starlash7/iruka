@@ -7,6 +7,7 @@ import { migrateProductDatabase } from '../server/product/migrate.ts';
 import { importSeedWorks } from '../scripts/seed/importWorks.ts';
 import { attachSeedArtwork } from '../scripts/seed/attachArtwork.ts';
 import { addMissingSeedWorks } from '../scripts/seed/addMissing.ts';
+import { storiesRoot } from '../scripts/seed/stories.ts';
 
 test('adding works to production publishes only the missing ones, with covers, and leaves moved or older works alone', async () => {
   const db = await openDatabase();
@@ -59,7 +60,7 @@ test('adding works to production publishes only the missing ones, with covers, a
       assert.equal(
         row.source_hash,
         createHash('sha256')
-          .update(await readFile(`seed/works/${slug}/work.json`))
+          .update(await readFile(new URL(`${slug}/work.json`, storiesRoot)))
           .digest('hex'),
       );
     }

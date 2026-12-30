@@ -4,6 +4,7 @@ import { createModelCatalog } from '../../server/models/catalog.ts';
 import { getStylePreset, stylePresetIds } from '../../server/models/stylePresets.ts';
 import { compareStyles, loadSeedScenarios } from '../../server/models/styleComparison.ts';
 import { getLocalModelRuntime } from '../../server/product/modelRuntime.ts';
+import { storiesRoot } from '../seed/stories.ts';
 // Local operator tool. --live makes paid provider calls through the explicit .context/model-runtime.ts catalog;
 // without it, deterministic fixture output checks the report and prompt wiring at no cost.
 const live = process.argv.includes('--live');
@@ -36,7 +37,7 @@ if (!catalog.model || !catalog.models || !('modelNames' in catalog) || !catalog.
     '--live needs a multi-model catalog in .context/model-runtime.ts (see docs/LOCAL_SETUP.md)',
   );
 const report = await compareStyles({
-  scenarios: await loadSeedScenarios(),
+  scenarios: await loadSeedScenarios(storiesRoot),
   model: catalog.model,
   models: catalog.models,
   modelNames: catalog.modelNames,

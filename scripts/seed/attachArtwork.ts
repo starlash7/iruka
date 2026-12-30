@@ -9,6 +9,7 @@ import type {StudioDraft} from '../../src/features/studio/types.ts';
 import type {PublicWorkSnapshot} from '../../src/shared/contracts.ts';
 import {seedSlugs} from './importWorks.ts';
 import {isBundledStoryImage,isPrivateStoryImage} from '../../server/media/bundled.ts';
+import {storiesRoot} from './stories.ts';
 type Presentation={coverUrl:string;characters:PublicWorkSnapshot['characters'];gallery:NonNullable<PublicWorkSnapshot['gallery']>;openings:Array<{id:string;imageUrl:string}>;codeImages:Array<{code:string;label:string;url:string}>;privateImages?:Array<{code:string;hash:string;label:string}>};
 export function applySeedPresentation(draft:StudioDraft,presentation:Presentation):StudioDraft{
  const next=structuredClone(draft);next.coverUrl=presentation.coverUrl;next.publicSnapshot.gallery=presentation.gallery;
@@ -24,12 +25,12 @@ export async function attachSeedArtwork(db:Database,slugs:readonly string[]=seed
  await tx.query('SELECT pg_advisory_xact_lock(2026101404)');const seedAccount=(await tx.query<{id:string}>('SELECT id FROM users WHERE privy_did=$1',[seedAccountDid])).rows[0];
  const service=createStudioService({db:tx,officialUserIds:seedAccount?[seedAccount.id]:[]});const result=[];
  for(const slug of slugs){
-  const source=await readFile(new URL(`../../seed/works/${slug}/work.json`,import.meta.url),'utf8');
+  const source=await readFile(new URL(`${slug}/work.json`,storiesRoot),'utf8');
   const row=(await tx.query<{work_id:string;source_hash:string;owner_id:string;privy_did:string}>('SELECT i.work_id,i.source_hash,w.owner_id,u.privy_did FROM studio_seed_imports i JOIN works w ON w.id=i.work_id JOIN users u ON u.id=w.owner_id WHERE i.slug=$1',[slug])).rows[0];
   if(!row)throw new ApiError('NOT_FOUND','먼저 원본 시드 작품을 가져와 주세요.');
   if(row.privy_did!==seedAccountDid||row.source_hash!==createHash('sha256').update(source).digest('hex'))throw new ApiError('CONFLICT','시드 출처가 달라 자동 연결하지 않았어요.');
   // Works without commissioned artwork yet have no presentation file and keep their text-only manuscript.
-  const presentationText=await readFile(new URL(`../../seed/works/${slug}/presentation.json`,import.meta.url),'utf8').catch(()=>null);
+  const presentationText=await readFile(new URL(`${slug}/presentation.json`,storiesRoot),'utf8').catch(()=>null);
   if(!presentationText)continue;
   const presentation=JSON.parse(presentationText) as Presentation;
   const urls=[presentation.coverUrl,...presentation.characters.flatMap(c=>c.imageUrl?[c.imageUrl]:[]),...presentation.gallery.map(item=>item.imageUrl),...presentation.openings.map(item=>item.imageUrl),...presentation.codeImages.map(item=>item.url)];

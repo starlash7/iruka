@@ -10,11 +10,12 @@ import * as fixed from './comparePlan.mjs';
 import { dollars } from './measure.mjs';
 import { openPlain, outOfReach } from './plain.mjs';
 import { dueEnding, leaks, tally } from './tally.mjs';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 
 const { plan, lines, facts, questions, samples, recallSamples } = fixed;
 const style = getStylePreset('serial-novel');
 const readWork = (slug) =>
-  JSON.parse(readFileSync(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL(`${slug}/work.json`, storiesRoot), 'utf8'));
 
 /** The same shuffled lines for both sides of one run. */
 function readerLines(slug, run) {

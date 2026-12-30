@@ -8,6 +8,7 @@ import { getLocalModelRuntime } from '../server/product/modelRuntime.ts';
 import { compareStyles, loadSeedScenarios } from '../server/models/styleComparison.ts';
 import { TestModelService } from '../server/core/testAdapters.ts';
 import { fixture, collect } from './chat-fixture.mjs';
+import { storiesRoot } from '../scripts/seed/stories.ts';
 
 const base = {
   mode: 'story',
@@ -121,7 +122,7 @@ test('local multi-model config picks presets by name and rejects unknown presets
 });
 
 test('style comparison runs every scenario on every model and writes a side-by-side report', async () => {
-  const scenarios = await loadSeedScenarios();
+  const scenarios = await loadSeedScenarios(storiesRoot);
   assert.ok(scenarios.length >= 2);
   for (const scenario of scenarios) assert.ok(scenario.content.trim() && scenario.title);
   const policy = (style) => ({

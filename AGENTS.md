@@ -19,6 +19,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 ## 완료 기준
 - `npm run eval`(몇 초), `npm test`(약 2분), `npm run build`, `npm run eval:screens`(약 1분), `npm run format:check`(2초)가 모두 통과해야 끝난 것이다. 서식이 어긋나면 `npm run format`으로 맞춘다. 손으로 맞추면 CI가 다시 막는다. 테스트는 `node --experimental-strip-types --test --test-shard=1/3 --test-concurrency=1 tests/*.test.mjs`를 1/3~3/3으로 나눠 동시에 돌리면 빠르다.
 - 기능을 바꾸거나 실수가 나오면 그 사례를 `eval/cases/`에 추가한다. 고치기 전에 실패하는지 먼저 확인해야 케이스가 실제로 잡는지 알 수 있다.
+- 원고나 프롬프트에 닿는 변경은 `IRUKA_STORIES=~/iruka-stories npm run eval`로 실제 원고까지 돌린다. 프롬프트와 결말이 공개되면 작품이 망가져서 실제 원고는 비공개 저장소에 있고, 공개 저장소의 `seed/works`는 대역이다. 원고는 비공개 저장소에서 고친다.
 - 통과시키려고 기준을 느슨하게 하거나 케이스를 지우지 않는다. 기준이 틀렸다면 이유를 보고에 적는다.
 - eval은 모델 응답을 대본으로 바꿔 돌린다. 실제 모델(`npm run eval:live -- --live`, 유료)과 구글 로그인은 따로 확인하고, 못 했으면 못 했다고 적는다.
 - 화면을 바꾸면 `eval:screens`가 남긴 모바일과 데스크톱 사진을 직접 본다. 넘침, 겹침, 버튼 눌림은 검사가 잡지만 어색한 모양은 못 잡는다. 새 화면은 `eval/screens/run.mjs` 목록에 넣는다.

@@ -67,7 +67,7 @@ test('ending card shows the closing passage as escaped text and stays valid with
         createElement(
           ReaderProvider,
           { api: {}, basePath: '' },
-          createElement(EndingCard, { workId: 'w', title: '새벽의 판결', text }),
+          createElement(EndingCard, { workId: 'w', title: '첫눈 오는 밤', text }),
         ),
       );
     assert.match(

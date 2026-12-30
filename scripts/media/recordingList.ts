@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { spokenLines } from '../../src/features/media/storyMedia.ts';
-const works = new URL('../../seed/works/', import.meta.url);
+import { storiesRoot } from '../seed/stories.ts';
+const works = storiesRoot;
 export interface Recording {
   id: string;
   work: string;

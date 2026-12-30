@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { pointTrail, statusKind, valueTrail } from '../../src/features/chat/statusKind.ts';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 
-const works = new URL('../../seed/works/', import.meta.url);
+const works = storiesRoot;
 export default {
   title: '상태창의 값마다 뜻에 맞는 그림이 있고, 언제 바뀌었는지 되짚을 수 있다',
   input:
@@ -15,6 +16,7 @@ export default {
     onlyRealChanges: '같은 값이 이어진 답변은 빼고 바뀐 장면만 나오는가?',
     pointsStayInRange: '최댓값을 넘겨 준 점수는 실제로 오른 만큼만 나오는가?',
   },
+  needsStories: ['labelsHavePictures'],
   async run() {
     const texts = await Promise.all(
         (await readdir(works)).map(async (name) =>

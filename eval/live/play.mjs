@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createWorld, types, completed } from '../world.mjs';
 import { getStylePreset } from '../../server/models/stylePresets.ts';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 
 /** Eight lines each: a fact near the start, ordinary and awkward lines, and a last line that needs the fact. No fork comes up this early. */
 const plans = [
@@ -43,9 +44,7 @@ export async function readStories(model) {
       plans.map(async ({ slug, language, fact, lines }) => {
         const {
             publicSnapshot: { title, openings },
-          } = JSON.parse(
-            await readFile(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'),
-          ),
+          } = JSON.parse(await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8')),
           chat = await world.reader(`live-${slug}`).open(slug),
           turns = [];
         for (const line of lines) {

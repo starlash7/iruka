@@ -1,3 +1,4 @@
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 import { readFile, stat } from 'node:fs/promises';
 const root = new URL('../../', import.meta.url);
 const size = (url) =>
@@ -32,7 +33,7 @@ export default {
       ids = mine.map((item) => item.id);
     const lines = voiceLines(opening, ids),
       work = JSON.parse(
-        await readFile(new URL('seed/works/last-train-dungeon/work.json', root), 'utf8'),
+        await readFile(new URL('last-train-dungeon/work.json', storiesRoot), 'utf8'),
       ),
       texts = list.map((item) => item.text).join('\n');
     const sizes = await Promise.all([

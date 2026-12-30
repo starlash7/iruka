@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { validateDraft } from '../../server/studio/validate.ts';
 import { makeDraft } from '../../src/features/studio/draft.ts';
-const works = new URL('../../seed/works/', import.meta.url);
+import { storiesRoot } from '../../scripts/seed/stories.ts';
+const works = storiesRoot;
 const lore = (id, extra) => ({
   id,
   category: id,
@@ -67,6 +68,7 @@ export default {
     officialWorksClean: '공식 작품 전체에서 안내가 0개인가?',
     nothingLeaks: '안내 문구에 작가가 쓴 설정 원문이 없는가?',
   },
+  needsStories: ['officialWorksClean'],
   async run() {
     const { findWritingTips } = await import('../../src/features/studio/writingTips.ts');
     const weak = makeWeakDraft(),

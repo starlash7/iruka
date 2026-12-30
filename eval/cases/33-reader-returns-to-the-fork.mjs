@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 export default {
   title: '결말을 본 독자가 갈림길로 돌아가 다른 결말까지 간다',
   input:
@@ -20,10 +21,7 @@ export default {
   async run(world) {
     const { getMessageBranch, latestLeaf } = await import('../../src/features/chat/messageTree.ts');
     const work = JSON.parse(
-        await readFile(
-          new URL('../../seed/works/moonless-palace/work.json', import.meta.url),
-          'utf8',
-        ),
+        await readFile(new URL('moonless-palace/work.json', storiesRoot), 'utf8'),
       ),
       { endings } = work.privateConfig;
     const reader = world.reader('case-33'),
@@ -39,7 +37,7 @@ export default {
     await chat.say('냄새를 맡는다', '쓴 냄새가 난다.\n{{episode:ep-2}}');
     await chat.say('장부를 본다', '먹빛이 다르다.\n{{episode:ep-3}}');
     await chat.say(first.label, '후원으로 향한다.');
-    await chat.say('한씨를 부른다', '한씨가 돌아선다.\n{{episode:ep-5}}');
+    await chat.say('등불을 든다', '발소리가 멎는다.\n{{episode:ep-5}}');
     const ended = await chat.view(),
       oldEnding = ended.chat.activeMessageId,
       pearls = (await api.getBalance()).available,

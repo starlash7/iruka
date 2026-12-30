@@ -25,6 +25,7 @@
 | src/features/chat/StatusPanel.tsx | 구조화된 상태 표시, 자유 텍스트 보존 |
 | seed/approved-*-assets.json, public/stories, seed/media | 출처·해시가 고정된 채택 원본, 공개/비공개 이미지 구분 |
 | scripts/seed/attach-artwork.ts | 기존 원고·고정 대화를 보존하는 명시적 로컬 에셋 연결 |
+| scripts/seed/stories.ts, standIn.ts, make-stand-ins.ts | 비공개 원고의 위치(`IRUKA_STORIES`), 공개 저장소에 두는 대역 원고 만들기 |
 | scripts/seed/update-works.ts, updateWorks.ts | 고친 시드 원고를 새 버전으로 발행, 기본은 되돌리는 시험 실행, 스튜디오 수정본 보호 |
 | server/media, server/studio/migrations/0201_asset_versions.sql | 이름 있는 이미지 코드 업로드, 불변 이미지 버전과 공개·대화 접근 경계 |
 | src/features/discover/CollectionHeading.tsx, src/ui/StateArtwork.tsx, public/illustrations | 공통 화면 제목·상태 그래픽과 원본 홈 일러스트; 출처는 docs/assets/ui-illustrations.md |

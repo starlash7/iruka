@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 const featured = ['moonless-palace', 'villainess-tea', 'last-train-dungeon'];
 const manuscript = async (slug) =>
-  JSON.parse(
-    await readFile(new URL(`../../seed/works/${slug}/work.json`, import.meta.url), 'utf8'),
-  );
+  JSON.parse(await readFile(new URL(`${slug}/work.json`, storiesRoot), 'utf8'));
 export default {
   title: '추천 답변이 작가가 정한 방향을 따른다',
   input:

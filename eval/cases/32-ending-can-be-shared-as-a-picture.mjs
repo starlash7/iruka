@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { storiesRoot } from '../../scripts/seed/stories.ts';
 
 /** Records what is written on the card. Every letter counts as a full square, wider than any real letter. */
 function recorder() {
@@ -77,10 +78,7 @@ export default {
     const { drawEndingCard, shareEnding, cardWidth, cardHeight } =
       await import('../../src/features/chat/endingImage.ts');
     const { endings } = JSON.parse(
-      await readFile(
-        new URL('../../seed/works/moonless-palace/work.json', import.meta.url),
-        'utf8',
-      ),
+      await readFile(new URL('moonless-palace/work.json', storiesRoot), 'utf8'),
     ).privateConfig;
     const reader = world.reader('case-32'),
       chat = await reader.open('moonless-palace');
@@ -88,7 +86,7 @@ export default {
     await chat.say('냄새를 맡는다', '쓴 냄새가 난다.\n{{episode:ep-2}}');
     await chat.say('장부를 본다', '먹빛이 다르다.\n{{episode:ep-3}}');
     await chat.say('홀로 범인을 쫓는다', '후원으로 향한다.');
-    await chat.say('한씨를 부른다', '한씨가 돌아선다.\n{{episode:ep-5}}');
+    await chat.say('등불을 든다', '발소리가 멎는다.\n{{episode:ep-5}}');
     const view = await chat.view(),
       ending = view.messages.find((item) => item.id === view.chat.activeMessageId).ending,
       collection = await reader.api.getEndings(view.chat.workId);
