@@ -31,6 +31,9 @@ export function useChatSession(api: ReaderApi, id: string) {
   const [preview, setPreview] = useState(emptyPreview);
   const [notice, setNotice] = useState('');
   const controller = useRef<AbortController | null>(null);
+  const turnId = useRef<string | null>(null);
+  const stopAsked = useRef(false);
+  const [stopping, setStopping] = useState(false);
   const mounted = useRef(true);
   const lock = useRef(false);
   const recovery = useRef(createTurnRecovery());
@@ -94,6 +97,8 @@ export function useChatSession(api: ReaderApi, id: string) {
     const current = recovery.current.begin(body, retry);
     const abort = new AbortController();
     controller.current = abort;
+    turnId.current = null;
+    stopAsked.current = false;
     let completed = false;
     try {
       for await (const event of api.streamTurn(id, current.body, {
@@ -101,6 +106,10 @@ export function useChatSession(api: ReaderApi, id: string) {
         signal: abort.signal,
       })) {
         if (!mounted.current) break;
+        if (event.type === 'ready') {
+          turnId.current = event.turnId;
+          if (stopAsked.current) askToStop();
+        }
         if (event.type === 'error') {
           recovery.current.terminal();
           throw new Error(fromApi(event.message, t('요청을 처리하지 못했어요.')));
@@ -136,7 +145,10 @@ export function useChatSession(api: ReaderApi, id: string) {
     } finally {
       controller.current = null;
       lock.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        setStopping(false);
+      }
     }
     // The server confirmed the turn but the follow-up read failed: re-read the history instead of leaving the composer locked.
     if (
@@ -150,6 +162,20 @@ export function useChatSession(api: ReaderApi, id: string) {
       void reload();
     }
     return completed;
+  }
+  function askToStop() {
+    const stream = controller.current;
+    if (turnId.current) api.stopTurn(id, turnId.current).catch(() => stream?.abort());
+  }
+  /** Asks the server to stop, which ends the stream. Only hanging up would leave the reply running and its pearls spent,
+   * so that is for a server that does not answer. */
+  function stop() {
+    const stream = controller.current;
+    if (!stream || stopAsked.current) return;
+    stopAsked.current = true;
+    setStopping(true);
+    askToStop();
+    setTimeout(() => stream.abort(), 5000);
   }
   useEffect(() => {
     if (!view?.pendingTurn || busy) return;
@@ -166,7 +192,8 @@ export function useChatSession(api: ReaderApi, id: string) {
     reload,
     mutate,
     send,
-    stop: () => controller.current?.abort(),
+    stop,
+    stopping,
     retry: () =>
       recovery.current.attempt ? send(recovery.current.attempt.body, true) : Promise.resolve(false),
     canRetry: recovery.current.attempt !== null,

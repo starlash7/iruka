@@ -27,7 +27,7 @@ export async function createWorld({
   let reply = () => '';
   const model = realModel ?? {
     async *stream(input) {
-      const text = reply(input);
+      const text = await reply(input);
       yield { type: 'delta', text };
       yield { type: 'usage', inputTokens: 10, outputTokens: 10 };
     },

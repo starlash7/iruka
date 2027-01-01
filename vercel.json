@@ -1,5 +1,6 @@
 {
   "buildCommand": "npm run build",
+  "regions": ["sfo1"],
   "headers": [
     {
       "source": "/(.*)",

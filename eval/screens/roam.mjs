@@ -193,7 +193,7 @@ async function roam({ name, size, language = 'ko', trouble, from }, index, until
       if (fields && luck < 0.18) {
         const line = lines[Math.floor(roll() * lines.length)];
         await ask(
-          `(()=>{const all=window.roam.fields,field=all[${Math.floor(roll() * fields)}];field.focus();Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,${JSON.stringify(line)});field.dispatchEvent(new Event('input',{bubbles:true}))})()`,
+          `(()=>{const all=window.roam.fields,field=all[${Math.floor(roll() * fields)}];field.focus();Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,${JSON.stringify(line)}.slice(0,field.maxLength>0?field.maxLength:undefined));field.dispatchEvent(new Event('input',{bubbles:true}))})()`,
         );
         path.push(`쓰기 "${line.slice(0, 12)}"`);
       } else if (luck < 0.21) {

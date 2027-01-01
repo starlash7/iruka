@@ -608,7 +608,12 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
                   onNarration={insertNarration}
                 />
                 {session.busy ? (
-                  <Button size="sm" className="chat-send" onClick={session.stop}>
+                  <Button
+                    size="sm"
+                    className="chat-send"
+                    disabled={session.stopping}
+                    onClick={session.stop}
+                  >
                     {t('중단')}
                   </Button>
                 ) : (
