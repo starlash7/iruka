@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import middleware from '../../middleware.ts';
+import proxy from '../../api/site.ts';
 import { english } from '../../src/shared/english.ts';
 import { storiesRoot } from '../../scripts/seed/stories.ts';
 /** Width and height from a JPEG's own frame header. */
@@ -60,7 +60,7 @@ export default {
         attack,
       ]);
       const open = async (path) => {
-        const response = await middleware(new Request(site + path));
+        const response = await proxy.fetch(new Request(site + path));
         return {
           status: response.status,
           robots: response.headers.get('x-robots-tag'),

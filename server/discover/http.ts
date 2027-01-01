@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { ApiError } from '../../server/core/errors.ts';
-import { errorResponse, jsonResponse, requireId } from '../../server/core/http.ts';
-import type { createDiscoveryService } from '../../server/discover/index.ts';
+import { ApiError } from '../core/errors.ts';
+import { errorResponse, jsonResponse, requireId } from '../core/http.ts';
+import type { createDiscoveryService } from './index.ts';
 /** Mount before the shared router. No provider, auth or deployment configuration here. */
 export function createDiscoverHandler(service: ReturnType<typeof createDiscoveryService>) {
   return async (request: Request): Promise<Response> => {

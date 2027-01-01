@@ -129,7 +129,7 @@ test('public lists expose only how many endings a work has, never ending content
 });
 
 test('search API accepts endings=1 only and passes it to the service', async () => {
-  const { createDiscoverHandler } = await import('../api/discover/index.ts');
+  const { createDiscoverHandler } = await import('../server/discover/http.ts');
   const calls = [];
   const handler = createDiscoverHandler({
     searchWorks: async (query) => {

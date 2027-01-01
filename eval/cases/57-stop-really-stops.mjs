@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import proxy from '../../api/site.ts';
 import { completed } from '../world.mjs';
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -16,7 +18,7 @@ export default {
     lateStopIsHarmless: '이미 끝난 답변을 멈춰도 답변이 그대로인가?',
     talksOn: '멈춘 뒤 바로 다음 말을 보내 답을 받는가?',
     runsNextToTheApi:
-      'API로 넘기는 Vercel 서버가 API와 같은 샌프란시스코에서 도는가? 다른 곳에서 돌면 누를 때마다 1초를 기다린다.',
+      'API로 넘기는 서버가 지역을 고정할 수 있는 Vercel 함수이고 API와 같은 샌프란시스코에서 도는가? 미들웨어는 지역 설정을 따르지 않아 누를 때마다 1초를 기다린다.',
   },
   async run(world) {
     const reader = world.reader('case-57'),
@@ -47,6 +49,9 @@ export default {
     const after = await chat.view(),
       returned = await pearls();
     await reader.api.stopTurn(chat.id, first[0].turnId);
+    const config = JSON.parse(
+      await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'),
+    );
     return {
       endsAsStopped:
         events.at(-1)?.type === 'done' && events.at(-1).status === 'cancelled' && took < 1400,
@@ -56,9 +61,10 @@ export default {
       lateStopIsHarmless: (await chat.view()).messages.length === shown,
       talksOn: completed(await chat.say('다음 말', '다음 답이다.')),
       runsNextToTheApi:
-        JSON.parse(
-          await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'),
-        ).regions?.join() === 'sfo1',
+        config.regions?.join() === 'sfo1' &&
+        config.rewrites[0].destination === '/api/site' &&
+        typeof proxy.fetch === 'function' &&
+        !existsSync(new URL('../../middleware.ts', import.meta.url)),
     };
   },
 };

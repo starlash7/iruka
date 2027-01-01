@@ -61,3 +61,29 @@ test('protected media uses bearer, rejects external paths and never follows redi
     }).image(url),
   );
 });
+
+test('a picture too big for the upload function is drawn smaller until it fits', async () => {
+  const { prepareImage } = await import('../src/features/studio/prepareImage.ts');
+  const before = {
+    createImageBitmap: globalThis.createImageBitmap,
+    document: globalThis.document,
+  };
+  const drawn = [];
+  globalThis.createImageBitmap = async () => ({ width: 3000, height: 4000, close() {} });
+  globalThis.document = {
+    createElement: () => ({
+      getContext: () => ({ drawImage() {} }),
+      toBlob(done) {
+        drawn.push(this.width);
+        done({ size: this.width * this.height });
+      },
+    }),
+  };
+  try {
+    const blob = await prepareImage({ size: 1_000_000, type: 'image/jpeg' });
+    assert.ok(blob.size <= 4_400_000 && blob.size > 3_000_000);
+    assert.ok(drawn[0] === 3000 && drawn.length > 1);
+  } finally {
+    Object.assign(globalThis, before);
+  }
+});

@@ -67,7 +67,14 @@ export function ChatRoom({ params, trialLogin }: RoutePageProps & { trialLogin?:
   const { api, href, navigate } = useReader();
   const session = useChatSession(api, params.chatId);
   const models = useResource(() => api.getModels(), [api]);
-  const balance = useResource(() => api.getBalance(), [api]);
+  const counted = useResource(() => api.getBalance(), [api]);
+  // After each reply the pearls are counted again. Until the new number comes the last one stands, so the next line can be sent at once.
+  const lastCount = useRef(counted.data);
+  if (counted.data) lastCount.current = counted.data;
+  const balance =
+    counted.loading && lastCount.current
+      ? { ...counted, data: lastCount.current, loading: false }
+      : counted;
   const [model, setModel] = useState(() => {
     try {
       return readChatModel(window.localStorage, params.chatId);

@@ -1,24 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import type { Database } from '../../server/db/index.ts';
-import { authenticateRequest, type TokenVerifier } from '../../server/core/auth.ts';
-import { getOrCreateUser } from '../../server/core/accounts.ts';
-import { ApiError } from '../../server/core/errors.ts';
-import {
-  jsonResponse,
-  errorResponse,
-  readJson,
-  requireText,
-  requireId,
-} from '../../server/core/http.ts';
-import { createEventResponse } from '../../server/core/sse.ts';
-import type { StreamService } from '../../server/core/interfaces.ts';
-import { createConversationService } from '../../server/chat/conversations.ts';
-import { createMemoryService } from '../../server/chat/memory.ts';
-import type { SafetyService } from '../../server/chat/safety.ts';
-import { createReaderService } from '../../server/chat/reader.ts';
-import { loadChat, assertIdle } from '../../server/chat/repository.ts';
-import { requireSafeText } from '../../server/chat/safety.ts';
-import { createChatLibrary, parseChatQuery } from '../../server/chat/library.ts';
+import type { Database } from '../db/index.ts';
+import { authenticateRequest, type TokenVerifier } from '../core/auth.ts';
+import { getOrCreateUser } from '../core/accounts.ts';
+import { ApiError } from '../core/errors.ts';
+import { jsonResponse, errorResponse, readJson, requireText, requireId } from '../core/http.ts';
+import { createEventResponse } from '../core/sse.ts';
+import type { StreamService } from '../core/interfaces.ts';
+import { createConversationService } from './conversations.ts';
+import { createMemoryService } from './memory.ts';
+import type { SafetyService } from './safety.ts';
+import { createReaderService } from './reader.ts';
+import { loadChat, assertIdle } from './repository.ts';
+import { requireSafeText } from './safety.ts';
+import { createChatLibrary, parseChatQuery } from './library.ts';
 interface Dependencies {
   db: Database;
   verifyToken: TokenVerifier;

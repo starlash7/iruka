@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { generateKeyPair, exportSPKI, SignJWT } from 'jose';
 import { fixture, collect } from './chat-fixture.mjs';
-import { createChatApiHandler } from '../api/chats/handler.ts';
+import { createChatApiHandler } from '../server/chat/http.ts';
 import { createTokenVerifier } from '../server/core/auth.ts';
 import { createNodeServer } from '../server/nodeServer.ts';
 import { createChatService } from '../server/chat/index.ts';

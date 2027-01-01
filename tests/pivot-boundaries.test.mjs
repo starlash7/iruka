@@ -53,7 +53,8 @@ test('deployment auto-deploys only main and cannot schedule removed operations',
   const config = JSON.parse(await read('vercel.json'));
   assert.deepEqual(config.git.deploymentEnabled, { main: true, '*': false });
   assert.equal(config.crons, undefined);
-  assert.equal(config.functions, undefined);
+  // The proxy in front of the API is the only function.
+  assert.deepEqual(Object.keys(config.functions), ['api/site.ts']);
   assert.equal(config.buildCommand, 'npm run build');
   assert.ok(config.rewrites.some((entry) => entry.destination === '/index.html'));
   const headers = config.headers.find((entry) => entry.source === '/(.*)').headers;

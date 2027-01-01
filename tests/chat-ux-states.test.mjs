@@ -122,6 +122,7 @@ for (const [name, change, reason] of [
     'balance loading',
     (s) => {
       s.balance.loading = true;
+      s.balance.data = null;
     },
     '펄을 확인하고 있어요.',
   ],
