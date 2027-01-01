@@ -23,7 +23,8 @@ export default {
     neighboursDiffer: '붙어 있는 두 줄의 배치가 서로 다른가?',
     enoughLayouts: '홈에 배치가 세 가지 이상 있는가?',
     rankNeedsData: '집계가 없으면 순위 줄이 없고, 있으면 순위 줄 하나만 숫자를 다는가?',
-    thinRankHidden: '집계된 작품이 두 개뿐이면 순위 줄을 숨기고, 세 개부터 보여 주는가?',
+    thinRankHidden:
+      '집계된 작품이 두 개뿐이면 순위 줄을 숨기고, 세 개부터 보여 주는가? 한 이야기의 두 언어판은 하나로 세는가?',
     bannerArtDiffers: '홈 배너 여섯 작품의 그림이 서로 다른가? (언어판은 하나만)',
     oneEdition:
       '영어판과 한국어판이 다 있는 이야기는 읽는 언어의 것만 나오고, 영어 홈에서는 영어 줄의 이야기가 아래 줄에 다시 나오지 않고 한국어뿐인 이야기는 한 줄에 모이는가(20편까지)? 한 언어뿐인 이야기는 그대로 나오는가?',
@@ -50,14 +51,20 @@ export default {
           .filter((shelf) => shelf.layout === 'rank')
           .map((shelf) => shelf.id)
           .join() === 'ranking',
-      thinRankHidden:
-        [2, 3]
-          .map((count) =>
-            buildHomeShelves({ works, only, ranking: works.slice(0, count) }).some(
-              (shelf) => shelf.id === 'ranking',
-            ),
-          )
-          .join() === 'false,true',
+      thinRankHidden: (() => {
+        // The seeds share one creation time, so their order is random and two editions of one story can lead it.
+        const korean = works.filter((work) => !work.tags.includes('English')),
+          english = works.find((work) => work.tags.includes('English')),
+          same = korean.find((work) => storyName(work.coverUrl) === storyName(english.coverUrl)),
+          other = korean.find((work) => work !== same);
+        return (
+          [korean.slice(0, 2), [same, english, other], korean.slice(0, 3)]
+            .map((ranking) =>
+              buildHomeShelves({ works, only, ranking }).some((shelf) => shelf.id === 'ranking'),
+            )
+            .join() === 'false,false,true'
+        );
+      })(),
       bannerArtDiffers: await (async () => {
         const editionFirst = [...works].sort(
             (a, b) => Number(b.tags.includes('English')) - Number(a.tags.includes('English')),
