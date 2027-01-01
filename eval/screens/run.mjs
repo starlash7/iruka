@@ -228,7 +228,7 @@ async function changeLines() {
     path: `/chat/${site.chats.ko.sent}`,
     language: 'ko',
     before:
-      "const send=window.fetch;window.fetch=async(...call)=>{if(window.slow&&String(call[0]?.url??call[0]).includes('/turns'))await new Promise((done)=>setTimeout(done,window.slow));return send(...call)}",
+      "const send=window.fetch;window.fetch=async(...call)=>{const url=String(call[0]?.url??call[0]);if(window.slow&&url.includes('/turns'))await new Promise((done)=>setTimeout(done,window.slow));if(window.slowPearls&&url.includes('/credits'))await new Promise((done)=>setTimeout(done,window.slowPearls));return send(...call)}",
   });
   await tab.run(
     `[...${lines}.at(-2).querySelectorAll('button')].find((item)=>item.getAttribute('aria-label')==='수정').click()`,
@@ -244,9 +244,15 @@ async function changeLines() {
     if (!(await answered('장부를 다시 본다'))) problems.push('답을 지운 뒤 다시 받을 수 없음');
     else {
       await dropAnswer();
+      await tab.run('window.slowPearls=2000');
       await send('문을 연다');
       if (!(await answered('문을 연다'))) problems.push('답을 지운 뒤 새로 쓴 말이 막힘');
       else {
+        await tab.run(write('.chat-composer textarea', '등불을 든다'));
+        await wait(200);
+        if (await tab.run("document.querySelector('.chat-composer .chat-send').disabled"))
+          problems.push('답을 받은 뒤 펄을 다시 세는 동안 다음 말을 보낼 수 없음');
+        await tab.run('window.slowPearls=0');
         await send('등불을 든다');
         if (!(await tab.until("document.querySelector('.chat-send').textContent==='보내기'", 4000)))
           problems.push('다음 말의 답이 끝나지 않음');

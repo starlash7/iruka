@@ -11,7 +11,7 @@ export interface HttpSecurityOptions {
   allowedOrigins?: readonly string[];
   limits?: Partial<RequestLimits>;
   trustedProxyHops?: number;
-  /** When set, only requests carrying this secret (added by the Vercel middleware) are served, keyed by the caller IP it reports. */
+  /** When set, only requests carrying this secret (added by api/site.ts on Vercel) are served, keyed by the caller IP it reports. */
   proxySecret?: string;
 }
 const safeEqual = (a: string, b: string) => {

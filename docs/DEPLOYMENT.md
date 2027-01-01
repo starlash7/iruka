@@ -2,7 +2,7 @@
 
 `npm start`(server/main.ts)는 API와 빌드된 화면(`dist`)을 Node 프로세스 하나로 서빙한다.
 SSE 응답과 백그라운드 작업 때문에 상시 실행되는 Node 호스트(컨테이너·VM)를 전제로 한다.
-Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, Vercel `middleware.ts`가 `/api/*`를 `API_ORIGIN`(Railway 주소)로 넘기면서 `API_PROXY_SECRET` 헤더와 호출자 IP를 붙이고, API는 이 헤더가 없는 요청을 거절한다(`/healthz`만 예외). 그래서 Railway 주소로 직접 호출해 요청 제한을 우회할 수 없다. 이 미들웨어는 `vercel.json`의 `regions`로 API와 같은 샌프란시스코(`sfo1`)에서 돌린다. 정하지 않았을 때는 한국에서 누른 요청이 파리를 거쳐 호출마다 0.95초가 걸렸고, 정한 뒤에는 0.21초였다(2027-01-01 측정). API를 다른 지역으로 옮기면 함께 바꾼다. 미들웨어는 독자가 연결을 끊은 것을 API에 알리지 못하므로, 답변 중단은 `DELETE /api/chats/:id/turns/:turnId`로 따로 요청한다. 두 서비스 모두 `main` 푸시로 자동 배포된다. Vercel은 GitHub 검사 `node`가 통과해야 운영 주소에 반영하고(2026-12-21 설정, `node`는 테스트와 화면 검사가 모두 통과해야 통과한다), Railway는 아직 검사를 기다리지 않는다.
+Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railway(`iruka-api` 프로젝트의 `api` 서비스, Postgres·`/data` 볼륨 포함)가 API를 실행하고, Vercel 함수 `api/site.ts`가 `/api/*`를 `API_ORIGIN`(Railway 주소)로 넘기면서 `API_PROXY_SECRET` 헤더와 호출자 IP를 붙이고, API는 이 헤더가 없는 요청을 거절한다(`/healthz`만 예외). 그래서 Railway 주소로 직접 호출해 요청 제한을 우회할 수 없다. 이 함수는 `vercel.json`의 `regions`로 API와 같은 샌프란시스코(`sfo1`)에서 돌린다. 예전에는 미들웨어였는데, 운영의 미들웨어는 지역 설정과 상관없이 독자 가까이에서 돌아 한국에서 누른 요청이 파리를 거쳐 호출마다 0.95초가 걸렸다(2027-01-01 측정. 미리보기 배포의 미들웨어는 지역 설정을 따라 빠르게 보이므로 운영 주소에서 잰다). API를 다른 지역으로 옮기면 함께 바꾼다. 함수는 독자가 연결을 끊은 것을 API에 알리지 않는다. 그래서 연결이 끊겨도 쓰던 답변은 남고, 답변 중단은 `DELETE /api/chats/:id/turns/:turnId`로 따로 요청한다. 두 서비스 모두 `main` 푸시로 자동 배포된다. Vercel은 GitHub 검사 `node`가 통과해야 운영 주소에 반영하고(2026-12-21 설정, `node`는 테스트와 화면 검사가 모두 통과해야 통과한다), Railway는 아직 검사를 기다리지 않는다.
 
 ## 순서
 
@@ -36,7 +36,7 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 | `CHAIN_KEEPER_KEY` | BNB 연동 시 | 체크포인트를 기록하고 정산 받을 지갑에 서명하는 키퍼 키. 테스트 BNB가 조금 필요하다. 없으면 충전 확인만 된다 |
 | `BNB_RPC_URL` | 선택 | 기본 공개 RPC. 화면은 `VITE_BNB_RPC_URL`을 따로 쓰고, 바꾸면 `vercel.json`의 `connect-src`도 바꾼다 |
 | `CHECKPOINT_INTERVAL_MS`·`CREATOR_SHARE_BPS` | 선택 | 기본 1시간·50%. 비율은 배포한 컨트랙트의 `creatorBps`와 같아야 한다 |
-| `API_PROXY_SECRET` | 운영 권장 | 32자 이상. Vercel의 같은 이름 값과 일치해야 한다. 설정하면 요청 제한은 미들웨어가 알려 준 호출자 IP 기준 |
+| `API_PROXY_SECRET` | 운영 권장 | 32자 이상. Vercel의 같은 이름 값과 일치해야 한다. 설정하면 요청 제한은 Vercel 함수가 알려 준 호출자 IP 기준 |
 | `TRUSTED_PROXY_HOPS` | 아니오 | 기본 0(소켓 주소로 속도 제한). 로드밸런서 뒤면 앞단 프록시 수(보통 1)로 설정해 `X-Forwarded-For`의 클라이언트 주소로 제한 |
 
 `LOCAL_TEST_CHAT`, `LOCAL_LIVE_MODEL`이 켜져 있으면 시작을 거부한다. 빠진 설정은 이름만 출력하고 값은 출력하지 않는다.
@@ -47,4 +47,4 @@ Vercel 정적 배포는 `/api`를 실행하지 않는다. 운영에서는 Railwa
 - 이미지는 볼륨 디렉터리라 서버를 여러 대로 늘리려면 공유 객체 저장소가 필요하다.
 - 요청 속도 제한은 프로세스별이다. 프록시 뒤에서 `TRUSTED_PROXY_HOPS`를 안 쓰면 모든 사용자가 한 주소로 묶인다.
 - 화면 보안 헤더는 `vercel.json`의 `/(.*)` 항목을 그대로 읽는다. 바꿀 때는 그 파일만 고친다.
-- 작품 주소(`/works/:id`)의 공유 미리보기와 `/sitemap.xml`은 `middleware.ts`가 API의 공개 데이터로 만든다. API가 멈추면 작품 화면은 기본 미리보기로 열리고 사이트맵은 503을 낸다. Railway 주소로 직접 연 화면에는 적용되지 않는다.
+- 작품 주소(`/works/:id`)의 공유 미리보기와 `/sitemap.xml`은 `api/site.ts`가 API의 공개 데이터로 만든다. API가 멈추면 작품 화면은 기본 미리보기로 열리고 사이트맵은 503을 낸다. Railway 주소로 직접 연 화면에는 적용되지 않는다.

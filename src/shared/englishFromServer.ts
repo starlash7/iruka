@@ -34,6 +34,7 @@ export const englishFromServer: Record<string, string> = {
   '진행 중인 응답이 끝난 뒤 다시 시도해 주세요.': 'Try again when the current reply is finished.',
   '이 기능은 아직 준비 중입니다.': 'This feature is not ready yet.',
   '탐색 서비스를 준비 중이에요.': 'Browsing is not ready yet.',
+  '서버 연결을 준비 중이에요.': 'The server connection is not ready yet.',
   '대화 서버를 준비 중이에요.': 'Chat is not ready yet.',
   '펄 서비스를 준비 중이에요.': 'Pearls are not ready yet.',
   '장부 기록을 준비하고 있어요.': 'The ledger is not ready yet.',

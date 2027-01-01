@@ -15,7 +15,7 @@ import { getPublicWork } from '../server/core/works.ts';
 import { createChat } from '../server/core/chats.ts';
 import { createReaderService } from '../server/chat/reader.ts';
 import { createMediaService } from '../server/media/index.ts';
-import { createStudioHandler } from '../api/studio/handler.ts';
+import { createStudioHandler } from '../server/studio/http.ts';
 import { createApiClient } from '../src/shared/apiClient.ts';
 
 test('adopted public and private images retain exact source hashes and only registered images emit in chat', async () => {

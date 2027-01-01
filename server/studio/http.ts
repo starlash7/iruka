@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import type { Database } from '../../server/db/index.ts';
-import { authenticateRequest, type TokenVerifier } from '../../server/core/auth.ts';
-import { getOrCreateUser } from '../../server/core/accounts.ts';
-import { ApiError } from '../../server/core/errors.ts';
-import { jsonResponse, errorResponse, requireId } from '../../server/core/http.ts';
-import { createStudioService } from '../../server/studio/index.ts';
-import type { ImageStorage } from '../../server/media/storage.ts';
-import { createMediaService } from '../../server/media/index.ts';
-import { readImageBody } from '../../server/media/png.ts';
-import { imageMime } from '../../server/media/bundled.ts';
-import { validateDraft } from '../../server/studio/validate.ts';
+import type { Database } from '../db/index.ts';
+import { authenticateRequest, type TokenVerifier } from '../core/auth.ts';
+import { getOrCreateUser } from '../core/accounts.ts';
+import { ApiError } from '../core/errors.ts';
+import { jsonResponse, errorResponse, requireId } from '../core/http.ts';
+import { createStudioService } from './index.ts';
+import type { ImageStorage } from '../media/storage.ts';
+import { createMediaService } from '../media/index.ts';
+import { readImageBody } from '../media/png.ts';
+import { imageMime } from '../media/bundled.ts';
+import { validateDraft } from './validate.ts';
 /** Mount before the common handler for /api/studio/* only. Not a deployment adapter. */
 export function createStudioHandler({
   db,

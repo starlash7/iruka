@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestDatabase } from './helpers/db.ts';
 import { migrateStudio } from '../server/studio/migrate.ts';
-import { createStudioHandler } from '../api/studio/handler.ts';
+import { createStudioHandler } from '../server/studio/http.ts';
 import { makeDraft } from '../src/features/studio/draft.ts';
 import { ApiError } from '../server/core/errors.ts';
 test('HTTP authentication, ownership, asset binding and publication reject forged inputs', async () => {

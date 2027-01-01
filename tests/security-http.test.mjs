@@ -118,7 +118,7 @@ test('trusted proxy hops key the rate limit by the client address the proxy appe
     },
   );
 });
-test('proxy secret admits only the Vercel middleware, keys limits by its reported client IP and keeps /healthz open', async () => {
+test('proxy secret admits only the Vercel proxy, keys limits by its reported client IP and keeps /healthz open', async () => {
   const secret = 'x'.repeat(40);
   let calls = 0;
   await serve(

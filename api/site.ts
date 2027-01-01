@@ -1,11 +1,12 @@
-// Vercel Routing Middleware. Three jobs:
+// The Vercel function in front of the API. Three jobs:
 // - /api/* goes to the Railway API with a shared secret and the caller's address. The API rejects requests without the
 //   secret, so its public Railway URL cannot bypass rate limits.
 // - /works/:id gets that work's title, description and art in its HTML. Messengers and search engines read the page
 //   without running the app, so the shared index.html would describe every work the same way.
 // - /sitemap.xml lists every public work.
+// A function and not a Routing Middleware, because only a function stays in the region vercel.json names, next to the API.
+// Middleware runs wherever the reader is, and from Seoul its requests reached the API by way of Paris.
 // Keep this file free of relative imports: Vercel compiles it alone and does not rewrite `.ts` specifiers.
-export const config = { matcher: ['/api/:path*', '/works/:id', '/sitemap.xml'], runtime: 'nodejs' };
 const site = 'https://playiruka.space';
 type Work = {
   id: string;
@@ -16,8 +17,8 @@ type Work = {
   bannerUrl?: string;
 };
 
-export default async function middleware(request: Request): Promise<Response> {
-  // The matcher also accepts a trailing slash.
+async function serve(request: Request): Promise<Response> {
+  // The rewrite also accepts a trailing slash.
   const pathname = new URL(request.url).pathname.replace(/(.)\/$/, '$1');
   if (pathname === '/sitemap.xml') return sitemap(request);
   const work = /^\/works\/([^/]+)$/.exec(pathname);
@@ -162,3 +163,5 @@ async function sitemap(request: Request): Promise<Response> {
     },
   });
 }
+
+export default { fetch: serve };

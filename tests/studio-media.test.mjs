@@ -147,7 +147,7 @@ test('explicit local storage survives reopen, is immutable and rejects traversal
     await rm(dir, { recursive: true, force: true });
   }
 });
-import { createStudioHandler } from '../api/studio/handler.ts';
+import { createStudioHandler } from '../server/studio/http.ts';
 import { ApiError } from '../server/core/errors.ts';
 import { createProduct } from '../server/product/index.ts';
 test('HTTP upload is authenticated, bounded and unavailable without explicit storage', async () => {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTestDatabase, seedChat } from './helpers/db.ts';
 import { createDiscoveryService } from '../server/discover/index.ts';
-import { createDiscoverHandler } from '../api/discover/index.ts';
+import { createDiscoverHandler } from '../server/discover/http.ts';
 test('public discovery excludes private, unlisted and unpublished works and strips nested secrets', async () => {
   const db = await createTestDatabase();
   try {

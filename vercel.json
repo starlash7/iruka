@@ -1,6 +1,11 @@
 {
   "buildCommand": "npm run build",
   "regions": ["sfo1"],
+  "functions": {
+    "api/site.ts": {
+      "maxDuration": 120
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -91,6 +96,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/(api/.*|works/[^/]+/?|sitemap.xml)",
+      "destination": "/api/site"
+    },
     {
       "source": "/((?!api/|assets/|brand/).*)",
       "destination": "/index.html"
