@@ -104,6 +104,11 @@ export function createChatApiHandler({
       if (resource === 'turns') {
         if (method === 'GET' && id)
           return jsonResponse(await conversations.getTurn(user.id, chatId, id), requestId);
+        if (method === 'DELETE' && id)
+          return jsonResponse(
+            { stopped: stream.stopTurn?.({ chatId, turnId: id }) ?? false },
+            requestId,
+          );
         if (method === 'POST' && !id) {
           const body = await readJson(request),
             content = requireText(body.content, 8000),

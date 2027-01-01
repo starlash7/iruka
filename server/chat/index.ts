@@ -39,6 +39,8 @@ export function createChatService(
   options: ChatOptions = {},
 ): StreamService {
   requireChatDatabase(db);
+  /** Replies being written now. The proxy in front of the API does not pass on that a reader hung up, so stopping is a request of its own. */
+  const running = new Map<string, { chatId: string; stop: AbortController }>();
 
   /** The story engine: understand, direct, let the model write, check. Throws when no scene can be shown. */
   async function takeTurn(
@@ -107,6 +109,12 @@ export function createChatService(
   }
 
   return {
+    stopTurn({ chatId, turnId }) {
+      const turn = running.get(turnId);
+      if (turn?.chatId !== chatId) return false;
+      turn.stop.abort();
+      return true;
+    },
     async *streamTurn(input) {
       requireText(input.body.content, 8000);
       requireText(input.body.model, 50);
@@ -130,7 +138,10 @@ export function createChatService(
       });
       let timer: ReturnType<typeof setTimeout> | undefined;
       const deadline = new AbortController(),
-        signal = AbortSignal.any([input.signal, deadline.signal]);
+        stop = new AbortController(),
+        left = AbortSignal.any([input.signal, stop.signal]),
+        signal = AbortSignal.any([left, deadline.signal]);
+      if (!settled) running.set(claim.turnId, { chatId: input.chatId, stop });
       try {
         yield emit({ type: 'ready', turnId: claim.turnId });
         if (claim.state === 'replay') {
@@ -145,13 +156,14 @@ export function createChatService(
         try {
           events = await takeTurn(input, claim, rules, signal);
         } catch (error) {
-          events = await giveBack(input, claim, { cancelled: input.signal.aborted, error });
+          events = await giveBack(input, claim, { cancelled: left.aborted, error });
         }
         settled = true;
         clearTimeout(timer);
         for (const event of events) yield emit(event);
       } finally {
         clearTimeout(timer);
+        running.delete(claim.turnId);
         deadline.abort();
         if (!settled) await giveBack(input, claim, { cancelled: true });
       }

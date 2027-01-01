@@ -95,6 +95,7 @@ IRUKA_STORIES=~/iruka-stories npm run eval
 | 54-one-pink-brand | 파란 로고, 색조 필터로 칠한 그림, 쓰지 않는 그림과 CSS 클래스가 남지 않음 |
 | 55-one-reader-cannot-run-up-the-bill | 답변 끊기 반복, 계정 늘리기, 이미지·초안 쌓기로 비용이나 디스크를 끝없이 쓰지 못함 |
 | 56-manuscripts-stay-private | 공개 저장소에는 대역 원고만 있고, 실제 원고의 문장이 다른 파일에 없으며, 대역은 운영 DB에 들어가지 않음 |
+| 57-stop-really-stops | 중단을 누르면 서버도 멈추고 펄이 돌아오며 남의 답변은 못 멈춤. API로 넘기는 서버가 API 옆에서 돎 |
 
 ## 케이스 추가
 

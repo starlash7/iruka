@@ -246,7 +246,24 @@ async function changeLines() {
       await dropAnswer();
       await send('문을 연다');
       if (!(await answered('문을 연다'))) problems.push('답을 지운 뒤 새로 쓴 말이 막힘');
-      else await send('등불을 든다');
+      else {
+        await send('등불을 든다');
+        if (!(await tab.until("document.querySelector('.chat-send').textContent==='보내기'", 4000)))
+          problems.push('다음 말의 답이 끝나지 않음');
+        // The model takes three seconds. Stop has to end the reply at once and give the words back.
+        site.answer(() => wait(3000).then(() => '늦게 온 답'));
+        await tab.run('window.slow=0');
+        await tab.run(write('.chat-composer textarea', '멈출 말'));
+        await wait(100);
+        await tab.run("document.querySelector('.chat-composer .chat-send').click()");
+        await wait(500);
+        await tab.run("document.querySelector('.chat-composer .chat-send').click()");
+        const stopped = await tab.until(
+          "document.querySelector('.chat-send').textContent==='보내기'&&document.querySelector('.chat-announcement').textContent==='응답을 중단했어요.'&&document.querySelector('.chat-composer textarea').value==='멈출 말'&&!document.querySelector('.chat-inline-error')",
+          1500,
+        );
+        if (!stopped) problems.push('중단을 눌러도 답변이 바로 멈추지 않음');
+      }
     }
   }
   problems.push(...tab.errors.map((error) => `오류: ${error.split('\n')[0].slice(0, 160)}`));

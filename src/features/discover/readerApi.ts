@@ -141,6 +141,8 @@ export interface ReaderApi {
     body: TurnRequest,
     options: { idempotencyKey: string; signal?: AbortSignal },
   ): AsyncIterable<ChatEvent>;
+  /** Stops a reply that is being written; its pearls come back. */
+  stopTurn(chatId: string, turnId: string): Promise<void>;
 }
 /** Unavailable endpoints fail explicitly until A/D and the common owner mount them. */
 export function createReaderApi(options: ApiClientOptions): ReaderApi {
@@ -259,5 +261,8 @@ export function createReaderApi(options: ApiClientOptions): ReaderApi {
       return read(`${chatPath(result.chat.id)}/view`);
     },
     streamTurn: client.streamTurn,
+    stopTurn: async (id, turnId) => {
+      await read(`${chatPath(id)}/turns/${encodeURIComponent(turnId)}`, { method: 'DELETE' });
+    },
   };
 }

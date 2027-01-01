@@ -21,6 +21,8 @@ export interface StreamTurnInput {
 }
 export interface StreamService {
   streamTurn(input: StreamTurnInput): AsyncIterable<ChatEvent>;
+  /** Ends a running reply as if the reader had hung up. False when it is not running here. Callers check who owns the chat. */
+  stopTurn?(input: { chatId: string; turnId: string }): boolean;
 }
 export interface DiscoveryService {
   listWorks(): Promise<PublicWorkDto[]>;

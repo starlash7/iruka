@@ -153,7 +153,9 @@ export async function openSite(prepare = prepareChats) {
           }),
         );
         response.writeHead(answer.status, Object.fromEntries(answer.headers));
-        response.end(Buffer.from(await answer.arrayBuffer()));
+        // Piece by piece, so a reply has begun on the screen before it is finished.
+        if (answer.body) for await (const part of answer.body) response.write(part);
+        response.end();
         return;
       }
       const file = resolve(app.folder, `.${decodeURIComponent(pathname)}`),
@@ -173,6 +175,8 @@ export async function openSite(prepare = prepareChats) {
     reader,
     chats,
     browserFetch,
+    /** What the scripted model writes from now on. */
+    answer: world.answer,
     async close() {
       server.closeAllConnections();
       server.close();
